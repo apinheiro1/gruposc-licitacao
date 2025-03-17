@@ -57,6 +57,5 @@
     "single-spa": "^5.9.3",
     "single-spa-react": "^6.0.2"
   },
-  "types": "dist/gruposc-home.d.ts",
-  "packageManager": "yarn@4.7.0"
+  "types": "dist/gruposc-home.d.ts"
 }
