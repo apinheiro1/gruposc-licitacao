@@ -1,7 +1,7 @@
 {
   "name": "@gruposc/home",
   "scripts": {
-    "start": "webpack serve --port 8083",
+    "start": "webpack serve --port 8084",
     "start:standalone": "webpack serve --env standalone",
     "build": "concurrently yarn:build:*",
     "build:webpack": "webpack --mode=production",
