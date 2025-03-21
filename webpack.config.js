@@ -4,7 +4,7 @@ const singleSpaDefaults = require("webpack-config-single-spa-react-ts");
 module.exports = (webpackConfigEnv, argv) => {
   const defaultConfig = singleSpaDefaults({
     orgName: "gruposc",
-    projectName: "home",
+    projectName: "licitacao",
     webpackConfigEnv,
     argv,
     outputSystemJS: false,

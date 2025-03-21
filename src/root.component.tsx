@@ -1,3 +1,5 @@
+import AppRoutes from "./routes/routes";
+
 export default function Root(props) {
-  return <section>{props.name} is mounted!</section>;
+  return <AppRoutes />;
 }
