@@ -3939,17 +3939,32 @@ graceful-fs@^4.1.2, graceful-fs@^4.1.6, graceful-fs@^4.2.0, graceful-fs@^4.2.11,
   resolved "https://registry.yarnpkg.com/graceful-fs/-/graceful-fs-4.2.11.tgz#4183e4e8bf08bb6e05bbb2f7d2e0c8f712ca40e3"
   integrity sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==
 
-gruposc-ui@0.0.10:
-  version "0.0.10"
-  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/gruposc-ui/-/gruposc-ui-0.0.10.tgz#933d95969c975ae442f4f7acd0d8c2d0355eaecb"
-  integrity sha1-kz2VlpyXWuRC9Pes0NjC0DVerss=
+gruposc-ui@0.0.13:
+  version "0.0.13"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/gruposc-ui/-/gruposc-ui-0.0.13.tgz#fa4588bb84b94fc5b5769d02307d7cade29b8c23"
+  integrity sha1-+kWIu4S5T8W1dp0CMH18reKbjCM=
   dependencies:
     "@emotion/react" "^11.14.0"
     "@emotion/styled" "^11.14.0"
     "@mui/material" "^6.4.7"
+    gruposc-ui "file:../../../../AppData/Local/Yarn/Cache/v6/npm-gruposc-ui-0.0.13-fa4588bb84b94fc5b5769d02307d7cade29b8c23-integrity/node_modules/gruposc-ui"
     react "^19.0.0"
     react-dom "^19.0.0"
     react-icons "^5.5.0"
+    react-router "^7.3.0"
+    styled-components "^6.1.15"
+
+"gruposc-ui@file:../../../../AppData/Local/Yarn/Cache/v6/npm-gruposc-ui-0.0.13-fa4588bb84b94fc5b5769d02307d7cade29b8c23-integrity/node_modules/gruposc-ui":
+  version "0.0.13"
+  dependencies:
+    "@emotion/react" "^11.14.0"
+    "@emotion/styled" "^11.14.0"
+    "@mui/material" "^6.4.7"
+    gruposc-ui "file:../../../../AppData/Local/Yarn/Cache/v6/npm-gruposc-ui-0.0.13-fa4588bb84b94fc5b5769d02307d7cade29b8c23-integrity/node_modules/gruposc-ui"
+    react "^19.0.0"
+    react-dom "^19.0.0"
+    react-icons "^5.5.0"
+    react-router "^7.3.0"
     styled-components "^6.1.15"
 
 gzip-size@^6.0.0:
@@ -5891,7 +5906,7 @@ react-router-dom@^7.4.0:
   dependencies:
     react-router "7.4.0"
 
-react-router@7.4.0:
+react-router@7.4.0, react-router@^7.3.0:
   version "7.4.0"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/react-router/-/react-router-7.4.0.tgz#9787041425bc4bf52e6d472b6ccfd78a43ace133"
   integrity sha1-l4cEFCW8S/UubUcrbM/XikOs4TM=
