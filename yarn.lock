@@ -975,6 +975,13 @@
   dependencies:
     regenerator-runtime "^0.14.0"
 
+"@babel/runtime@^7.25.7":
+  version "7.27.0"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@babel/runtime/-/runtime-7.27.0.tgz#fbee7cf97c709518ecc1f590984481d5460d4762"
+  integrity sha1-++58+XxwlRjswfWQmESB1UYNR2I=
+  dependencies:
+    regenerator-runtime "^0.14.0"
+
 "@babel/template@^7.25.9", "@babel/template@^7.26.9", "@babel/template@^7.3.3":
   version "7.26.9"
   resolved "https://registry.yarnpkg.com/@babel/template/-/template-7.26.9.tgz#4577ad3ddf43d194528cff4e1fa6b232fa609bb2"
@@ -1032,7 +1039,7 @@
     source-map "^0.5.7"
     stylis "4.2.0"
 
-"@emotion/cache@^11.13.5", "@emotion/cache@^11.14.0":
+"@emotion/cache@11.14.0", "@emotion/cache@^11.13.5", "@emotion/cache@^11.14.0":
   version "11.14.0"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@emotion/cache/-/cache-11.14.0.tgz#ee44b26986eeb93c8be82bb92f1f7a9b21b2ed76"
   integrity sha1-7kSyaYbuuTyL6Cu5Lx96myGy7XY=
@@ -1072,7 +1079,7 @@
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@emotion/memoize/-/memoize-0.9.0.tgz#745969d649977776b43fc7648c556aaa462b4102"
   integrity sha1-dFlp1kmXd3a0P8dkjFVqqkYrQQI=
 
-"@emotion/react@^11.14.0":
+"@emotion/react@11.14.0", "@emotion/react@^11.14.0":
   version "11.14.0"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@emotion/react/-/react-11.14.0.tgz#cfaae35ebc67dd9ef4ea2e9acc6cd29e157dd05d"
   integrity sha1-z6rjXrxn3Z706i6azGzSnhV90F0=
@@ -1097,12 +1104,22 @@
     "@emotion/utils" "^1.4.2"
     csstype "^3.0.2"
 
+"@emotion/server@11.11.0":
+  version "11.11.0"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@emotion/server/-/server-11.11.0.tgz#35537176a2a5ed8aed7801f254828e636ec3bd6e"
+  integrity sha1-NVNxdqKl7YrteAHyVIKOY27DvW4=
+  dependencies:
+    "@emotion/utils" "^1.2.1"
+    html-tokenize "^2.0.0"
+    multipipe "^1.0.2"
+    through "^2.3.8"
+
 "@emotion/sheet@^1.4.0":
   version "1.4.0"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@emotion/sheet/-/sheet-1.4.0.tgz#c9299c34d248bc26e82563735f78953d2efca83c"
   integrity sha1-ySmcNNJIvCboJWNzX3iVPS78qDw=
 
-"@emotion/styled@^11.14.0":
+"@emotion/styled@11.14.0", "@emotion/styled@^11.14.0":
   version "11.14.0"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@emotion/styled/-/styled-11.14.0.tgz#f47ca7219b1a295186d7661583376fcea95f0ff3"
   integrity sha1-9HynIZsaKVGG12YVgzdvzqlfD/M=
@@ -1129,7 +1146,7 @@
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@emotion/use-insertion-effect-with-fallbacks/-/use-insertion-effect-with-fallbacks-1.2.0.tgz#8a8cb77b590e09affb960f4ff1e9a89e532738bf"
   integrity sha1-ioy3e1kOCa/7lg9P8emonlMnOL8=
 
-"@emotion/utils@^1.4.2":
+"@emotion/utils@^1.2.1", "@emotion/utils@^1.4.2":
   version "1.4.2"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@emotion/utils/-/utils-1.4.2.tgz#6df6c45881fcb1c412d6688a311a98b7f59c1b52"
   integrity sha1-bfbEWIH8scQS1miKMRqYt/WcG1I=
@@ -1153,6 +1170,33 @@
     js-yaml "^3.13.1"
     minimatch "^3.0.4"
     strip-json-comments "^3.1.1"
+
+"@floating-ui/core@^1.6.0":
+  version "1.6.9"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@floating-ui/core/-/core-1.6.9.tgz#64d1da251433019dafa091de9b2886ff35ec14e6"
+  integrity sha1-ZNHaJRQzAZ2voJHemyiG/zXsFOY=
+  dependencies:
+    "@floating-ui/utils" "^0.2.9"
+
+"@floating-ui/dom@^1.0.0":
+  version "1.6.13"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@floating-ui/dom/-/dom-1.6.13.tgz#a8a938532aea27a95121ec16e667a7cbe8c59e34"
+  integrity sha1-qKk4UyrqJ6lRIewW5meny+jFnjQ=
+  dependencies:
+    "@floating-ui/core" "^1.6.0"
+    "@floating-ui/utils" "^0.2.9"
+
+"@floating-ui/react-dom@^2.1.1":
+  version "2.1.2"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@floating-ui/react-dom/-/react-dom-2.1.2.tgz#a1349bbf6a0e5cb5ded55d023766f20a4d439a31"
+  integrity sha1-oTSbv2oOXLXe1V0CN2byCk1DmjE=
+  dependencies:
+    "@floating-ui/dom" "^1.0.0"
+
+"@floating-ui/utils@^0.2.9":
+  version "0.2.9"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@floating-ui/utils/-/utils-0.2.9.tgz#50dea3616bc8191fb8e112283b49eaff03e78429"
+  integrity sha1-UN6jYWvIGR+44RIoO0nq/wPnhCk=
 
 "@humanwhocodes/config-array@^0.5.0":
   version "0.5.0"
@@ -1398,10 +1442,54 @@
   resolved "https://registry.yarnpkg.com/@leichtgewicht/ip-codec/-/ip-codec-2.0.5.tgz#4fc56c15c580b9adb7dc3c333a134e540b44bfb1"
   integrity sha512-Vo+PSpZG2/fmgmiNzYK9qWRh8h/CHrwD0mo1h1DzL4yzHNSfWYujGTYsWGreD000gcgmZ7K4Ys6Tx9TxtsKdDw==
 
-"@mui/core-downloads-tracker@^6.4.8":
+"@mui/base@5.0.0-beta.68":
+  version "5.0.0-beta.68"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/base/-/base-5.0.0-beta.68.tgz#a651d0f490dcf9495ce297a2f7403cfa6fd94841"
+  integrity sha1-plHQ9JDc+Ulc4pei90A8+m/ZSEE=
+  dependencies:
+    "@babel/runtime" "^7.26.0"
+    "@floating-ui/react-dom" "^2.1.1"
+    "@mui/types" "^7.2.20"
+    "@mui/utils" "^6.3.0"
+    "@popperjs/core" "^2.11.8"
+    clsx "^2.1.1"
+    prop-types "^15.8.1"
+
+"@mui/core-downloads-tracker@^6.3.1", "@mui/core-downloads-tracker@^6.4.8":
   version "6.4.8"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/core-downloads-tracker/-/core-downloads-tracker-6.4.8.tgz#ffabbdce0e7b341e9c2906bb06a00b34c9d15e05"
   integrity sha1-/6u9zg57NB6cKQa7BqALNMnRXgU=
+
+"@mui/lab@6.0.0-beta.22":
+  version "6.0.0-beta.22"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/lab/-/lab-6.0.0-beta.22.tgz#25e85e4f5600de426d12d87b5466e1f77ac31870"
+  integrity sha1-JeheT1YA3kJtEth7VGbh93rDGHA=
+  dependencies:
+    "@babel/runtime" "^7.26.0"
+    "@mui/base" "5.0.0-beta.68"
+    "@mui/system" "^6.3.1"
+    "@mui/types" "^7.2.21"
+    "@mui/utils" "^6.3.1"
+    clsx "^2.1.1"
+    prop-types "^15.8.1"
+
+"@mui/material@6.3.1":
+  version "6.3.1"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/material/-/material-6.3.1.tgz#75c51a4f4fefa9879fb197e8fae11dc6891a9d0b"
+  integrity sha1-dcUaT0/vqYefsZfo+uEdxokanQs=
+  dependencies:
+    "@babel/runtime" "^7.26.0"
+    "@mui/core-downloads-tracker" "^6.3.1"
+    "@mui/system" "^6.3.1"
+    "@mui/types" "^7.2.21"
+    "@mui/utils" "^6.3.1"
+    "@popperjs/core" "^2.11.8"
+    "@types/react-transition-group" "^4.4.12"
+    clsx "^2.1.1"
+    csstype "^3.1.3"
+    prop-types "^15.8.1"
+    react-is "^19.0.0"
+    react-transition-group "^4.4.5"
 
 "@mui/material@^6.4.7":
   version "6.4.8"
@@ -1421,7 +1509,7 @@
     react-is "^19.0.0"
     react-transition-group "^4.4.5"
 
-"@mui/private-theming@^6.4.8":
+"@mui/private-theming@^6.3.1", "@mui/private-theming@^6.4.8":
   version "6.4.8"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/private-theming/-/private-theming-6.4.8.tgz#210d1a1ab4501f6cf31f1abdf1b0a37fbdfc2991"
   integrity sha1-IQ0aGrRQH2zzHxq98bCjf738KZE=
@@ -1430,7 +1518,7 @@
     "@mui/utils" "^6.4.8"
     prop-types "^15.8.1"
 
-"@mui/styled-engine@^6.4.8":
+"@mui/styled-engine@^6.3.1", "@mui/styled-engine@^6.4.8":
   version "6.4.8"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/styled-engine/-/styled-engine-6.4.8.tgz#a454115ab349cf729510c107f2564fd1e23c385a"
   integrity sha1-pFQRWrNJz3KVEMEH8lZP0eI8OFo=
@@ -1442,7 +1530,21 @@
     csstype "^3.1.3"
     prop-types "^15.8.1"
 
-"@mui/system@^6.4.8":
+"@mui/system@6.3.1":
+  version "6.3.1"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/system/-/system-6.3.1.tgz#7e51745c9d56423173a0dba7ea2b9bcb6232a90f"
+  integrity sha1-flF0XJ1WQjFzoNun6iuby2IyqQ8=
+  dependencies:
+    "@babel/runtime" "^7.26.0"
+    "@mui/private-theming" "^6.3.1"
+    "@mui/styled-engine" "^6.3.1"
+    "@mui/types" "^7.2.21"
+    "@mui/utils" "^6.3.1"
+    clsx "^2.1.1"
+    csstype "^3.1.3"
+    prop-types "^15.8.1"
+
+"@mui/system@^6.3.1", "@mui/system@^6.4.8":
   version "6.4.8"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/system/-/system-6.4.8.tgz#e4ecb65677c2268959effad1f4f885d9b836c09b"
   integrity sha1-5Oy2VnfCJolZ7/rR9PiF2bg2wJs=
@@ -1456,12 +1558,24 @@
     csstype "^3.1.3"
     prop-types "^15.8.1"
 
-"@mui/types@~7.2.24":
+"@mui/types@^7.2.20", "@mui/types@^7.2.21", "@mui/types@~7.2.24":
   version "7.2.24"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/types/-/types-7.2.24.tgz#5eff63129d9c29d80bbf2d2e561bd0690314dec2"
   integrity sha1-Xv9jEp2cKdgLvy0uVhvQaQMU3sI=
 
-"@mui/utils@^6.4.8":
+"@mui/utils@6.3.1":
+  version "6.3.1"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/utils/-/utils-6.3.1.tgz#0ec705d4a0bbcb69fca8da5225f9c52f8ac49905"
+  integrity sha1-DscF1KC7y2n8qNpSJfnFL4rEmQU=
+  dependencies:
+    "@babel/runtime" "^7.26.0"
+    "@mui/types" "^7.2.21"
+    "@types/prop-types" "^15.7.14"
+    clsx "^2.1.1"
+    prop-types "^15.8.1"
+    react-is "^19.0.0"
+
+"@mui/utils@^5.16.6 || ^6.0.0", "@mui/utils@^6.3.0", "@mui/utils@^6.3.1", "@mui/utils@^6.4.8":
   version "6.4.8"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/utils/-/utils-6.4.8.tgz#f80ee0c0ac47f1cd47c2031a5fb87243322b6bf3"
   integrity sha1-+A7gwKxH8c1HwgMaX7hyQzIra/M=
@@ -1472,6 +1586,27 @@
     clsx "^2.1.1"
     prop-types "^15.8.1"
     react-is "^19.0.0"
+
+"@mui/x-date-pickers@7.23.6":
+  version "7.23.6"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/x-date-pickers/-/x-date-pickers-7.23.6.tgz#0ffedd587b5efa14ac7c3ba92e0bd575b2f8a2e2"
+  integrity sha1-D/7dWHte+hSsfDupLgvVdbL4ouI=
+  dependencies:
+    "@babel/runtime" "^7.25.7"
+    "@mui/utils" "^5.16.6 || ^6.0.0"
+    "@mui/x-internals" "7.23.6"
+    "@types/react-transition-group" "^4.4.11"
+    clsx "^2.1.1"
+    prop-types "^15.8.1"
+    react-transition-group "^4.4.5"
+
+"@mui/x-internals@7.23.6":
+  version "7.23.6"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@mui/x-internals/-/x-internals-7.23.6.tgz#01b5fddf7a0045abefd6337561e6f3989baeab23"
+  integrity sha1-AbX933oARavv1jN1YebzmJuuqyM=
+  dependencies:
+    "@babel/runtime" "^7.25.7"
+    "@mui/utils" "^5.16.6 || ^6.0.0"
 
 "@nicolo-ribaudo/eslint-scope-5-internals@5.1.1-v1":
   version "5.1.1-v1"
@@ -1763,7 +1898,7 @@
   resolved "https://registry.yarnpkg.com/@types/react-dom/-/react-dom-17.0.26.tgz#fa7891ba70fd39ddbaa7e85b6ff9175bb546bc1b"
   integrity sha512-Z+2VcYXJwOqQ79HreLU/1fyQ88eXSSFh6I3JdrEHQIfYSI0kCQpTGvOrbE6jFGGYXKsHuwY9tBa/w5Uo6KzrEg==
 
-"@types/react-transition-group@^4.4.12":
+"@types/react-transition-group@^4.4.11", "@types/react-transition-group@^4.4.12":
   version "4.4.12"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/@types/react-transition-group/-/react-transition-group-4.4.12.tgz#b5d76568485b02a307238270bfe96cb51ee2a044"
   integrity sha1-tddlaEhbAqMHI4Jwv+lstR7ioEQ=
@@ -2460,6 +2595,11 @@ buffer-from@^1.0.0:
   resolved "https://registry.yarnpkg.com/buffer-from/-/buffer-from-1.1.2.tgz#2b146a6fd72e80b4f55d255f35ed59a3a9a41bd5"
   integrity sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==
 
+buffer-from@~0.1.1:
+  version "0.1.2"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/buffer-from/-/buffer-from-0.1.2.tgz#15f4b9bcef012044df31142c14333caf6e0260d0"
+  integrity sha1-FfS5vO8BIETfMRQsFDM8r24CYNA=
+
 bytes@3.1.2:
   version "3.1.2"
   resolved "https://registry.yarnpkg.com/bytes/-/bytes-3.1.2.tgz#8b0beeb98605adf1b128fa4386403c009e0221a5"
@@ -3115,6 +3255,13 @@ dunder-proto@^1.0.0, dunder-proto@^1.0.1:
     call-bind-apply-helpers "^1.0.1"
     es-errors "^1.3.0"
     gopd "^1.2.0"
+
+duplexer2@^0.1.2:
+  version "0.1.4"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/duplexer2/-/duplexer2-0.1.4.tgz#8b12dab878c0d69e3e7891051662a32fc6bddcc1"
+  integrity sha1-ixLauHjA1p4+eJEFFmKjL8a93ME=
+  dependencies:
+    readable-stream "^2.0.2"
 
 duplexer@^0.1.2:
   version "0.1.2"
@@ -3939,32 +4086,29 @@ graceful-fs@^4.1.2, graceful-fs@^4.1.6, graceful-fs@^4.2.0, graceful-fs@^4.2.11,
   resolved "https://registry.yarnpkg.com/graceful-fs/-/graceful-fs-4.2.11.tgz#4183e4e8bf08bb6e05bbb2f7d2e0c8f712ca40e3"
   integrity sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==
 
-gruposc-ui@0.0.13:
+"gruposc-ui@..\\gruposc-ui\\gruposc-ui-v0.0.13.tgz":
   version "0.0.13"
-  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/gruposc-ui/-/gruposc-ui-0.0.13.tgz#fa4588bb84b94fc5b5769d02307d7cade29b8c23"
-  integrity sha1-+kWIu4S5T8W1dp0CMH18reKbjCM=
+  resolved "..\\gruposc-ui\\gruposc-ui-v0.0.13.tgz#3671e45401437f85eaa3676d36d6049aff53ef89"
   dependencies:
     "@emotion/react" "^11.14.0"
     "@emotion/styled" "^11.14.0"
     "@mui/material" "^6.4.7"
-    gruposc-ui "file:../../../../AppData/Local/Yarn/Cache/v6/npm-gruposc-ui-0.0.13-fa4588bb84b94fc5b5769d02307d7cade29b8c23-integrity/node_modules/gruposc-ui"
+    gruposc-ui "file:../../../Users/jorge/AppData/Local/Yarn/Cache/v6/.tmp/9e428e850c461aee8ef7f2c85519bdb7"
     react "^19.0.0"
     react-dom "^19.0.0"
     react-icons "^5.5.0"
-    react-router "^7.3.0"
     styled-components "^6.1.15"
 
-"gruposc-ui@file:../../../../AppData/Local/Yarn/Cache/v6/npm-gruposc-ui-0.0.13-fa4588bb84b94fc5b5769d02307d7cade29b8c23-integrity/node_modules/gruposc-ui":
+"gruposc-ui@file:../../../Users/jorge/AppData/Local/Yarn/Cache/v6/.tmp/9e428e850c461aee8ef7f2c85519bdb7":
   version "0.0.13"
   dependencies:
     "@emotion/react" "^11.14.0"
     "@emotion/styled" "^11.14.0"
     "@mui/material" "^6.4.7"
-    gruposc-ui "file:../../../../AppData/Local/Yarn/Cache/v6/npm-gruposc-ui-0.0.13-fa4588bb84b94fc5b5769d02307d7cade29b8c23-integrity/node_modules/gruposc-ui"
+    gruposc-ui "file:../../../Users/jorge/AppData/Local/Yarn/Cache/v6/.tmp/9e428e850c461aee8ef7f2c85519bdb7"
     react "^19.0.0"
     react-dom "^19.0.0"
     react-icons "^5.5.0"
-    react-router "^7.3.0"
     styled-components "^6.1.15"
 
 gzip-size@^6.0.0:
@@ -4083,6 +4227,17 @@ html-minifier-terser@^6.0.2:
     param-case "^3.0.4"
     relateurl "^0.2.7"
     terser "^5.10.0"
+
+html-tokenize@^2.0.0:
+  version "2.0.1"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/html-tokenize/-/html-tokenize-2.0.1.tgz#c3b2ea6e2837d4f8c06693393e9d2a12c960be5f"
+  integrity sha1-w7Lqbig31PjAZpM5Pp0qEslgvl8=
+  dependencies:
+    buffer-from "~0.1.1"
+    inherits "~2.0.1"
+    minimist "~1.2.5"
+    readable-stream "~1.0.27-1"
+    through2 "~0.4.1"
 
 html-webpack-plugin@^5.5.4:
   version "5.6.3"
@@ -4256,10 +4411,10 @@ inflight@^1.0.4:
     once "^1.3.0"
     wrappy "1"
 
-inherits@2, inherits@2.0.4, inherits@^2.0.1, inherits@^2.0.3, inherits@~2.0.3:
+inherits@2, inherits@2.0.4, inherits@^2.0.1, inherits@^2.0.3, inherits@~2.0.1, inherits@~2.0.3:
   version "2.0.4"
-  resolved "https://registry.yarnpkg.com/inherits/-/inherits-2.0.4.tgz#0fa2c64f932917c3433a0ded55363aae37416b7c"
-  integrity sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/inherits/-/inherits-2.0.4.tgz#0fa2c64f932917c3433a0ded55363aae37416b7c"
+  integrity sha1-D6LGT5MpF8NDOg3tVTY6rjdBa3w=
 
 inherits@2.0.3:
   version "2.0.3"
@@ -4527,6 +4682,11 @@ is-wsl@^2.2.0:
   integrity sha512-fKzAra0rGJUUBwGBgNkHZuToZcn+TtXHpeCgmkMJMMYx1sQDYaCSyjJBSCa2nH1DGm7s3n1oBnohoVTBaN7Lww==
   dependencies:
     is-docker "^2.0.0"
+
+isarray@0.0.1:
+  version "0.0.1"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/isarray/-/isarray-0.0.1.tgz#8a18acfca9a8f4177e09abfc6038939b05d1eedf"
+  integrity sha1-ihis/Kmo9Bd+Cav8YDiTmwXR7t8=
 
 isarray@^2.0.5:
   version "2.0.5"
@@ -5322,6 +5482,11 @@ minimatch@^3.0.4, minimatch@^3.1.1, minimatch@^3.1.2:
   dependencies:
     brace-expansion "^1.1.7"
 
+minimist@~1.2.5:
+  version "1.2.8"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/minimist/-/minimist-1.2.8.tgz#c1a464e7693302e082a075cee0c057741ac4772c"
+  integrity sha1-waRk52kzAuCCoHXO4MBXdBrEdyw=
+
 mri@^1.2.0:
   version "1.2.0"
   resolved "https://registry.yarnpkg.com/mri/-/mri-1.2.0.tgz#6721480fec2a11a4889861115a48b6cbe7cc8f0b"
@@ -5349,6 +5514,14 @@ multicast-dns@^7.2.5:
   dependencies:
     dns-packet "^5.2.2"
     thunky "^1.0.2"
+
+multipipe@^1.0.2:
+  version "1.0.2"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/multipipe/-/multipipe-1.0.2.tgz#cc13efd833c9cda99f224f868461b8e1a3fd939d"
+  integrity sha1-zBPv2DPJzamfIk+GhGG44aP9k50=
+  dependencies:
+    duplexer2 "^0.1.2"
+    object-assign "^4.1.0"
 
 nanoid@^3.3.7:
   version "3.3.11"
@@ -5432,7 +5605,7 @@ nwsapi@^2.2.0:
   resolved "https://registry.yarnpkg.com/nwsapi/-/nwsapi-2.2.18.tgz#3c4d7927e1ef4d042d319438ecfda6cd81b7ee41"
   integrity sha512-p1TRH/edngVEHVbwqWnxUViEmq5znDvyB+Sik5cmuLpGOIfDf/39zLiq3swPF8Vakqn+gvNiOQAZu8djYlQILA==
 
-object-assign@^4.1.1:
+object-assign@^4.1.0, object-assign@^4.1.1:
   version "4.1.1"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/object-assign/-/object-assign-4.1.1.tgz#2109adc7965887cfc05cbbd442cac8bfbb360863"
   integrity sha1-IQmtx5ZYh8/AXLvUQsrIv7s2CGM=
@@ -5446,6 +5619,11 @@ object-keys@^1.1.1:
   version "1.1.1"
   resolved "https://registry.yarnpkg.com/object-keys/-/object-keys-1.1.1.tgz#1c47f272df277f3b1daf061677d9c82e2322c60e"
   integrity sha512-NuAESUOUMrlIXOfHKzD6bpPu3tYt3xvjNdRIQ+FeT0lNb4K8WR70CaDxhuNguS2XG+GjkyMwOzsN5ZktImfhLA==
+
+object-keys@~0.4.0:
+  version "0.4.0"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/object-keys/-/object-keys-0.4.0.tgz#28a6aae7428dd2c3a92f3d95f21335dd204e0336"
+  integrity sha1-KKaq50KN0sOpLz2V8hM13SBOAzY=
 
 object.assign@^4.1.4, object.assign@^4.1.7:
   version "4.1.7"
@@ -5906,7 +6084,7 @@ react-router-dom@^7.4.0:
   dependencies:
     react-router "7.4.0"
 
-react-router@7.4.0, react-router@^7.3.0:
+react-router@7.4.0:
   version "7.4.0"
   resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/react-router/-/react-router-7.4.0.tgz#9787041425bc4bf52e6d472b6ccfd78a43ace133"
   integrity sha1-l4cEFCW8S/UubUcrbM/XikOs4TM=
@@ -5931,10 +6109,10 @@ react@^19.0.0:
   resolved "https://registry.yarnpkg.com/react/-/react-19.0.0.tgz#6e1969251b9f108870aa4bff37a0ce9ddfaaabdd"
   integrity sha512-V8AVnmPIICiWpGfm6GLzCR/W5FXLchHop40W4nXBmdlEceh16rCN8O8LNWm5bh5XUX91fh7KpA+W0TgMKmgTpQ==
 
-readable-stream@^2.0.1:
+readable-stream@^2.0.1, readable-stream@^2.0.2:
   version "2.3.8"
-  resolved "https://registry.yarnpkg.com/readable-stream/-/readable-stream-2.3.8.tgz#91125e8042bba1b9887f49345f6277027ce8be9b"
-  integrity sha512-8p0AUk4XODgIewSi0l8Epjs+EVnWiK7NoDIEGU0HhE7+ZyY8D1IMY7odu5lRrFXGg71L15KG8QrPmum45RTtdA==
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/readable-stream/-/readable-stream-2.3.8.tgz#91125e8042bba1b9887f49345f6277027ce8be9b"
+  integrity sha1-kRJegEK7obmIf0k0X2J3Anzovps=
   dependencies:
     core-util-is "~1.0.0"
     inherits "~2.0.3"
@@ -5952,6 +6130,16 @@ readable-stream@^3.0.6:
     inherits "^2.0.3"
     string_decoder "^1.1.1"
     util-deprecate "^1.0.1"
+
+readable-stream@~1.0.17, readable-stream@~1.0.27-1:
+  version "1.0.34"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/readable-stream/-/readable-stream-1.0.34.tgz#125820e34bc842d2f2aaafafe4c2916ee32c157c"
+  integrity sha1-Elgg40vIQtLyqq+v5MKRbuMsFXw=
+  dependencies:
+    core-util-is "~1.0.0"
+    inherits "~2.0.1"
+    isarray "0.0.1"
+    string_decoder "~0.10.x"
 
 readdirp@~3.6.0:
   version "3.6.0"
@@ -6607,6 +6795,11 @@ string_decoder@^1.1.1:
   dependencies:
     safe-buffer "~5.2.0"
 
+string_decoder@~0.10.x:
+  version "0.10.31"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/string_decoder/-/string_decoder-0.10.31.tgz#62e203bc41766c6c28c9fc84301dab1c5310fa94"
+  integrity sha1-YuIDvEF2bGwoyfyEMB2rHFMQ+pQ=
+
 string_decoder@~1.1.1:
   version "1.1.1"
   resolved "https://registry.yarnpkg.com/string_decoder/-/string_decoder-1.1.1.tgz#9cf1611ba62685d7030ae9e4ba34149c3af03fc8"
@@ -6780,6 +6973,19 @@ throat@^6.0.1:
   version "6.0.2"
   resolved "https://registry.yarnpkg.com/throat/-/throat-6.0.2.tgz#51a3fbb5e11ae72e2cf74861ed5c8020f89f29fe"
   integrity sha512-WKexMoJj3vEuK0yFEapj8y64V0A6xcuPuK9Gt1d0R+dzCSJc0lHqQytAbSB4cDAK0dWh4T0E2ETkoLE2WZ41OQ==
+
+through2@~0.4.1:
+  version "0.4.2"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/through2/-/through2-0.4.2.tgz#dbf5866031151ec8352bb6c4db64a2292a840b9b"
+  integrity sha1-2/WGYDEVHsg1K7bE22SiKSqEC5s=
+  dependencies:
+    readable-stream "~1.0.17"
+    xtend "~2.1.1"
+
+through@^2.3.8:
+  version "2.3.8"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/through/-/through-2.3.8.tgz#0dd4c9ffaabc357960b1b724115d7e0e86a2e1f5"
+  integrity sha1-DdTJ/6q8NXlgsbckEV1+Doai4fU=
 
 thunky@^1.0.2:
   version "1.1.0"
@@ -7416,6 +7622,13 @@ xmlchars@^2.2.0:
   version "2.2.0"
   resolved "https://registry.yarnpkg.com/xmlchars/-/xmlchars-2.2.0.tgz#060fe1bcb7f9c76fe2a17db86a9bc3ab894210cb"
   integrity sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==
+
+xtend@~2.1.1:
+  version "2.1.2"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/xtend/-/xtend-2.1.2.tgz#6efecc2a4dad8e6962c4901b337ce7ba87b5d28b"
+  integrity sha1-bv7MKk2tjmlixJAbM3znuoe10os=
+  dependencies:
+    object-keys "~0.4.0"
 
 y18n@^5.0.5:
   version "5.0.8"

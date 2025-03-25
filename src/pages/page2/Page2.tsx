@@ -1,9 +1,10 @@
-import { Link } from "react-router";
+import { Box } from "@mui/material";
+import { RouterLink } from "../../compoents/link";
 
 export function Page2() {
   return (
     <div>
-      PAGE2 <Link to="/page1">TESTAR ROTEAMENTO</Link>
+      PAGE2 <Box component={RouterLink} href="/page1">TESTAR ROTEAMENTO</Box>
     </div>
   );
 }
