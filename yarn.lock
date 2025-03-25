@@ -4086,30 +4086,37 @@ graceful-fs@^4.1.2, graceful-fs@^4.1.6, graceful-fs@^4.2.0, graceful-fs@^4.2.11,
   resolved "https://registry.yarnpkg.com/graceful-fs/-/graceful-fs-4.2.11.tgz#4183e4e8bf08bb6e05bbb2f7d2e0c8f712ca40e3"
   integrity sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==
 
-"gruposc-ui@..\\gruposc-ui\\gruposc-ui-v0.0.13.tgz":
-  version "0.0.13"
-  resolved "..\\gruposc-ui\\gruposc-ui-v0.0.13.tgz#3671e45401437f85eaa3676d36d6049aff53ef89"
+gruposc-ui@^0.0.14:
+  version "0.0.14"
+  resolved "https://pkgs.dev.azure.com/GrupoSC/_packaging/OncoFeed/npm/registry/gruposc-ui/-/gruposc-ui-0.0.14.tgz#45a16b4388996f11f851b127e79c35af457bb8f4"
+  integrity sha1-RaFrQ4iZbxH4UbEn55w1r0V7uPQ=
   dependencies:
     "@emotion/react" "^11.14.0"
     "@emotion/styled" "^11.14.0"
     "@mui/material" "^6.4.7"
-    gruposc-ui "file:../../../Users/jorge/AppData/Local/Yarn/Cache/v6/.tmp/9e428e850c461aee8ef7f2c85519bdb7"
+    gruposc-ui "file:../../../../AppData/Local/Yarn/Cache/v6/npm-gruposc-ui-0.0.14-45a16b4388996f11f851b127e79c35af457bb8f4-integrity/node_modules/gruposc-ui"
     react "^19.0.0"
     react-dom "^19.0.0"
     react-icons "^5.5.0"
     styled-components "^6.1.15"
 
-"gruposc-ui@file:../../../Users/jorge/AppData/Local/Yarn/Cache/v6/.tmp/9e428e850c461aee8ef7f2c85519bdb7":
-  version "0.0.13"
+"gruposc-ui@file:":
+  version "0.0.1"
   dependencies:
-    "@emotion/react" "^11.14.0"
-    "@emotion/styled" "^11.14.0"
-    "@mui/material" "^6.4.7"
-    gruposc-ui "file:../../../Users/jorge/AppData/Local/Yarn/Cache/v6/.tmp/9e428e850c461aee8ef7f2c85519bdb7"
+    "@emotion/cache" "11.14.0"
+    "@emotion/react" "11.14.0"
+    "@emotion/server" "11.11.0"
+    "@emotion/styled" "11.14.0"
+    "@mui/lab" "6.0.0-beta.22"
+    "@mui/material" "6.3.1"
+    "@mui/system" "6.3.1"
+    "@mui/utils" "6.3.1"
+    "@mui/x-date-pickers" "7.23.6"
     react "^19.0.0"
     react-dom "^19.0.0"
-    react-icons "^5.5.0"
-    styled-components "^6.1.15"
+    react-router-dom "^7.4.0"
+    single-spa "^5.9.3"
+    single-spa-react "^6.0.2"
 
 gzip-size@^6.0.0:
   version "6.0.0"
