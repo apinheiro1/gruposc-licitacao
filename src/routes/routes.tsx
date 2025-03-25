@@ -1,8 +1,12 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import { Page1, Page2 } from '../pages';
 
 const appRouter = createBrowserRouter(
   [
+    {
+      path: "/",
+      element: <Navigate to="/checklists" />,
+    },
     {
       path: "checklists",
       element: <Page1 />,
