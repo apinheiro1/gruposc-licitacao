@@ -1,5 +1,9 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
-export default function Page2() {
-    return (<div>PAGE2 <Link to="/page1">TESTAR ROTEAMENTO</Link></div>)
+export function Page2() {
+  return (
+    <div>
+      PAGE2 <Link to="/page1">TESTAR ROTEAMENTO</Link>
+    </div>
+  );
 }

@@ -1,17 +1,29 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router';
-import Page1 from '../pages/page1/Page1';
-import Page2 from '../pages/page2/Page2';
+import { createBrowserRouter } from 'react-router';
+import { Page1, Page2 } from '../pages';
 
-const AppRoutes = () => (
-  <BrowserRouter basename="/licitacao">
-    <Routes>
-      <Route path="/" element={<Page1 />} />
-      <Route path="page1" element={<Page1 />} />
-      <Route path="/page1/:id" element={<Page1 />} />
-      <Route path="page2" element={<Page2 />} />
-    </Routes>
-  </BrowserRouter>
+const appRouter = createBrowserRouter(
+  [
+    {
+      path: "checklists",
+      element: <Page1 />,
+    },
+    {
+      path: "page1",
+      element: <Page1 />,
+    },
+    {
+      path: "/page1/:id",
+      element: <Page1 />,
+    },
+    {
+      path: "/page2",
+      element: <Page2 />,
+    },
+  ],
+  {
+    basename: "/licitacao",
+  }
 );
 
-export default AppRoutes;
+
+export default appRouter;
