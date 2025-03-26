@@ -62,7 +62,7 @@
     "@mui/system": "6.3.1",
     "@mui/utils": "6.3.1",
     "@mui/x-date-pickers": "7.23.6",
-    "gruposc-ui": "^0.0.14",
+    "gruposc-ui": "^0.0.15",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.4.0",
