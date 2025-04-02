@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { Page1, Page2 } from '../pages';
 
 const appRouter = createBrowserRouter(
