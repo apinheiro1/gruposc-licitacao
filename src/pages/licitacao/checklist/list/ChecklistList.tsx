@@ -3,10 +3,13 @@ import { CardFilter, InputControl, SelectControl, Table } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
 import { MockTable } from "./Table.mock";
+import { appConfig } from '@gruposc/env'
 
-export function List() {
+export function ChecklistList() {
   const { id } = useParams();
   const { control } = useForm();
+
+  console.log(appConfig);
 
   function handleClear() {}
 
@@ -21,7 +24,7 @@ export function List() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label="Cliente" name="client" />
+          <InputControl control={control} label="Código do checklist" name="cod_checklist" />
         </Grid>
         <Grid
           size={{
@@ -29,7 +32,15 @@ export function List() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label="Material" name="material" />
+          <InputControl control={control} label="Código Edital (Pregão)" name="cod_edital" />
+        </Grid>
+        <Grid
+          size={{
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl control={control} label="Modalidade" name="modalidade" />
         </Grid>
         <Grid
           size={{
