@@ -13,34 +13,34 @@ importers:
         version: 11.14.0
       '@emotion/react':
         specifier: 11.14.0
-        version: 11.14.0(@types/react@17.0.85)(react@19.0.0)
+        version: 11.14.0(@types/react@19.0.0)(react@19.0.0)
       '@emotion/server':
         specifier: 11.11.0
         version: 11.11.0
       '@emotion/styled':
         specifier: 11.14.0
-        version: 11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
+        version: 11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
       '@mui/lab':
         specifier: 6.0.0-beta.22
-        version: 6.0.0-beta.22(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@mui/material@6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        version: 6.0.0-beta.22(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@mui/material@6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       '@mui/material':
         specifier: 6.3.1
-        version: 6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        version: 6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       '@mui/system':
         specifier: 6.3.1
-        version: 6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
+        version: 6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
       '@mui/utils':
         specifier: 6.3.1
-        version: 6.3.1(@types/react@17.0.85)(react@19.0.0)
+        version: 6.3.1(@types/react@19.0.0)(react@19.0.0)
       '@mui/x-date-pickers':
         specifier: 7.23.6
-        version: 7.23.6(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@mui/material@6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(@mui/system@6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(date-fns@2.30.0)(dayjs@1.11.13)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        version: 7.23.6(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@mui/material@6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(@mui/system@6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(date-fns@2.30.0)(dayjs@1.11.13)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       dayjs:
         specifier: ^1.11.13
         version: 1.11.13
       gruposc-ui:
         specifier: ^0.0.34
-        version: 0.0.34(@types/react@17.0.85)(react-hook-form@7.55.0(react@19.0.0))
+        version: 0.0.34(@types/react@19.0.0)(react-hook-form@7.55.0(react@19.0.0))
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -54,11 +54,11 @@ importers:
         specifier: ^7.4.0
         version: 7.4.1(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       single-spa:
-        specifier: ^5.9.3
-        version: 5.9.5
+        specifier: ^6.0.3
+        version: 6.0.3
       single-spa-react:
         specifier: ^6.0.2
-        version: 6.0.2(@types/react-dom@17.0.26(@types/react@17.0.85))(@types/react@17.0.85)(react@19.0.0)
+        version: 6.0.2(@types/react-dom@19.0.0)(@types/react@19.0.0)(react@19.0.0)
     devDependencies:
       '@babel/core':
         specifier: ^7.23.3
@@ -86,16 +86,16 @@ importers:
         version: 6.6.3
       '@testing-library/react':
         specifier: ^16.0.1
-        version: 16.2.0(@testing-library/dom@10.4.0)(@types/react-dom@17.0.26(@types/react@17.0.85))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        version: 16.2.0(@testing-library/dom@10.4.0)(@types/react-dom@19.0.0)(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       '@types/jest':
         specifier: ^27.0.1
         version: 27.5.2
       '@types/react':
-        specifier: ^17.0.19
-        version: 17.0.85
+        specifier: 19.0.0
+        version: 19.0.0
       '@types/react-dom':
-        specifier: ^17.0.9
-        version: 17.0.26(@types/react@17.0.85)
+        specifier: 19.0.0
+        version: 19.0.0
       '@types/systemjs':
         specifier: ^6.1.1
         version: 6.15.3
@@ -1357,24 +1357,19 @@ packages:
   '@types/range-parser@1.2.7':
     resolution: {integrity: sha1-UK5DU+qt3AQEQnmBL1LIxlhX28s=}
 
-  '@types/react-dom@17.0.26':
-    resolution: {integrity: sha1-+niRunD9Od26p+hbb/kXW7VGvBs=}
-    peerDependencies:
-      '@types/react': ^17.0.0
+  '@types/react-dom@19.0.0':
+    resolution: {integrity: sha1-5/XWGKCASG6vmVIkbb9Z6qLGQTA=}
 
   '@types/react-transition-group@4.4.12':
     resolution: {integrity: sha1-tddlaEhbAqMHI4Jwv+lstR7ioEQ=}
     peerDependencies:
       '@types/react': '*'
 
-  '@types/react@17.0.85':
-    resolution: {integrity: sha1-Hxq/iQg+cx2CRpo6WexX6pPMR2s=}
+  '@types/react@19.0.0':
+    resolution: {integrity: sha1-+7tTziI/Tit1CtXdCVgLLENSK78=}
 
   '@types/retry@0.12.0':
     resolution: {integrity: sha1-KzXsz87n04zXKtmSMvvVi/+zyE0=}
-
-  '@types/scheduler@0.16.8':
-    resolution: {integrity: sha1-zlrOBM/qvn74fACR5QdS42cH3v8=}
 
   '@types/send@0.17.4':
     resolution: {integrity: sha1-ZhnNJOcnB5NwLk5qS5WKkBDPxXo=}
@@ -3878,8 +3873,8 @@ packages:
       '@types/react-dom':
         optional: true
 
-  single-spa@5.9.5:
-    resolution: {integrity: sha1-9Hs8kbAJ68OyJN0Qhu8rLaxSQ3M=}
+  single-spa@6.0.3:
+    resolution: {integrity: sha1-AwwbSh2rgNKdqFjZM2HUkSc3Gjs=}
 
   sirv@2.0.4:
     resolution: {integrity: sha1-XdmnJcV4405EnzMnA+sqdORqKbA=}
@@ -5335,7 +5330,7 @@ snapshots:
 
   '@emotion/memoize@0.9.0': {}
 
-  '@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0)':
+  '@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
       '@emotion/babel-plugin': 11.13.5
@@ -5347,7 +5342,7 @@ snapshots:
       hoist-non-react-statics: 3.3.2
       react: 19.0.0
     optionalDependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
     transitivePeerDependencies:
       - supports-color
 
@@ -5368,18 +5363,18 @@ snapshots:
 
   '@emotion/sheet@1.4.0': {}
 
-  '@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)':
+  '@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
       '@emotion/babel-plugin': 11.13.5
       '@emotion/is-prop-valid': 1.3.1
-      '@emotion/react': 11.14.0(@types/react@17.0.85)(react@19.0.0)
+      '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
       '@emotion/serialize': 1.3.3
       '@emotion/use-insertion-effect-with-fallbacks': 1.2.0(react@19.0.0)
       '@emotion/utils': 1.4.2
       react: 19.0.0
     optionalDependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
     transitivePeerDependencies:
       - supports-color
 
@@ -5618,48 +5613,48 @@ snapshots:
 
   '@leichtgewicht/ip-codec@2.0.5': {}
 
-  '@mui/base@5.0.0-beta.68(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
+  '@mui/base@5.0.0-beta.68(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
       '@floating-ui/react-dom': 2.1.2(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
-      '@mui/types': 7.4.0(@types/react@17.0.85)
-      '@mui/utils': 6.3.1(@types/react@17.0.85)(react@19.0.0)
+      '@mui/types': 7.4.0(@types/react@19.0.0)
+      '@mui/utils': 6.3.1(@types/react@19.0.0)(react@19.0.0)
       '@popperjs/core': 2.11.8
       clsx: 2.1.1
       prop-types: 15.8.1
       react: 19.0.0
       react-dom: 19.0.0(react@19.0.0)
     optionalDependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
 
   '@mui/core-downloads-tracker@6.4.10': {}
 
-  '@mui/lab@6.0.0-beta.22(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@mui/material@6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
+  '@mui/lab@6.0.0-beta.22(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@mui/material@6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
-      '@mui/base': 5.0.0-beta.68(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
-      '@mui/material': 6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
-      '@mui/system': 6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
-      '@mui/types': 7.4.0(@types/react@17.0.85)
-      '@mui/utils': 6.3.1(@types/react@17.0.85)(react@19.0.0)
+      '@mui/base': 5.0.0-beta.68(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      '@mui/material': 6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      '@mui/system': 6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
+      '@mui/types': 7.4.0(@types/react@19.0.0)
+      '@mui/utils': 6.3.1(@types/react@19.0.0)(react@19.0.0)
       clsx: 2.1.1
       prop-types: 15.8.1
       react: 19.0.0
       react-dom: 19.0.0(react@19.0.0)
     optionalDependencies:
-      '@emotion/react': 11.14.0(@types/react@17.0.85)(react@19.0.0)
-      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
-      '@types/react': 17.0.85
+      '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
+      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
+      '@types/react': 19.0.0
 
-  '@mui/material@6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
+  '@mui/material@6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
       '@mui/core-downloads-tracker': 6.4.10
-      '@mui/system': 6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
-      '@mui/types': 7.4.0(@types/react@17.0.85)
-      '@mui/utils': 6.3.1(@types/react@17.0.85)(react@19.0.0)
+      '@mui/system': 6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
+      '@mui/types': 7.4.0(@types/react@19.0.0)
+      '@mui/utils': 6.3.1(@types/react@19.0.0)(react@19.0.0)
       '@popperjs/core': 2.11.8
-      '@types/react-transition-group': 4.4.12(@types/react@17.0.85)
+      '@types/react-transition-group': 4.4.12(@types/react@19.0.0)
       clsx: 2.1.1
       csstype: 3.1.3
       prop-types: 15.8.1
@@ -5668,19 +5663,19 @@ snapshots:
       react-is: 19.1.0
       react-transition-group: 4.4.5(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
     optionalDependencies:
-      '@emotion/react': 11.14.0(@types/react@17.0.85)(react@19.0.0)
-      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
-      '@types/react': 17.0.85
+      '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
+      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
+      '@types/react': 19.0.0
 
-  '@mui/material@6.4.10(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
+  '@mui/material@6.4.10(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
       '@mui/core-downloads-tracker': 6.4.10
-      '@mui/system': 6.4.10(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
-      '@mui/types': 7.2.24(@types/react@17.0.85)
-      '@mui/utils': 6.4.9(@types/react@17.0.85)(react@19.0.0)
+      '@mui/system': 6.4.10(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
+      '@mui/types': 7.2.24(@types/react@19.0.0)
+      '@mui/utils': 6.4.9(@types/react@19.0.0)(react@19.0.0)
       '@popperjs/core': 2.11.8
-      '@types/react-transition-group': 4.4.12(@types/react@17.0.85)
+      '@types/react-transition-group': 4.4.12(@types/react@19.0.0)
       clsx: 2.1.1
       csstype: 3.1.3
       prop-types: 15.8.1
@@ -5689,20 +5684,20 @@ snapshots:
       react-is: 19.1.0
       react-transition-group: 4.4.5(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
     optionalDependencies:
-      '@emotion/react': 11.14.0(@types/react@17.0.85)(react@19.0.0)
-      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
-      '@types/react': 17.0.85
+      '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
+      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
+      '@types/react': 19.0.0
 
-  '@mui/private-theming@6.4.9(@types/react@17.0.85)(react@19.0.0)':
+  '@mui/private-theming@6.4.9(@types/react@19.0.0)(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
-      '@mui/utils': 6.4.9(@types/react@17.0.85)(react@19.0.0)
+      '@mui/utils': 6.4.9(@types/react@19.0.0)(react@19.0.0)
       prop-types: 15.8.1
       react: 19.0.0
     optionalDependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
 
-  '@mui/styled-engine@6.4.9(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(react@19.0.0)':
+  '@mui/styled-engine@6.4.9(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
       '@emotion/cache': 11.14.0
@@ -5712,112 +5707,112 @@ snapshots:
       prop-types: 15.8.1
       react: 19.0.0
     optionalDependencies:
-      '@emotion/react': 11.14.0(@types/react@17.0.85)(react@19.0.0)
-      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
+      '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
+      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
 
-  '@mui/system@6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)':
+  '@mui/system@6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
-      '@mui/private-theming': 6.4.9(@types/react@17.0.85)(react@19.0.0)
-      '@mui/styled-engine': 6.4.9(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(react@19.0.0)
-      '@mui/types': 7.4.0(@types/react@17.0.85)
-      '@mui/utils': 6.3.1(@types/react@17.0.85)(react@19.0.0)
+      '@mui/private-theming': 6.4.9(@types/react@19.0.0)(react@19.0.0)
+      '@mui/styled-engine': 6.4.9(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(react@19.0.0)
+      '@mui/types': 7.4.0(@types/react@19.0.0)
+      '@mui/utils': 6.3.1(@types/react@19.0.0)(react@19.0.0)
       clsx: 2.1.1
       csstype: 3.1.3
       prop-types: 15.8.1
       react: 19.0.0
     optionalDependencies:
-      '@emotion/react': 11.14.0(@types/react@17.0.85)(react@19.0.0)
-      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
-      '@types/react': 17.0.85
+      '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
+      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
+      '@types/react': 19.0.0
 
-  '@mui/system@6.4.10(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)':
+  '@mui/system@6.4.10(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
-      '@mui/private-theming': 6.4.9(@types/react@17.0.85)(react@19.0.0)
-      '@mui/styled-engine': 6.4.9(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(react@19.0.0)
-      '@mui/types': 7.2.24(@types/react@17.0.85)
-      '@mui/utils': 6.4.9(@types/react@17.0.85)(react@19.0.0)
+      '@mui/private-theming': 6.4.9(@types/react@19.0.0)(react@19.0.0)
+      '@mui/styled-engine': 6.4.9(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(react@19.0.0)
+      '@mui/types': 7.2.24(@types/react@19.0.0)
+      '@mui/utils': 6.4.9(@types/react@19.0.0)(react@19.0.0)
       clsx: 2.1.1
       csstype: 3.1.3
       prop-types: 15.8.1
       react: 19.0.0
     optionalDependencies:
-      '@emotion/react': 11.14.0(@types/react@17.0.85)(react@19.0.0)
-      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
-      '@types/react': 17.0.85
+      '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
+      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
+      '@types/react': 19.0.0
 
-  '@mui/types@7.2.24(@types/react@17.0.85)':
+  '@mui/types@7.2.24(@types/react@19.0.0)':
     optionalDependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
 
-  '@mui/types@7.4.0(@types/react@17.0.85)':
+  '@mui/types@7.4.0(@types/react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
     optionalDependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
 
-  '@mui/utils@6.3.1(@types/react@17.0.85)(react@19.0.0)':
+  '@mui/utils@6.3.1(@types/react@19.0.0)(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
-      '@mui/types': 7.4.0(@types/react@17.0.85)
+      '@mui/types': 7.4.0(@types/react@19.0.0)
       '@types/prop-types': 15.7.14
       clsx: 2.1.1
       prop-types: 15.8.1
       react: 19.0.0
       react-is: 19.1.0
     optionalDependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
 
-  '@mui/utils@6.4.9(@types/react@17.0.85)(react@19.0.0)':
+  '@mui/utils@6.4.9(@types/react@19.0.0)(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
-      '@mui/types': 7.2.24(@types/react@17.0.85)
+      '@mui/types': 7.2.24(@types/react@19.0.0)
       '@types/prop-types': 15.7.14
       clsx: 2.1.1
       prop-types: 15.8.1
       react: 19.0.0
       react-is: 19.1.0
     optionalDependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
 
-  '@mui/utils@7.0.1(@types/react@17.0.85)(react@19.0.0)':
+  '@mui/utils@7.0.1(@types/react@19.0.0)(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
-      '@mui/types': 7.4.0(@types/react@17.0.85)
+      '@mui/types': 7.4.0(@types/react@19.0.0)
       '@types/prop-types': 15.7.14
       clsx: 2.1.1
       prop-types: 15.8.1
       react: 19.0.0
       react-is: 19.1.0
     optionalDependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
 
-  '@mui/x-date-pickers@7.23.6(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@mui/material@6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(@mui/system@6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(date-fns@2.30.0)(dayjs@1.11.13)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
+  '@mui/x-date-pickers@7.23.6(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@mui/material@6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(@mui/system@6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(date-fns@2.30.0)(dayjs@1.11.13)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
-      '@mui/material': 6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
-      '@mui/system': 6.3.1(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
-      '@mui/utils': 6.3.1(@types/react@17.0.85)(react@19.0.0)
-      '@mui/x-internals': 7.23.6(@types/react@17.0.85)(react@19.0.0)
-      '@types/react-transition-group': 4.4.12(@types/react@17.0.85)
+      '@mui/material': 6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      '@mui/system': 6.3.1(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
+      '@mui/utils': 6.3.1(@types/react@19.0.0)(react@19.0.0)
+      '@mui/x-internals': 7.23.6(@types/react@19.0.0)(react@19.0.0)
+      '@types/react-transition-group': 4.4.12(@types/react@19.0.0)
       clsx: 2.1.1
       prop-types: 15.8.1
       react: 19.0.0
       react-dom: 19.0.0(react@19.0.0)
       react-transition-group: 4.4.5(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
     optionalDependencies:
-      '@emotion/react': 11.14.0(@types/react@17.0.85)(react@19.0.0)
-      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
+      '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
+      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
       date-fns: 2.30.0
       dayjs: 1.11.13
     transitivePeerDependencies:
       - '@types/react'
 
-  '@mui/x-internals@7.23.6(@types/react@17.0.85)(react@19.0.0)':
+  '@mui/x-internals@7.23.6(@types/react@19.0.0)(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
-      '@mui/utils': 6.3.1(@types/react@17.0.85)(react@19.0.0)
+      '@mui/utils': 6.3.1(@types/react@19.0.0)(react@19.0.0)
       react: 19.0.0
     transitivePeerDependencies:
       - '@types/react'
@@ -5859,15 +5854,15 @@ snapshots:
       lodash: 4.17.21
       redent: 3.0.0
 
-  '@testing-library/react@16.2.0(@testing-library/dom@10.4.0)(@types/react-dom@17.0.26(@types/react@17.0.85))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
+  '@testing-library/react@16.2.0(@testing-library/dom@10.4.0)(@types/react-dom@19.0.0)(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)':
     dependencies:
       '@babel/runtime': 7.27.0
       '@testing-library/dom': 10.4.0
       react: 19.0.0
       react-dom: 19.0.0(react@19.0.0)
     optionalDependencies:
-      '@types/react': 17.0.85
-      '@types/react-dom': 17.0.26(@types/react@17.0.85)
+      '@types/react': 19.0.0
+      '@types/react-dom': 19.0.0
 
   '@tootallnate/once@1.1.2': {}
 
@@ -5996,23 +5991,19 @@ snapshots:
 
   '@types/range-parser@1.2.7': {}
 
-  '@types/react-dom@17.0.26(@types/react@17.0.85)':
+  '@types/react-dom@19.0.0':
     dependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
 
-  '@types/react-transition-group@4.4.12(@types/react@17.0.85)':
+  '@types/react-transition-group@4.4.12(@types/react@19.0.0)':
     dependencies:
-      '@types/react': 17.0.85
+      '@types/react': 19.0.0
 
-  '@types/react@17.0.85':
+  '@types/react@19.0.0':
     dependencies:
-      '@types/prop-types': 15.7.14
-      '@types/scheduler': 0.16.8
       csstype: 3.1.3
 
   '@types/retry@0.12.0': {}
-
-  '@types/scheduler@0.16.8': {}
 
   '@types/send@0.17.4':
     dependencies:
@@ -7366,12 +7357,12 @@ snapshots:
 
   graceful-fs@4.2.11: {}
 
-  gruposc-ui@0.0.34(@types/react@17.0.85)(react-hook-form@7.55.0(react@19.0.0)):
+  gruposc-ui@0.0.34(@types/react@19.0.0)(react-hook-form@7.55.0(react@19.0.0)):
     dependencies:
-      '@emotion/react': 11.14.0(@types/react@17.0.85)(react@19.0.0)
-      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0)
-      '@mui/material': 6.4.10(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react@19.0.0))(@types/react@17.0.85)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
-      '@mui/utils': 7.0.1(@types/react@17.0.85)(react@19.0.0)
+      '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
+      '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)
+      '@mui/material': 6.4.10(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      '@mui/utils': 7.0.1(@types/react@19.0.0)(react@19.0.0)
       classnames: 2.5.1
       dayjs: 1.11.13
       react: 19.0.0
@@ -8959,15 +8950,15 @@ snapshots:
 
   signal-exit@3.0.7: {}
 
-  single-spa-react@6.0.2(@types/react-dom@17.0.26(@types/react@17.0.85))(@types/react@17.0.85)(react@19.0.0):
+  single-spa-react@6.0.2(@types/react-dom@19.0.0)(@types/react@19.0.0)(react@19.0.0):
     dependencies:
       browserslist-config-single-spa: 1.0.1
       react: 19.0.0
     optionalDependencies:
-      '@types/react': 17.0.85
-      '@types/react-dom': 17.0.26(@types/react@17.0.85)
+      '@types/react': 19.0.0
+      '@types/react-dom': 19.0.0
 
-  single-spa@5.9.5: {}
+  single-spa@6.0.3: {}
 
   sirv@2.0.4:
     dependencies:

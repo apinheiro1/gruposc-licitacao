@@ -27,8 +27,8 @@
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.0.1",
     "@types/jest": "^27.0.1",
-    "@types/react": "^17.0.19",
-    "@types/react-dom": "^17.0.9",
+    "@types/react": "19.0.0",
+    "@types/react-dom": "19.0.0",
     "@types/systemjs": "^6.1.1",
     "@types/webpack-env": "^1.16.2",
     "babel-jest": "^27.5.1",
@@ -68,7 +68,7 @@
     "react-dom": "19.0.0",
     "react-hook-form": "^7.55.0",
     "react-router-dom": "^7.4.0",
-    "single-spa": "^5.9.3",
+    "single-spa": "^6.0.3",
     "single-spa-react": "^6.0.2"
   },
   "types": "dist/gruposc-home.d.ts"

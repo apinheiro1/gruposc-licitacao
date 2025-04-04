@@ -11,6 +11,13 @@ module.exports = (webpackConfigEnv, argv) => {
   });
 
   return merge(defaultConfig, {
+    externals: ["@gruposc/env"],
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "src"), // Define `@/` para apontar para `src/`
+      },
+      extensions: [".ts", ".tsx", ".js", ".jsx"], // Para resolver arquivos sem precisar da extensão
+    },
     // modify the webpack config however you'd like to by adding to this object
   });
 };
