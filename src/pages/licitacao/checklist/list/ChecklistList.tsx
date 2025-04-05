@@ -1,7 +1,7 @@
 import { Grid, Stack } from "@mui/system";
 import { CardFilter, InputControl, SelectControl, Table } from "gruposc-ui";
 import { useForm } from "react-hook-form";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { MockTable } from "./Table.mock";
 import { appConfig } from '@gruposc/env'
 

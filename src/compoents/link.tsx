@@ -1,6 +1,6 @@
 import * as React from "react";
-import type { LinkProps } from "react-router-dom";
-import { Link } from "react-router-dom";
+import type { LinkProps } from "react-router";
+import { Link } from "react-router";
 
 interface RouterLinkProps extends Omit<LinkProps, "to"> {
 	href: string;
