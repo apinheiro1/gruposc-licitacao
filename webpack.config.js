@@ -12,7 +12,7 @@ module.exports = (webpackConfigEnv, argv) => {
   });
 
   return merge(defaultConfig, {
-    externals: ["react-router", "@gruposc/env"],
+    externals: ["@gruposc/env"],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "src"), // Define `@/` para apontar para `src/`
