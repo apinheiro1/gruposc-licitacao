@@ -68,7 +68,7 @@
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-hook-form": "^7.55.0",
-    "react-router-dom": "^7.4.0",
+    "react-router": "^7.4.0",
     "single-spa": "^6.0.3",
     "single-spa-react": "^6.0.2"
   },
