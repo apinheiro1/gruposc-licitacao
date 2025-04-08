@@ -56,7 +56,7 @@ importers:
       react-icons:
         specifier: ^5.5.0
         version: 5.5.0(react@19.0.0)
-      react-router-dom:
+      react-router:
         specifier: ^7.4.0
         version: 7.4.1(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       single-spa:
@@ -3609,13 +3609,6 @@ packages:
 
   react-is@19.1.0:
     resolution: {integrity: sha1-gFvOMhVGt+FMCEmJx3AiNRu90Rs=}
-
-  react-router-dom@7.4.1:
-    resolution: {integrity: sha1-/ZE6u0iDZIWcNDiB7Le3vIS5AvI=}
-    engines: {node: '>=20.0.0'}
-    peerDependencies:
-      react: '>=18'
-      react-dom: '>=18'
 
   react-router@7.4.1:
     resolution: {integrity: sha1-Dmrx7vuDcNLNeclhuHcIr9tQ/mQ=}
@@ -8652,12 +8645,6 @@ snapshots:
   react-is@17.0.2: {}
 
   react-is@19.1.0: {}
-
-  react-router-dom@7.4.1(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
-    dependencies:
-      react: 19.0.0
-      react-dom: 19.0.0(react@19.0.0)
-      react-router: 7.4.1(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
 
   react-router@7.4.1(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
     dependencies:
