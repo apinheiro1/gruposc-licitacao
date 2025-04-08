@@ -42,8 +42,8 @@ importers:
         specifier: ^1.11.13
         version: 1.11.13
       gruposc-ui:
-        specifier: file:..\gruposc-ui\gruposc-ui-0.0.34-local.tgz
-        version: file:../gruposc-ui/gruposc-ui-0.0.34-local.tgz(@types/react@19.0.0)(react-hook-form@7.55.0(react@19.0.0))
+        specifier: ^0.0.34
+        version: 0.0.34(@types/react@19.0.0)(react-hook-form@7.55.0(react@19.0.0))
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -53,6 +53,9 @@ importers:
       react-hook-form:
         specifier: ^7.55.0
         version: 7.55.0(react@19.0.0)
+      react-icons:
+        specifier: ^5.5.0
+        version: 5.5.0(react@19.0.0)
       react-router-dom:
         specifier: ^7.4.0
         version: 7.4.1(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
@@ -2542,9 +2545,8 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha1-QYPk6L8Iu24Fu7L30uDI9xLKQOM=}
 
-  gruposc-ui@file:../gruposc-ui/gruposc-ui-0.0.34-local.tgz:
-    resolution: {integrity: sha512-ooej8jMAJEOYsHs7Za7/1OgcQ5HEvds6UwPBzMt5dN9QH7AzA6UZ8A+rspRVqNd1IuvlwUnqqaG/gj50kd2j/w==, tarball: file:../gruposc-ui/gruposc-ui-0.0.34-local.tgz}
-    version: 0.0.34-local
+  gruposc-ui@0.0.34:
+    resolution: {integrity: sha1-vmGN8eY0X/18V0+TgAOO/OBiY5A=}
     peerDependencies:
       react-hook-form: ^7.54.2
 
@@ -7386,7 +7388,7 @@ snapshots:
 
   graceful-fs@4.2.11: {}
 
-  gruposc-ui@file:../gruposc-ui/gruposc-ui-0.0.34-local.tgz(@types/react@19.0.0)(react-hook-form@7.55.0(react@19.0.0)):
+  gruposc-ui@0.0.34(@types/react@19.0.0)(react-hook-form@7.55.0(react@19.0.0)):
     dependencies:
       '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
       '@emotion/styled': 11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0)

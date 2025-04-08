@@ -1,28 +1,122 @@
 import { Stack } from "@mui/system";
-import { Card, CardFilter, InputControl, SelectControl, Table } from "gruposc-ui";
+import {
+  Button,
+  Card,
+  CardFilter,
+  InputControl,
+  SelectControl,
+  Table,
+} from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
 import { MockTable } from "./Table.mock";
 import { Box, Grid2 as Grid } from "@mui/material";
+import { PiDownloadSimple } from "react-icons/pi";
+import { RiAddFill } from "react-icons/ri";
 import { useEffect, useState } from "react";
 import { ChecklistType } from "../../types/ChecklistTypes";
 import ChecklistService from "../../services/ChecklistService";
+import {
+  ChecklistStatus,
+  EstadosBrasil,
+} from "../../constants/ChecklistConstants";
+import { ProdutoApiList } from "../../types/ProdutoTypes";
+import { ModalidadeApiList } from "../../types/ModalidadeTypes";
+import { FabricanteApiList } from "../../types/FabricanteTypes";
+import ProdutoService from "../../services/ProdutoService";
+import ModalidadeService from "../../services/ModalidadeService";
+import FabricanteService from "../../services/FabricanteService";
+import { SelectOptionType } from "gruposc-ui/dist/components/Select/Select";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
+
+type FormFilter = {
+  cod_checklist: string;
+  cod_edital: string;
+  modalidade: [];
+  create_at_start: string;
+  create_at_end: string;
+  responsible_capture: string;
+  oppened_at_start: string;
+  oppened_at_end: string;
+  responsible_process: string;
+  status: [];
+  cliente_social_reason: string;
+  cliente_cnpj: string;
+  uf: [];
+  product: string;
+  manufacturer: string;
+  search: string;
+};
 
 export function ChecklistList() {
+  useDispatchRouteChangeEvent({ data: { title: "Checklists" } });
   const { id } = useParams();
-  const { control } = useForm();
-  const [data, setData] = useState<ChecklistType[]>([])
+  const { control, handleSubmit } = useForm<FormFilter>({
+    defaultValues: {
+      status: [],
+      uf: [],
+      modalidade: [],
+    },
+  });
+  const [data, setData] = useState<ChecklistType[]>([]);
+  const [produtos, setProdutos] = useState<SelectOptionType[]>([]);
+  const [modalidades, setModalidades] = useState<SelectOptionType[]>([]);
+  const [fabricantes, setFabricantes] = useState<SelectOptionType[]>([]);
 
   useEffect(() => {
-    ChecklistService.list().then(response => {
-      console.log(response);
-      
-      return response;
-    }).catch((error) => {
-      console.log(error)
-    })
-  }, [])
+    // ChecklistService.list()
+    //   .then((response) => {
+    //     console.log(response);
 
+    //     return response;
+    //   })
+    //   .catch((error) => {
+    //     console.log(error);
+    //   });
+
+    getProdutos();
+    getModalidades();
+    getFabricantes();
+  }, []);
+
+  function getProdutos() {
+    ProdutoService.list().then((response) => {
+      const { data }: { data: ProdutoApiList[] } = response;
+
+      setProdutos(
+        data.map((item) => ({ label: item.itemDescricao, value: item.itemId }))
+      );
+      return response;
+    });
+  }
+
+  function getModalidades() {
+    ModalidadeService.list().then((response) => {
+      const { data }: { data: ModalidadeApiList[] } = response;
+
+      setModalidades(
+        data.map((item) => ({
+          label: item.modalidadeLicitacaoDescricao,
+          value: item.modalidadeLicitacaoId,
+        }))
+      );
+      return response;
+    });
+  }
+
+  function getFabricantes() {
+    FabricanteService.list().then((response) => {
+      const { data }: { data: FabricanteApiList[] } = response;
+
+      setFabricantes(
+        data.map((item) => ({
+          label: item.fabricanteNome,
+          value: item.fabricanteId,
+        }))
+      );
+      return response;
+    });
+  }
 
   // console.log(appConfig);
 
@@ -66,10 +160,12 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <SelectControl
             control={control}
             label="Modalidade"
             name="modalidade"
+            multiple
+            options={modalidades}
           />
         </Grid>
         <Grid
@@ -165,10 +261,8 @@ export function ChecklistList() {
             control={control}
             label="Status"
             name="status"
-            options={[
-              { value: 1, label: "Ativo" },
-              { value: 2, label: "Inativo" },
-            ]}
+            multiple
+            options={Object.values(ChecklistStatus)}
           />
         </Grid>
 
@@ -207,10 +301,12 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <SelectControl
             control={control}
             label="UF"
             name="uf"
+            multiple
+            options={Object.values(EstadosBrasil)}
           />
         </Grid>
         <Grid
@@ -220,10 +316,11 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <SelectControl
             control={control}
             label="Produto"
             name="product"
+            options={produtos}
           />
         </Grid>
         <Grid
@@ -233,10 +330,11 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <SelectControl
             control={control}
             label="Fabricante"
             name="manufacturer"
+            options={fabricantes}
           />
         </Grid>
       </Grid>
@@ -254,33 +352,48 @@ export function ChecklistList() {
   }
 
   function renderHeaderButtons() {
-    return <></>;
+    return (
+      <>
+        <Button
+          variant="contained"
+          color="secondary"
+          // startIcon={<PiDownloadSimple />}
+        >
+          Exportar
+        </Button>
+        <Button variant="contained" color="primary" 
+        // startIcon={<RiAddFill />}
+        >
+          Novo
+        </Button>
+      </>
+    );
   }
 
   return (
     <Stack direction="column" flexGrow={1} flexBasis={0} gap={"14px"}>
-        <CardFilter
-          title="Filtros"
-          onClear={handleClear}
-          onSearch={handleSearch}
-          headerButtons={renderHeaderButtons()}
-          allFilters={renderAllFilters()}
-          singleFilter={renderSingleFilter()}
-        />
-        <Table
-          rows={MockTable.customers}
-          columns={MockTable.columns}
-          selectable={false}
-          pagination={{
-            count: 100,
-            page: 1,
-            rowsPerPage: 10,
-            rowsPerPageOptions: [10, 20, 50, 100],
-            onPageChange: (page) => console.log("onPageChange", page),
-            onRowsPerPageChange: (perPage) =>
-              console.log("onRowsPerPageChange", perPage),
-          }}
-        />
+      <CardFilter
+        title="Filtros"
+        onClear={handleClear}
+        onSearch={handleSearch}
+        headerButtons={renderHeaderButtons()}
+        allFilters={renderAllFilters()}
+        singleFilter={renderSingleFilter()}
+      />
+      <Table
+        rows={MockTable.customers}
+        columns={MockTable.columns}
+        selectable={false}
+        pagination={{
+          count: 100,
+          page: 1,
+          rowsPerPage: 10,
+          rowsPerPageOptions: [10, 20, 50, 100],
+          onPageChange: (page) => console.log("onPageChange", page),
+          onRowsPerPageChange: (perPage) =>
+            console.log("onRowsPerPageChange", perPage),
+        }}
+      />
     </Stack>
   );
 }
