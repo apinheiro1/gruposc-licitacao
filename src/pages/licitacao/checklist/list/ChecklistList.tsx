@@ -1,33 +1,28 @@
 import { Stack } from "@mui/system";
 import {
   Button,
-  Card,
   CardFilter,
   InputControl,
-  SelectControl,
   Table,
+  AutocompleteControl,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
-import { useParams } from "react-router";
-import { MockTable } from "./Table.mock";
-import { Box, Grid2 as Grid } from "@mui/material";
+import { Grid2 as Grid } from "@mui/material";
 import { PiDownloadSimple } from "react-icons/pi";
 import { RiAddFill } from "react-icons/ri";
-import { useEffect, useState } from "react";
-import { ChecklistType } from "../../types/ChecklistTypes";
-import ChecklistService from "../../services/ChecklistService";
+import { ChecklistApiList } from "../../types/ChecklistTypes";
 import {
   ChecklistStatus,
   EstadosBrasil,
 } from "../../constants/ChecklistConstants";
-import { ProdutoApiList } from "../../types/ProdutoTypes";
-import { ModalidadeApiList } from "../../types/ModalidadeTypes";
-import { FabricanteApiList } from "../../types/FabricanteTypes";
 import ProdutoService from "../../services/ProdutoService";
 import ModalidadeService from "../../services/ModalidadeService";
 import FabricanteService from "../../services/FabricanteService";
 import { SelectOptionType } from "gruposc-ui/dist/components/Select/Select";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
+import ChecklistService from "../../services/ChecklistService";
+import { TableColumnDef } from "gruposc-ui/dist/components/Table/Table";
+import { useQuery } from "@tanstack/react-query";
 
 type FormFilter = {
   cod_checklist: string;
@@ -48,9 +43,13 @@ type FormFilter = {
   search: string;
 };
 
+const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
+  acc[item.value] = item.label;
+  return acc;
+}, {});
+
 export function ChecklistList() {
   useDispatchRouteChangeEvent({ data: { title: "Checklists" } });
-  const { id } = useParams();
   const { control, handleSubmit } = useForm<FormFilter>({
     defaultValues: {
       status: [],
@@ -58,67 +57,76 @@ export function ChecklistList() {
       modalidade: [],
     },
   });
-  const [data, setData] = useState<ChecklistType[]>([]);
-  const [produtos, setProdutos] = useState<SelectOptionType[]>([]);
-  const [modalidades, setModalidades] = useState<SelectOptionType[]>([]);
-  const [fabricantes, setFabricantes] = useState<SelectOptionType[]>([]);
 
-  useEffect(() => {
-    // ChecklistService.list()
-    //   .then((response) => {
-    //     console.log(response);
+  const {
+    data,
+    isLoading: isLoadingData,
+    error: errorData,
+  } = useQuery<ChecklistApiList[]>({
+    queryKey: ["checklist"],
+    queryFn: () =>
+      ChecklistService.list({
+        dataCriacaoDe: "2025-03-03",
+        dataCriacaoAte: "2025-03-11",
+      }),
+  });
 
-    //     return response;
-    //   })
-    //   .catch((error) => {
-    //     console.log(error);
-    //   });
-
-    getProdutos();
-    getModalidades();
-    getFabricantes();
-  }, []);
-
-  function getProdutos() {
-    ProdutoService.list().then((response) => {
-      const { data }: { data: ProdutoApiList[] } = response;
-
-      setProdutos(
+  const {
+    data: produtos,
+    isLoading: isLoadingProdutos,
+    error: errorProdutos,
+  } = useQuery<SelectOptionType[]>({
+    queryKey: ["produtos"],
+    queryFn: () =>
+      ProdutoService.list().then((data) =>
         data.map((item) => ({ label: item.itemDescricao, value: item.itemId }))
-      );
-      return response;
-    });
-  }
+      ),
+  });
 
-  function getModalidades() {
-    ModalidadeService.list().then((response) => {
-      const { data }: { data: ModalidadeApiList[] } = response;
-
-      setModalidades(
+  const {
+    data: modalidades,
+    isLoading: isLoadingModalidades,
+    error: errorModalidades,
+  } = useQuery<SelectOptionType[]>({
+    queryKey: ["modalidades"],
+    queryFn: () =>
+      ModalidadeService.list().then((data) =>
         data.map((item) => ({
           label: item.modalidadeLicitacaoDescricao,
           value: item.modalidadeLicitacaoId,
         }))
-      );
-      return response;
-    });
-  }
+      ),
+  });
 
-  function getFabricantes() {
-    FabricanteService.list().then((response) => {
-      const { data }: { data: FabricanteApiList[] } = response;
-
-      setFabricantes(
+  const {
+    data: fabricantes,
+    isLoading: isLoadingFabricantes,
+    error: errorFabricantes,
+  } = useQuery<SelectOptionType[]>({
+    queryKey: ["fabricantes"],
+    queryFn: () =>
+      FabricanteService.list().then((data) =>
         data.map((item) => ({
           label: item.fabricanteNome,
           value: item.fabricanteId,
         }))
-      );
-      return response;
-    });
-  }
+      ),
+  });
 
-  // console.log(appConfig);
+  function getTableColumns() {
+    const columns: TableColumnDef<ChecklistApiList>[] = [
+      { field: "cod", name: "Cód. Checklist" },
+      { field: "razao", name: "Razão Social" },
+      { field: "clienteCNPJ", name: "CNPJ" },
+      {
+        field: "status",
+        name: "Status",
+        formatter: (row) => STATUS_CHECKLIST[row.status],
+      },
+    ];
+
+    return columns;
+  }
 
   function handleClear() {}
 
@@ -160,7 +168,7 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label="Modalidade"
             name="modalidade"
@@ -257,7 +265,7 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label="Status"
             name="status"
@@ -301,7 +309,7 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label="UF"
             name="uf"
@@ -316,7 +324,7 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label="Produto"
             name="product"
@@ -330,7 +338,7 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label="Fabricante"
             name="manufacturer"
@@ -357,13 +365,11 @@ export function ChecklistList() {
         <Button
           variant="contained"
           color="secondary"
-          // startIcon={<PiDownloadSimple />}
+          startIcon={<PiDownloadSimple />}
         >
           Exportar
         </Button>
-        <Button variant="contained" color="primary" 
-        // startIcon={<RiAddFill />}
-        >
+        <Button variant="contained" color="primary" startIcon={<RiAddFill />}>
           Novo
         </Button>
       </>
@@ -379,11 +385,13 @@ export function ChecklistList() {
         headerButtons={renderHeaderButtons()}
         allFilters={renderAllFilters()}
         singleFilter={renderSingleFilter()}
+        // onChangeFilterType={setFilterType}
       />
       <Table
-        rows={MockTable.customers}
-        columns={MockTable.columns}
+        rows={data}
+        columns={getTableColumns()}
         selectable={false}
+        isLoading={isLoadingData}
         pagination={{
           count: 100,
           page: 1,

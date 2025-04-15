@@ -1,3 +1,36 @@
-export interface ChecklistType {
-
+export interface ChecklistApiList {
+  checkListId: number;
+  clienteCNPJ: string;
+  clienteId: number;
+  razao: string;
+  icms: number;
+  totalTitulo: number;
+  titulosAcima: number;
+  uf: string;
+  vigencia: string;
+  tipoCliente: string;
+  cod: string;
+  dtAbertura: string;
+  dtLimite: string;
+  prazoEntregaDias: number;
+  dtCredenc: string;
+  formaEnvioId: string;
+  nivelImportanciaId: string;
+  modalidadeId: string;
+  cap: string;
+  processo: string;
+  edital: string;
+  dtEnvioDoc: string;
+  observacao: string;
+  responsCaptacao: string;
+  responsAutoriz: string;
+  responsConferenc1: string;
+  responsConferenc2: string;
+  status: string;
+  capPorcent: number;
+  obsSupervisor: string | null;
+  validadeExigida: string;
+  valorTotal: number;
+  dataCriacao: string;
+  portalPago: string;
 }
