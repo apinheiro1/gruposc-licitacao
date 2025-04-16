@@ -7,10 +7,20 @@ import {
   AutocompleteControl,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
-import { Grid2 as Grid } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
+import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
+import {
+  PiDownloadSimple,
+  PiPencilSimple,
+} from "react-icons/pi";
 import { RiAddFill } from "react-icons/ri";
-import { ChecklistApiList } from "../../types/ChecklistTypes";
+import { MdDelete } from "react-icons/md";
+import { FaCircle } from "react-icons/fa";
+
+import {
+  ChecklistApiList,
+  ChecklistFilterForm,
+  ChecklistTypesUtils,
+} from "../../types/ChecklistTypes";
 import {
   ChecklistStatus,
   EstadosBrasil,
@@ -23,59 +33,54 @@ import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import ChecklistService from "../../services/ChecklistService";
 import { TableColumnDef } from "gruposc-ui/dist/components/Table/Table";
 import { useQuery } from "@tanstack/react-query";
-
-type FormFilter = {
-  cod_checklist: string;
-  cod_edital: string;
-  modalidade: [];
-  create_at_start: string;
-  create_at_end: string;
-  responsible_capture: string;
-  oppened_at_start: string;
-  oppened_at_end: string;
-  responsible_process: string;
-  status: [];
-  cliente_social_reason: string;
-  cliente_cnpj: string;
-  uf: [];
-  product: string;
-  manufacturer: string;
-  search: string;
-};
+import { useState } from "react";
+import dayjs from "dayjs";
+import { Link } from "react-router";
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
 
+const defaultFilters: Partial<ChecklistFilterForm> = {
+  checkListId: "",
+  edital: "",
+  modalidade: [],
+  dataCriacaoDe: dayjs().subtract(3, "month").format("YYYY-MM-DD"),
+  dataCriacaoAte: dayjs().format("YYYY-MM-DD"),
+  respCaptacao: "",
+  dataAberturaDe: "",
+  dataAberturaAte: "",
+  respProcessos: "",
+  status: [],
+  razaoSocial: "",
+  cnpj: "",
+  uf: [],
+  produto: null,
+  fabricante: null,
+};
+
 export function ChecklistList() {
   useDispatchRouteChangeEvent({ data: { title: "Checklists" } });
-  const { control, handleSubmit } = useForm<FormFilter>({
-    defaultValues: {
-      status: [],
-      uf: [],
-      modalidade: [],
-    },
+
+  const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
+    defaultValues: defaultFilters,
   });
+
+  const [filters, setFilters] =
+    useState<Partial<ChecklistFilterForm>>(defaultFilters);
 
   const {
     data,
     isLoading: isLoadingData,
     error: errorData,
   } = useQuery<ChecklistApiList[]>({
-    queryKey: ["checklist"],
+    queryKey: ["checklist", filters],
     queryFn: () =>
-      ChecklistService.list({
-        dataCriacaoDe: "2025-03-03",
-        dataCriacaoAte: "2025-03-11",
-      }),
+      ChecklistService.list(ChecklistTypesUtils.toApiFilter(filters)),
   });
 
-  const {
-    data: produtos,
-    isLoading: isLoadingProdutos,
-    error: errorProdutos,
-  } = useQuery<SelectOptionType[]>({
+  const { data: produtos } = useQuery<SelectOptionType[]>({
     queryKey: ["produtos"],
     queryFn: () =>
       ProdutoService.list().then((data) =>
@@ -83,11 +88,7 @@ export function ChecklistList() {
       ),
   });
 
-  const {
-    data: modalidades,
-    isLoading: isLoadingModalidades,
-    error: errorModalidades,
-  } = useQuery<SelectOptionType[]>({
+  const { data: modalidades } = useQuery<SelectOptionType[]>({
     queryKey: ["modalidades"],
     queryFn: () =>
       ModalidadeService.list().then((data) =>
@@ -98,11 +99,7 @@ export function ChecklistList() {
       ),
   });
 
-  const {
-    data: fabricantes,
-    isLoading: isLoadingFabricantes,
-    error: errorFabricantes,
-  } = useQuery<SelectOptionType[]>({
+  const { data: fabricantes } = useQuery<SelectOptionType[]>({
     queryKey: ["fabricantes"],
     queryFn: () =>
       FabricanteService.list().then((data) =>
@@ -121,16 +118,109 @@ export function ChecklistList() {
       {
         field: "status",
         name: "Status",
-        formatter: (row) => STATUS_CHECKLIST[row.status],
+        formatter: (row): React.JSX.Element => {
+          const label = STATUS_CHECKLIST[row.status];
+          let icon;
+
+          if (row.status === ChecklistStatus.inicial.value) {
+            icon = (
+              <FaCircle
+                size={14}
+                color="var(--mui-palette-neutral-800)"
+                height="fill"
+              />
+            );
+          }
+          if (row.status === ChecklistStatus.liberado.value) {
+            icon = (
+              <FaCircle
+                size={14}
+                color="var(--mui-palette-success-main)"
+                height="fill"
+              />
+            );
+          }
+          if (row.status === ChecklistStatus.naoParticipamos.value) {
+            icon = (
+              <FaCircle
+                size={14}
+                color="var(--mui-palette-neutral-800)"
+                height="fill"
+              />
+            );
+          }
+          if (row.status === ChecklistStatus.negado.value) {
+            icon = (
+              <FaCircle
+                size={14}
+                color="var(--mui-palette-error-600)"
+                height="fill"
+              />
+            );
+          }
+          if (row.status === ChecklistStatus.proposta.value) {
+            icon = (
+              <FaCircle
+                size={14}
+                color="var(--mui-palette-success-main)"
+                height="fill"
+              />
+            );
+          }
+          if (row.status === ChecklistStatus.solicitado.value) {
+            icon = (
+              <FaCircle
+                size={14}
+                color="var(--mui-palette-neutral-800)"
+                height="fill"
+              />
+            );
+          }
+          if (row.status === ChecklistStatus.suspenso.value) {
+            icon = (
+              <FaCircle
+                size={14}
+                color="var(--mui-palette-error-600)"
+                height="fill"
+              />
+            );
+          }
+
+          return (
+            <Chip icon={icon} label={label} size="small" variant="outlined" />
+          );
+        },
+      },
+      {
+        field: "checkListId",
+        name: "Actions",
+        width: '120px',
+        formatter: (row): React.JSX.Element => (
+          <Stack direction="row" gap="4px">
+            <Link to={`/checklist/${row.checkListId}/edit`}>
+              <IconButton>
+                <PiPencilSimple />
+              </IconButton>
+            </Link>
+            <IconButton>
+              <MdDelete />
+            </IconButton>
+          </Stack>
+        ),
       },
     ];
 
     return columns;
   }
 
-  function handleClear() {}
+  function handleClear() {
+    reset({ ...defaultFilters });
+    setFilters(defaultFilters);
+  }
 
-  function handleSearch() {}
+  function handleSearch(data: ChecklistFilterForm) {
+    setFilters(data);
+  }
 
   function renderAllFilters() {
     return (
@@ -144,8 +234,9 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label="Código do checklist"
-            name="cod_checklist"
+            label="Data de criação de"
+            name="dataCriacaoDe"
+            type="date"
           />
         </Grid>
         <Grid
@@ -157,8 +248,37 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
+            label="até"
+            name="dataCriacaoAte"
+            type="date"
+          />
+        </Grid>
+
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Código do checklist"
+            name="checkListId"
+          />
+        </Grid>
+
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
             label="Código Edital (Pregão)"
-            name="cod_edital"
+            name="edital"
           />
         </Grid>
         <Grid
@@ -185,36 +305,8 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label="Data de criação de"
-            name="create_at_start"
-            type="date"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="até"
-            name="create_at_end"
-            type="date"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
             label="Responsável Captação"
-            name="responsible_capture"
+            name="respCaptacao"
           />
         </Grid>
         <Grid
@@ -227,7 +319,7 @@ export function ChecklistList() {
           <InputControl
             control={control}
             label="Data de abertura de"
-            name="oppened_at_start"
+            name="dataAberturaDe"
             type="date"
           />
         </Grid>
@@ -241,7 +333,7 @@ export function ChecklistList() {
           <InputControl
             control={control}
             label="até"
-            name="oppened_at_end"
+            name="dataAberturaAte"
             type="date"
           />
         </Grid>
@@ -254,8 +346,8 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label="Responsável Captação"
-            name="responsible_process"
+            label="Responsável Autorização"
+            name="respProcessos"
           />
         </Grid>
         <Grid
@@ -284,7 +376,7 @@ export function ChecklistList() {
           <InputControl
             control={control}
             label="Cliente/Razão Social"
-            name="cliente_social_reason"
+            name="razaoSocial"
           />
         </Grid>
 
@@ -295,11 +387,7 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
-            control={control}
-            label="Cliente/CNPJ"
-            name="cliente_cnpj"
-          />
+          <InputControl control={control} label="Cliente/CNPJ" name="cnpj" />
         </Grid>
 
         <Grid
@@ -327,7 +415,7 @@ export function ChecklistList() {
           <AutocompleteControl
             control={control}
             label="Produto"
-            name="product"
+            name="produto"
             options={produtos}
           />
         </Grid>
@@ -341,7 +429,7 @@ export function ChecklistList() {
           <AutocompleteControl
             control={control}
             label="Fabricante"
-            name="manufacturer"
+            name="fabricante"
             options={fabricantes}
           />
         </Grid>
@@ -351,11 +439,50 @@ export function ChecklistList() {
 
   function renderSingleFilter() {
     return (
-      <InputControl
-        control={control}
-        label="Buscar em todos os campos por"
-        name="search"
-      />
+      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Data de criação de"
+            name="dataCriacaoDe"
+            type="date"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="até"
+            name="dataCriacaoAte"
+            type="date"
+          />
+        </Grid>
+
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Código do checklist"
+            name="checkListId"
+          />
+        </Grid>
+      </Grid>
     );
   }
 
@@ -381,14 +508,13 @@ export function ChecklistList() {
       <CardFilter
         title="Filtros"
         onClear={handleClear}
-        onSearch={handleSearch}
+        onSearch={handleSubmit(handleSearch)}
         headerButtons={renderHeaderButtons()}
         allFilters={renderAllFilters()}
         singleFilter={renderSingleFilter()}
-        // onChangeFilterType={setFilterType}
       />
       <Table
-        rows={data}
+        rows={data ?? []}
         columns={getTableColumns()}
         selectable={false}
         isLoading={isLoadingData}
