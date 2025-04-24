@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { ChecklistList } from '../pages/licitacao/checklist/list/ChecklistList';
+import ChecklistForm from '@/pages/licitacao/checklist/form/ChecklistForm';
 
 const appRouter = createBrowserRouter(
   [
@@ -10,6 +11,10 @@ const appRouter = createBrowserRouter(
     {
       path: "checklist",
       element: <ChecklistList />,
+    },
+    {
+      path: "novo",
+      element: <ChecklistForm />,
     },
   ],
   {

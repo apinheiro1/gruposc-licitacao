@@ -7,7 +7,7 @@ interface RouterLinkProps extends Omit<LinkProps, "to"> {
 }
 
 /**
- * This is an adapted for `react-router-dom/link` component.
+ * This is an adapted for `react-router/link` component.
  * We use this to help us maintain consistency between React-Router and Next.js Router
  */
 export const RouterLink = React.forwardRef(function RouterLink(

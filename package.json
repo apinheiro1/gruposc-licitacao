@@ -57,6 +57,7 @@
     "@emotion/react": "11.14.0",
     "@emotion/server": "11.11.0",
     "@emotion/styled": "11.14.0",
+    "@hookform/resolvers": "^5.0.1",
     "@mui/icons-material": "^7.0.2",
     "@mui/lab": "6.0.0-beta.22",
     "@mui/material": "6.3.1",
@@ -66,14 +67,15 @@
     "@tanstack/react-query": "^5.74.3",
     "axios": "^1.8.4",
     "dayjs": "^1.11.13",
-    "gruposc-ui": "0.0.41",
+    "gruposc-ui": "file:..\\gruposc-ui\\gruposc-ui-0.0.42-local-18.tgz",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-hook-form": "^7.55.0",
     "react-icons": "5.4.0",
     "react-router": "^7.4.0",
     "single-spa": "^6.0.3",
-    "single-spa-react": "^6.0.2"
+    "single-spa-react": "^6.0.2",
+    "zod": "^3.24.3"
   },
   "types": "dist/gruposc-home.d.ts"
 }

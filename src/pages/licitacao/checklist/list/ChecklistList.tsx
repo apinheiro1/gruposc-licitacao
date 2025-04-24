@@ -5,13 +5,12 @@ import {
   InputControl,
   Table,
   AutocompleteControl,
+  SelectOptionType,
+  TableColumnDef,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
-import {
-  PiDownloadSimple,
-  PiPencilSimple,
-} from "react-icons/pi";
+import { PiDownloadSimple, PiPencilSimple } from "react-icons/pi";
 import { RiAddFill } from "react-icons/ri";
 import { MdDelete } from "react-icons/md";
 import { FaCircle } from "react-icons/fa";
@@ -28,10 +27,8 @@ import {
 import ProdutoService from "../../services/ProdutoService";
 import ModalidadeService from "../../services/ModalidadeService";
 import FabricanteService from "../../services/FabricanteService";
-import { SelectOptionType } from "gruposc-ui/dist/components/Select/Select";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import ChecklistService from "../../services/ChecklistService";
-import { TableColumnDef } from "gruposc-ui/dist/components/Table/Table";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import dayjs from "dayjs";
@@ -194,7 +191,7 @@ export function ChecklistList() {
       {
         field: "checkListId",
         name: "Actions",
-        width: '120px',
+        width: "120px",
         formatter: (row): React.JSX.Element => (
           <Stack direction="row" gap="4px">
             <Link to={`/checklist/${row.checkListId}/edit`}>
@@ -496,9 +493,11 @@ export function ChecklistList() {
         >
           Exportar
         </Button>
-        <Button variant="contained" color="primary" startIcon={<RiAddFill />}>
-          Novo
-        </Button>
+        <Link to="/novo">
+          <Button variant="contained" color="primary" startIcon={<RiAddFill />}>
+            Novo
+          </Button>
+        </Link>
       </>
     );
   }
