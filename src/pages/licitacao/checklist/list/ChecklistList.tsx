@@ -5,7 +5,6 @@ import {
   InputControl,
   Table,
   AutocompleteControl,
-  SelectOptionType,
   TableColumnDef,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
@@ -33,6 +32,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import dayjs from "dayjs";
 import { Link } from "react-router";
+import { SelectOptionType } from "gruposc-ui/dist/components/Select/Select";
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
@@ -515,7 +515,6 @@ export function ChecklistList() {
       <Table
         rows={data ?? []}
         columns={getTableColumns()}
-        selectable={false}
         isLoading={isLoadingData}
         pagination={{
           count: 100,
