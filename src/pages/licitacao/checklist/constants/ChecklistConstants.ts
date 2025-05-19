@@ -139,3 +139,43 @@ export const EstadosBrasil = {
     label: "Tocantins",
   },
 } as const;
+
+export const PortalPago = {
+  naoAplicavel: { label: "Não aplicável", value: 1 },
+  porParticipacao: { label: "Por participação", value: 0 },
+  anual:  { label: "Anual", value: 0 }
+} as const;
+
+export const NivelImportancia = {
+  moderado: { label: "Moderado", value: 'Moderado' },
+  alto: { label: "Alto", value: 'Alto' },
+  muitoAlto:  { label: "Muito Alto", value: 'MuitoAlto' }
+} as const;
+
+export const DescontoCap = {
+  sim: { label: "Sim", value: '1' },
+  nao: { label: "Não", value: '0' }
+} as const;
+
+export const AcaoJudicial = {
+  sim: { label: "Sim", value: '1' },
+  nao: { label: "Não", value: '0' }
+} as const;
+
+export const MeEPP = {
+  sim: { label: "Sim", value: '1' },
+  nao: { label: "Não", value: '0' }
+} as const;
+
+export const Autorizado = {
+  sim: { label: "Sim", value: '1' },
+  nao: { label: "Não", value: '0' }
+} as const;
+
+export const Regime = {
+  normal: { label: "REGIME NORMAL", value: 'REGIME NORMAL' },
+  conv118: { label: "CONV 118", value: 'CONV 118' },
+  isento: { label: "Isento", value: 'Isento' },
+  reduzido: { label: "Reduzido", value: 'Reduzido' },
+  outro: { label: "Outro", value: 'Outro' }
+} as const;

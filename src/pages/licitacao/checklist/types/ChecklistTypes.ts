@@ -35,6 +35,7 @@ export interface ChecklistApiList {
   dataCriacao: string;
   portalPago: string;
 }
+
 export interface ChecklistGetParams {
   checkListId?: string;
   dataCriacaoDe?: string;
@@ -58,79 +59,6 @@ export interface ChecklistGetParams {
   pageNumber?: number;
   pageSize?: number;
 }
-
-// export interface ChecklistItemApi {
-//   itemLicitacaoId: number;
-//   checkListId: number;
-//   itemNome: string;
-//   laboratorio: string;
-//   valorUnitario: number;
-//   valorTotal: number;
-//   estabelecimentoId: string;
-//   itemRegistrado: string;
-//   sequencia: string;
-//   itemId: string;
-//   qtdUNDCXA: number;
-//   qtdEdital: number;
-//   desconto: string;
-//   regime: string;
-//   valorMinLance: number;
-//   autorizado: string;
-//   acaoJuridica: string;
-//   descontAcaoJurid: number;
-//   dataRetornoLab: string;
-//   capAplicado: string;
-//   valorUnitDesc: number;
-//   licitLab: string;
-//   fabricanteId: string;
-//   valorCompraCx: number;
-//   meEpp: string;
-//   dataSolicitacao: string;
-//   codigoSap: string;
-// }
-
-// export interface ChecklistApi {
-//   checkListId: number;
-//   clienteCNPJ: string;
-//   clienteId: number;
-//   razao: string;
-//   icms: number;
-//   totalTitulo: number;
-//   titulosAcima: number;
-//   uf: string;
-//   vigencia: string;
-//   tipoCliente: string;
-//   cod: string;
-//   dtAbertura: string;
-//   dataAberturaDe: string;
-//   dataAberturaAte: string;
-//   dtLimite: string;
-//   prazoEntregaDias: number;
-//   dtCredenc: string;
-//   formaEnvioId: string;
-//   nivelImportanciaId: string;
-//   modalidadeId: string;
-//   cap: string;
-//   processo: string;
-//   edital: string;
-//   dtEnvioDoc: string;
-//   observacao: string;
-//   responsCaptacao: string;
-//   responsAutoriz: string;
-//   responsConferenc1: string;
-//   responsConferenc2: string;
-//   status: string;
-//   capPorcent: number;
-//   validadeExigida: string;
-//   valorTotal: number;
-//   dataCriacao: string;
-//   dataCriacaoDe: string;
-//   dataCriacaoAte: string;
-//   portalPago: string;
-//   clienteIdSap: string;
-//   pathArquivos: string;
-//   items: ChecklistItemApi[];
-// }
 
 export interface ChecklistFilterForm
   extends Omit<
@@ -165,8 +93,16 @@ function cleanFilter<T extends object>(obj: T): Partial<T> {
   }, {} as Partial<T>);
 }
 
-function toApiFilter(filter: Partial<ChecklistFilterForm>): ChecklistGetParams {
+function toApiFilter(
+  filter: Partial<ChecklistFilterForm>,
+  pagination?: { pageNumber: number; pageSize: number }
+): ChecklistGetParams {
   const cleaned = cleanFilter(filter);
+  let pagntion = {};
+
+  if (pagination != null) {
+    pagntion = { ...pagination, applyPagination: true};
+  }
 
   return {
     ...cleaned,
@@ -178,6 +114,7 @@ function toApiFilter(filter: Partial<ChecklistFilterForm>): ChecklistGetParams {
     uf: cleaned.uf?.map?.((item) => item.value),
     produto: cleaned.produto?.value,
     fabricante: cleaned.fabricante?.value,
+    ...pagntion,
   };
 }
 

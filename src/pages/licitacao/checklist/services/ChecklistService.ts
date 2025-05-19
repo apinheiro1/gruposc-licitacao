@@ -1,12 +1,13 @@
 import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, licitacaoApi } from "@/utils/Api";
 import { ChecklistApiList, ChecklistGetParams } from "../types/ChecklistTypes";
+import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 
 class ChecklistService {
-  list = (data?: ChecklistGetParams) => {
-    return apiBaseLicitacoesQuery<ChecklistApiList[]>({
-      url: "/registros",
-      method: "POST",
-      data,
+  listTimeline = (params?: ChecklistGetParams) => {
+    return apiBaseLicitacoesQuery<ResponseHasNextType<ChecklistApiList>>({
+      url: "/registros-timeline",
+      method: "GET",
+      params,
     })
   };
 
