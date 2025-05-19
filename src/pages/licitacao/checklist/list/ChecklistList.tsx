@@ -3,10 +3,12 @@ import {
   Button,
   CardFilter,
   InputControl,
-  Table,
   AutocompleteControl,
-  TableColumnDef,
+  SelectOptionType,
+  AgColDef,
+  AgTable,
 } from "gruposc-ui";
+import AutoSizer from "react-virtualized-auto-sizer";
 import { useForm } from "react-hook-form";
 import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
 import { PiDownloadSimple, PiPencilSimple } from "react-icons/pi";
@@ -18,21 +20,20 @@ import {
   ChecklistApiList,
   ChecklistFilterForm,
   ChecklistTypesUtils,
-} from "../../types/ChecklistTypes";
+} from "../types/ChecklistTypes";
 import {
   ChecklistStatus,
   EstadosBrasil,
-} from "../../constants/ChecklistConstants";
-import ProdutoService from "../../services/ProdutoService";
-import ModalidadeService from "../../services/ModalidadeService";
-import FabricanteService from "../../services/FabricanteService";
+} from "../constants/ChecklistConstants";
+import ProdutoService from "../services/ProdutoService";
+import ModalidadeService from "../services/ModalidadeService";
+import FabricanteService from "../services/FabricanteService";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import ChecklistService from "../../services/ChecklistService";
+import ChecklistService from "../services/ChecklistService";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dayjs from "dayjs";
 import { Link } from "react-router";
-import { SelectOptionType } from "gruposc-ui/dist/components/Select/Select";
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
@@ -67,15 +68,61 @@ export function ChecklistList() {
   const [filters, setFilters] =
     useState<Partial<ChecklistFilterForm>>(defaultFilters);
 
-  const {
-    data,
-    isLoading: isLoadingData,
-    error: errorData,
-  } = useQuery<ChecklistApiList[]>({
-    queryKey: ["checklist", filters],
-    queryFn: () =>
-      ChecklistService.list(ChecklistTypesUtils.toApiFilter(filters)),
-  });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [dataChecklist, setDataChecklist] = useState<any[]>([]);
+  const [count, setCount] = useState(0);
+  const [loadingChecklist, setLoadingChecklist] = useState(true);
+  const pageSize = 50;
+
+  useEffect(() => {
+    handleGetData(1);
+    setDataChecklist([]);
+    setCount(0);
+  }, [filters]);
+
+  async function handleGetData(page: number) {
+    console.log("handleChangePage", page, pageSize);
+    setLoadingChecklist(true);
+
+    try {
+      const response = await ChecklistService.listTimeline(
+        ChecklistTypesUtils.toApiFilter(filters, {
+          pageNumber: page,
+          pageSize,
+        })
+      );
+
+      const { data: rows, hasNextPage } = response;
+
+      let newData = [...rows];
+
+      if (page > currentPage) {
+        newData = [...dataChecklist, ...newData];
+      }
+
+      let newCount = 0;
+
+      if (hasNextPage) {
+        const rowWithFullPages = pageSize * page;
+        newCount = rowWithFullPages + 1;
+      } else {
+        if (page <= 1) {
+          newCount = rows.length;
+        } else {
+          const fullPages = page - 1;
+          const rowWithFullPages = fullPages * pageSize;
+          newCount = rowWithFullPages + rows.length;
+        }
+      }
+
+      setCurrentPage(page);
+      setDataChecklist(newData);
+      setCount(newCount);
+      setLoadingChecklist(false);
+    } catch (e) {
+      console.log("erro handleGetData", e);
+    }
+  }
 
   const { data: produtos } = useQuery<SelectOptionType[]>({
     queryKey: ["produtos"],
@@ -108,14 +155,12 @@ export function ChecklistList() {
   });
 
   function getTableColumns() {
-    const columns: TableColumnDef<ChecklistApiList>[] = [
-      { field: "cod", name: "Cód. Checklist" },
-      { field: "razao", name: "Razão Social" },
-      { field: "clienteCNPJ", name: "CNPJ" },
+    const columns: AgColDef<ChecklistApiList, any>[] = [
+      { field: "cod", headerName: "Cód. Checklist" },
       {
         field: "status",
-        name: "Status",
-        formatter: (row): React.JSX.Element => {
+        headerName: "Status",
+        cellRenderer: ({ data: row }) => {
           const label = STATUS_CHECKLIST[row.status];
           let icon;
 
@@ -188,11 +233,33 @@ export function ChecklistList() {
           );
         },
       },
+      { field: "clienteCNPJ", headerName: "CNPJ" },
+      { field: "clienteId", headerName: "Cód. Cliente" },
+      { field: "razao", headerName: "Razão Social" },
+      { field: "uf", headerName: "UF" },
+      { field: "icms", headerName: "ICMS %" },
+      { field: "totalTitulo", headerName: "Total Títulos" },
+      { field: "responsCaptacao", headerName: "Resp. Captação" },
+      { field: "valorTotal", headerName: "Valor Total" },
+      {
+        field: "dataCriacao",
+        headerName: "Data Lançamento",
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.dataCriacao).format("DD/MM/YYYY"),
+      },
+      {
+        field: "dtAbertura",
+        headerName: "Data Abertura",
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.dtAbertura).format("DD/MM/YYYY"),
+      },
       {
         field: "checkListId",
-        name: "Actions",
-        width: "120px",
-        formatter: (row): React.JSX.Element => (
+        headerName: "Actions",
+        maxWidth: 120,
+        minWidth: 120,
+        width: 120,
+        cellRenderer: ({ data: row }): React.JSX.Element => (
           <Stack direction="row" gap="4px">
             <Link to={`/checklist/${row.checkListId}/edit`}>
               <IconButton>
@@ -493,7 +560,7 @@ export function ChecklistList() {
         >
           Exportar
         </Button>
-        <Link to="/novo">
+        <Link to="/checklist/novo">
           <Button variant="contained" color="primary" startIcon={<RiAddFill />}>
             Novo
           </Button>
@@ -503,7 +570,13 @@ export function ChecklistList() {
   }
 
   return (
-    <Stack direction="column" flexGrow={1} flexBasis={0} gap={"14px"}>
+    <Stack
+      direction="column"
+      flexGrow={1}
+      flexBasis={0}
+      gap={"14px"}
+      height="100%"
+    >
       <CardFilter
         title="Filtros"
         onClear={handleClear}
@@ -512,20 +585,25 @@ export function ChecklistList() {
         allFilters={renderAllFilters()}
         singleFilter={renderSingleFilter()}
       />
-      <Table
-        rows={data ?? []}
-        columns={getTableColumns()}
-        isLoading={isLoadingData}
-        pagination={{
-          count: 100,
-          page: 1,
-          rowsPerPage: 10,
-          rowsPerPageOptions: [10, 20, 50, 100],
-          onPageChange: (page) => console.log("onPageChange", page),
-          onRowsPerPageChange: (perPage) =>
-            console.log("onRowsPerPageChange", perPage),
-        }}
-      />
+      <Stack flexGrow={1}>
+        <AutoSizer>
+          {({ height, width }) => (
+            <AgTable<ChecklistApiList>
+              columnDefs={getTableColumns()}
+              rowData={dataChecklist}
+              totalCount={count}
+              paginationType="infinite"
+              onGetData={handleGetData}
+              pageSize={pageSize}
+              loading={loadingChecklist}
+              page={currentPage}
+              autoFireFirstTime={false}
+              height={height}
+              width={width}
+            />
+          )}
+        </AutoSizer>
+      </Stack>
     </Stack>
   );
 }
