@@ -13,12 +13,14 @@ import {
   Card,
   Input,
   InputControl,
+  InputMoneyControl,
   Select,
   SelectControl,
   SelectOptionType,
   SubHeader,
   Table,
   TableColumnDef,
+  formatCurrency,
 } from "gruposc-ui";
 import React, {
   ChangeEvent,
@@ -125,7 +127,9 @@ export default function ChecklistForm() {
   const clienteCNPJ = watch("clienteCNPJ");
   const capitacao = watch("cap");
   const nivelImportancia = watch("nivelImportanciaId");
+  // const icms = watch("icms");
 
+  // console.log("icms", icms);
   console.log("errors", errors);
 
   const {
@@ -195,6 +199,7 @@ export default function ChecklistForm() {
                 codigoSap: response.codigoSap,
                 fabricanteId: response.fabricanteId,
                 laboratorio: response.fabricanteNomeAbreviado,
+                valorCompraCx: response.tabelaPrecoVlrTabela,
               },
             ]);
             console.log("res", response);
@@ -243,8 +248,8 @@ export default function ChecklistForm() {
   ): Promise<ClienteApiList[]> {
     if (query?.length >= 3) {
       return ClienteService.list({
-        // cnpj: query,
-        // idIERP: query,
+        cnpj: query,
+        idIERP: query,
         razaoSocial: query,
       })
         .then((data) => data ?? [])
@@ -388,9 +393,21 @@ export default function ChecklistForm() {
           );
         },
       },
-      { field: "valorCompraCx", headerName: "Preço Fabrica" },
-      { field: "valorUnitDesc", headerName: "Vl Unit Desc." },
-      { field: "valorTotal", headerName: "Vl Total" },
+      {
+        field: "valorCompraCx",
+        headerName: "Preço Fabrica",
+        cellRenderer: ({ data: row }) => formatCurrency(row.valorCompraCx),
+      },
+      {
+        field: "valorUnitDesc",
+        headerName: "Vl Unit Desc.",
+        cellRenderer: ({ data: row }) => formatCurrency(row.valorUnitDesc),
+      },
+      {
+        field: "valorTotal",
+        headerName: "Vl Total",
+        cellRenderer: ({ data: row }) => formatCurrency(row.valorTotal),
+      },
       { field: "meEpp", headerName: "ME EPP" },
       { field: "regime", headerName: "Regime" },
       {
@@ -672,6 +689,13 @@ export default function ChecklistForm() {
                       xs: 12,
                     }}
                   >
+                    
+                    {/* <InputMoneyControl
+                      control={control}
+                      label="ICMS"
+                      name="icms"
+                      // disabled
+                    /> */}
                     <InputControl
                       control={control}
                       label="ICMS"

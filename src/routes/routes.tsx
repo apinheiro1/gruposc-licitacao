@@ -13,7 +13,7 @@ const appRouter = createBrowserRouter(
       element: <ChecklistList />,
     },
     {
-      path: "novo",
+      path: "/checklist/novo",
       element: <ChecklistForm />,
     },
   ],

@@ -1,4 +1,4 @@
-import { zod as z } from "gruposc-ui";
+import { convertToNumber, zod as z } from "gruposc-ui";
 
 
 export const ChecklistItemSchema = z.object({
@@ -53,7 +53,11 @@ export const ChecklistSchema = z.object({
   }),
   clienteId: z.number(),
   razao: z.string(),
-  icms: z.number(),
+  // icms: z.number(),
+  icms: z.preprocess(
+    convertToNumber,
+    z.number().min(0.01).positive()
+  ) as unknown as z.ZodOptional<z.ZodNullable<z.ZodNumber>>,
   totalTitulo: z.number(),
   titulosAcima: z.number(),
   uf: z.string(),
