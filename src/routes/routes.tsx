@@ -16,6 +16,10 @@ const appRouter = createBrowserRouter(
       path: "/checklist/novo",
       element: <ChecklistForm />,
     },
+    {
+      path: "checklist/:id/edit",
+      element: <ChecklistForm />,
+    },
   ],
   {
     basename: "/licitacao",

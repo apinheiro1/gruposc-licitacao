@@ -4,26 +4,24 @@ import { Dispatch, SetStateAction } from "react";
 export function useCellInputOnBlur<T>(
   rowData: T,
   field: keyof T,
-  identificatorField: keyof T,
-  updateList: Dispatch<SetStateAction<T[]>>
+  rowIndex: number,
+  updateList: Dispatch<SetStateAction<T[]>>,
+  processLineBeforeUpdating?: (rowData: T, index: number) => T
 ) {
-  // 1) estado local imediato
   const [localValue, setLocalValue] = useState(
     String(rowData[field] ?? "")
   );
 
-  // 2) só atualiza o array QUANDO perder o foco
   const handleBlur = () => {
     updateList(oldList => {
-      const idx = oldList.findIndex(
-        item => item[identificatorField] === rowData[identificatorField]
-      );
-      if (idx < 0) return oldList;
       const copy = [...oldList];
-      copy[idx] = {
-        ...copy[idx],
+      const newRow: T = {
+        ...copy[rowIndex],
         [field]: (localValue as unknown) as T[typeof field],
-      };
+      }
+
+      copy[rowIndex] = processLineBeforeUpdating?.(newRow, rowIndex) ?? newRow;
+
       return copy;
     });
   };

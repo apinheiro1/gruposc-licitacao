@@ -1,5 +1,5 @@
 import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, licitacaoApi } from "@/utils/Api";
-import { ChecklistApiList, ChecklistGetParams } from "../types/ChecklistTypes";
+import { ChecklistApiList, ChecklistGetApi, ChecklistGetParams } from "../types/ChecklistTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 
 class ChecklistService {
@@ -16,6 +16,13 @@ class ChecklistService {
       url: "/checklists",
       method: "POST",
       data,
+    })
+  };
+
+  getChecklist = (id: string) => {
+    return apiBaseLicitacoesQuery<ChecklistGetApi>({
+      url: `/registros/${id}`,
+      method: "GET",
     })
   };
 }
