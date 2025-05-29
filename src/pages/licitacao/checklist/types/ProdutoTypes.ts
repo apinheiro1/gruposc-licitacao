@@ -16,6 +16,13 @@ export interface ProdutoItemApiDetails {
   itemId: string;
   tabelaPrecoVlrTabela: number;
   ufDestino: string;
+  regime: string;
+  valorUnitDesc: number;
+  meEpp: "s" | "n";
+  autorizado: "s" | "n";
+  acaoJuridica: "s" | "n";
+  itemRegistrado: "s" | "n";
+  licitLab: string;
 }
 
 export interface ProdutoItemsGetParams {

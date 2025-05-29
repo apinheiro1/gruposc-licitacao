@@ -1,29 +1,29 @@
 export const ChecklistStatus = {
-  inicial: {
+  ini: {
     value: "ini",
     label: "Inicial",
   },
-  solicitado: {
+  sol: {
     value: "sol",
     label: "Solicitado",
   },
-  liberado: {
+  lib: {
     value: "lib",
     label: "Liberado",
   },
-  proposta: {
+  pro: {
     value: "pro",
     label: "Proposta",
   },
-  suspenso: {
+  sus: {
     value: "sus",
     label: "Suspenso",
   },
-  negado: {
+  neg: {
     value: "neg",
     label: "Negado",
   },
-  naoParticipamos: {
+  npa: {
     value: "npa",
     label: "Não Participamos",
   },
@@ -141,41 +141,47 @@ export const EstadosBrasil = {
 } as const;
 
 export const PortalPago = {
-  naoAplicavel: { label: "Não aplicável", value: 1 },
-  porParticipacao: { label: "Por participação", value: 0 },
-  anual:  { label: "Anual", value: 0 }
+  'Não Aplicável': { label: "Não aplicável", value: 'Não Aplicável'},
+  'Por Participação': { label: "Por participação", value: 'Por Participação' },
+  Anual:  { label: "Anual", value: 'Anual' }
 } as const;
 
 export const NivelImportancia = {
-  moderado: { label: "Moderado", value: 'Moderado' },
-  alto: { label: "Alto", value: 'Alto' },
-  muitoAlto:  { label: "Muito Alto", value: 'MuitoAlto' }
+  Moderado: { label: "Moderado", value: 'Moderado' },
+  Alto: { label: "Alto", value: 'Alto' },
+  MuitoAlto:  { label: "Muito Alto", value: 'MuitoAlto' }
 } as const;
 
 export const DescontoCap = {
-  sim: { label: "Sim", value: '1' },
-  nao: { label: "Não", value: '0' }
+  s: { label: "Sim", value: 's' },
+  n: { label: "Não", value: 'n' }
 } as const;
 
 export const AcaoJudicial = {
-  sim: { label: "Sim", value: '1' },
-  nao: { label: "Não", value: '0' }
+  s: { label: "Sim", value: 's' },
+  n: { label: "Não", value: 'n' }
 } as const;
 
 export const MeEPP = {
-  sim: { label: "Sim", value: '1' },
-  nao: { label: "Não", value: '0' }
+  s: { label: "Sim", value: 's' },
+  n: { label: "Não", value: 'n' }
 } as const;
 
 export const Autorizado = {
-  sim: { label: "Sim", value: '1' },
-  nao: { label: "Não", value: '0' }
+  s: { label: "Sim", value: 's' },
+  n: { label: "Não", value: 'n' }
 } as const;
 
 export const Regime = {
-  normal: { label: "REGIME NORMAL", value: 'REGIME NORMAL' },
-  conv118: { label: "CONV 118", value: 'CONV 118' },
-  isento: { label: "Isento", value: 'Isento' },
-  reduzido: { label: "Reduzido", value: 'Reduzido' },
-  outro: { label: "Outro", value: 'Outro' }
+  'REGIME NORMAL': { label: "REGIME NORMAL", value: 'REGIME NORMAL' },
+  'CONV 118': { label: "CONV 118", value: 'CONV 118' },
+  Isento: { label: "Isento", value: 'Isento' },
+  Reduzido: { label: "Reduzido", value: 'Reduzido' },
+  Outro: { label: "Outro", value: 'Outro' }
+} as const;
+
+export const AutorizadoGrid = {
+  s: { label: "Sim", value: 's' },
+  n: { label: "Não", value: 'n' },
+  ag: { label: "Aguardando Credenc.", value: 'ag' },
 } as const;
