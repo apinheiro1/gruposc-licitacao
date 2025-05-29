@@ -3,6 +3,7 @@ import {
   AutocompleteControl,
   Button,
   InputControl,
+  InputMoneyControl,
   Modal,
   SelectOptionType,
 } from "gruposc-ui";
@@ -45,7 +46,7 @@ export function ChecklistNewItemForm({
       FabricanteNomesAbreviadosService.list().then((data) =>
         data.map((item) => ({
           label: item.fabricanteNomeAbreviado,
-          value: item.fabricanteNomeAbreviado,
+          value: item.fabricanteId,
         }))
       ),
   });
@@ -69,7 +70,8 @@ export function ChecklistNewItemForm({
     onSave({
       ...newItem,
       regime: String(newItem.regime.value),
-      laboratorio: String(newItem.laboratorio.value),
+      laboratorio: String(newItem.laboratorio.label),
+      fabricanteId: String(newItem.laboratorio.value),
       capAplicado: false,
       codigoSap: "",
       valorCompraCx: Number(newItem.valorUnitario),
@@ -100,11 +102,12 @@ export function ChecklistNewItemForm({
             xs: 12,
           }}
         >
-          <InputControl
+          <InputMoneyControl
             control={control}
             label="Valor unitário"
             name="valorUnitario"
-            type="number"
+            min={0}
+            max={999999999999999999}
           />
         </Grid>
         <Grid

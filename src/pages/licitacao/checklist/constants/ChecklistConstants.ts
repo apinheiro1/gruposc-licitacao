@@ -173,11 +173,11 @@ export const Autorizado = {
 } as const;
 
 export const Regime = {
-  normal: { label: "REGIME NORMAL", value: 'REGIME NORMAL' },
-  conv118: { label: "CONV 118", value: 'CONV 118' },
-  isento: { label: "Isento", value: 'Isento' },
-  reduzido: { label: "Reduzido", value: 'Reduzido' },
-  outro: { label: "Outro", value: 'Outro' }
+  'REGIME NORMAL': { label: "REGIME NORMAL", value: 'REGIME NORMAL' },
+  'CONV 118': { label: "CONV 118", value: 'CONV 118' },
+  Isento: { label: "Isento", value: 'Isento' },
+  Reduzido: { label: "Reduzido", value: 'Reduzido' },
+  Outro: { label: "Outro", value: 'Outro' }
 } as const;
 
 export const AutorizadoGrid = {

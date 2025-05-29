@@ -3,6 +3,14 @@ import {
   ChecklistFormData,
   ChecklistItemFormData,
 } from "../form/ChecklistForm.Schema";
+import { ClienteApiList } from "./ClienteTypes";
+import {
+  ChecklistStatus,
+  DescontoCap,
+  NivelImportancia,
+  PortalPago,
+} from "../constants/ChecklistConstants";
+import { SelectOptionType } from "gruposc-ui";
 
 export interface ChecklistGetApi {
   checkListId: number;
@@ -196,9 +204,9 @@ function toSaveApi(
   valorTotal: number
 ) {
   let payload: any = {
-    ClienteCNPJ: data.clienteCNPJ.clienteCNPJ,
-    ClienteId: Number(data.clienteCNPJ.clienteId),
-    Razao: data.clienteCNPJ.clienteRazaoSocial,
+    clienteCNPJ: data.clienteCNPJ.clienteCNPJ,
+    clienteId: Number(data.clienteCNPJ.clienteId),
+    razao: data.clienteCNPJ.clienteRazaoSocial,
     UF: data.clienteCNPJ.ufId,
     PrazoEntregaDias: Number(data.prazoEntregaDias),
     NivelImportanciaId: data.nivelImportanciaId.value,
@@ -210,21 +218,21 @@ function toSaveApi(
     Vigencia: data.vigencia,
     // TipoCliente: "",
     COD: data.cod,
-    DtAbertura: dayjs(data.dtAbertura).toISOString(),
-    DtLimite: dayjs(data.dtLimite).toISOString(),
-    DtCredenc: dayjs(data.dtCredenc).toISOString(),
+    DtAbertura: data.dtAbertura,
+    DtLimite: data.dtLimite,
+    DtCredenc: data.dtCredenc,
     FormaEnvioId: String(data.formaEnvioId.value),
     CAP: data.cap.value,
     Processo: data.processo,
     Edital: data.edital,
-    DtEnvioDoc: dayjs(data.dtEnvioDoc).toISOString(),
+    DtEnvioDoc: data.dtEnvioDoc,
     Observacao: data.observacao,
     ResponsCaptacao: data.responsCaptacao,
     ResponsAutoriz: data.responsAutoriz.value,
     ResponsConferenc1: data.responsConferenc1,
     ResponsConferenc2: data.responsConferenc2,
     Status: data.status.value,
-    CAPPorcent: data.capPorcent ?? 0,
+    CAPPorcent: Number(data.capPorcent) ?? 0,
     // "ObsSupervisor": null,
     ValidadeExigida: data.validadeExigida,
     PortalPago: data.portalPago.value,
@@ -238,7 +246,7 @@ function toSaveApi(
         ValorTotal: Number(Number(item.valorTotal).toFixed(2)),
         // estabelecimentoId: item.estabelecimentoId,
         EstabelecimentoId: item.estabelecimentoId,
-        ItemRegistrado: item.itemRegistrado ?? 'n',
+        ItemRegistrado: item.itemRegistrado ?? "n",
         Sequencia: item.sequencia,
         QtdUNDCXA: Number(item.qtdUNDCXA),
         QtdEdital: Number(item.qtdEdital),
@@ -246,16 +254,16 @@ function toSaveApi(
         Regime: item.regime,
         ValorMinLance: item.valorMinLance,
         Autorizado: item.autorizado,
-        AcaoJuridica: item.acaoJuridica ?? 'n',
+        AcaoJuridica: item.acaoJuridica ? "s" : "n",
         DescontAcaoJurid: Number(item.descontAcaoJurid),
-        DataRetornoLab: dayjs(item.dataRetornoLab).toISOString(),
+        DataRetornoLab: item.dataRetornoLab,
         CapAplicado: item.capAplicado ? "s" : "n",
         ValorUnitDesc: item.valorUnitDesc,
         LicitLab: item.licitLab,
         FabricanteId: item.fabricanteId,
         ValorCompraCx: item.valorCompraCx,
         MeEpp: item.meEpp,
-        DataSolicitacao: dayjs(item.dataSolicitacao).toISOString(),
+        DataSolicitacao: item.dataSolicitacao,
         CodigoSap: item.codigoSap ?? null,
       };
 
@@ -281,7 +289,117 @@ function toSaveApi(
   return payload;
 }
 
+function loadDataForm(
+  checklistData: ChecklistGetApi,
+  dataCnpj: ClienteApiList[],
+  formasEnvio: SelectOptionType[],
+  modalidades: SelectOptionType[],
+  responsaveis: SelectOptionType[]
+) {
+  let clieCnpj: {
+    clienteCNPJ: string;
+    clienteId: string;
+    clienteIdERP: string;
+    clienteIdSap: string;
+    clienteRazaoSocial: string;
+    ufId: string;
+  } | null = dataCnpj?.[0] ?? null;
+
+  if (clieCnpj == null) {
+    clieCnpj = {
+      clienteCNPJ: checklistData.clienteCNPJ,
+      clienteId: String(checklistData.clienteId),
+      clienteIdERP: "",
+      clienteIdSap: "",
+      clienteRazaoSocial: checklistData.razao,
+      ufId: checklistData.uf,
+    };
+  }
+
+  const formData = {
+    ...checklistData,
+    cap: DescontoCap[checklistData.cap] ?? null,
+    capPorcent: String(checklistData.capPorcent),
+    clienteCNPJ: clieCnpj,
+    clienteIdSap: clieCnpj.clienteIdSap,
+    formaEnvioId:
+      formasEnvio.find(
+        (item) => String(item.value) === String(checklistData.formaEnvioId)
+      ) ?? null,
+    icms: checklistData.icms,
+    modalidadeId:
+      modalidades.find(
+        (item) => String(item.value) === String(checklistData.modalidadeId)
+      ) ?? null,
+    nivelImportanciaId:
+      NivelImportancia[checklistData.nivelImportanciaId] ?? null,
+    portalPago: PortalPago[checklistData.portalPago] ?? null,
+    prazoEntregaDias: String(checklistData.prazoEntregaDias),
+    responsAutoriz:
+      responsaveis.find(
+        (item) => String(item.value) === String(checklistData.responsAutoriz)
+      ) ?? null,
+    status: ChecklistStatus[checklistData.status] ?? null,
+    totalTitulo: String(checklistData.totalTitulo),
+    titulosAcima: Number(checklistData.titulosAcima),
+
+    // checkListId: checklistData.checkListId,
+    clienteId: clieCnpj.clienteId,
+    // cod: checklistData.cod,
+    // dtAbertura: checklistData.dtAbertura,
+    // dtCredenc: checklistData.dtCredenc,
+    // dtEnvioDoc: checklistData.dtEnvioDoc,
+    // dtLimite: checklistData.dtLimite,
+    // edital: checklistData.edital,
+    observacao: checklistData.observacao ?? "",
+    pathArquivos: checklistData.pathArquivos ?? "",
+    // processo: checklistData.processo,
+    razao: clieCnpj.clienteRazaoSocial,
+    // responsCaptacao: checklistData.responsCaptacao,
+    // responsConferenc1: checklistData.responsConferenc1,
+    // responsConferenc2: checklistData.responsConferenc2,
+    uf: clieCnpj.ufId,
+    // validadeExigida: checklistData.validadeExigida,
+    // vigencia: checklistData.vigencia,
+  };
+
+  const prdItens: ChecklistItemFormData[] = checklistData.itens.map((item) => ({
+    desconto: String(item.desconto),
+    itemId: item.itemId,
+    itemNome: item.itemNome,
+    capAplicado: item.capAplicado === "s", // boolean ou s n
+    codigoSap: item.codigoSap,
+    fabricanteId: item.fabricanteId,
+    laboratorio: item.laboratorio,
+    valorCompraCx: item.valorCompraCx,
+    valorUnitDesc: item.valorUnitDesc,
+    valorUnitario: item.valorUnitario,
+    itemRegistrado: item.itemRegistrado,
+    meEpp: item.meEpp,
+    autorizado: item.autorizado,
+    acaoJuridica: item.acaoJuridica === "s",
+    licitLab: item.licitLab,
+    valorTotal: item.valorTotal,
+    regime: item.regime,
+
+    checkListId: item.checkListId,
+    dataRetornoLab: dayjs(item.dataRetornoLab).format("YYYY-MM-DD"),
+
+    dataSolicitacao: dayjs(item.dataSolicitacao).format("YYYY-MM-DD"),
+    descontAcaoJurid: Number(item.descontAcaoJurid),
+    estabelecimentoId: item.estabelecimentoId,
+    itemLicitacaoId: item.itemLicitacaoId,
+    qtdEdital: Number(item.qtdEdital),
+    qtdUNDCXA: Number(item.qtdUNDCXA),
+    sequencia: item.sequencia,
+    valorMinLance: item.valorMinLance,
+  }));
+
+  return { formData, prdItens };
+}
+
 export const ChecklistTypesUtils = {
   toApiFilter,
   toSaveApi,
+  loadDataForm,
 };

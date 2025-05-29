@@ -9,10 +9,9 @@ const OptionSchema = z.object({
 export const ChecklistGridItemSchema = z.object({
   sequencia: z.string(),
   licitLab: z.string(),
-  // acaoJuridica: z.string(),
-  descontAcaoJurid: z.string(),
-  qtdUNDCXA: z.string(),
-  qtdEdital: z.string(),
+  descontAcaoJurid: z.union([z.string(), z.number()]),
+  qtdUNDCXA: z.union([z.string(), z.number()]),
+  qtdEdital: z.union([z.string(), z.number()]),
   meEpp: z.string(),
   dataSolicitacao: z.string().length(10),
   estabelecimentoId: z.string(),
@@ -26,7 +25,7 @@ export const ListChecklistGridItemSchema = z.array(ChecklistGridItemSchema);
 export const ChecklistNewItemSchema = z.object({
   itemNome: z.string(),
   laboratorio: OptionSchema,
-  valorUnitario: z.string(),
+  valorUnitario: z.number(),
   regime: OptionSchema,
 });
 
@@ -47,7 +46,7 @@ export const ChecklistItemSchema = z.object({
   regime: z.string(),
   valorMinLance: z.number(),
   autorizado: z.string().nullable(),
-  acaoJuridica: z.string(),
+  acaoJuridica: z.boolean(),
   descontAcaoJurid: z.number(),
   dataRetornoLab: z.string(),
   capAplicado: z.boolean(),
@@ -88,7 +87,7 @@ export const ChecklistSchema = z.object({
     z.number().min(0.01).positive()
   ) as unknown as z.ZodOptional<z.ZodNullable<z.ZodNumber>>,
   totalTitulo: z.string(),
-  titulosAcima: z.string().optional(), // é numerico
+  titulosAcima: z.number().optional(), // é numerico
   uf: z.string(),
   vigencia: z.string(),
   cod: z.string(),
