@@ -51,8 +51,8 @@ importers:
         specifier: ^1.11.13
         version: 1.11.13
       gruposc-ui:
-        specifier: file:..\gruposc-ui\gruposc-ui-0.0.55-local-3.tgz
-        version: file:../gruposc-ui/gruposc-ui-0.0.55-local-3.tgz(@mui/system@6.4.7(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(date-fns@2.30.0)(react-hook-form@7.56.4(react@19.0.0))
+        specifier: 0.0.61
+        version: 0.0.61(@mui/system@6.4.7(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(date-fns@2.30.0)(react-hook-form@7.56.4(react@19.0.0))
       lodash:
         specifier: ^4.17.21
         version: 4.17.21
@@ -2577,9 +2577,8 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha1-QYPk6L8Iu24Fu7L30uDI9xLKQOM=}
 
-  gruposc-ui@file:../gruposc-ui/gruposc-ui-0.0.55-local-3.tgz:
-    resolution: {integrity: sha512-H9YnTs7ZNRd+j/lKblR2F8nnC+I583glpuvYtJfaBxhdxuH5i7yWM1sMfbed3bi6QZ7y/v09cvENbYo96rxxfQ==, tarball: file:../gruposc-ui/gruposc-ui-0.0.55-local-3.tgz}
-    version: 0.0.55-local-3
+  gruposc-ui@0.0.61:
+    resolution: {integrity: sha1-4IsvqxXGNXJuG+TT1AVCdFKpgMw=}
     peerDependencies:
       react-hook-form: ^7.54.2
 
@@ -7433,7 +7432,7 @@ snapshots:
 
   graceful-fs@4.2.11: {}
 
-  gruposc-ui@file:../gruposc-ui/gruposc-ui-0.0.55-local-3.tgz(@mui/system@6.4.7(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(date-fns@2.30.0)(react-hook-form@7.56.4(react@19.0.0)):
+  gruposc-ui@0.0.61(@mui/system@6.4.7(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(date-fns@2.30.0)(react-hook-form@7.56.4(react@19.0.0)):
     dependencies:
       '@date-io/dayjs': 3.2.0(dayjs@1.11.13)
       '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
