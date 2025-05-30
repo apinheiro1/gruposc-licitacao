@@ -10,15 +10,19 @@ const appRouter = createBrowserRouter(
       element: <Navigate to="/checklist" />,
     },
     {
-      path: "checklist",
+      path: "/checklist",
       element: <ChecklistList />,
     },
     {
-      path: "checklist/novo",
+      path: "/checklist/novo",
       element: <ChecklistForm />,
     },
     {
-      path: "aprovar-empenho",
+      path: "/checklist/:id/edit",
+      element: <ChecklistForm />,
+    },
+    {
+      path: "/aprovar-empenho",
       element: <AprovarEmpenhoList />,
     },
   ],

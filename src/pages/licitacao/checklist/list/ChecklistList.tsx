@@ -164,7 +164,7 @@ export function ChecklistList() {
           const label = STATUS_CHECKLIST[row.status];
           let icon;
 
-          if (row.status === ChecklistStatus.inicial.value) {
+          if (row.status === ChecklistStatus.ini.value) {
             icon = (
               <FaCircle
                 size={14}
@@ -173,7 +173,7 @@ export function ChecklistList() {
               />
             );
           }
-          if (row.status === ChecklistStatus.liberado.value) {
+          if (row.status === ChecklistStatus.lib.value) {
             icon = (
               <FaCircle
                 size={14}
@@ -182,7 +182,7 @@ export function ChecklistList() {
               />
             );
           }
-          if (row.status === ChecklistStatus.naoParticipamos.value) {
+          if (row.status === ChecklistStatus.npa.value) {
             icon = (
               <FaCircle
                 size={14}
@@ -191,7 +191,7 @@ export function ChecklistList() {
               />
             );
           }
-          if (row.status === ChecklistStatus.negado.value) {
+          if (row.status === ChecklistStatus.neg.value) {
             icon = (
               <FaCircle
                 size={14}
@@ -200,7 +200,7 @@ export function ChecklistList() {
               />
             );
           }
-          if (row.status === ChecklistStatus.proposta.value) {
+          if (row.status === ChecklistStatus.pro.value) {
             icon = (
               <FaCircle
                 size={14}
@@ -209,7 +209,7 @@ export function ChecklistList() {
               />
             );
           }
-          if (row.status === ChecklistStatus.solicitado.value) {
+          if (row.status === ChecklistStatus.sol.value) {
             icon = (
               <FaCircle
                 size={14}
@@ -218,7 +218,7 @@ export function ChecklistList() {
               />
             );
           }
-          if (row.status === ChecklistStatus.suspenso.value) {
+          if (row.status === ChecklistStatus.sus.value) {
             icon = (
               <FaCircle
                 size={14}

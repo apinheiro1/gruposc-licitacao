@@ -1,75 +1,242 @@
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
+
 import Typography from "@mui/material/Typography";
 import {
+  AgColDef,
+  AgTable,
+  AsyncAutocompleteControl,
+  AutocompleteControl,
   Button,
   Card,
+  Input,
   InputControl,
   Select,
-  SelectControl,
+  SelectOptionType,
   SubHeader,
-  Table,
-  TableColumnDef,
+  formatCurrency,
+  useDialogConfirm,
+  DialogConfirm,
+  InputNumberControl,
+  InputNumber,
 } from "gruposc-ui";
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { z as zod } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { RouterLink } from "@/components";
-import { Grid2 as Grid, IconButton } from "@mui/material";
+import { Checkbox, Grid2 as Grid, IconButton } from "@mui/material";
 import { RiAddFill } from "react-icons/ri";
-import { height } from "@mui/system";
-import { PiPencilSimple } from "react-icons/pi";
-import { MdDelete } from "react-icons/md";
+import { Box } from "@mui/system";
+import { MdCheck, MdDelete } from "react-icons/md";
 
 import {
   ChecklistFormData,
+  ChecklistItemFormData,
+  ChecklistProductItemData,
   ChecklistSchema,
-  defaultChecklistFormData,
+  ListChecklistGridItemSchema,
 } from "./ChecklistForm.Schema";
+import { ClienteApiList } from "../types/ClienteTypes";
+import { useQuery } from "@tanstack/react-query";
+import ClienteService from "../services/ClienteService";
+import ModalidadeService from "../services/ModalidadeService";
+import ResponsavelProcessoService from "../services/ResponsavelProcessoService";
+import {
+  AutorizadoGrid,
+  ChecklistStatus,
+  DescontoCap,
+  MeEPP,
+  NivelImportancia,
+  PortalPago,
+  Regime,
+} from "../constants/ChecklistConstants";
+import FormaEnvioService from "../services/FormaEnvioService";
+import { ChecklistNewItemForm } from "./ChecklistNewItemForm";
+import { ProdutoApiList } from "../types/ProdutoTypes";
+import ProdutoService from "../services/ProdutoService";
+import { toast } from "react-toastify";
+import { useCellInputOnBlur } from "./useCellInputOnBlur";
+import { useCellCheckboxOnChange } from "./useCellCheckboxOnChange";
+import { ChecklistTypesUtils } from "../types/ChecklistTypes";
+import ChecklistService from "../services/ChecklistService";
+import { useCellSelectOnChange } from "./useCellSelectOnChange";
+import EstabelecimentosService from "../services/EstabelecimentosService";
+import { useCellInputNumberOnBlur } from "./useCellInputNumberOnBlur";
 
-// const schema = zod.object({
-//   cliente: zod.string().nonempty(),
-//   status: zod.boolean().refine((val) => val !== undefined, {
-//     message: "Status é Obrigatorio",
-//   }),
-// });
-
-// const defaultValues = {
-
-// } satisfies ChecklistApi;
+const OPTIONS_PORTAL_PAGO = Object.values(PortalPago);
+const OPTIONS_DESCONTO_CAP = Object.values(DescontoCap);
+const OPTIONS_STATUS = Object.values(ChecklistStatus);
+const OPTIONS_NIVEL_IMPORTANCIA = Object.values(NivelImportancia);
+const OPTIONS_ME_EPP = Object.values(MeEPP);
+const OPTIONS_AUTORIZADO_GRID = Object.values(AutorizadoGrid);
 
 export default function ChecklistForm() {
-  useDispatchRouteChangeEvent({ data: { title: "Cadastrar  Checklist" } });
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const isEdit = Boolean(id);
 
-  // const { data } = useVMIClienteQuery();
+  const [openFormItem, setOpenFormItem] = useState(false);
+  const [productItems, setProductItems] = useState<ChecklistItemFormData[]>([]);
+  const [total, setTotal] = useState<number>(0);
+  const [errosNaGrid, setErrosNaGrid] = useState<
+    {
+      [key: string]: string;
+    }[]
+  >([]);
 
-  const {
-    control,
-    handleSubmit,
-    formState: { isSubmitted },
-  } = useForm<ChecklistFormData>({
-    defaultValues: defaultChecklistFormData,
-    resolver: zodResolver(ChecklistSchema),
+  if (isEdit) {
+    useDispatchRouteChangeEvent({ data: { title: "Edição de Checklist" } });
+  } else {
+    useDispatchRouteChangeEvent({ data: { title: "Cadastrar Checklist" } });
+  }
+
+  const { data: checklistData, isLoading: loadingChecklist } = useQuery({
+    queryKey: ["checklist", id],
+    queryFn: () => ChecklistService.getChecklist(id!),
+    enabled: isEdit,
   });
 
-  // const onSubmit = useCallback(
-  //   async (data: any) => {
-  //     await new Promise((resolve) => setTimeout(resolve, 1000));
-  //     const result = await api
-  //       .get("")
-  //       .then((reesult) => console.log(reesult))
-  //       .catch((error) => console.log(error));
-  //   },
-  //   [api]
-  // );
+  const { data: formasEnvio, isLoading: loadingFormasEnvio } = useQuery<
+    SelectOptionType[]
+  >({
+    queryKey: ["formasEnvio"],
+    queryFn: () =>
+      FormaEnvioService.list().then((data) =>
+        data.map((item) => ({
+          label: item.descricao,
+          value: item.id,
+        }))
+      ),
+  });
+
+  const { data: estabelecimentos, isLoading: loadingEstabelecimento } =
+    useQuery<SelectOptionType[]>({
+      queryKey: ["estabelecimentos"],
+      queryFn: () =>
+        EstabelecimentosService.list().then((data) =>
+          data.map((item) => ({
+            label: `${item.ufId} - ${item.estabelecimentoId}`,
+            value: item.estabelecimentoId,
+          }))
+        ),
+    });
+
+  const { data: modalidades, isLoading: loadingModalidades } = useQuery<
+    SelectOptionType[]
+  >({
+    queryKey: ["modalidades"],
+    queryFn: () =>
+      ModalidadeService.list().then((data) =>
+        data.map((item) => ({
+          label: item.modalidadeLicitacaoDescricao,
+          value: item.modalidadeLicitacaoId,
+        }))
+      ),
+  });
+
+  const { data: responsaveis, isLoading: loadingResponsaveis } = useQuery<
+    SelectOptionType[]
+  >({
+    queryKey: ["responsaveis"],
+    queryFn: () =>
+      ResponsavelProcessoService.list().then((data) =>
+        data.map((item) => ({
+          label: item.nome,
+          value: item.nome,
+        }))
+      ),
+  });
+
+  const { control, watch, handleSubmit, setValue, reset } =
+    useForm<ChecklistFormData>({
+      resolver: zodResolver(ChecklistSchema),
+    });
+
+  const clienteCNPJ = watch("clienteCNPJ");
+  const capitacao = watch("cap");
+  const capPorcent = watch("capPorcent");
+  const nivelImportancia = watch("nivelImportanciaId");
+
+  const {
+    control: controlItem,
+    handleSubmit: handleSubmitItem,
+    setValue: setValueItem,
+  } = useForm<ChecklistProductItemData>({
+    defaultValues: {
+      item: null,
+    },
+  });
+
+  useEffect(() => {
+    if (
+      isEdit &&
+      checklistData != null &&
+      Array.isArray(formasEnvio) &&
+      Array.isArray(modalidades) &&
+      Array.isArray(responsaveis) &&
+      formasEnvio.length > 0 &&
+      modalidades.length > 0 &&
+      responsaveis.length > 0
+    ) {
+      ClienteService.list({
+        cnpj: checklistData.clienteCNPJ,
+      }).then((data) => {
+        const { formData, prdItens } = ChecklistTypesUtils.loadDataForm(
+          checklistData,
+          data,
+          formasEnvio,
+          modalidades,
+          responsaveis
+        );
+
+        reset(formData);
+
+        setProductItems(prdItens);
+      });
+    }
+  }, [isEdit, checklistData, formasEnvio, modalidades, responsaveis]);
+
+  useEffect(() => {
+    setValue("razao", clienteCNPJ?.clienteRazaoSocial ?? "");
+    setValue("cod", clienteCNPJ?.clienteIdERP ?? "");
+    setValue("clienteIdSap", clienteCNPJ?.clienteIdSap ?? "");
+    setValue("clienteId", clienteCNPJ?.clienteId ?? "");
+    setValue("uf", clienteCNPJ?.ufId ?? "");
+    setValue("cnpj", clienteCNPJ?.clienteCNPJ ?? "");
+  }, [clienteCNPJ]);
+
+  useEffect(() => {
+    recalcularDadosListagemItens();
+  }, [capitacao, capPorcent]);
+
+  useEffect(() => {
+    updateTotal();
+    updateErrosGrid();
+  }, [productItems]);
+
+  const dialog = useDialogConfirm<{ index: number }>();
+
+  const renderedDialogConfirmDelete = useMemo(() => {
+    const description = "Você tem certeza de que deseja excluir o item?";
+    return (
+      <DialogConfirm
+        open={dialog.open}
+        title="Excluir"
+        description={description}
+        buttonCancelText="Não"
+        buttonConfirmText="Sim"
+        buttonConfirmVariant="contained"
+        onCancel={dialog.handleClose}
+        onConfirm={handleOnConfirmDelete}
+        maxWidth="xs"
+      />
+    );
+  }, [dialog.open, handleOnConfirmDelete]);
 
   const renderActions = useMemo(() => {
     return (
       <>
-        {/* <Link to="/premissas"> */}
         <Button
           component={RouterLink}
           href="/checklist"
@@ -78,38 +245,633 @@ export default function ChecklistForm() {
         >
           Cancelar
         </Button>
-        {/* </Link> */}
         <Button
           variant="contained"
           color="primary"
-          disabled={isSubmitted}
-          // onClick={handleSubmit(onSubmit)}
+          onClick={handleSubmit((data) => onSubmit(data))}
         >
           Salvar
         </Button>
       </>
     );
-  }, []);
+  }, [productItems]);
+
+  function updateErrosGrid() {
+    if (errosNaGrid.length > 0) {
+      setErrosNaGrid(checkErrosOnGrid());
+    }
+  }
+
+  function updateTotal() {
+    const newTotal = productItems.reduce(
+      (acc, item) => acc + item.valorTotal,
+      0
+    );
+
+    setTotal(newTotal);
+  }
+
+  function onSubmit(data: ChecklistFormData) {
+    const gridErrors = checkErrosOnGrid();
+
+    setErrosNaGrid(gridErrors);
+
+    if (productItems.length > 0) {
+      if (gridErrors.length === 0) {
+        const payload = ChecklistTypesUtils.toSaveApi(
+          data,
+          productItems,
+          total
+        );
+        ChecklistService.create(payload)
+          .then((response) => {
+            if (response.success) {
+              toast.success("Salvo com sucesso!");
+
+              if (!isEdit && response?.data?.id != null) {
+                navigate(`/checklist/${response?.data?.id}/edit`);
+              }
+            } else {
+              toast.error("Algo impediu de salvar o registro!");
+            }
+            return response;
+          })
+          .catch(({ response }) => {
+            if (
+              Array.isArray(response?.data?.errors) &&
+              response.data.errors.length > 0
+            ) {
+              const messages = [];
+
+              response.data.errors.forEach((item) => {
+                messages.push(...item.split(";"));
+              });
+
+              if (messages.length > 0) {
+                toast.error(() => (
+                  <Stack>
+                    {messages.map((msg) => (
+                      <Typography fontSize="0.8rem">- {msg}</Typography>
+                    ))}
+                  </Stack>
+                ));
+              }
+            }
+          });
+      } else {
+        toast.error("Preencha corretamente todos os campos dos itens");
+      }
+    } else {
+      toast.error("Devem existir itens adicionados");
+    }
+  }
+
+  function handleAddItem(data: ChecklistProductItemData) {
+    if (data.item != null && clienteCNPJ != null && clienteCNPJ.ufId != null) {
+      ProdutoService.getItemDetails({
+        itemId: data.item.itemId,
+        ufDestino: clienteCNPJ.ufId,
+      })
+        .then((response) => {
+          if (response != null) {
+            setProductItems([
+              ...productItems,
+              {
+                itemId: response.itemId,
+                itemNome: response.itemDescricao,
+                capAplicado: response.capAplicado,
+                codigoSap: response.codigoSap,
+                fabricanteId: response.fabricanteId,
+                laboratorio: response.fabricanteNomeAbreviado,
+                valorCompraCx: response.tabelaPrecoVlrTabela,
+                valorUnitDesc:
+                  response.valorUnitDesc ?? response.tabelaPrecoVlrTabela,
+                valorUnitario: response.tabelaPrecoVlrTabela,
+                itemRegistrado: response.itemRegistrado,
+                meEpp: response.meEpp,
+                autorizado: response.autorizado,
+                acaoJuridica: response.acaoJuridica === "s",
+                licitLab: response.licitLab,
+                valorTotal: 0,
+                descontAcaoJurid: 0,
+                regime: response.itemConv118
+                  ? Regime["CONV 118"].value
+                  : Regime["REGIME NORMAL"].value,
+              },
+            ]);
+            setValueItem("item", null);
+          } else {
+            toast.warning(
+              "Item não pode ser selecionado: É possível que não possua o preço de fábrica. Verificar o Cadastro de Itens"
+            );
+          }
+          return response;
+        })
+        .catch(() => {
+          toast.error(
+            "Erro ao buscar os dados do item! Não foi possível adicionar."
+          );
+        });
+    } else {
+      if (clienteCNPJ == null) {
+        toast.error("Selecione o Cliente antes de adicionar");
+      }
+
+      if (data.item == null) {
+        toast.error("Selecione o Item para adicionar");
+      }
+    }
+  }
+
+  function handleNewItem() {
+    setOpenFormItem(true);
+  }
+
+  function handleClose() {
+    setOpenFormItem(false);
+  }
+
+  function handleAddNewItem(newItem: ChecklistItemFormData) {
+    setProductItems([...productItems, newItem]);
+  }
+
+  function fetchClientes(
+    query: string,
+    page: number
+  ): Promise<ClienteApiList[]> {
+    if (query?.length >= 3) {
+      return ClienteService.list({
+        cnpj: query,
+        idIERP: query,
+        razaoSocial: query,
+      })
+        .then((data) => data ?? [])
+        .catch(() => []);
+    }
+
+    return Promise.resolve([]);
+  }
+
+  function fetchProdutoItens(
+    query: string,
+    page: number
+  ): Promise<ProdutoApiList[]> {
+    if (query?.length >= 3) {
+      return ProdutoService.listItems({
+        id: query,
+        descricao: query,
+      })
+        .then((data) => data ?? [])
+        .catch(() => []);
+    }
+
+    return Promise.resolve([]);
+  }
+
+  function checkErrosOnGrid() {
+    const resultado = ListChecklistGridItemSchema.safeParse(productItems);
+
+    if (!resultado.success) {
+      const gridErrors = resultado.error.issues.reduce<
+        Record<string, string>[]
+      >((acc, issue) => {
+        const [idx, key] = issue.path;
+        if (typeof idx === "number" && typeof key === "string") {
+          acc[idx] = acc[idx] ?? {};
+          acc[idx][key] = issue.message;
+        }
+        return acc;
+      }, []);
+
+      return gridErrors;
+    }
+
+    return [];
+  }
+
+  function recalcularDadosListagemItens() {
+    const newList = productItems.map((item, index) =>
+      processLineBeforeUpdating(item, index)
+    );
+
+    setProductItems(newList);
+  }
+
+  function processLineBeforeUpdating(
+    row: ChecklistItemFormData,
+    index: number
+  ): ChecklistItemFormData {
+    let msgAlert = "";
+    let fatorDesconto = 1;
+    let valorTotal = 0;
+    let valorUnitDesc = Number(row.valorUnitario ?? 0);
+    let qtdePorCaixa = Number(row.qtdUNDCXA ?? 0);
+    let qtdeItens = Number(row.qtdEdital ?? 0);
+    let descontoCAP = 0;
+    let descontoAJ = 0;
+    let acaoJuridica = row.acaoJuridica;
+    let descontAcaoJurid = Number(row.descontAcaoJurid ?? 0);
+    let capPorcentagem = Number(capPorcent ?? 0);
+
+    if (capitacao?.value === DescontoCap.s.value) {
+      if (capPorcentagem > 0 && capPorcentagem <= 100) {
+        descontoCAP = capPorcentagem;
+      } else {
+        msgAlert +=
+          "Valor do desconto CAP tem que ser um número entre 0 e 100.";
+      }
+    } else if (acaoJuridica) {
+      if (descontAcaoJurid > 0 && descontAcaoJurid <= 100) {
+        descontoAJ = descontAcaoJurid;
+      } else {
+        msgAlert += `Item ${
+          index + 1
+        }: Valor do desconto Ação Judicial tem que ser um número entre 0 e 100.`;
+      }
+    }
+
+    if (msgAlert.length > 0) {
+      toast.warning(msgAlert);
+
+      return row;
+    }
+
+    if (capitacao?.value === DescontoCap.s.value || !acaoJuridica) {
+      descontAcaoJurid = 0;
+    }
+
+    if (capitacao?.value === DescontoCap.s.value) {
+      fatorDesconto = 1 - descontoCAP / 100;
+    } else if (acaoJuridica) {
+      fatorDesconto = 1 - descontoAJ / 100;
+    }
+
+    valorUnitDesc = valorUnitDesc * fatorDesconto;
+
+    if (qtdePorCaixa > 0) {
+      valorTotal = (valorUnitDesc / qtdePorCaixa) * qtdeItens;
+    }
+
+    return {
+      ...row,
+      valorTotal,
+      valorUnitDesc,
+      descontAcaoJurid,
+    };
+  }
+
+  function handleOnConfirmDelete() {
+    setProductItems(productItems.filter((_, idx) => idx !== dialog.data.index));
+    dialog.handleClose();
+  }
+
+  function handleRemoveItem(index: number) {
+    dialog.handleOpen({
+      index,
+    });
+  }
 
   function getTableColumns() {
-    const columns: TableColumnDef<any>[] = [
-      { field: "seq", name: "Seq." },
-      { field: "codigo", name: "Código" },
-      { field: "item", name: "Item" },
-      { field: "qtdEdital", name: "Qtd Edital" },
-      { field: "vlTotal", name: "Vl Total" },
+    const columns: AgColDef<ChecklistItemFormData, any>[] = [
       {
-        field: "actions",
-        name: "Actions",
-        width: "120px",
-        formatter: (row): React.JSX.Element => (
+        field: "sequencia",
+        headerName: "Seq.",
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
+            row!,
+            "sequencia",
+            rowIndex,
+            setProductItems
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.["sequencia"]);
+
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Input error={hasError} {...inputProps} />
+            </Box>
+          );
+        },
+      },
+      { field: "itemId", headerName: "Código" },
+      { field: "codigoSap", headerName: "Cód. Sap" },
+      { field: "itemNome", headerName: "Item", minWidth: 260 },
+      {
+        field: "licitLab",
+        headerName: "Licit. Lab",
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
+            row!,
+            "licitLab",
+            rowIndex,
+            setProductItems
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.["licitLab"]);
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Input error={hasError} {...inputProps} />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "capAplicado",
+        headerName: "Cap",
+        cellRenderer: ({ data: row }) => {
+          return row["capAplicado"] ? "SIM" : "NÃO";
+        },
+      },
+      {
+        field: "acaoJuridica",
+        headerName: "Ação Judicial",
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellCheckboxOnChange<ChecklistItemFormData>(
+            row!,
+            "acaoJuridica",
+            rowIndex,
+            true,
+            setProductItems,
+            processLineBeforeUpdating
+          );
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Checkbox {...inputProps} />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "descontAcaoJurid",
+        headerName: "Desc. Ação Judic.",
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellInputNumberOnBlur<ChecklistItemFormData>(
+            row!,
+            "descontAcaoJurid",
+            rowIndex,
+            setProductItems,
+            processLineBeforeUpdating
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.["descontAcaoJurid"]);
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <InputNumber
+                error={hasError}
+                disabled={
+                  capitacao?.value === DescontoCap.s.value || !row.acaoJuridica
+                }
+                min={0}
+                max={100}
+                suffix="%"
+                {...inputProps}
+              />
+            </Box>
+          );
+        },
+      },
+      { field: "laboratorio", headerName: "Laboratório", minWidth: 200 },
+      {
+        field: "qtdUNDCXA",
+        headerName: "Qtd Unit Cx",
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellInputNumberOnBlur<ChecklistItemFormData>(
+            row!,
+            "qtdUNDCXA",
+            rowIndex,
+            setProductItems,
+            processLineBeforeUpdating
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.["qtdUNDCXA"]);
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <InputNumber
+                error={hasError}
+                min={0}
+                max={9999999}
+                decimalScale={0}
+                {...inputProps}
+              />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "qtdEdital",
+        headerName: "Qtd Edital",
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellInputNumberOnBlur<ChecklistItemFormData>(
+            row!,
+            "qtdEdital",
+            rowIndex,
+            setProductItems,
+            processLineBeforeUpdating
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.["qtdEdital"]);
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <InputNumber
+                error={hasError}
+                min={0}
+                max={9999999}
+                decimalScale={0}
+                {...inputProps}
+              />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "valorCompraCx",
+        headerName: "Preço Fabrica",
+        minWidth: 160,
+        cellRenderer: ({ data: row }) => formatCurrency(row.valorCompraCx),
+      },
+      {
+        field: "valorUnitDesc",
+        headerName: "Vl Unit Desc.",
+        minWidth: 160,
+        cellRenderer: ({ data: row }) => formatCurrency(row.valorUnitDesc),
+      },
+      {
+        field: "valorTotal",
+        headerName: "Vl Total",
+        minWidth: 160,
+        cellRenderer: ({ data: row }) => formatCurrency(row.valorTotal),
+      },
+      {
+        field: "meEpp",
+        minWidth: 160,
+        headerName: "ME EPP",
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellSelectOnChange<ChecklistItemFormData>(
+            row!,
+            "meEpp",
+            rowIndex,
+            OPTIONS_ME_EPP,
+            setProductItems
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.["meEpp"]);
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+              width="100%"
+            >
+              <Select error={hasError} {...inputProps} fullWidth />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "regime",
+        headerName: "Regime",
+        cellRenderer: ({ data: row }) => {
+          return Regime[row["regime"]]?.label ?? "";
+        },
+      },
+      {
+        field: "dataSolicitacao",
+        headerName: "Data Solicit.",
+        minWidth: 200,
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
+            row!,
+            "dataSolicitacao",
+            rowIndex,
+            setProductItems
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.["dataSolicitacao"]);
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Input error={hasError} type="date" {...inputProps} />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "estabelecimentoId",
+        headerName: "Loja",
+        minWidth: 120,
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellSelectOnChange<ChecklistItemFormData>(
+            row!,
+            "estabelecimentoId",
+            rowIndex,
+            estabelecimentos,
+            setProductItems
+          );
+          const hasError = Boolean(
+            errosNaGrid[rowIndex]?.["estabelecimentoId"]
+          );
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+              width="100%"
+            >
+              <Select error={hasError} {...inputProps} fullWidth />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "autorizado",
+        headerName: "Autorizado",
+        minWidth: 160,
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellSelectOnChange<ChecklistItemFormData>(
+            row!,
+            "autorizado",
+            rowIndex,
+            OPTIONS_AUTORIZADO_GRID,
+            setProductItems
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.["autorizado"]);
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+              width="100%"
+            >
+              <Select error={hasError} {...inputProps} fullWidth />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "dataRetornoLab",
+        headerName: "Data Retorno Lab",
+        minWidth: 200,
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
+            row!,
+            "dataRetornoLab",
+            rowIndex,
+            setProductItems
+          );
+
+          const hasError = Boolean(errosNaGrid[rowIndex]?.["dataRetornoLab"]);
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Input error={hasError} type="date" {...inputProps} />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "itemId",
+        headerName: "Actions",
+        minWidth: 100,
+        cellRenderer: ({
+          data: row,
+          node: { rowIndex },
+        }): React.JSX.Element => (
           <Stack direction="row" gap="4px">
-            <Link to={`/checklist/${row.checkListId}/edit`}>
-              <IconButton>
-                <PiPencilSimple />
-              </IconButton>
-            </Link>
-            <IconButton>
+            <IconButton onClick={() => handleRemoveItem(rowIndex)}>
               <MdDelete />
             </IconButton>
           </Stack>
@@ -120,6 +882,113 @@ export default function ChecklistForm() {
     return columns;
   }
 
+  function renderClientOption(props, option: ClienteApiList) {
+    return (
+      <li {...props} key={`${option.clienteId}-${option.ufId}`}>
+        <Stack direction="column" flexGrow={1}>
+          <Typography
+            sx={{ fontSize: 12, fontWeight: 600 }}
+            color="var(--mui-palette-primary-main)"
+          >
+            {option.clienteRazaoSocial}
+          </Typography>
+          <Grid container columnSpacing={2} flexGrow={1} wrap="wrap">
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color="var(--mui-palette-neutral-800)"
+              >
+                <strong>ERP ID:</strong> {option.clienteIdERP}
+              </Typography>
+            </Grid>
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color="var(--mui-palette-neutral-800)"
+              >
+                <strong>CNPJ:</strong> {option.clienteCNPJ}
+              </Typography>
+            </Grid>
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color="var(--mui-palette-neutral-800)"
+              >
+                <strong>TIPO DE CRÉDITO:</strong>{" "}
+                {option.clienteTipoCredito ?? ""}
+              </Typography>
+            </Grid>
+          </Grid>
+        </Stack>
+      </li>
+    );
+  }
+
+  function renderProdutoItemOption(props, option: ProdutoApiList) {
+    return (
+      <li {...props}>
+        <Stack direction="column" flexGrow={1}>
+          <Typography
+            sx={{ fontSize: 12, fontWeight: 600 }}
+            color="var(--mui-palette-primary-main)"
+          >
+            {option.itemDescricao}
+          </Typography>
+          <Grid container columnSpacing={2} flexGrow={1} wrap="wrap">
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color="var(--mui-palette-neutral-800)"
+              >
+                <strong>Código:</strong> {option.itemId}
+              </Typography>
+            </Grid>
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color="var(--mui-palette-neutral-800)"
+              >
+                <strong>Fabricante:</strong> {option.fabricanteNomeAbreviado}
+              </Typography>
+            </Grid>
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color="var(--mui-palette-neutral-800)"
+              >
+                <strong>Família:</strong> {option.familiaComercialDescricao}
+              </Typography>
+            </Grid>
+          </Grid>
+        </Stack>
+      </li>
+    );
+  }
+
   return (
     <>
       <Stack direction="column" flexGrow={1} gap={"14px"}>
@@ -127,7 +996,7 @@ export default function ChecklistForm() {
           <SubHeader
             actions={renderActions}
             goToBackLabel="Voltar"
-            goToBackHref="/premissas"
+            goToBackHref="/checklist"
             routerLink={RouterLink}
           />
         </Stack>
@@ -159,7 +1028,17 @@ export default function ChecklistForm() {
                       xs: 12,
                     }}
                   >
-                    <InputControl control={control} label="CNPJ" name="clienteCNPJ" />
+                    <AsyncAutocompleteControl<ClienteApiList>
+                      control={control}
+                      name="clienteCNPJ"
+                      label="CNPJ"
+                      fetchOptions={fetchClientes}
+                      getOptionLabel={(opt) => `${opt.clienteCNPJ}`}
+                      getOptionKey={(opt) => opt.ufId}
+                      helperText="Digite no mínimo 3 letras para buscar"
+                      paginated={false}
+                      renderOption={renderClientOption}
+                    />
                   </Grid>
                   <Grid
                     size={{
@@ -172,6 +1051,7 @@ export default function ChecklistForm() {
                       control={control}
                       label="Razão Social"
                       name="razao"
+                      disabled
                     />
                   </Grid>
                   <Grid
@@ -185,6 +1065,7 @@ export default function ChecklistForm() {
                       control={control}
                       label="Codigo ERP"
                       name="cod"
+                      disabled
                     />
                   </Grid>
                   <Grid
@@ -194,7 +1075,12 @@ export default function ChecklistForm() {
                       xs: 12,
                     }}
                   >
-                    <InputControl control={control} label="UF" name="uf" />
+                    <InputControl
+                      control={control}
+                      label="UF"
+                      name="uf"
+                      disabled
+                    />
                   </Grid>
                   <Grid
                     size={{
@@ -203,7 +1089,12 @@ export default function ChecklistForm() {
                       xs: 12,
                     }}
                   >
-                    <InputControl control={control} label="ICMS" name="icms" />
+                    <InputControl
+                      control={control}
+                      label="ICMS"
+                      name="icms"
+                      // disabled
+                    />
                   </Grid>
                   <Grid
                     size={{
@@ -216,6 +1107,7 @@ export default function ChecklistForm() {
                       control={control}
                       label="Código SAP"
                       name="clienteIdSap"
+                      disabled
                     />
                   </Grid>
                   <Grid
@@ -225,10 +1117,11 @@ export default function ChecklistForm() {
                       xs: 12,
                     }}
                   >
-                    <InputControl
+                    <AutocompleteControl
                       control={control}
                       label="Modalidade"
                       name="modalidadeId"
+                      options={modalidades}
                     />
                   </Grid>
                   <Grid
@@ -238,10 +1131,11 @@ export default function ChecklistForm() {
                       xs: 12,
                     }}
                   >
-                    <InputControl
+                    <AutocompleteControl
                       control={control}
                       label="Status do Checklist"
                       name="status"
+                      options={OPTIONS_STATUS}
                     />
                   </Grid>
                 </Grid>
@@ -293,6 +1187,7 @@ export default function ChecklistForm() {
                       control={control}
                       label="Total em títulos"
                       name="totalTitulo"
+                      // disabled
                     />
                   </Grid>
                   <Grid
@@ -302,10 +1197,12 @@ export default function ChecklistForm() {
                       xs: 12,
                     }}
                   >
-                    <InputControl
+                    <InputNumberControl
                       control={control}
                       label="Títulos acima 90d"
                       name="titulosAcima"
+                      min={0}
+                      max={999999999999999999}
                     />
                   </Grid>
                   <Grid
@@ -319,45 +1216,7 @@ export default function ChecklistForm() {
                       control={control}
                       label="Data de abertura"
                       name="dtAbertura"
-                    />
-                  </Grid>
-                  {/* <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label="Hora de abertura"
-                      name="horaDeAbertura"
-                    />
-                  </Grid> */}
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label="Data do credenciamento"
-                      name="dtCredenc"
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label="Data envio documentos"
-                      name="dtEnvioDoc"
+                      type="datetime-local"
                     />
                   </Grid>
                   <Grid
@@ -371,32 +1230,7 @@ export default function ChecklistForm() {
                       control={control}
                       label="Data limite"
                       name="dtLimite"
-                    />
-                  </Grid>
-                  {/* <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label="Hora limite"
-                      name="horaLimite"
-                    />
-                  </Grid> */}
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label="Forma de envio"
-                      name="formaEnvioId"
+                      type="datetime-local"
                     />
                   </Grid>
                   <Grid
@@ -407,9 +1241,54 @@ export default function ChecklistForm() {
                     }}
                   >
                     <InputControl
+                      control={control}
+                      label="Data do credenciamento"
+                      name="dtCredenc"
+                      type="date"
+                    />
+                  </Grid>
+                  <Grid
+                    size={{
+                      lg: 3,
+                      md: 3,
+                      xs: 12,
+                    }}
+                  >
+                    <InputControl
+                      control={control}
+                      label="Data envio documentos"
+                      name="dtEnvioDoc"
+                      type="date"
+                    />
+                  </Grid>
+                  <Grid
+                    size={{
+                      lg: 3,
+                      md: 3,
+                      xs: 12,
+                    }}
+                  >
+                    <InputNumberControl
                       control={control}
                       label="Prazo entrega (dias)"
                       name="prazoEntregaDias"
+                      decimalScale={0}
+                      max={9999999999}
+                      min={0}
+                    />
+                  </Grid>
+                  <Grid
+                    size={{
+                      lg: 3,
+                      md: 3,
+                      xs: 12,
+                    }}
+                  >
+                    <AutocompleteControl
+                      control={control}
+                      label="Forma de envio"
+                      name="formaEnvioId"
+                      options={formasEnvio}
                     />
                   </Grid>
                   <Grid
@@ -432,13 +1311,32 @@ export default function ChecklistForm() {
                       xs: 12,
                     }}
                   >
-                    <InputControl
+                    <AutocompleteControl
                       control={control}
                       label="Desconto CAP"
                       name="cap"
+                      options={OPTIONS_DESCONTO_CAP}
                     />
                   </Grid>
 
+                  {capitacao?.value === DescontoCap.s.value && (
+                    <Grid
+                      size={{
+                        lg: 3,
+                        md: 3,
+                        xs: 12,
+                      }}
+                    >
+                      <InputNumberControl
+                        control={control}
+                        label="Percent. desconto CAP"
+                        name="capPorcent"
+                        min={0}
+                        max={100}
+                        suffix="%"
+                      />
+                    </Grid>
+                  )}
                   <Grid
                     size={{
                       lg: 3,
@@ -446,55 +1344,51 @@ export default function ChecklistForm() {
                       xs: 12,
                     }}
                   >
-                    <InputControl
-                      control={control}
-                      label="Percent. desconto CAP"
-                      name="capPorcent"
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
+                    <AutocompleteControl
                       control={control}
                       label="Importância"
                       name="nivelImportanciaId"
+                      options={OPTIONS_NIVEL_IMPORTANCIA}
                     />
                   </Grid>
+                  {(nivelImportancia?.value == NivelImportancia.Alto.value ||
+                    nivelImportancia?.value ==
+                      NivelImportancia.MuitoAlto.value) && (
+                    <Grid
+                      size={{
+                        lg: 3,
+                        md: 3,
+                        xs: 12,
+                      }}
+                    >
+                      <InputControl
+                        control={control}
+                        label="Responsável conferência (1)"
+                        name="responsConferenc1"
+                      />
+                    </Grid>
+                  )}
+
+                  {nivelImportancia?.value ==
+                    NivelImportancia.MuitoAlto.value && (
+                    <Grid
+                      size={{
+                        lg: 3,
+                        md: 3,
+                        xs: 12,
+                      }}
+                    >
+                      <InputControl
+                        control={control}
+                        label="Responsável conferência (2)"
+                        name="responsConferenc2"
+                      />
+                    </Grid>
+                  )}
                   <Grid
                     size={{
-                      lg: 6,
-                      md: 6,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label="Responsável conferência (1)"
-                      name="responsConferenc1"
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 6,
-                      md: 6,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label="Responsável conferência (2)"
-                      name="responsConferenc2"
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 6,
-                      md: 6,
+                      lg: 3,
+                      md: 3,
                       xs: 12,
                     }}
                   >
@@ -506,21 +1400,22 @@ export default function ChecklistForm() {
                   </Grid>
                   <Grid
                     size={{
-                      lg: 6,
-                      md: 6,
+                      lg: 3,
+                      md: 3,
                       xs: 12,
                     }}
                   >
-                    <InputControl
+                    <AutocompleteControl
                       control={control}
                       label="Responsável processo"
                       name="responsAutoriz"
+                      options={responsaveis}
                     />
                   </Grid>
                   <Grid
                     size={{
-                      lg: 6,
-                      md: 6,
+                      lg: 3,
+                      md: 3,
                       xs: 12,
                     }}
                   >
@@ -532,15 +1427,16 @@ export default function ChecklistForm() {
                   </Grid>
                   <Grid
                     size={{
-                      lg: 6,
-                      md: 6,
+                      lg: 3,
+                      md: 3,
                       xs: 12,
                     }}
                   >
-                    <InputControl
+                    <AutocompleteControl
                       control={control}
                       label="Portal pago"
                       name="portalPago"
+                      options={OPTIONS_PORTAL_PAGO}
                     />
                   </Grid>
                 </Grid>
@@ -555,23 +1451,28 @@ export default function ChecklistForm() {
                   </Typography>
                 </Stack>
                 <Stack>
-                  {/* <Grid container columnSpacing={2} flexGrow={1} wrap="wrap"> */}
                   <Stack>
                     <Grid container columnSpacing={2} flexGrow={1} wrap="wrap">
-                      {/* <Grid
+                      <Grid
                         size={{
                           lg: 6,
                           md: 6,
                           xs: 12,
                         }}
                       >
-                        <InputControl
-                          control={control}
+                        <AsyncAutocompleteControl<ProdutoApiList>
+                          key={productItems.length}
+                          control={controlItem}
                           label="Item"
-                          name="searchItem"
-                          helper="Digite para buscar"
+                          name="item"
+                          fetchOptions={fetchProdutoItens}
+                          getOptionLabel={(opt) => `${opt.itemDescricao}`}
+                          getOptionKey={(opt) => opt.itemId}
+                          helperText="Digite no mínimo 3 letras para buscar"
+                          paginated={false}
+                          renderOption={renderProdutoItemOption}
                         />
-                      </Grid> */}
+                      </Grid>
                       <Grid
                         size={{
                           lg: 6,
@@ -592,7 +1493,20 @@ export default function ChecklistForm() {
                           >
                             <Button
                               variant="outlined"
+                              startIcon={<MdCheck />}
+                              onClick={handleSubmitItem(handleAddItem)}
+                            >
+                              Adicionar
+                            </Button>
+                          </Stack>
+                          <Stack
+                            sx={{ height: "100%" }}
+                            justifyContent="center"
+                          >
+                            <Button
+                              variant="outlined"
                               startIcon={<RiAddFill />}
+                              onClick={handleNewItem}
                             >
                               Novo
                             </Button>
@@ -629,7 +1543,7 @@ export default function ChecklistForm() {
                                   textWrap: "nowrap",
                                 }}
                               >
-                                R$ 1.100.450,00
+                                {formatCurrency(total)}
                               </Stack>
                             </Stack>
                           </Stack>
@@ -638,15 +1552,14 @@ export default function ChecklistForm() {
                     </Grid>
                   </Stack>
                   <Stack sx={{ marginTop: 2 }}>
-                    <Table
-                      rows={[]}
-                      columns={getTableColumns()}
-                      selectable={false}
-                      // isLoading={isLoadingData}
-                      // pagination={false}
+                    <AgTable<ChecklistItemFormData>
+                      columnDefs={getTableColumns()}
+                      rowData={productItems}
+                      totalCount={productItems.length}
+                      paginationType="infinite"
+                      pageSize={productItems.length}
                     />
                   </Stack>
-                  {/* </Grid> */}
                 </Stack>
               </Card>
             </Grid>
@@ -676,12 +1589,14 @@ export default function ChecklistForm() {
                     }}
                   >
                     <InputControl
+                      multiline
+                      maxRows={5}
                       control={control}
                       label="Observação"
                       name="observacao"
                     />
                   </Grid>
-                  {/* <Grid
+                  <Grid
                     size={{
                       lg: 12,
                       md: 12,
@@ -691,15 +1606,21 @@ export default function ChecklistForm() {
                     <InputControl
                       control={control}
                       label="Link da pasta"
-                      name="linkPasta"
+                      name="pathArquivos"
                     />
-                  </Grid> */}
+                  </Grid>
                 </Grid>
               </Card>
             </Grid>
           </Grid>
         </Stack>
       </Stack>
+      <ChecklistNewItemForm
+        open={openFormItem}
+        onClose={handleClose}
+        onSave={handleAddNewItem}
+      />
+      {renderedDialogConfirmDelete}
     </>
   );
 }
