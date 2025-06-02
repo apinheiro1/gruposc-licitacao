@@ -3,40 +3,35 @@ import {
   Button,
   CardFilter,
   InputControl,
-  Table,
   AutocompleteControl,
   SelectOptionType,
-  TableColumnDef,
+  AgTable,
+  AgColDef,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
-import { Chip, Grid2 as Grid, IconButton, Tab, Tabs } from "@mui/material";
-import { PiDownloadSimple, PiPencilSimple } from "react-icons/pi";
+import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
+import { PiDownloadSimple } from "react-icons/pi";
 import { RiAddFill } from "react-icons/ri";
-import { MdDelete, MdHistory, MdPendingActions } from "react-icons/md";
 import { FaCircle } from "react-icons/fa";
+import { BsHandThumbsUpFill, BsHandThumbsDownFill } from "react-icons/bs";
+import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
 
-import {
-  ChecklistApiList,
-  ChecklistFilterForm,
-  ChecklistTypesUtils,
-} from "../../checklist/types/ChecklistTypes";
-import {
-  ChecklistStatus,
-  EstadosBrasil,
-} from "../../checklist/constants/ChecklistConstants";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import ChecklistService from "../../checklist/services/ChecklistService";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import dayjs from "dayjs";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { AprovarEmpenhoStatus } from "../constants/AprovarEmpenhoConstants";
 import StatusService from "../services/StatusService";
 import EstabelecimentoService from "../services/EstabelecimentoService";
 import FabricanteService from "../services/FabricanteService";
 import RepresentanteService from "../services/RepresentanteService";
-import { AprovarEmpenhoApiList } from "../types/AprovarEmpenhoTypes";
+import {
+  AprovarEmpenhoApiList,
+  AprovarEmpenhoFilterForm,
+} from "../types/AprovarEmpenhoTypes";
 import AprovarEmpenhoService from "../services/AprovarEmpenhoService";
+import AutoSizer from "react-virtualized-auto-sizer";
+import { LogAprovarEmpenho } from "./LogAprovarEmpenho";
 
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   (acc, item) => {
@@ -46,51 +41,27 @@ const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   {}
 );
 
-const defaultFilters: Partial<ChecklistFilterForm> = {
-  checkListId: "",
-  edital: "",
-  modalidade: [],
-  dataCriacaoDe: dayjs().subtract(3, "month").format("YYYY-MM-DD"),
-  dataCriacaoAte: dayjs().format("YYYY-MM-DD"),
-  respCaptacao: "",
-  dataAberturaDe: "",
-  dataAberturaAte: "",
-  respProcessos: "",
-  status: [],
-  razaoSocial: "",
-  cnpj: "",
-  uf: [],
-  produto: null,
-  fabricante: null,
+const defaultFilters: AprovarEmpenhoFilterForm = {
+  empenhoSituacao: [],
 };
 
 export function AprovarEmpenhoList() {
   useDispatchRouteChangeEvent({ data: { title: "Aprovar Empenho" } });
 
-  const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
-    defaultValues: defaultFilters,
-  });
+  const [data, setData] = useState<any[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [count, setCount] = useState(0);
+  const [logIndex, setLogIndex] = useState(-1);
+  const pageSize = 50;
+
+  const { control, handleSubmit, reset, watch } =
+    useForm<AprovarEmpenhoFilterForm>({
+      defaultValues: defaultFilters,
+    });
 
   const [filters, setFilters] =
-    useState<Partial<ChecklistFilterForm>>(defaultFilters);
-
-  const {
-    data,
-    isLoading: isLoadingData,
-    error: errorData,
-  } = useQuery<AprovarEmpenhoApiList[]>({
-    queryKey: ["AprovarEmpenho", filters],
-    queryFn: () => AprovarEmpenhoService.list(),
-    // AprovarEmpenhoService.list(ChecklistTypesUtils.toApiFilter(filters)),
-  });
-
-  // const { data: status } = useQuery<SelectOptionType[]>({
-  //   queryKey: ["status"],
-  //   queryFn: () =>
-  //     StatusService.list().then((data) =>
-  //       data.map((item) => ({ label: item.empenhoGradeSituacaoDescricao, value: item.empenhoGradeSituacaoId }))
-  //     ),
-  // });
+    useState<AprovarEmpenhoFilterForm>(defaultFilters);
 
   const { data: estabelecimentos } = useQuery<SelectOptionType[]>({
     queryKey: ["estabelecimento"],
@@ -125,15 +96,68 @@ export function AprovarEmpenhoList() {
       ),
   });
 
+  useEffect(() => {
+    handleGetData(1);
+    setData([]);
+    setCount(0);
+  }, [filters]);
+
+  async function handleGetData(page: number) {
+    setLoadingData(true);
+
+    try {
+      const response = await AprovarEmpenhoService.list();
+
+      const { data: rows, hasNextPage } = response;
+
+      let newData = [...rows];
+
+      if (page > currentPage) {
+        newData = [...data, ...newData];
+      }
+
+      let newCount = 0;
+
+      if (hasNextPage) {
+        const rowWithFullPages = pageSize * page;
+        newCount = rowWithFullPages + 1;
+      } else {
+        if (page <= 1) {
+          newCount = rows.length;
+        } else {
+          const fullPages = page - 1;
+          const rowWithFullPages = fullPages * pageSize;
+          newCount = rowWithFullPages + rows.length;
+        }
+      }
+
+      setCurrentPage(page);
+      setData(newData);
+      setCount(newCount);
+      setLoadingData(false);
+    } catch (e) {
+      console.log("erro handleGetData", e);
+    }
+  }
+
   function getTableColumns() {
-    const columns: TableColumnDef<AprovarEmpenhoApiList>[] = [
-      { field: "clienteIdERP", name: "Cód. Cliente ERP" },
-      { field: "clienteRazaoSocial", name: "Razão Social" },
-      { field: "empenhoData", name: "Data" },
+    const columns: AgColDef<AprovarEmpenhoApiList, any>[] = [
+      { field: "clienteIdERP", headerName: "Cód. Cliente ERP" },
+      { field: "clienteRazaoSocial", headerName: "Razão Social" },
+      { field: "empenhoData", headerName: "Data do Empenho" },
+      { field: "empenhoDocumento", headerName: "Empenho/Documento" },
+      { field: "empenhoCodigoId", headerName: "Código" },
+      { field: "itemDescricao", headerName: "Descrição" },
+      { field: "clienteEndereco", headerName: "Endereço de Entrega" },
+      { field: "empenhoItemQtd", headerName: "Quantidade" },
+      { field: "contratoLicitacaoId", headerName: "Contrato/Licitação" },
+      { field: "empenhoItemQtdeValor", headerName: "Valor" },
+      { field: "empenhoItemQtdeValor", headerName: "Valor Total" },
+      { field: "usuarioName", headerName: "Usuário" },
       {
         field: "empenhoSituacao",
-        name: "Status",
-        formatter: (row): React.JSX.Element => {
+        headerName: "Status",
+        cellRenderer: ({ data: row }) => {
           const label = STATUS_APROVAR_EMPENHO[row.empenhoSituacao];
           let icon;
 
@@ -173,23 +197,70 @@ export function AprovarEmpenhoList() {
           );
         },
       },
-      // {
-      //   field: "itemId",
-      //   name: "Actions",
-      //   width: "120px",
-      //   formatter: (row): React.JSX.Element => (
-      //     <Stack direction="row" gap="4px">
-      //       <Link to={`/checklist/${row.checkListId}/edit`}>
-      //         <IconButton>
-      //           <PiPencilSimple />
-      //         </IconButton>
-      //       </Link>
-      //       <IconButton>
-      //         <MdDelete />
-      //       </IconButton>
-      //     </Stack>
-      //   ),
-      // },
+
+      { field: "usuarioAprovadorName", headerName: "Usuário Aprovador" },
+      { field: "empenhoMotivoAprovacao", headerName: "Descrição/Motivo" },
+      { field: "empenhoDataAprovacao", headerName: "Data Aprov/Repro" },
+      { field: "clienteTipoCredito", headerName: "Tipo Crédito" },
+      {
+        field: "itemId",
+        headerName: "Aprovar",
+        cellRenderer: ({ data: row }) => (
+          <Stack
+            direction="row"
+            gap="4px"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <IconButton>
+              <BsHandThumbsUpFill />
+            </IconButton>
+          </Stack>
+        ),
+      },
+      {
+        field: "itemId",
+        headerName: "Reprovar",
+        cellRenderer: ({ data: row }) => (
+          <Stack
+            direction="row"
+            gap="4px"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <IconButton>
+              <BsHandThumbsDownFill />
+            </IconButton>
+          </Stack>
+        ),
+      },
+      {
+        field: "itemId",
+        headerName: "Log",
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          if (
+            [
+              AprovarEmpenhoStatus.aprovado.value,
+              AprovarEmpenhoStatus.reprovado.value,
+            ].includes(row.empenhoSituacao)
+          ) {
+            return (
+              <Stack
+                direction="row"
+                gap="4px"
+                justifyContent="center"
+                alignItems="center"
+              >
+                <IconButton onClick={() => setLogIndex(rowIndex)}>
+                  <HiOutlineMagnifyingGlass />
+                </IconButton>
+              </Stack>
+            );
+          }
+
+          return null;
+        },
+      },
     ];
 
     return columns;
@@ -200,8 +271,15 @@ export function AprovarEmpenhoList() {
     setFilters(defaultFilters);
   }
 
-  function handleSearch(data: ChecklistFilterForm) {
+  function handleSearch(data: AprovarEmpenhoFilterForm) {
     setFilters(data);
+  }
+
+  function handleCloseLog() {
+    setLogIndex(-1);
+  }
+  function handleOpenLog(index: number) {
+    setLogIndex(index);
   }
 
   function renderSingleFilter() {
@@ -217,7 +295,7 @@ export function AprovarEmpenhoList() {
           <InputControl
             control={control}
             label="Data do Empenho de"
-            name="dataCriacaoDe"
+            name="filtroPeriodoDe"
             type="date"
           />
         </Grid>
@@ -231,7 +309,7 @@ export function AprovarEmpenhoList() {
           <InputControl
             control={control}
             label="até"
-            name="dataCriacaoAte"
+            name="filtroPeriodoAte"
             type="date"
           />
         </Grid>
@@ -246,7 +324,7 @@ export function AprovarEmpenhoList() {
           <InputControl
             control={control}
             label="Cód. Cliente ERP"
-            name="checkListId"
+            name="clienteIdERP"
           />
         </Grid>
         <Grid
@@ -259,9 +337,10 @@ export function AprovarEmpenhoList() {
           <AutocompleteControl
             control={control}
             label="Status"
-            name="status"
+            name="empenhoSituacao"
             options={Object.values(AprovarEmpenhoStatus)}
             getOptionLabel={(op) => op.label ?? ""}
+            multiple
           />
         </Grid>
 
@@ -275,7 +354,7 @@ export function AprovarEmpenhoList() {
           <InputControl
             control={control}
             label="Razão social"
-            name="checkListId"
+            name="clienteRazaoSocial"
           />
         </Grid>
         <Grid
@@ -288,7 +367,7 @@ export function AprovarEmpenhoList() {
           <AutocompleteControl
             control={control}
             label="CD"
-            name="checkListId"
+            name="estabelecimentoId"
             options={estabelecimentos}
           />
         </Grid>
@@ -302,7 +381,7 @@ export function AprovarEmpenhoList() {
           <AutocompleteControl
             control={control}
             label="Laboratório"
-            name="checkListId"
+            name="fabricanteNome"
             options={fabricantes}
           />
         </Grid>
@@ -313,7 +392,11 @@ export function AprovarEmpenhoList() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label="Contrato" name="checkListId" />
+          <InputControl
+            control={control}
+            label="Contrato"
+            name="contratoLicitacaoId"
+          />
         </Grid>
         <Grid
           size={{
@@ -325,7 +408,7 @@ export function AprovarEmpenhoList() {
           <AutocompleteControl
             control={control}
             label="Representante"
-            name="checkListId"
+            name="representante"
             options={representantes}
           />
         </Grid>
@@ -336,7 +419,11 @@ export function AprovarEmpenhoList() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label="Empenho" name="checkListId" />
+          <InputControl
+            control={control}
+            label="Empenho"
+            name="empenhoCodigoId"
+          />
         </Grid>
       </Grid>
     );
@@ -362,7 +449,13 @@ export function AprovarEmpenhoList() {
   }
 
   return (
-    <Stack direction="column" flexGrow={1} flexBasis={0} gap={"14px"}>
+    <Stack
+      direction="column"
+      flexGrow={1}
+      flexBasis={0}
+      gap={"14px"}
+      height="100%"
+    >
       <CardFilter
         title="Filtros"
         onClear={handleClear}
@@ -370,40 +463,30 @@ export function AprovarEmpenhoList() {
         headerButtons={renderHeaderButtons()}
         singleFilter={renderSingleFilter()}
       />
-      <Tabs value={"pendentes"} variant="scrollable">
-        <Tab
-          icon={<MdPendingActions size="20px" />}
-          iconPosition="start"
-          key="pendentes"
-          label="Aprovações Pendentes"
-          sx={{ minHeight: "auto" }}
-          tabIndex={0}
-          value="pendentes"
-        />
-        <Tab
-          icon={<MdHistory size="20px" />}
-          iconPosition="start"
-          key="historico"
-          label="Histórico de Aprovações"
-          sx={{ minHeight: "auto" }}
-          tabIndex={1}
-          value="historico"
-        />
-      </Tabs>
-      <Table
-        rows={data ?? []}
-        columns={getTableColumns()}
-        selectable={false}
-        isLoading={isLoadingData}
-        pagination={{
-          count: 100,
-          page: 1,
-          rowsPerPage: 10,
-          rowsPerPageOptions: [10, 20, 50, 100],
-          onPageChange: (page) => console.log("onPageChange", page),
-          onRowsPerPageChange: (perPage) =>
-            console.log("onRowsPerPageChange", perPage),
-        }}
+
+      <Stack flexGrow={1}>
+        <AutoSizer>
+          {({ height, width }) => (
+            <AgTable<AprovarEmpenhoApiList>
+              columnDefs={getTableColumns()}
+              rowData={data}
+              totalCount={count}
+              paginationType="infinite"
+              onGetData={handleGetData}
+              pageSize={pageSize}
+              loading={loadingData}
+              page={currentPage}
+              autoFireFirstTime={false}
+              height={height}
+              width={width}
+            />
+          )}
+        </AutoSizer>
+      </Stack>
+
+      <LogAprovarEmpenho
+        item={data[logIndex] ?? null}
+        onClose={handleCloseLog}
       />
     </Stack>
   );

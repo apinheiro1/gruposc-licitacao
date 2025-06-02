@@ -81,7 +81,6 @@ export function ChecklistList() {
   }, [filters]);
 
   async function handleGetData(page: number) {
-    console.log("handleChangePage", page, pageSize);
     setLoadingChecklist(true);
 
     try {

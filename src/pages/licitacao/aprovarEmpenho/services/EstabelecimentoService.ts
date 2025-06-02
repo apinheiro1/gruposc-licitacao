@@ -3,10 +3,10 @@ import { EstabelecimentoApiList } from "../types/EstabelecimentoTypes";
 
 class EstabelecimentoService {
   list = () => {
-    return apiBaseAprovarEmpenhoQuery<{result: EstabelecimentoApiList[]}>({
+    return apiBaseAprovarEmpenhoQuery<EstabelecimentoApiList[]>({
       url: "/estabelecimento",
       method: "GET",
-    }).then(response => response.result)
+    })
   };
 }
 
