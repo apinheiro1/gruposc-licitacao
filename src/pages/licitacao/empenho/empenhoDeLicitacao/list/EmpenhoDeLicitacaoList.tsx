@@ -7,6 +7,7 @@ import {
   SelectOptionType,
   AgTable,
   AgColDef,
+  SelectControl,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
@@ -20,18 +21,17 @@ import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { AprovarEmpenhoStatus } from "../constants/AprovarEmpenhoConstants";
-import StatusService from "../services/StatusService";
-import EstabelecimentoService from "../services/EstabelecimentoService";
-import FabricanteService from "../services/FabricanteService";
-import RepresentanteService from "../services/RepresentanteService";
-import {
-  AprovarEmpenhoApiList,
-  AprovarEmpenhoFilterForm,
-} from "../types/AprovarEmpenhoTypes";
-import AprovarEmpenhoService from "../services/AprovarEmpenhoService";
+import { AprovarEmpenhoStatus } from "../../constants/AprovarEmpenhoConstants";
+import StatusService from "../../services/StatusService";
+import EstabelecimentoService from "../../services/EstabelecimentoService";
+import FabricanteService from "../../services/FabricanteService";
+import RepresentanteService from "../../services/RepresentanteService";
+import { EmpenhoApiList, EmpenhoFilterForm } from "../../types/EmpenhoTypes";
+import EmpenhoService from "../../services/EmpenhoService";
 import AutoSizer from "react-virtualized-auto-sizer";
-import { LogAprovarEmpenho } from "./LogAprovarEmpenho";
+import { EmpenhoStatus, FinanceiroStatus } from "../../constants/EmpenhoConstants";
+import FilialService from "../../services/FilialService";
+import { EstadosBrasil } from "@/globalTypes/EstadosDoBrasilConstants";
 
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   (acc, item) => {
@@ -41,12 +41,22 @@ const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   {}
 );
 
-const defaultFilters: AprovarEmpenhoFilterForm = {
-  empenhoSituacao: [],
+const STATUS_EMPENHO = Object.values(EmpenhoStatus);
+const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
+
+const defaultFilters: EmpenhoFilterForm = {
+  empenhoStatusIds: [],
+  empenhoSituacoes: [],
+  fabricanteIds: [],
+  itemIds: [],
+  clienteIdsERP: [],
+  representanteIds: [],
+  modalidadeIds: [],
+  ufsFaturamento: [],
 };
 
-export function AprovarEmpenhoList() {
-  useDispatchRouteChangeEvent({ data: { title: "Aprovar Empenho" } });
+export function EmpenhoDeLicitacaoList() {
+  useDispatchRouteChangeEvent({ data: { title: "Empenhos" } });
 
   const [data, setData] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -55,13 +65,11 @@ export function AprovarEmpenhoList() {
   const [logIndex, setLogIndex] = useState(-1);
   const pageSize = 50;
 
-  const { control, handleSubmit, reset, watch } =
-    useForm<AprovarEmpenhoFilterForm>({
-      defaultValues: defaultFilters,
-    });
+  const { control, handleSubmit, reset, watch } = useForm<EmpenhoFilterForm>({
+    defaultValues: defaultFilters,
+  });
 
-  const [filters, setFilters] =
-    useState<AprovarEmpenhoFilterForm>(defaultFilters);
+  const [filters, setFilters] = useState<EmpenhoFilterForm>(defaultFilters);
 
   const { data: estabelecimentos } = useQuery<SelectOptionType[]>({
     queryKey: ["estabelecimento"],
@@ -70,6 +78,17 @@ export function AprovarEmpenhoList() {
         data.map((item) => ({
           label: item.descricao,
           value: item.id,
+        }))
+      ),
+  });
+
+  const { data: filiais } = useQuery<SelectOptionType[]>({
+    queryKey: ["filiais"],
+    queryFn: () =>
+      FilialService.list().then((data) =>
+        data.map((item, index) => ({
+          label: item.fabricanteNome,
+          value: index,
         }))
       ),
   });
@@ -106,7 +125,7 @@ export function AprovarEmpenhoList() {
     setLoadingData(true);
 
     try {
-      const response = await AprovarEmpenhoService.list();
+      const response = await EmpenhoService.list();
 
       const { data: rows, hasNextPage } = response;
 
@@ -141,70 +160,21 @@ export function AprovarEmpenhoList() {
   }
 
   function getTableColumns() {
-    const columns: AgColDef<AprovarEmpenhoApiList, any>[] = [
-      { field: "clienteIdERP", headerName: "Cód. Cliente ERP" },
-      { field: "clienteRazaoSocial", headerName: "Razão Social" },
-      { field: "empenhoData", headerName: "Data do Empenho" },
-      { field: "empenhoDocumento", headerName: "Empenho/Documento" },
-      { field: "empenhoCodigoId", headerName: "Código" },
-      { field: "itemDescricao", headerName: "Descrição" },
-      { field: "clienteEndereco", headerName: "Endereço de Entrega" },
-      { field: "empenhoItemQtd", headerName: "Quantidade" },
+    const columns: AgColDef<EmpenhoApiList, any>[] = [
       { field: "contratoLicitacaoId", headerName: "Contrato/Licitação" },
-      { field: "empenhoItemQtdeValor", headerName: "Valor" },
-      { field: "empenhoItemQtdeValor", headerName: "Valor Total" },
-      { field: "usuarioName", headerName: "Usuário" },
+      { field: "empenhoCodigoId", headerName: "Empenho/Documento" },
+      { field: "clienteCnpjFaturamento", headerName: "CNPJ de faturamento" },
+      { field: "ufFaturamento", headerName: "UF faturamento" },
+      { field: "estabelecimentoId", headerName: "Filial" },
+      { field: "empenhoSituacao", headerName: "Status do empenho" },
+      { field: "clienteId", headerName: "Status financeiro" },
+      { field: "empenhoData", headerName: "Data do empenho" },
+      { field: "empenhoDataEmissao", headerName: "Data de lançamento" },
+      { field: "empenhoDataLimiteEntrega", headerName: "Data limite entrega" },
+      { field: "usuarioId", headerName: "Emissor" },
       {
-        field: "empenhoSituacao",
-        headerName: "Status",
-        cellRenderer: ({ data: row }) => {
-          const label = STATUS_APROVAR_EMPENHO[row.empenhoSituacao];
-          let icon;
-
-          if (
-            row.empenhoSituacao ===
-            AprovarEmpenhoStatus.aguardandoAprovacao.value
-          ) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-warning-main)"
-                height="fill"
-              />
-            );
-          }
-          if (row.empenhoSituacao === AprovarEmpenhoStatus.aprovado.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-success-main)"
-                height="fill"
-              />
-            );
-          }
-          if (row.empenhoSituacao === AprovarEmpenhoStatus.reprovado.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-error-600)"
-                height="fill"
-              />
-            );
-          }
-
-          return (
-            <Chip icon={icon} label={label} size="small" variant="outlined" />
-          );
-        },
-      },
-
-      { field: "usuarioAprovadorName", headerName: "Usuário Aprovador" },
-      { field: "empenhoMotivoAprovacao", headerName: "Descrição/Motivo" },
-      { field: "empenhoDataAprovacao", headerName: "Data Aprov/Repro" },
-      { field: "clienteTipoCredito", headerName: "Tipo Crédito" },
-      {
-        field: "itemId",
-        headerName: "Aprovar",
+        field: "empenhoCodigoId",
+        headerName: "OC",
         cellRenderer: ({ data: row }) => (
           <Stack
             direction="row"
@@ -219,8 +189,8 @@ export function AprovarEmpenhoList() {
         ),
       },
       {
-        field: "itemId",
-        headerName: "Reprovar",
+        field: "empenhoCodigoId",
+        headerName: "",
         cellRenderer: ({ data: row }) => (
           <Stack
             direction="row"
@@ -234,33 +204,6 @@ export function AprovarEmpenhoList() {
           </Stack>
         ),
       },
-      {
-        field: "itemId",
-        headerName: "Log",
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          if (
-            [
-              AprovarEmpenhoStatus.aprovado.value,
-              AprovarEmpenhoStatus.reprovado.value,
-            ].includes(row.empenhoSituacao)
-          ) {
-            return (
-              <Stack
-                direction="row"
-                gap="4px"
-                justifyContent="center"
-                alignItems="center"
-              >
-                <IconButton onClick={() => setLogIndex(rowIndex)}>
-                  <HiOutlineMagnifyingGlass />
-                </IconButton>
-              </Stack>
-            );
-          }
-
-          return null;
-        },
-      },
     ];
 
     return columns;
@@ -271,7 +214,7 @@ export function AprovarEmpenhoList() {
     setFilters(defaultFilters);
   }
 
-  function handleSearch(data: AprovarEmpenhoFilterForm) {
+  function handleSearch(data: EmpenhoFilterForm) {
     setFilters(data);
   }
 
@@ -294,8 +237,8 @@ export function AprovarEmpenhoList() {
         >
           <InputControl
             control={control}
-            label="Data do Empenho de"
-            name="filtroPeriodoDe"
+            label="Data de lançamento de"
+            name="dataInicio"
             type="date"
           />
         </Grid>
@@ -309,7 +252,7 @@ export function AprovarEmpenhoList() {
           <InputControl
             control={control}
             label="até"
-            name="filtroPeriodoAte"
+            name="dataFim"
             type="date"
           />
         </Grid>
@@ -323,8 +266,22 @@ export function AprovarEmpenhoList() {
         >
           <InputControl
             control={control}
-            label="Cód. Cliente ERP"
-            name="clienteIdERP"
+            label="Contrato"
+            name="contratoLicitacaoId"
+          />
+        </Grid>
+
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Empenho"
+            name="empenhoCodigoId"
           />
         </Grid>
         <Grid
@@ -334,9 +291,39 @@ export function AprovarEmpenhoList() {
             xs: 12,
           }}
         >
+          <SelectControl
+            control={control}
+            label="Status do empenho"
+            name="empenhoSituacoes"
+            options={STATUS_EMPENHO}
+            multiple
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <SelectControl
+            control={control}
+            label="Status financeiro"
+            name="empenhoSituacoes"
+            options={STATUS_FINANCEIRO}
+            multiple
+          />
+        </Grid>
+         <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
           <AutocompleteControl
             control={control}
-            label="Status"
+            label="Filial"
             name="empenhoSituacao"
             options={Object.values(AprovarEmpenhoStatus)}
             getOptionLabel={(op) => op.label ?? ""}
@@ -345,6 +332,74 @@ export function AprovarEmpenhoList() {
         </Grid>
 
         <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <SelectControl
+            control={control}
+            label="UF Faturamento"
+            name="ufsFaturamento"
+            options={Object.values(EstadosBrasil)}
+            multiple
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="OC"
+            name="ordemCompraNumero"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="ID ERP Cliente"
+            name="clienteIdsERP"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Razão Social"
+            name="clienteRazaoSocial"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="CNPJ de Faturamento"
+            name="clienteCNPJ"
+          />
+        </Grid>
+
+        {/*<Grid
           size={{
             lg: 4,
             md: 4,
@@ -424,7 +479,7 @@ export function AprovarEmpenhoList() {
             label="Empenho"
             name="empenhoCodigoId"
           />
-        </Grid>
+        </Grid> */}
       </Grid>
     );
   }
@@ -467,7 +522,7 @@ export function AprovarEmpenhoList() {
       <Stack flexGrow={1}>
         <AutoSizer>
           {({ height, width }) => (
-            <AgTable<AprovarEmpenhoApiList>
+            <AgTable<EmpenhoApiList>
               columnDefs={getTableColumns()}
               rowData={data}
               totalCount={count}
@@ -483,11 +538,6 @@ export function AprovarEmpenhoList() {
           )}
         </AutoSizer>
       </Stack>
-
-      <LogAprovarEmpenho
-        item={data[logIndex] ?? null}
-        onClose={handleCloseLog}
-      />
     </Stack>
   );
 }

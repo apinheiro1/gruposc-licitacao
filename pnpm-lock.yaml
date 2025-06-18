@@ -51,8 +51,8 @@ importers:
         specifier: ^1.11.13
         version: 1.11.13
       gruposc-ui:
-        specifier: 0.0.61
-        version: 0.0.61(@mui/system@6.4.7(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(date-fns@2.30.0)(react-hook-form@7.56.4(react@19.0.0))
+        specifier: 0.0.63
+        version: 0.0.63(09681d74d22303e1536973b982ab6347)
       lodash:
         specifier: ^4.17.21
         version: 4.17.21
@@ -858,14 +858,8 @@ packages:
   '@emotion/hash@0.9.2':
     resolution: {integrity: sha1-/5IhufWLTf5h5hmneIc0vWP2iYs=}
 
-  '@emotion/is-prop-valid@1.2.2':
-    resolution: {integrity: sha1-1BdQdmecaib6qSsDu3hvnlJhIzc=}
-
   '@emotion/is-prop-valid@1.3.1':
     resolution: {integrity: sha1-jVzxEy+DbXrb5CzwtJ33gW/IgkA=}
-
-  '@emotion/memoize@0.8.1':
-    resolution: {integrity: sha1-wd2wQEKcbSHTjMlF/nXIGM+2jhc=}
 
   '@emotion/memoize@0.9.0':
     resolution: {integrity: sha1-dFlp1kmXd3a0P8dkjFVqqkYrQQI=}
@@ -905,9 +899,6 @@ packages:
 
   '@emotion/unitless@0.10.0':
     resolution: {integrity: sha1-KvL3x+UVD0l72r2EjOeyGKJ890U=}
-
-  '@emotion/unitless@0.8.1':
-    resolution: {integrity: sha1-GCtaRwTvitkb3pP3qGCoj9kseaM=}
 
   '@emotion/use-insertion-effect-with-fallbacks@1.2.0':
     resolution: {integrity: sha1-ioy3e1kOCa/7lg9P8emonlMnOL8=}
@@ -1412,9 +1403,6 @@ packages:
   '@types/stack-utils@2.0.3':
     resolution: {integrity: sha1-YgkyHrLBcSp+dGZCK4yx/A2d1dg=}
 
-  '@types/stylis@4.2.5':
-    resolution: {integrity: sha1-HapkVvQJWdBhV2mKZTqasKcCgd8=}
-
   '@types/systemjs@6.15.3':
     resolution: {integrity: sha1-11jc6v7mLS7UqtfQc0KxRdYj4mA=}
 
@@ -1655,6 +1643,10 @@ packages:
   asynckit@0.4.0:
     resolution: {integrity: sha1-x57Zf380y48robyXkLzDZkdLS3k=}
 
+  attr-accept@2.2.5:
+    resolution: {integrity: sha1-1wYdlY5tT5e/hmXGi3WFGgcTq14=}
+    engines: {node: '>=4'}
+
   available-typed-arrays@1.0.7:
     resolution: {integrity: sha1-pcw3XWoDwu/IelU/PgsVIt7xSEY=}
     engines: {node: '>= 0.4'}
@@ -1801,9 +1793,6 @@ packages:
   camelcase@6.3.0:
     resolution: {integrity: sha1-VoW5XrIJrJwMF3Rnd4ychN9Yupo=}
     engines: {node: '>=10'}
-
-  camelize@1.0.1:
-    resolution: {integrity: sha1-ibfhaIQFYzGjXWta0GQzLJHapsM=}
 
   caniuse-lite@1.0.30001718:
     resolution: {integrity: sha1-2uE6nIDVF8MMYZdRWpYTHBlNj4I=}
@@ -1962,10 +1951,6 @@ packages:
     resolution: {integrity: sha1-ilj+ePANzXDDcEUXWd+/rwPo7p8=}
     engines: {node: '>= 8'}
 
-  css-color-keywords@1.0.0:
-    resolution: {integrity: sha1-/qJhbcZ2spYmhrOvjb2+GAskTgU=}
-    engines: {node: '>=4'}
-
   css-loader@6.11.0:
     resolution: {integrity: sha1-M7rjv2Nj0KfCz5AxyWx0T/VNhbo=}
     engines: {node: '>= 12.13.0'}
@@ -1980,9 +1965,6 @@ packages:
 
   css-select@4.3.0:
     resolution: {integrity: sha1-23EpsoRmYv2GKM/ElquytZ5BUps=}
-
-  css-to-react-native@3.2.0:
-    resolution: {integrity: sha1-zdgJn3ECThSeT2/hen1G7NVfHjI=}
 
   css-what@6.1.0:
     resolution: {integrity: sha1-+17/z3bx3eosgb36pN5E55uscPQ=}
@@ -2421,6 +2403,10 @@ packages:
     resolution: {integrity: sha1-IRst2WWcsDlLBz5zI6w8kz1SICc=}
     engines: {node: ^10.12.0 || >=12.0.0}
 
+  file-selector@2.1.2:
+    resolution: {integrity: sha1-/nx+6eVQlS37yGPXOxTcdA196LQ=}
+    engines: {node: '>= 12'}
+
   fill-range@7.1.1:
     resolution: {integrity: sha1-RCZdPKwH4+p9wkdRY4BkN1SgUpI=}
     engines: {node: '>=8'}
@@ -2577,10 +2563,21 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha1-QYPk6L8Iu24Fu7L30uDI9xLKQOM=}
 
-  gruposc-ui@0.0.61:
-    resolution: {integrity: sha1-4IsvqxXGNXJuG+TT1AVCdFKpgMw=}
+  gruposc-ui@0.0.63:
+    resolution: {integrity: sha1-n9S9nccXXmVQYicfjyuRygpT5z0=}
     peerDependencies:
+      '@emotion/react': ^11.14.0
+      '@emotion/styled': ^11.14.0
+      '@hookform/resolvers': ^5.0.1
+      '@mui/material': ^6.4.7
+      '@mui/utils': ^7.0.1
+      '@mui/x-date-pickers': ^8.0.0
+      dayjs: ^1.11.13
+      react: '>=19.0.0 <20.0.0'
+      react-dom: '>=19.0.0 <20.0.0'
       react-hook-form: ^7.54.2
+      react-icons: ^5.5.0
+      zod: ^3.24.3
 
   gzip-size@6.0.0:
     resolution: {integrity: sha1-BlNn/VDCOcBnHLy61b4+LusQ5GI=}
@@ -3533,10 +3530,6 @@ packages:
   postcss-value-parser@4.2.0:
     resolution: {integrity: sha1-cjwJkgg2um0+WvAZ+SvAlxwC5RQ=}
 
-  postcss@8.4.49:
-    resolution: {integrity: sha1-TqR5BIqwWas65h0IIZD6v9mU/hk=}
-    engines: {node: ^10 || ^12 || >=14}
-
   postcss@8.5.3:
     resolution: {integrity: sha1-FGO28cf7Fv4lhzbLopot41I36vs=}
     engines: {node: ^10 || ^12 || >=14}
@@ -3622,6 +3615,12 @@ packages:
     peerDependencies:
       react: ^19.0.0
 
+  react-dropzone@14.3.8:
+    resolution: {integrity: sha1-p+qxGPikUv4/ixYtZEVOgbqDBYI=}
+    engines: {node: '>= 10.13'}
+    peerDependencies:
+      react: '>= 16.8 || 18.0.0'
+
   react-hook-form@7.56.4:
     resolution: {integrity: sha1-Jz9V1D+ySs4+K5QJ0NUyYwbXkF4=}
     engines: {node: '>=18.0.0'}
@@ -3630,11 +3629,6 @@ packages:
 
   react-icons@5.4.0:
     resolution: {integrity: sha1-RDAA9uUSPuGyHqjApxb253l/dBY=}
-    peerDependencies:
-      react: '*'
-
-  react-icons@5.5.0:
-    resolution: {integrity: sha1-iqJdNUP/hCMWhdMzEWTAApnN+vI=}
     peerDependencies:
       react: '*'
 
@@ -3885,9 +3879,6 @@ packages:
     resolution: {integrity: sha1-jymBrZJTH1UDWwH7IwdppA4C76M=}
     engines: {node: '>=8'}
 
-  shallowequal@1.1.0:
-    resolution: {integrity: sha1-GI1SHelbkIdAT9TctosT3wrk5/g=}
-
   shebang-command@2.0.0:
     resolution: {integrity: sha1-zNCvT4g1+9wmW4JGGq8MNmY/NOo=}
     engines: {node: '>=8'}
@@ -4062,18 +4053,8 @@ packages:
     peerDependencies:
       webpack: ^5.0.0
 
-  styled-components@6.1.18:
-    resolution: {integrity: sha1-lkdJepIya6nXWAUckU8VAE1SS7k=}
-    engines: {node: '>= 16'}
-    peerDependencies:
-      react: '>= 16.8.0'
-      react-dom: '>= 16.8.0'
-
   stylis@4.2.0:
     resolution: {integrity: sha1-edruAgiWTI/mlaQvz/ysYzohGlE=}
-
-  stylis@4.3.2:
-    resolution: {integrity: sha1-j3a3B3fdU+tmnG9YyZe/Cply5EQ=}
 
   supports-color@5.5.0:
     resolution: {integrity: sha1-4uaaRKyHcveKHsCzW2id9lMO/I8=}
@@ -4187,9 +4168,6 @@ packages:
 
   tslib@1.14.1:
     resolution: {integrity: sha1-zy04vcNKE0vK8QkcQfZhni9nLQA=}
-
-  tslib@2.6.2:
-    resolution: {integrity: sha1-cDrClCXns3zW/UVukkBNRtHz5K4=}
 
   tslib@2.8.1:
     resolution: {integrity: sha1-YS7+TtI11Wfoq6Xypfq3AoCt6D8=}
@@ -5382,15 +5360,9 @@ snapshots:
 
   '@emotion/hash@0.9.2': {}
 
-  '@emotion/is-prop-valid@1.2.2':
-    dependencies:
-      '@emotion/memoize': 0.8.1
-
   '@emotion/is-prop-valid@1.3.1':
     dependencies:
       '@emotion/memoize': 0.9.0
-
-  '@emotion/memoize@0.8.1': {}
 
   '@emotion/memoize@0.9.0': {}
 
@@ -5443,8 +5415,6 @@ snapshots:
       - supports-color
 
   '@emotion/unitless@0.10.0': {}
-
-  '@emotion/unitless@0.8.1': {}
 
   '@emotion/use-insertion-effect-with-fallbacks@1.2.0(react@19.0.0)':
     dependencies:
@@ -6073,8 +6043,6 @@ snapshots:
 
   '@types/stack-utils@2.0.3': {}
 
-  '@types/stylis@4.2.5': {}
-
   '@types/systemjs@6.15.3': {}
 
   '@types/webpack-env@1.18.8': {}
@@ -6340,6 +6308,8 @@ snapshots:
 
   asynckit@0.4.0: {}
 
+  attr-accept@2.2.5: {}
+
   available-typed-arrays@1.0.7:
     dependencies:
       possible-typed-array-names: 1.1.0
@@ -6541,8 +6511,6 @@ snapshots:
 
   camelcase@6.3.0: {}
 
-  camelize@1.0.1: {}
-
   caniuse-lite@1.0.30001718: {}
 
   chalk@2.4.2:
@@ -6702,8 +6670,6 @@ snapshots:
       shebang-command: 2.0.0
       which: 2.0.2
 
-  css-color-keywords@1.0.0: {}
-
   css-loader@6.11.0(webpack@5.99.9):
     dependencies:
       icss-utils: 5.1.0(postcss@8.5.3)
@@ -6724,12 +6690,6 @@ snapshots:
       domhandler: 4.3.1
       domutils: 2.8.0
       nth-check: 2.1.1
-
-  css-to-react-native@3.2.0:
-    dependencies:
-      camelize: 1.0.1
-      css-color-keywords: 1.0.0
-      postcss-value-parser: 4.2.0
 
   css-what@6.1.0: {}
 
@@ -7258,6 +7218,10 @@ snapshots:
     dependencies:
       flat-cache: 3.2.0
 
+  file-selector@2.1.2:
+    dependencies:
+      tslib: 2.8.1
+
   fill-range@7.1.1:
     dependencies:
       to-regex-range: 5.0.1
@@ -7432,7 +7396,7 @@ snapshots:
 
   graceful-fs@4.2.11: {}
 
-  gruposc-ui@0.0.61(@mui/system@6.4.7(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@emotion/styled@11.14.0(@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(react@19.0.0))(@types/react@19.0.0)(date-fns@2.30.0)(react-hook-form@7.56.4(react@19.0.0)):
+  gruposc-ui@0.0.63(09681d74d22303e1536973b982ab6347):
     dependencies:
       '@date-io/dayjs': 3.2.0(dayjs@1.11.13)
       '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)
@@ -7447,22 +7411,11 @@ snapshots:
       dayjs: 1.11.13
       react: 19.0.0
       react-dom: 19.0.0(react@19.0.0)
+      react-dropzone: 14.3.8(react@19.0.0)
       react-hook-form: 7.56.4(react@19.0.0)
-      react-icons: 5.5.0(react@19.0.0)
+      react-icons: 5.4.0(react@19.0.0)
       react-number-format: 5.4.4(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
-      styled-components: 6.1.18(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       zod: 3.25.23
-    transitivePeerDependencies:
-      - '@mui/material-pigment-css'
-      - '@mui/system'
-      - '@types/react'
-      - date-fns
-      - date-fns-jalali
-      - luxon
-      - moment
-      - moment-hijri
-      - moment-jalaali
-      - supports-color
 
   gzip-size@6.0.0:
     dependencies:
@@ -8598,12 +8551,6 @@ snapshots:
 
   postcss-value-parser@4.2.0: {}
 
-  postcss@8.4.49:
-    dependencies:
-      nanoid: 3.3.11
-      picocolors: 1.1.1
-      source-map-js: 1.2.1
-
   postcss@8.5.3:
     dependencies:
       nanoid: 3.3.11
@@ -8697,15 +8644,18 @@ snapshots:
       react: 19.0.0
       scheduler: 0.25.0
 
+  react-dropzone@14.3.8(react@19.0.0):
+    dependencies:
+      attr-accept: 2.2.5
+      file-selector: 2.1.2
+      prop-types: 15.8.1
+      react: 19.0.0
+
   react-hook-form@7.56.4(react@19.0.0):
     dependencies:
       react: 19.0.0
 
   react-icons@5.4.0(react@19.0.0):
-    dependencies:
-      react: 19.0.0
-
-  react-icons@5.5.0(react@19.0.0):
     dependencies:
       react: 19.0.0
 
@@ -9007,8 +8957,6 @@ snapshots:
     dependencies:
       kind-of: 6.0.3
 
-  shallowequal@1.1.0: {}
-
   shebang-command@2.0.0:
     dependencies:
       shebang-regex: 3.0.0
@@ -9198,23 +9146,7 @@ snapshots:
     dependencies:
       webpack: 5.99.9(webpack-cli@4.10.0)
 
-  styled-components@6.1.18(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
-    dependencies:
-      '@emotion/is-prop-valid': 1.2.2
-      '@emotion/unitless': 0.8.1
-      '@types/stylis': 4.2.5
-      css-to-react-native: 3.2.0
-      csstype: 3.1.3
-      postcss: 8.4.49
-      react: 19.0.0
-      react-dom: 19.0.0(react@19.0.0)
-      shallowequal: 1.1.0
-      stylis: 4.3.2
-      tslib: 2.6.2
-
   stylis@4.2.0: {}
-
-  stylis@4.3.2: {}
 
   supports-color@5.5.0:
     dependencies:
@@ -9317,8 +9249,6 @@ snapshots:
   ts-config-single-spa@3.0.0: {}
 
   tslib@1.14.1: {}
-
-  tslib@2.6.2: {}
 
   tslib@2.8.1: {}
 

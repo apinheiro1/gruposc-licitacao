@@ -1,5 +1,5 @@
 import { Modal } from "gruposc-ui";
-import { AprovarEmpenhoApiList } from "../types/AprovarEmpenhoTypes";
+import { AprovarEmpenhoApiList } from "../../types/AprovarEmpenhoTypes";
 
 interface LogAprovarEmpenhoProps {
   item: AprovarEmpenhoApiList | null;

@@ -23,7 +23,6 @@ import {
 } from "../types/ChecklistTypes";
 import {
   ChecklistStatus,
-  EstadosBrasil,
 } from "../constants/ChecklistConstants";
 import ProdutoService from "../services/ProdutoService";
 import ModalidadeService from "../services/ModalidadeService";
@@ -34,6 +33,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import dayjs from "dayjs";
 import { Link } from "react-router";
+import { EstadosBrasil } from "@/globalTypes/EstadosDoBrasilConstants";
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
