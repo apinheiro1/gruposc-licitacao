@@ -204,10 +204,10 @@ export function AprovarEmpenhoList() {
         },
       },
 
-      { field: "usuarioAprovadorName", headerName: "Usuário Aprovador" },
-      { field: "empenhoMotivoAprovacao", headerName: "Descrição/Motivo" },
-      { field: "empenhoDataAprovacao", headerName: "Data Aprov/Repro" },
-      { field: "clienteTipoCredito", headerName: "Tipo Crédito" },
+      { field: "usuarioAprovadorName", headerName: "Usuário Aprovador", maxWidth: 150, minWidth: 150 },
+      { field: "empenhoMotivoAprovacao", headerName: "Descrição/Motivo", maxWidth: 150, minWidth: 150 },
+      { field: "empenhoDataAprovacao", headerName: "Data Aprov/Repro", maxWidth: 150, minWidth: 150 },
+      { field: "clienteTipoCredito", headerName: "Tipo Crédito", maxWidth: 150, minWidth: 150 },
       {
         field: "itemId",
         headerName: "Aprovar",
@@ -278,6 +278,9 @@ export function AprovarEmpenhoList() {
   function handleClear() {
     reset({ ...defaultFilters });
     setFilters(defaultFilters);
+    setData([]);
+    setCount(0);
+    setCurrentPage(1);
   }
 
   function handleSearch(data: AprovarEmpenhoFilterForm) {
@@ -448,11 +451,6 @@ export function AprovarEmpenhoList() {
         >
           Exportar
         </Button>
-        <Link to="/checklist/novo">
-          <Button variant="contained" color="primary" startIcon={<RiAddFill />}>
-            Novo
-          </Button>
-        </Link>
       </>
     );
   }
