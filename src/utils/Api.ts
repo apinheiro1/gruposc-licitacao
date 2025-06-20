@@ -31,7 +31,7 @@ export const apiBaseLicitacoesMutation = async <TResponse = unknown, TData = unk
 
 /** aprovar empenho apis */
 export const aprovarEmpenhoApi = axios.create({
-  baseURL: `${appConfig.gatewayUrl}/licitacao-aprovar-empenho/api/v1/aprovar-empenho`,
+  baseURL: `${appConfig.gatewayUrl}/licitacao-empenho/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },

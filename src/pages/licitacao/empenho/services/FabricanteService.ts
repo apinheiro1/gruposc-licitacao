@@ -4,7 +4,7 @@ import { FabricanteApiList } from "../types/FabricanteTypes";
 class FabricanteService {
   list = () => {
     return apiBaseAprovarEmpenhoQuery<FabricanteApiList[]>({
-      url: "/fabricante",
+      url: "/fabricantes",
       method: "GET",
     })
   };

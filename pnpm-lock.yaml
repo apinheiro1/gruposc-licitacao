@@ -51,8 +51,8 @@ importers:
         specifier: ^1.11.13
         version: 1.11.13
       gruposc-ui:
-        specifier: 0.0.63
-        version: 0.0.63(09681d74d22303e1536973b982ab6347)
+        specifier: 0.0.67
+        version: 0.0.67(09681d74d22303e1536973b982ab6347)
       lodash:
         specifier: ^4.17.21
         version: 4.17.21
@@ -2563,8 +2563,8 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha1-QYPk6L8Iu24Fu7L30uDI9xLKQOM=}
 
-  gruposc-ui@0.0.63:
-    resolution: {integrity: sha1-n9S9nccXXmVQYicfjyuRygpT5z0=}
+  gruposc-ui@0.0.67:
+    resolution: {integrity: sha1-y8LD5nJsR9Hk46EuL6Rbc6WoSOY=}
     peerDependencies:
       '@emotion/react': ^11.14.0
       '@emotion/styled': ^11.14.0
@@ -7396,7 +7396,7 @@ snapshots:
 
   graceful-fs@4.2.11: {}
 
-  gruposc-ui@0.0.63(09681d74d22303e1536973b982ab6347):
+  gruposc-ui@0.0.67(09681d74d22303e1536973b982ab6347):
     dependencies:
       '@date-io/dayjs': 3.2.0(dayjs@1.11.13)
       '@emotion/react': 11.14.0(@types/react@19.0.0)(react@19.0.0)

@@ -22,7 +22,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { AprovarEmpenhoStatus } from "../../constants/AprovarEmpenhoConstants";
 import StatusService from "../../services/StatusService";
-import EstabelecimentoService from "../../services/EstabelecimentoService";
 import FabricanteService from "../../services/FabricanteService";
 import RepresentanteService from "../../services/RepresentanteService";
 import {
@@ -32,6 +31,7 @@ import {
 import AprovarEmpenhoService from "../../services/AprovarEmpenhoService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { LogAprovarEmpenho } from "./LogAprovarEmpenho";
+import FilialService from '../../services/FilialService'
 
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   (acc, item) => {
@@ -63,16 +63,20 @@ export function AprovarEmpenhoList() {
   const [filters, setFilters] =
     useState<AprovarEmpenhoFilterForm>(defaultFilters);
 
-  const { data: estabelecimentos } = useQuery<SelectOptionType[]>({
-    queryKey: ["estabelecimento"],
-    queryFn: () =>
-      EstabelecimentoService.list().then((data) =>
-        data.map((item) => ({
-          label: item.descricao,
-          value: item.id,
-        }))
-      ),
-  });
+    const { data: filiais } = useQuery<any[]>({
+      queryKey: ["filiais"],
+      queryFn: () =>
+        FilialService.list().then((data) =>
+          data.map((item) => {
+            const id = String(item.estabelecimentoId).padStart(2, "0");
+            return {
+              label: `${id} - ${item.estabelecimentoRazaoSocial}`,
+              value: item.estabelecimentoId,
+            };
+          })
+        ),
+    });
+
 
   const { data: fabricantes } = useQuery<SelectOptionType[]>({
     queryKey: ["fabricantes"],
@@ -94,7 +98,8 @@ export function AprovarEmpenhoList() {
           value: item.representanteId,
         }))
       ),
-  });
+    });
+    console.log('representantes rwr 18:', representantes)
 
   useEffect(() => {
     handleGetData(1);
@@ -142,21 +147,22 @@ export function AprovarEmpenhoList() {
 
   function getTableColumns() {
     const columns: AgColDef<AprovarEmpenhoApiList, any>[] = [
-      { field: "clienteIdERP", headerName: "Cód. Cliente ERP" },
-      { field: "clienteRazaoSocial", headerName: "Razão Social" },
-      { field: "empenhoData", headerName: "Data do Empenho" },
-      { field: "empenhoDocumento", headerName: "Empenho/Documento" },
-      { field: "empenhoCodigoId", headerName: "Código" },
-      { field: "itemDescricao", headerName: "Descrição" },
-      { field: "clienteEndereco", headerName: "Endereço de Entrega" },
-      { field: "empenhoItemQtd", headerName: "Quantidade" },
-      { field: "contratoLicitacaoId", headerName: "Contrato/Licitação" },
-      { field: "empenhoItemQtdeValor", headerName: "Valor" },
-      { field: "empenhoItemQtdeValor", headerName: "Valor Total" },
-      { field: "usuarioName", headerName: "Usuário" },
+      { field: "clienteIdERP", headerName: "Cód. Cliente ERP", maxWidth: 150, minWidth: 150 },
+      { field: "clienteRazaoSocial", headerName: "Razão Social", maxWidth: 150, minWidth: 150 },
+      { field: "empenhoData", headerName: "Data do Empenho", maxWidth: 150, minWidth: 150 },
+      { field: "empenhoDocumento", headerName: "Empenho/Documento", maxWidth: 150, minWidth: 150 },
+      { field: "empenhoCodigoId", headerName: "Código", maxWidth: 150, minWidth: 150 },
+      { field: "itemDescricao", headerName: "Descrição", maxWidth: 150, minWidth: 150 },
+      { field: "clienteEndereco", headerName: "Endereço de Entrega", maxWidth: 150, minWidth: 150 },
+      { field: "empenhoItemQtd", headerName: "Quantidade", maxWidth: 150, minWidth: 150 },
+      { field: "contratoLicitacaoId", headerName: "Contrato/Licitação", maxWidth: 150, minWidth: 150 },
+      { field: "empenhoItemQtdeValor", headerName: "Valor", maxWidth: 150, minWidth: 150 },
+      { field: "empenhoItemQtdeValor", headerName: "Valor Total", maxWidth: 150, minWidth: 150 },
+      { field: "usuarioName", headerName: "Usuário", maxWidth: 150, minWidth: 150 },
       {
         field: "empenhoSituacao",
         headerName: "Status",
+        maxWidth: 150, minWidth: 150,
         cellRenderer: ({ data: row }) => {
           const label = STATUS_APROVAR_EMPENHO[row.empenhoSituacao];
           let icon;
@@ -205,6 +211,7 @@ export function AprovarEmpenhoList() {
       {
         field: "itemId",
         headerName: "Aprovar",
+        maxWidth: 150, minWidth: 150,
         cellRenderer: ({ data: row }) => (
           <Stack
             direction="row"
@@ -221,6 +228,7 @@ export function AprovarEmpenhoList() {
       {
         field: "itemId",
         headerName: "Reprovar",
+        maxWidth: 150, minWidth: 150,
         cellRenderer: ({ data: row }) => (
           <Stack
             direction="row"
@@ -237,6 +245,7 @@ export function AprovarEmpenhoList() {
       {
         field: "itemId",
         headerName: "Log",
+        maxWidth: 150, minWidth: 150,
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
           if (
             [
@@ -367,8 +376,8 @@ export function AprovarEmpenhoList() {
           <AutocompleteControl
             control={control}
             label="CD"
-            name="estabelecimentoId"
-            options={estabelecimentos}
+            name="filiais"
+            options={filiais}
           />
         </Grid>
         <Grid

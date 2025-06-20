@@ -23,7 +23,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { AprovarEmpenhoStatus } from "../../constants/AprovarEmpenhoConstants";
 import StatusService from "../../services/StatusService";
-import EstabelecimentoService from "../../services/EstabelecimentoService";
 import FabricanteService from "../../services/FabricanteService";
 import RepresentanteService from "../../services/RepresentanteService";
 import { EmpenhoApiList, EmpenhoFilterForm } from "../../types/EmpenhoTypes";
@@ -71,23 +70,12 @@ export function EmpenhoDeLicitacaoList() {
 
   const [filters, setFilters] = useState<EmpenhoFilterForm>(defaultFilters);
 
-  const { data: estabelecimentos } = useQuery<SelectOptionType[]>({
-    queryKey: ["estabelecimento"],
-    queryFn: () =>
-      EstabelecimentoService.list().then((data) =>
-        data.map((item) => ({
-          label: item.descricao,
-          value: item.id,
-        }))
-      ),
-  });
-
   const { data: filiais } = useQuery<SelectOptionType[]>({
     queryKey: ["filiais"],
     queryFn: () =>
       FilialService.list().then((data) =>
         data.map((item, index) => ({
-          label: item.fabricanteNome,
+          label: item.estabelecimentoId + ' - ' + item.estabelecimentoRazaoSocial,
           value: index,
         }))
       ),

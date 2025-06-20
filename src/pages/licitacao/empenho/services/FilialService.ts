@@ -1,10 +1,10 @@
 import { apiBaseAprovarEmpenhoQuery } from "@/utils/Api";
-import { FabricanteApiList } from "../types/FabricanteTypes";
+import { FiliasApiList } from "../types/FiliasTypes";
 
 class FilialService {
   list = () => {
-    return apiBaseAprovarEmpenhoQuery<FabricanteApiList[]>({
-      url: "/fabricante",
+    return apiBaseAprovarEmpenhoQuery<FiliasApiList[]>({
+      url: "/filiais",
       method: "GET",
     })
   };

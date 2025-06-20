@@ -4,7 +4,7 @@ import { RepresentanteApiList } from "../types/RepresentanteTypes";
 class RepresentanteService {
   list = () => {
     return apiBaseAprovarEmpenhoQuery<RepresentanteApiList[]>({
-      url: "/representante",
+      url: "/representantes",
       method: "GET",
     })
   };
