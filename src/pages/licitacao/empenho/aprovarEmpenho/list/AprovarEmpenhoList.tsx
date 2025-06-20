@@ -32,6 +32,7 @@ import AprovarEmpenhoService from "../../services/AprovarEmpenhoService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { LogAprovarEmpenho } from "./LogAprovarEmpenho";
 import FilialService from '../../services/FilialService'
+import dayjs from 'dayjs'
 
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   (acc, item) => {
@@ -148,16 +149,35 @@ export function AprovarEmpenhoList() {
   function getTableColumns() {
     const columns: AgColDef<AprovarEmpenhoApiList, any>[] = [
       { field: "clienteIdERP", headerName: "Cód. Cliente ERP", maxWidth: 150, minWidth: 150 },
-      { field: "clienteRazaoSocial", headerName: "Razão Social", maxWidth: 150, minWidth: 150 },
-      { field: "empenhoData", headerName: "Data do Empenho", maxWidth: 150, minWidth: 150 },
-      { field: "empenhoDocumento", headerName: "Empenho/Documento", maxWidth: 150, minWidth: 150 },
+      { field: "clienteRazaoSocial", headerName: "Razão Social", maxWidth: 220, minWidth: 220 },
+      { field: "empenhoData", headerName: "Data do Empenho", maxWidth: 150, minWidth: 150,
+        cellRenderer: ({ data: row }) =>
+            dayjs(row.dataCriacao).format("DD/MM/YYYY"),
+       },
+      { field: "empenhoDocumento", headerName: "Empenho/Documento", maxWidth: 200, minWidth: 200 },
       { field: "empenhoCodigoId", headerName: "Código", maxWidth: 150, minWidth: 150 },
       { field: "itemDescricao", headerName: "Descrição", maxWidth: 150, minWidth: 150 },
-      { field: "clienteEndereco", headerName: "Endereço de Entrega", maxWidth: 150, minWidth: 150 },
+      { field: "clienteEndereco", headerName: "Endereço de Entrega", maxWidth: 220, minWidth: 220 },
       { field: "empenhoItemQtd", headerName: "Quantidade", maxWidth: 150, minWidth: 150 },
-      { field: "contratoLicitacaoId", headerName: "Contrato/Licitação", maxWidth: 150, minWidth: 150 },
-      { field: "empenhoItemQtdeValor", headerName: "Valor", maxWidth: 150, minWidth: 150 },
-      { field: "empenhoItemQtdeValor", headerName: "Valor Total", maxWidth: 150, minWidth: 150 },
+      { field: "contratoLicitacaoId", headerName: "Contrato/Licitação", maxWidth: 220, minWidth: 220 },
+      { field: "empenhoItemQtdeValor", headerName: "Valor", maxWidth: 150, minWidth: 150,
+        cellRenderer: ({ value }) => {
+          if (typeof value !== 'number') return "R$ 0,00";
+          return value.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        },
+       },
+      { field: "empenhoItemQtdeValor", headerName: "Valor Total", maxWidth: 150, minWidth: 150,
+        cellRenderer: ({ value }) => {
+          if (typeof value !== 'number') return "R$ 0,00";
+          return value.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        },
+       },
       { field: "usuarioName", headerName: "Usuário", maxWidth: 150, minWidth: 150 },
       {
         field: "empenhoSituacao",
@@ -205,8 +225,11 @@ export function AprovarEmpenhoList() {
       },
 
       { field: "usuarioAprovadorName", headerName: "Usuário Aprovador", maxWidth: 150, minWidth: 150 },
-      { field: "empenhoMotivoAprovacao", headerName: "Descrição/Motivo", maxWidth: 150, minWidth: 150 },
-      { field: "empenhoDataAprovacao", headerName: "Data Aprov/Repro", maxWidth: 150, minWidth: 150 },
+      { field: "empenhoMotivoAprovacao", headerName: "Descrição/Motivo", maxWidth: 220, minWidth: 220 },
+      { field: "empenhoDataAprovacao", headerName: "Data Aprov/Repro", maxWidth: 150, minWidth: 150,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.dataCriacao).format("DD/MM/YYYY"),
+       },
       { field: "clienteTipoCredito", headerName: "Tipo Crédito", maxWidth: 150, minWidth: 150 },
       {
         field: "itemId",
