@@ -1,9 +1,8 @@
 import { AgColDef, AgTable, Button, Modal } from "gruposc-ui";
 import { AprovarEmpenhoApiList } from "../../types/AprovarEmpenhoTypes";
 import AutoSizer from 'react-virtualized-auto-sizer'
-import { IconButton, Stack } from '@mui/material'
+import { Stack, Tooltip } from '@mui/material'
 import { useState } from 'react'
-import { HiOutlineMagnifyingGlass } from 'react-icons/hi2'
 import LogAprovarEmpenhoService from '../../services/LogAprovarEmpenhoService'
 import dayjs from 'dayjs'
 
@@ -69,26 +68,13 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
                     dayjs(row.dataCriacao).format("DD/MM/YYYY"),
         },
         { field: "status", headerName: "Usuário aprovador", maxWidth: 200, minWidth: 200 },
-        { field: "motivo", headerName: "Descrição / Motivo", maxWidth: 200, minWidth: 200 },
-        {
-          field: "MUDAR",
-          headerName: "",
-          maxWidth: 50, minWidth: 50,
-          cellRenderer: ({ data: row, node: { rowIndex } }) => {
-              return (
-                <Stack
-                  direction="row"
-                  gap="4px"
-                  justifyContent="center"
-                  alignItems="center"
-                >
-                  <IconButton >
-                    <HiOutlineMagnifyingGlass />
-                  </IconButton>
-                </Stack>
-              );
-          },
-        },
+        { field: "motivo", headerName: "Descrição / Motivo", maxWidth: 265, minWidth: 265,
+          cellRenderer: ({ data: row }) => (
+            <Tooltip title={row.motivo} placement="bottom">
+              <span>{row.motivo}</span>
+            </Tooltip>
+          ),
+         },
       ];
 
       return columns;

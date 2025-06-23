@@ -6,13 +6,15 @@ import { AprovarEmpenhoApiList } from "../types/AprovarEmpenhoTypes";
 import { AprovarEmpenhoStatus } from "../constants/AprovarEmpenhoConstants";
 
 class AprovarEmpenhoService {
-  list = () => {
-    // return apiBaseAprovarEmpenhoQuery<any>({
-    //   url: "/seleciona",
-    //   method: "GET",
-    // })
+  list = (params?: Record<string, any>) => {
+    console.log('params:', params)
+    return apiBaseAprovarEmpenhoQuery<any>({
+      url: "/aprovar-empenhos/aprovacaoes",
+      method: "GET",
+      params,
+    });
 
-    return Promise.resolve({
+   /* return Promise.resolve({
       data: [
         {
           clienteRazaoSocial: "Empresa Exemplo LTDA",
@@ -83,7 +85,7 @@ class AprovarEmpenhoService {
       hasNextPage: false,
       pageNumber: 1,
       pageSize: 2,
-    });
+    });*/
   };
 }
 

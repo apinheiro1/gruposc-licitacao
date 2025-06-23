@@ -7,11 +7,11 @@ import {
   SelectOptionType,
   AgTable,
   AgColDef,
+  SelectControl,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
-import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
+import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
 import { PiDownloadSimple } from "react-icons/pi";
-import { RiAddFill } from "react-icons/ri";
 import { FaCircle } from "react-icons/fa";
 import { BsHandThumbsUpFill, BsHandThumbsDownFill } from "react-icons/bs";
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
@@ -21,7 +21,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { AprovarEmpenhoStatus } from "../../constants/AprovarEmpenhoConstants";
-import StatusService from "../../services/StatusService";
 import FabricanteService from "../../services/FabricanteService";
 import RepresentanteService from "../../services/RepresentanteService";
 import {
@@ -33,6 +32,7 @@ import AutoSizer from "react-virtualized-auto-sizer";
 import { LogAprovarEmpenho } from "./LogAprovarEmpenho";
 import FilialService from '../../services/FilialService'
 import dayjs from 'dayjs'
+import Checkbox from "@mui/material/Checkbox";
 
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   (acc, item) => {
@@ -64,20 +64,19 @@ export function AprovarEmpenhoList() {
   const [filters, setFilters] =
     useState<AprovarEmpenhoFilterForm>(defaultFilters);
 
-    const { data: filiais } = useQuery<any[]>({
-      queryKey: ["filiais"],
-      queryFn: () =>
-        FilialService.list().then((data) =>
-          data.map((item) => {
-            const id = String(item.estabelecimentoId).padStart(2, "0");
-            return {
-              label: `${id} - ${item.estabelecimentoRazaoSocial}`,
-              value: item.estabelecimentoId,
-            };
-          })
-        ),
-    });
-
+  const { data: filiais } = useQuery<any[]>({
+    queryKey: ["filiais"],
+    queryFn: () =>
+      FilialService.list().then((data) =>
+        data.map((item) => {
+          const id = String(item.estabelecimentoId).padStart(2, "0");
+          return {
+            label: `${id} - ${item.estabelecimentoRazaoSocial}`,
+            value: item.estabelecimentoId,
+          };
+        })
+      ),
+  });
 
   const { data: fabricantes } = useQuery<SelectOptionType[]>({
     queryKey: ["fabricantes"],
@@ -99,8 +98,7 @@ export function AprovarEmpenhoList() {
           value: item.representanteId,
         }))
       ),
-    });
-    console.log('representantes rwr 18:', representantes)
+  });
 
   useEffect(() => {
     handleGetData(1);
@@ -112,7 +110,9 @@ export function AprovarEmpenhoList() {
     setLoadingData(true);
 
     try {
-      const response = await AprovarEmpenhoService.list();
+      const response = await AprovarEmpenhoService.list(filters);
+
+      console.log('response:', response)
 
       const { data: rows, hasNextPage } = response;
 
@@ -144,6 +144,22 @@ export function AprovarEmpenhoList() {
     } catch (e) {
       console.log("erro handleGetData", e);
     }
+  }
+
+  function handleClear() {
+    reset({ ...defaultFilters });
+    setFilters(defaultFilters);
+    setData([]);
+    setCount(0);
+    setCurrentPage(1);
+  }
+
+  function handleSearch(data: AprovarEmpenhoFilterForm) {
+    setFilters(data);
+  }
+
+  function handleCloseLog() {
+    setLogIndex(-1);
   }
 
   function getTableColumns() {
@@ -298,21 +314,6 @@ export function AprovarEmpenhoList() {
     return columns;
   }
 
-  function handleClear() {
-    reset({ ...defaultFilters });
-    setFilters(defaultFilters);
-    setData([]);
-    setCount(0);
-    setCurrentPage(1);
-  }
-
-  function handleSearch(data: AprovarEmpenhoFilterForm) {
-    setFilters(data);
-  }
-
-  function handleCloseLog() {
-    setLogIndex(-1);
-  }
   function handleOpenLog(index: number) {
     setLogIndex(index);
   }
@@ -320,6 +321,21 @@ export function AprovarEmpenhoList() {
   function renderSingleFilter() {
     return (
       <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+        <Grid
+          size={{
+            lg: 12,
+            md: 12,
+            xs: 12,
+          }}
+        >
+      <Stack direction="column" py={2}>
+        <FormControlLabel
+          control={<Checkbox />}
+          label="Visualizar históricos Aprovação?"
+          sx={{ alignSelf: "flex-start" }}
+        />
+      </Stack>
+        </Grid>
         <Grid
           size={{
             lg: 3,
@@ -369,13 +385,11 @@ export function AprovarEmpenhoList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
+          <SelectControl
             control={control}
             label="Status"
             name="empenhoSituacao"
             options={Object.values(AprovarEmpenhoStatus)}
-            getOptionLabel={(op) => op.label ?? ""}
-            multiple
           />
         </Grid>
 
