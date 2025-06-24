@@ -30,6 +30,7 @@ export interface AprovarEmpenhoApiList {
 }
 
 export interface AprovarEmpenhoFilterForm {
+  mostrarHistoricoAprovacao: boolean;
   empenhoCodigoId?: string;
   contratoLicitacaoId?: string;
   clienteIdERP?: number;

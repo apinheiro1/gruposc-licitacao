@@ -9,7 +9,7 @@ import {
   AgColDef,
   SelectControl,
 } from "gruposc-ui";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
 import { PiDownloadSimple } from "react-icons/pi";
 import { FaCircle } from "react-icons/fa";
@@ -27,12 +27,18 @@ import {
   AprovarEmpenhoApiList,
   AprovarEmpenhoFilterForm,
 } from "../../types/AprovarEmpenhoTypes";
-import AprovarEmpenhoService from "../../services/AprovarEmpenhoService";
+import AprovarEmpenhoFiltroService from "../../services/AprovarEmpenhoFiltroService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { LogAprovarEmpenho } from "./LogAprovarEmpenho";
 import FilialService from '../../services/FilialService'
 import dayjs from 'dayjs'
 import Checkbox from "@mui/material/Checkbox";
+import AprovarEmpenhoFiltroHistoricoService from '../../services/AprovarEmpenhoFiltroHistoricoService'
+
+function getApiFilters(filters: AprovarEmpenhoFilterForm) {
+  const { mostrarHistoricoAprovacao, ...apiFilters } = filters;
+  return apiFilters;
+}
 
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   (acc, item) => {
@@ -43,6 +49,7 @@ const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
 );
 
 const defaultFilters: AprovarEmpenhoFilterForm = {
+  mostrarHistoricoAprovacao: false,
   empenhoSituacao: [],
 };
 
@@ -61,8 +68,11 @@ export function AprovarEmpenhoList() {
       defaultValues: defaultFilters,
     });
 
+  const mostrarHistorico = watch("mostrarHistoricoAprovacao");
+
   const [filters, setFilters] =
     useState<AprovarEmpenhoFilterForm>(defaultFilters);
+
 
   const { data: filiais } = useQuery<any[]>({
     queryKey: ["filiais"],
@@ -101,46 +111,103 @@ export function AprovarEmpenhoList() {
   });
 
   useEffect(() => {
-    handleGetData(1);
+    if (filters.mostrarHistoricoAprovacao) {
+      handleGetDataHistorico(1)
+    } else {
+      handleGetData(1);
+    }
     setData([]);
     setCount(0);
   }, [filters]);
 
-  async function handleGetData(page: number) {
+  useEffect(() => {
+    if (mostrarHistorico) {
+      reset({
+        ...defaultFilters,
+        mostrarHistoricoAprovacao: true,
+      });
+    }
+  }, [mostrarHistorico]);
+
+  function calcularPaginacao<T>(
+    rows: T[],
+    hasNextPage: boolean,
+    page: number,
+    currentPage: number,
+    pageSize: number,
+    previousData: T[]
+  ) {
+    let newData = [...rows];
+
+    if (page > currentPage) {
+      newData = [...previousData, ...newData];
+    }
+
+    let newCount = 0;
+
+    if (hasNextPage) {
+      const rowWithFullPages = pageSize * page;
+      newCount = rowWithFullPages + 1;
+    } else {
+      if (page <= 1) {
+        newCount = rows.length;
+      } else {
+        const fullPages = page - 1;
+        const rowWithFullPages = fullPages * pageSize;
+        newCount = rowWithFullPages + rows.length;
+      }
+    }
+
+    return { newData, newCount };
+  }
+
+  async function handleGetDataHistorico(page: number) {
+    const apiFilters = getApiFilters(filters);
     setLoadingData(true);
 
     try {
-      const response = await AprovarEmpenhoService.list(filters);
-
-      console.log('response:', response)
-
+      const response = await AprovarEmpenhoFiltroHistoricoService.list(apiFilters);
       const { data: rows, hasNextPage } = response;
 
-      let newData = [...rows];
-
-      if (page > currentPage) {
-        newData = [...data, ...newData];
-      }
-
-      let newCount = 0;
-
-      if (hasNextPage) {
-        const rowWithFullPages = pageSize * page;
-        newCount = rowWithFullPages + 1;
-      } else {
-        if (page <= 1) {
-          newCount = rows.length;
-        } else {
-          const fullPages = page - 1;
-          const rowWithFullPages = fullPages * pageSize;
-          newCount = rowWithFullPages + rows.length;
-        }
-      }
+      const { newData, newCount } = calcularPaginacao(
+        rows,
+        hasNextPage,
+        page,
+        currentPage,
+        pageSize,
+        data
+      );
 
       setCurrentPage(page);
       setData(newData);
       setCount(newCount);
+    } catch (e) {
+      console.log("erro handleGetDataHistorico", e);
+    } finally {
       setLoadingData(false);
+    }
+  }
+
+  async function handleGetData(page: number) {
+    const apiFilters = getApiFilters(filters);
+    setLoadingData(true);
+
+    try {
+      const response = await AprovarEmpenhoFiltroService.list(apiFilters);
+      const { data: rows, hasNextPage } = response;
+
+      const { newData, newCount } = calcularPaginacao(
+        rows,
+        hasNextPage,
+        page,
+        currentPage,
+        pageSize,
+        data
+      );
+
+      setCurrentPage(page);
+      setData(newData);
+      setCount(newCount);
     } catch (e) {
       console.log("erro handleGetData", e);
     }
@@ -160,6 +227,10 @@ export function AprovarEmpenhoList() {
 
   function handleCloseLog() {
     setLogIndex(-1);
+  }
+
+  function handleOpenLog(index: number) {
+    setLogIndex(index);
   }
 
   function getTableColumns() {
@@ -194,7 +265,7 @@ export function AprovarEmpenhoList() {
           });
         },
        },
-      { field: "usuarioName", headerName: "Usuário", maxWidth: 150, minWidth: 150 },
+      { field: "usuarioName", headerName: "Usuário", maxWidth: 150, minWidth: 150, hide: mostrarHistorico },
       {
         field: "empenhoSituacao",
         headerName: "Status",
@@ -239,18 +310,18 @@ export function AprovarEmpenhoList() {
           );
         },
       },
-
       { field: "usuarioAprovadorName", headerName: "Usuário Aprovador", maxWidth: 150, minWidth: 150 },
       { field: "empenhoMotivoAprovacao", headerName: "Descrição/Motivo", maxWidth: 220, minWidth: 220 },
       { field: "empenhoDataAprovacao", headerName: "Data Aprov/Repro", maxWidth: 150, minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataCriacao).format("DD/MM/YYYY"),
        },
-      { field: "clienteTipoCredito", headerName: "Tipo Crédito", maxWidth: 150, minWidth: 150 },
+      { field: "clienteTipoCredito", headerName: "Tipo Crédito", maxWidth: 150, minWidth: 150, hide: mostrarHistorico },
       {
         field: "itemId",
         headerName: "Aprovar",
         maxWidth: 150, minWidth: 150,
+        hide: mostrarHistorico,
         cellRenderer: ({ data: row }) => (
           <Stack
             direction="row"
@@ -268,6 +339,7 @@ export function AprovarEmpenhoList() {
         field: "itemId",
         headerName: "Reprovar",
         maxWidth: 150, minWidth: 150,
+        hide: mostrarHistorico,
         cellRenderer: ({ data: row }) => (
           <Stack
             direction="row"
@@ -285,6 +357,7 @@ export function AprovarEmpenhoList() {
         field: "itemId",
         headerName: "Log",
         maxWidth: 150, minWidth: 150,
+        hide: mostrarHistorico,
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
           if (
             [
@@ -314,10 +387,6 @@ export function AprovarEmpenhoList() {
     return columns;
   }
 
-  function handleOpenLog(index: number) {
-    setLogIndex(index);
-  }
-
   function renderSingleFilter() {
     return (
       <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
@@ -329,11 +398,18 @@ export function AprovarEmpenhoList() {
           }}
         >
       <Stack direction="column" py={2}>
-        <FormControlLabel
-          control={<Checkbox />}
-          label="Visualizar históricos Aprovação?"
-          sx={{ alignSelf: "flex-start" }}
-        />
+      <Controller
+        name="mostrarHistoricoAprovacao"
+        control={control}
+        defaultValue={false}
+        render={({ field }) => (
+          <FormControlLabel
+            control={<Checkbox {...field} checked={!!field.value} />}
+            label="Visualizar históricos Aprovação?"
+            sx={{ alignSelf: "flex-start" }}
+          />
+        )}
+      />
       </Stack>
         </Grid>
         <Grid
@@ -390,6 +466,7 @@ export function AprovarEmpenhoList() {
             label="Status"
             name="empenhoSituacao"
             options={Object.values(AprovarEmpenhoStatus)}
+            disabled={mostrarHistorico}
           />
         </Grid>
 

@@ -9,7 +9,7 @@ class AprovarEmpenhoService {
   list = (params?: Record<string, any>) => {
     console.log('params:', params)
     return apiBaseAprovarEmpenhoQuery<any>({
-      url: "/aprovar-empenhos/aprovacaoes",
+      url: "/aprovar-empenhos/aprovacoes",
       method: "GET",
       params,
     });
