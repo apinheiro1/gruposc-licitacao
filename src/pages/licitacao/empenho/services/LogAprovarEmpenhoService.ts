@@ -4,7 +4,15 @@ import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
 import { EmpenhoParams } from '../types/LogAprovarEmpenhoTypes'
 
 class LogAprovarEmpenhoService {
-  list = (params?: Partial<EmpenhoParams>) => {
+  listDataUser = (params?: Partial<EmpenhoParams>) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoHistoricoItem>>({
+      url: "/aprovar-empenhos/historico-aprovacao/detalhe",
+      method: "GET",
+      params,
+    })
+  };
+
+  listDataFiles = (params?: Partial<EmpenhoParams>) => {
     return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoHistoricoItem>>({
       url: "/aprovar-empenhos/historico-aprovacao/detalhe",
       method: "GET",

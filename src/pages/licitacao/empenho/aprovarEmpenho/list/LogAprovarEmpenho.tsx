@@ -16,16 +16,15 @@ interface LogAprovarEmpenhoProps {
 export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
   const pageSize = 50;
   const [currentPage, setCurrentPage] = useState(1);
-  const [loadingData, setLoadingData] = useState(true);
-  const [data, setData] = useState<any[]>([]);
-  const [count, setCount] = useState(0);
+  const [dataUser, setDataUser] = useState<any[]>([]);
+  const [dataFiles, setDataFiles] = useState<any[]>([]);
 
   useEffect(() => {
     if (item) {
-      setData([]);
-      setCount(0);
+      setDataUser([]);
+      setDataFiles([]);
       setCurrentPage(1);
-      handleGetData(1);
+      handleGetDataUser(1);
     }
   }, [item]);
 
@@ -33,57 +32,55 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
     onClose?.();
   }
 
-  async function handleGetData(page: number) {
-      setLoadingData(true);
+  async function handleGetDataUser(page: number) {
 
-      try {
-        const response = await LogAprovarEmpenhoService.list({
-          contratoLicitacaoId: item.contratoLicitacaoId,
-          clienteId: item.clienteId,
-          estabelecimentoId: item.estabelecimentoId,
-          contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-          empenhoCodigoId: item.empenhoCodigoId,
-          tipoPedidoId: item.tipoPedidoId,
-          clienteIdFaturamento: item.clienteIdFaturamento,
-          itemId: String(item.itemId),
-          tipoEnderecoId: String(item.tipoEnderecoId),
-        });
+    try {
+      const response = await LogAprovarEmpenhoService.listDataUser({
+        contratoLicitacaoId: item.contratoLicitacaoId,
+        clienteId: item.clienteId,
+        estabelecimentoId: item.estabelecimentoId,
+        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+        empenhoCodigoId: item.empenhoCodigoId,
+        tipoPedidoId: item.tipoPedidoId,
+        clienteIdFaturamento: item.clienteIdFaturamento,
+        itemId: String(item.itemId),
+        tipoEnderecoId: String(item.tipoEnderecoId),
+      });
 
-        const { data: rows, hasNextPage } = response;
+      const { data} = response;
 
-        let newData = [...rows];
-
-        if (page > currentPage) {
-          newData = [...data, ...newData];
-        }
-
-        let newCount = 0;
-
-        if (hasNextPage) {
-          const rowWithFullPages = pageSize * page;
-          newCount = rowWithFullPages + 1;
-        } else {
-          if (page <= 1) {
-            newCount = rows.length;
-          } else {
-            const fullPages = page - 1;
-            const rowWithFullPages = fullPages * pageSize;
-            newCount = rowWithFullPages + rows.length;
-          }
-        }
-
-        setCurrentPage(page);
-        setData(newData);
-        setCount(newCount);
-        setLoadingData(false);
-      } catch (e) {
-        console.log("erro handleGetData", e);
-      }
+      setCurrentPage(page);
+      setDataUser(data);
+    } catch (e) {
+      console.log("erro handleGetDataUser", e);
     }
+  }
 
-  function getTableColumns() {
+  async function handleGetDataFiles(page: number) {
+
+    try {
+      const response = await LogAprovarEmpenhoService.listDataFiles({
+        contratoLicitacaoId: item.contratoLicitacaoId,
+        clienteId: item.clienteId,
+        estabelecimentoId: item.estabelecimentoId,
+        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+        tipoPedidoId: item.tipoPedidoId,
+        empenhoCodigoId: item.empenhoCodigoId,
+        clienteIdFaturamento: item.clienteIdFaturamento,
+      });
+
+      const { data } = response;
+
+      setCurrentPage(page);
+      setDataFiles(data);
+    } catch (e) {
+      console.log("erro handleGetDataUser", e);
+    }
+  }
+
+  function getTableColumnsDataUser() {
       const columns: AgColDef<any>[] = [
-        { field: "statusEmpenho", headerName: "Status", maxWidth: 200, minWidth: 200,
+        { field: "statusEmpenho", headerName: "Status", maxWidth: 250, minWidth: 250,
           cellRenderer: ({ data: row }) => {
             const statusValue = row?.statusEmpenho;
 
@@ -126,12 +123,12 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
             return <Chip icon={icon} label={label} size="small" variant="outlined" />;
           }
          },
-        { field: "dataAprovacao", headerName: "Data Aprov / Repro", maxWidth: 200, minWidth: 200,
+        { field: "dataAprovacao", headerName: "Data Aprov / Repro", maxWidth: 250, minWidth: 250,
           cellRenderer: ({ data: row }) =>
                     dayjs(row.dataCriacao).format("DD/MM/YYYY"),
         },
-        { field: "usuarioIdAprovacao", headerName: "Usuário aprovador", maxWidth: 200, minWidth: 200 },
-        { field: "motivo", headerName: "Descrição / Motivo", maxWidth: 265, minWidth: 265,
+        { field: "usuarioIdAprovacao", headerName: "Usuário aprovador", maxWidth: 250, minWidth: 250 },
+        { field: "motivo", headerName: "Descrição / Motivo",
           cellRenderer: ({ data: row }) => (
             <Tooltip title={row.motivo} placement="bottom">
               <span>{row.motivo}</span>
@@ -143,33 +140,66 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
       return columns;
   }
 
+  function getTableColumnsDataFiles() {
+    const columns: AgColDef<any>[] = [
+      { field: "empenhoDoctoDataInclusao", headerName: "Data",
+        cellRenderer: ({ data: row }) =>
+                  dayjs(row.dataCriacao).format("DD/MM/YYYY"),
+      },
+      { field: "usuarioId", headerName: "Nome"},
+      { field: "MUDAR", headerName: "", maxWidth: 150, minWidth: 150},
+    ];
+
+    return columns;
+}
+
   return (
     <Modal
-        maxWidth="md"
-        fullWidth
-        title="Log de Aprovação e Reprovação"
-        open={item != null}
-        onClose={handleClose}
-      >
-       <Stack sx={{ height: "75vh" }}>
+    maxWidth="xl"
+    fullWidth
+    title="Log de Aprovação e Reprovação"
+    open={item != null}
+    onClose={handleClose}
+  >
+    <Stack sx={{ height: "80vh" }}>
+      <Stack flex={1}>
         <AutoSizer>
-          {({ height, width }) => (
+          {({ width }) => (
             <AgTable
-              columnDefs={getTableColumns()}
-              rowData={data}
-              totalCount={1}
-              paginationType="infinite"
-              onGetData={handleGetData}
-              loading={loadingData}
-              pageSize={pageSize}
-              page={currentPage}
-              autoFireFirstTime={false}
-              height={150}
-              width={width}
+            columnDefs={getTableColumnsDataUser()}
+            rowData={dataUser}
+            totalCount={1}
+            paginationType="infinite"
+            onGetData={handleGetDataUser}
+            pageSize={pageSize}
+            page={currentPage}
+            autoFireFirstTime={false}
+            height={150}
+            width={width}
             />
           )}
         </AutoSizer>
       </Stack>
-    </Modal>
+      <Stack flex={1}>
+        <AutoSizer>
+          {({ width }) => (
+            <AgTable
+            columnDefs={getTableColumnsDataFiles()}
+            rowData={dataFiles}
+            totalCount={1}
+            paginationType="infinite"
+            onGetData={handleGetDataFiles}
+            pageSize={pageSize}
+            page={currentPage}
+            autoFireFirstTime={false}
+            height={150}
+            width={width}
+            />
+          )}
+        </AutoSizer>
+      </Stack>
+    </Stack>
+  </Modal>
+
   );
 }
