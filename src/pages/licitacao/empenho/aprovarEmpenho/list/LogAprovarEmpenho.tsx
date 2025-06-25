@@ -1,12 +1,13 @@
 import { AgColDef, AgTable, Button, Modal } from "gruposc-ui";
 import { EmpenhoHistoricoItem } from "../../types/EmpenhoHistoricoItemTypes"
 import AutoSizer from 'react-virtualized-auto-sizer'
-import { Chip, Stack, Tooltip } from '@mui/material'
+import { Chip, IconButton, Stack, Tooltip } from '@mui/material'
 import { useEffect, useState } from 'react'
 import LogAprovarEmpenhoService from '../../services/LogAprovarEmpenhoService'
 import dayjs from 'dayjs'
 import { FaCircle } from 'react-icons/fa'
 import { AprovarEmpenhoStatus } from '../../constants/AprovarEmpenhoConstants'
+import { BsFillCloudDownloadFill } from 'react-icons/bs'
 
 interface LogAprovarEmpenhoProps {
   item: EmpenhoHistoricoItem | null;
@@ -74,7 +75,26 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
       setCurrentPage(page);
       setDataFiles(data);
     } catch (e) {
-      console.log("erro handleGetDataUser", e);
+      console.log("erro handleGetDataFiles", e);
+    }
+  }
+
+  async function handleDownloadFile() {
+
+    try {
+      const response = await LogAprovarEmpenhoService.downloadDataFile({
+        contratoLicitacaoId: item.contratoLicitacaoId,
+        clienteId: item.clienteId,
+        estabelecimentoId: item.estabelecimentoId,
+        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+        tipoPedidoId: item.tipoPedidoId,
+        empenhoCodigoId: item.empenhoCodigoId,
+        clienteIdFaturamento: item.clienteIdFaturamento,
+      });
+
+      console.log('data handleDownloadFile:', response)
+    } catch (e) {
+      console.log("erro handleDownloadFile", e);
     }
   }
 
@@ -147,7 +167,25 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
                   dayjs(row.dataCriacao).format("DD/MM/YYYY"),
       },
       { field: "usuarioId", headerName: "Nome"},
-      { field: "MUDAR", headerName: "", maxWidth: 150, minWidth: 150},
+      { field: "MUDAR", headerName: "", maxWidth: 150, minWidth: 150,
+        cellRenderer: ({ data: row }) => (
+          <Tooltip title="Baixar arquivo">
+          <IconButton
+            onClick={() => handleDownloadFile()}
+            sx={{
+              transition: "transform 0.2s ease-in-out",
+              color: "text.secondary",
+              "&:hover": {
+                transform: "scale(1.2)",
+                color: "primary.main",
+              },
+            }}
+          >
+            <BsFillCloudDownloadFill size={25} />
+          </IconButton>
+        </Tooltip>
+        )
+      },
     ];
 
     return columns;

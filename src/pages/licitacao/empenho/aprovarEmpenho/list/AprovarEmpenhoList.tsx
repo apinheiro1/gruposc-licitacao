@@ -273,6 +273,17 @@ export function AprovarEmpenhoList() {
     }
   }
 
+  async function handleDownloadExcelFilter() {
+    const apiFilters = getApiFilters(filters);
+    setLoadingData(true);
+
+    try {
+      await AprovarEmpenhoService.downloadExcel({ usuarioId: USUARIO_AUTHENTICADO, exportarComo: "Excel", ...apiFilters});
+    } catch (e) {
+      console.log("erro handleGetData", e);
+    }
+  }
+
 
   function getTableColumns() {
     const columns: AgColDef<AprovarEmpenhoApiList, any>[] = [
@@ -600,6 +611,7 @@ export function AprovarEmpenhoList() {
     return (
       <>
         <Button
+          onClick={() => {handleDownloadExcelFilter()}}
           variant="contained"
           color="secondary"
           startIcon={<PiDownloadSimple />}
