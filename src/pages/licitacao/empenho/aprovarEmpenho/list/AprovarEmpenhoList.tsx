@@ -27,19 +27,21 @@ import {
   AprovarEmpenhoApiList,
   AprovarEmpenhoFilterForm,
 } from "../../types/AprovarEmpenhoTypes";
-import AprovarEmpenhoFiltroService from "../../services/AprovarEmpenhoFiltroService";
+import AprovarEmpenhoService from "../../services/AprovarEmpenhoService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { LogAprovarEmpenho } from "./LogAprovarEmpenho";
 import FilialService from '../../services/FilialService'
 import dayjs from 'dayjs'
 import Checkbox from "@mui/material/Checkbox";
 import AprovarEmpenhoFiltroHistoricoService from '../../services/AprovarEmpenhoFiltroHistoricoService'
+import { EmpenhoItemAprovar, EmpenhoItemAprovarPayload } from './types/AprovarEmpenhoTypes'
 
 function getApiFilters(filters: AprovarEmpenhoFilterForm) {
   const { mostrarHistoricoAprovacao, ...apiFilters } = filters;
   return apiFilters;
 }
 
+const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT"
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   (acc, item) => {
     acc[item.value] = item.label;
@@ -195,7 +197,7 @@ export function AprovarEmpenhoList() {
     setLoadingData(true);
 
     try {
-      const response = await AprovarEmpenhoFiltroService.list({ usuarioId: "JOSE.NETO.EXT", ...apiFilters});
+      const response = await AprovarEmpenhoService.list({ usuarioId: USUARIO_AUTHENTICADO, ...apiFilters});
       const { data: rows, hasNextPage } = response;
 
       const { newData, newCount } = calcularPaginacao(
@@ -235,9 +237,42 @@ export function AprovarEmpenhoList() {
     setLogIndex(index);
   }
 
-  function handleApprove(params) {
+  async function handleApprove(item: EmpenhoItemAprovar, approve: boolean) {
+    const itens: EmpenhoItemAprovar = {
+      empenhoCodigoId: item.empenhoCodigoId,
+      contratoLicitacaoId: item.contratoLicitacaoId,
+      contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+      clienteId: item.clienteId,
+      clienteIdFaturamento: item.clienteIdFaturamento,
+      estabelecimentoId: item.estabelecimentoId,
+      tipoPedidoId: item.tipoPedidoId,
+      itemId: item.itemId,
+      tipoEnderecoId: item.tipoEnderecoId,
+      empenhoGradeSeq: item.empenhoGradeSeq,
+    };
 
+    const novoStatus = approve ? "APROVADO" : "REPROVADO";
+    const motivo = approve
+      ? "Aprovação realizada com sucesso"
+      : "Reprovação realizada com sucesso";
+
+    const payload: EmpenhoItemAprovarPayload = {
+      itens: [itens],
+      novoStatus,
+      usuarioId: USUARIO_AUTHENTICADO,
+      motivo,
+    };
+
+    try {
+      const response = await AprovarEmpenhoService.confirmApprove(payload);
+      console.log(`response ${novoStatus.toLowerCase()}:`, response);
+      return payload;
+    } catch (error) {
+      console.error(`Erro ao ${novoStatus.toLowerCase()}:`, error);
+      throw error;
+    }
   }
+
 
   function getTableColumns() {
     const columns: AgColDef<AprovarEmpenhoApiList, any>[] = [
@@ -336,7 +371,7 @@ export function AprovarEmpenhoList() {
             alignItems="center"
           >
             <IconButton disabled={!row.usuarioPodeAprovarReprovar}>
-              <BsHandThumbsUpFill onClick={handleApprove} />
+              <BsHandThumbsUpFill onClick={() => handleApprove(row, true)} />
             </IconButton>
           </Stack>
         ),
@@ -354,7 +389,7 @@ export function AprovarEmpenhoList() {
             alignItems="center"
           >
             <IconButton disabled={!row.usuarioPodeAprovarReprovar}>
-              <BsHandThumbsDownFill onClick={handleApprove} />
+              <BsHandThumbsDownFill onClick={() => handleApprove(row, false)} />
             </IconButton>
           </Stack>
         ),
