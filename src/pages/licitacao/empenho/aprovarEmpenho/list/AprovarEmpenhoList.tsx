@@ -492,6 +492,91 @@ export function AprovarEmpenhoList() {
             type="date"
           />
         </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Cód. Cliente ERP"
+            name="clienteIdERP"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <SelectControl
+            control={control}
+            label="Status"
+            name="empenhoSituacao"
+            options={Object.values(AprovarEmpenhoStatus)}
+            disabled={mostrarHistorico}
+          />
+        </Grid>
+      </Grid>
+    );
+  }
+
+  function renderAllFilters() {
+    return (
+      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+        <Grid
+          size={{
+            lg: 12,
+            md: 12,
+            xs: 12,
+          }}
+        >
+      <Stack direction="column" py={2}>
+      <Controller
+        name="mostrarHistoricoAprovacao"
+        control={control}
+        defaultValue={false}
+        render={({ field }) => (
+          <FormControlLabel
+            control={<Checkbox {...field} checked={!!field.value} />}
+            label="Visualizar históricos Aprovação?"
+            sx={{ alignSelf: "flex-start" }}
+          />
+        )}
+      />
+      </Stack>
+        </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Data do Empenho de"
+            name="filtroPeriodoDe"
+            type="date"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="até"
+            name="filtroPeriodoAte"
+            type="date"
+          />
+        </Grid>
 
         <Grid
           size={{
@@ -635,6 +720,7 @@ export function AprovarEmpenhoList() {
         onClear={handleClear}
         onSearch={handleSubmit(handleSearch)}
         headerButtons={renderHeaderButtons()}
+        allFilters={renderAllFilters()}
         singleFilter={renderSingleFilter()}
       />
 
@@ -658,10 +744,7 @@ export function AprovarEmpenhoList() {
         </AutoSizer>
       </Stack>
 
-      <LogAprovarEmpenho
-        item={data[logIndex] ?? null}
-        onClose={handleCloseLog}
-      />
+
     </Stack>
   );
 }
