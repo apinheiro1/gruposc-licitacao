@@ -100,7 +100,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
 
   function getTableColumnsDataUser() {
       const columns: AgColDef<any>[] = [
-        { field: "statusEmpenho", headerName: "Status", maxWidth: 250, minWidth: 250,
+        { field: "statusEmpenho", headerName: "Status",
           cellRenderer: ({ data: row }) => {
             const statusValue = row?.statusEmpenho;
 
@@ -143,12 +143,12 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
             return <Chip icon={icon} label={label} size="small" variant="outlined" />;
           }
          },
-        { field: "dataAprovacao", headerName: "Data Aprov / Repro", maxWidth: 250, minWidth: 250,
+        { field: "dataAprovacao", headerName: "Data Aprov / Repro",
           cellRenderer: ({ data: row }) =>
                     dayjs(row.dataCriacao).format("DD/MM/YYYY"),
         },
-        { field: "usuarioIdAprovacao", headerName: "Usuário aprovador", maxWidth: 250, minWidth: 250 },
-        { field: "motivo", headerName: "Descrição / Motivo",
+        { field: "usuarioIdAprovacao", headerName: "Usuário aprovador", },
+        { field: "motivo", headerName: "Descrição / Motivo", maxWidth: 500, minWidth: 500,
           cellRenderer: ({ data: row }) => (
             <Tooltip title={row.motivo} placement="bottom">
               <span>{row.motivo}</span>
@@ -189,7 +189,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
     ];
 
     return columns;
-}
+  }
 
   return (
     <Modal

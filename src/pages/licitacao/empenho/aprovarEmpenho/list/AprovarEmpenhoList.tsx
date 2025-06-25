@@ -263,6 +263,8 @@ export function AprovarEmpenhoList() {
       motivo,
     };
 
+    console.log('payload:', payload)
+
     try {
       const response = await AprovarEmpenhoService.confirmApprove(payload);
       console.log(`response ${novoStatus.toLowerCase()}:`, response);
@@ -283,7 +285,6 @@ export function AprovarEmpenhoList() {
       console.log("erro handleGetData", e);
     }
   }
-
 
   function getTableColumns() {
     const columns: AgColDef<AprovarEmpenhoApiList, any>[] = [
@@ -742,6 +743,11 @@ export function AprovarEmpenhoList() {
             />
           )}
         </AutoSizer>
+
+        <LogAprovarEmpenho
+          item={data[logIndex]}
+          onClose={handleCloseLog}
+        />
       </Stack>
 
 

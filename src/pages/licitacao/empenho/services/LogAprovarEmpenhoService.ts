@@ -14,7 +14,7 @@ class LogAprovarEmpenhoService {
 
   listDataFiles = (params?: Partial<EmpenhoParams>) => {
     return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoHistoricoItem>>({
-      url: "MUDAR",
+      url: "/aprovar-empenhos/anexos-aprovacao/listar",
       method: "GET",
       params,
     })
