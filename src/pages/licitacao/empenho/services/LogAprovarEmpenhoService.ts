@@ -1,19 +1,15 @@
+import { apiBaseAprovarEmpenhoQuery } from "@/utils/Api";
+import { EmpenhoHistoricoItem } from "../types/EmpenhoHistoricoItemTypes"
+import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
+import { EmpenhoParams } from '../types/LogAprovarEmpenhoTypes'
+
 class LogAprovarEmpenhoService {
-  list = () => {
-   return Promise.resolve({
-      data: [
-        {
-          empenhoHistoricoId: 0,
-          usuarioId: 'MATHLIMA',
-          aproFinDataAprovacao: new Date('2025-06-20T19:23:43.213Z'),
-          status: 'APROVADO',
-          motivo: 'APROVADO COM FICHA'
-        },
-      ],
-      hasNextPage: false,
-      pageNumber: 1,
-      pageSize: 2,
-    });
+  list = (params?: Partial<EmpenhoParams>) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoHistoricoItem>>({
+      url: "/aprovar-empenhos/historico-aprovacao/detalhe",
+      method: "GET",
+      params,
+    })
   };
 }
 

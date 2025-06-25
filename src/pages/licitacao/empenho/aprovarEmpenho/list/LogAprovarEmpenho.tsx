@@ -1,13 +1,15 @@
 import { AgColDef, AgTable, Button, Modal } from "gruposc-ui";
-import { AprovarEmpenhoApiList } from "../../types/AprovarEmpenhoTypes";
+import { EmpenhoHistoricoItem } from "../../types/EmpenhoHistoricoItemTypes"
 import AutoSizer from 'react-virtualized-auto-sizer'
-import { Stack, Tooltip } from '@mui/material'
-import { useState } from 'react'
+import { Chip, Stack, Tooltip } from '@mui/material'
+import { useEffect, useState } from 'react'
 import LogAprovarEmpenhoService from '../../services/LogAprovarEmpenhoService'
 import dayjs from 'dayjs'
+import { FaCircle } from 'react-icons/fa'
+import { AprovarEmpenhoStatus } from '../../constants/AprovarEmpenhoConstants'
 
 interface LogAprovarEmpenhoProps {
-  item: AprovarEmpenhoApiList | null;
+  item: EmpenhoHistoricoItem | null;
   onClose: () => void;
 }
 
@@ -18,6 +20,15 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
   const [data, setData] = useState<any[]>([]);
   const [count, setCount] = useState(0);
 
+  useEffect(() => {
+    if (item) {
+      setData([]);
+      setCount(0);
+      setCurrentPage(1);
+      handleGetData(1);
+    }
+  }, [item]);
+
   function handleClose() {
     onClose?.();
   }
@@ -26,7 +37,17 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
       setLoadingData(true);
 
       try {
-        const response = await LogAprovarEmpenhoService.list();
+        const response = await LogAprovarEmpenhoService.list({
+          contratoLicitacaoId: item.contratoLicitacaoId,
+          clienteId: item.clienteId,
+          estabelecimentoId: item.estabelecimentoId,
+          contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+          empenhoCodigoId: item.empenhoCodigoId,
+          tipoPedidoId: item.tipoPedidoId,
+          clienteIdFaturamento: item.clienteIdFaturamento,
+          itemId: String(item.itemId),
+          tipoEnderecoId: String(item.tipoEnderecoId),
+        });
 
         const { data: rows, hasNextPage } = response;
 
@@ -62,12 +83,54 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
 
   function getTableColumns() {
       const columns: AgColDef<any>[] = [
-        { field: "usuarioId", headerName: "Status", maxWidth: 200, minWidth: 200 },
-        { field: "aproFinDataAprovacao", headerName: "Data Aprov / Repro", maxWidth: 200, minWidth: 200,
+        { field: "statusEmpenho", headerName: "Status", maxWidth: 200, minWidth: 200,
+          cellRenderer: ({ data: row }) => {
+            const statusValue = row?.statusEmpenho;
+
+            let icon;
+            let label = statusValue;
+
+            if (statusValue === AprovarEmpenhoStatus.aprovado.value) {
+              icon = (
+                <FaCircle
+                  size={14}
+                  color="var(--mui-palette-primary-main)"
+                  height="fill"
+                />
+              );
+              label = AprovarEmpenhoStatus.aprovado.label;
+            }
+
+            if (statusValue === AprovarEmpenhoStatus.reprovado.value) {
+              icon = (
+                <FaCircle
+                  size={14}
+                  color="var(--mui-palette-error-600)"
+                  height="fill"
+                />
+              );
+              label = AprovarEmpenhoStatus.reprovado.label;
+            }
+
+            if (statusValue === AprovarEmpenhoStatus.aguardandoAprovacao.value) {
+              icon = (
+                <FaCircle
+                  size={14}
+                  color="var(--mui-palette-warning-main)"
+                  height="fill"
+                />
+              );
+              label = AprovarEmpenhoStatus.aguardandoAprovacao.label;
+            }
+
+            return <Chip icon={icon} label={label} size="small" variant="outlined" />;
+          }
+         },
+        { field: "dataAprovacao", headerName: "Data Aprov / Repro", maxWidth: 200, minWidth: 200,
           cellRenderer: ({ data: row }) =>
                     dayjs(row.dataCriacao).format("DD/MM/YYYY"),
         },
-        { field: "status", headerName: "Usuário aprovador", maxWidth: 200, minWidth: 200 },
+        { field: "usuarioIdAprovacao", headerName: "Usuário aprovador", maxWidth: 200, minWidth: 200 },
         { field: "motivo", headerName: "Descrição / Motivo", maxWidth: 265, minWidth: 265,
           cellRenderer: ({ data: row }) => (
             <Tooltip title={row.motivo} placement="bottom">
@@ -78,7 +141,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
       ];
 
       return columns;
-    }
+  }
 
   return (
     <Modal
@@ -97,11 +160,11 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
               totalCount={1}
               paginationType="infinite"
               onGetData={handleGetData}
-              //loading={loadingData}
+              loading={loadingData}
               pageSize={pageSize}
               page={currentPage}
               autoFireFirstTime={false}
-              height={height}
+              height={150}
               width={width}
             />
           )}

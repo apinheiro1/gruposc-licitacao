@@ -73,7 +73,6 @@ export function AprovarEmpenhoList() {
   const [filters, setFilters] =
     useState<AprovarEmpenhoFilterForm>(defaultFilters);
 
-
   const { data: filiais } = useQuery<any[]>({
     queryKey: ["filiais"],
     queryFn: () =>
@@ -126,7 +125,10 @@ export function AprovarEmpenhoList() {
         ...defaultFilters,
         mostrarHistoricoAprovacao: true,
       });
+      setCount(0);
+      setCurrentPage(1);
     }
+    setData([]);
   }, [mostrarHistorico]);
 
   function calcularPaginacao<T>(
@@ -193,7 +195,7 @@ export function AprovarEmpenhoList() {
     setLoadingData(true);
 
     try {
-      const response = await AprovarEmpenhoFiltroService.list(apiFilters);
+      const response = await AprovarEmpenhoFiltroService.list({ usuarioId: "JOSE.NETO.EXT", ...apiFilters});
       const { data: rows, hasNextPage } = response;
 
       const { newData, newCount } = calcularPaginacao(
@@ -231,6 +233,10 @@ export function AprovarEmpenhoList() {
 
   function handleOpenLog(index: number) {
     setLogIndex(index);
+  }
+
+  function handleApprove(params) {
+
   }
 
   function getTableColumns() {
@@ -318,7 +324,7 @@ export function AprovarEmpenhoList() {
        },
       { field: "clienteTipoCredito", headerName: "Tipo Crédito", maxWidth: 150, minWidth: 150, hide: mostrarHistorico },
       {
-        field: "itemId",
+        field: "usuarioPodeAprovarReprovar",
         headerName: "Aprovar",
         maxWidth: 150, minWidth: 150,
         hide: mostrarHistorico,
@@ -329,14 +335,14 @@ export function AprovarEmpenhoList() {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton>
-              <BsHandThumbsUpFill />
+            <IconButton disabled={!row.usuarioPodeAprovarReprovar}>
+              <BsHandThumbsUpFill onClick={handleApprove} />
             </IconButton>
           </Stack>
         ),
       },
       {
-        field: "itemId",
+        field: "usuarioPodeAprovarReprovar",
         headerName: "Reprovar",
         maxWidth: 150, minWidth: 150,
         hide: mostrarHistorico,
@@ -347,8 +353,8 @@ export function AprovarEmpenhoList() {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton>
-              <BsHandThumbsDownFill />
+            <IconButton disabled={!row.usuarioPodeAprovarReprovar}>
+              <BsHandThumbsDownFill onClick={handleApprove} />
             </IconButton>
           </Stack>
         ),
