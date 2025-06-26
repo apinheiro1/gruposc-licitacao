@@ -8,6 +8,7 @@ import dayjs from 'dayjs'
 import { FaCircle } from 'react-icons/fa'
 import { AprovarEmpenhoStatus } from '../../constants/AprovarEmpenhoConstants'
 import { BsFillCloudDownloadFill } from 'react-icons/bs'
+import { downloadBlobFile } from '@/utils/downloadBlobFile'
 
 interface LogAprovarEmpenhoProps {
   item: EmpenhoHistoricoItem | null;
@@ -71,7 +72,6 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
       });
 
       const { data } = response;
-
       setCurrentPage(page);
       setDataFiles(data);
     } catch (e) {
@@ -79,21 +79,24 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
     }
   }
 
-  async function handleDownloadFile() {
+  async function handleDownloadFile(data) {
 
     try {
       const response = await LogAprovarEmpenhoService.downloadDataFile({
-        contratoLicitacaoId: item.contratoLicitacaoId,
-        clienteId: item.clienteId,
-        estabelecimentoId: item.estabelecimentoId,
-        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-        tipoPedidoId: item.tipoPedidoId,
-        empenhoCodigoId: item.empenhoCodigoId,
-        clienteIdFaturamento: item.clienteIdFaturamento,
-        empenhoDoctoSeq: item.empenhoDoctoSeq,
+        contratoLicitacaoId: data.contratoLicitacaoId,
+        clienteId: data.clienteId,
+        estabelecimentoId: data.estabelecimentoId,
+        contratoLicitacaoSeq: data.contratoLicitacaoSeq,
+        tipoPedidoId: data.tipoPedidoId,
+        empenhoCodigoId: data.empenhoCodigoId,
+        clienteIdFaturamento: data.clienteIdFaturamento,
+        empenhoDoctoSeq: data.empenhoDoctoSeq,
       });
 
-      console.log('data handleDownloadFile:', response)
+      const nome = `${data.empenhoDoctoNomeArquivo}${data.empenhoDoctoExtensao}`;
+      const mimeType = response.type || "application/octet-stream";
+
+      downloadBlobFile(response, nome, mimeType);
     } catch (e) {
       console.log("erro handleDownloadFile", e);
     }
@@ -172,7 +175,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
         cellRenderer: ({ data: row }) => (
           <Tooltip title="Baixar arquivo">
           <IconButton
-            onClick={() => handleDownloadFile()}
+            onClick={() => handleDownloadFile(row)}
             sx={{
               transition: "transform 0.2s ease-in-out",
               color: "text.secondary",
