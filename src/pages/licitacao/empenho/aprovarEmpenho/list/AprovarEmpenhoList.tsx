@@ -25,7 +25,6 @@ import FabricanteService from "../../services/FabricanteService";
 import RepresentanteService from "../../services/RepresentanteService";
 import {
   AprovarEmpenhoApiList,
-  AprovarEmpenhoFilterForm,
 } from "../../types/AprovarEmpenhoTypes";
 import AprovarEmpenhoService from "../../services/AprovarEmpenhoService";
 import AutoSizer from "react-virtualized-auto-sizer";
@@ -34,7 +33,7 @@ import FilialService from '../../services/FilialService'
 import dayjs from 'dayjs'
 import Checkbox from "@mui/material/Checkbox";
 import AprovarEmpenhoFiltroHistoricoService from '../../services/AprovarEmpenhoFiltroHistoricoService'
-import { EmpenhoItemAprovar, EmpenhoItemAprovarPayload } from './types/AprovarEmpenhoTypes'
+import { aprovarEmepnhoDefaultFilters, AprovarEmpenhoFilterForm, EmpenhoItemAprovar, EmpenhoItemAprovarPayload } from './types/AprovarEmpenhoTypes'
 
 function getApiFilters(filters: AprovarEmpenhoFilterForm) {
   const { mostrarHistoricoAprovacao, ...apiFilters } = filters;
@@ -50,10 +49,6 @@ const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   {}
 );
 
-const defaultFilters: AprovarEmpenhoFilterForm = {
-  mostrarHistoricoAprovacao: false,
-  empenhoSituacao: [],
-};
 
 export function AprovarEmpenhoList() {
   useDispatchRouteChangeEvent({ data: { title: "Aprovar Empenho" } });
@@ -67,13 +62,13 @@ export function AprovarEmpenhoList() {
 
   const { control, handleSubmit, reset, watch } =
     useForm<AprovarEmpenhoFilterForm>({
-      defaultValues: defaultFilters,
+      defaultValues: aprovarEmepnhoDefaultFilters,
     });
 
   const mostrarHistorico = watch("mostrarHistoricoAprovacao");
 
   const [filters, setFilters] =
-    useState<AprovarEmpenhoFilterForm>(defaultFilters);
+    useState<AprovarEmpenhoFilterForm>(aprovarEmepnhoDefaultFilters);
 
   const { data: filiais } = useQuery<any[]>({
     queryKey: ["filiais"],
@@ -83,7 +78,7 @@ export function AprovarEmpenhoList() {
           const id = String(item.estabelecimentoId).padStart(2, "0");
           return {
             label: `${id} - ${item.estabelecimentoRazaoSocial}`,
-            value: item.estabelecimentoId,
+            value: `${item.estabelecimentoId}-${item.estabelecimentoRazaoSocial}`,
           };
         })
       ),
@@ -93,12 +88,13 @@ export function AprovarEmpenhoList() {
     queryKey: ["fabricantes"],
     queryFn: () =>
       FabricanteService.list().then((data) =>
-        data.map((item, index) => ({
+        data.map((item) => ({
           label: item.fabricanteNome,
-          value: index,
+          value: item.fabricanteId,
         }))
       ),
   });
+
 
   const { data: representantes } = useQuery<SelectOptionType[]>({
     queryKey: ["representante"],
@@ -124,7 +120,7 @@ export function AprovarEmpenhoList() {
   useEffect(() => {
     if (mostrarHistorico) {
       reset({
-        ...defaultFilters,
+        ...aprovarEmepnhoDefaultFilters,
         mostrarHistoricoAprovacao: true,
       });
       setCount(0);
@@ -218,8 +214,8 @@ export function AprovarEmpenhoList() {
   }
 
   function handleClear() {
-    reset({ ...defaultFilters });
-    setFilters(defaultFilters);
+    reset({ ...aprovarEmepnhoDefaultFilters });
+    setFilters(aprovarEmepnhoDefaultFilters);
     setData([]);
     setCount(0);
     setCurrentPage(1);
@@ -288,19 +284,19 @@ export function AprovarEmpenhoList() {
 
   function getTableColumns() {
     const columns: AgColDef<AprovarEmpenhoApiList, any>[] = [
-      { field: "clienteIdERP", headerName: "Cód. Cliente ERP", maxWidth: 150, minWidth: 150 },
-      { field: "clienteRazaoSocial", headerName: "Razão Social", maxWidth: 220, minWidth: 220 },
-      { field: "empenhoData", headerName: "Data do Empenho", maxWidth: 150, minWidth: 150,
+      { field: "clienteIdERP", headerName: "Cód. Cliente ERP", minWidth: 150 },
+      { field: "clienteRazaoSocial", headerName: "Razão Social", minWidth: 220 },
+      { field: "empenhoData", headerName: "Data do Empenho", minWidth: 150,
         cellRenderer: ({ data: row }) =>
             dayjs(row.dataCriacao).format("DD/MM/YYYY"),
        },
       { field: "empenhoDocumento", headerName: "Empenho/Documento", maxWidth: 200, minWidth: 200 },
-      { field: "empenhoCodigoId", headerName: "Código", maxWidth: 150, minWidth: 150 },
-      { field: "itemDescricao", headerName: "Descrição", maxWidth: 150, minWidth: 150 },
-      { field: "clienteEndereco", headerName: "Endereço de Entrega", maxWidth: 220, minWidth: 220 },
-      { field: "empenhoItemQtd", headerName: "Quantidade", maxWidth: 150, minWidth: 150 },
-      { field: "contratoLicitacaoId", headerName: "Contrato/Licitação", maxWidth: 220, minWidth: 220 },
-      { field: "empenhoItemQtdeValor", headerName: "Valor", maxWidth: 150, minWidth: 150,
+      { field: "empenhoCodigoId", headerName: "Código", minWidth: 150 },
+      { field: "itemDescricao", headerName: "Descrição", minWidth: 150 },
+      { field: "clienteEndereco", headerName: "Endereço de Entrega", minWidth: 220 },
+      { field: "empenhoItemQtd", headerName: "Quantidade", minWidth: 150 },
+      { field: "contratoLicitacaoId", headerName: "Contrato/Licitação", minWidth: 220 },
+      { field: "empenhoItemQtdeValor", headerName: "Valor", minWidth: 150,
         cellRenderer: ({ value }) => {
           if (typeof value !== 'number') return "R$ 0,00";
           return value.toLocaleString("pt-BR", {
@@ -309,7 +305,7 @@ export function AprovarEmpenhoList() {
           });
         },
        },
-      { field: "empenhoItemQtdeValor", headerName: "Valor Total", maxWidth: 150, minWidth: 150,
+      { field: "empenhoItemQtdeValor", headerName: "Valor Total", minWidth: 150,
         cellRenderer: ({ value }) => {
           if (typeof value !== 'number') return "R$ 0,00";
           return value.toLocaleString("pt-BR", {
@@ -318,11 +314,10 @@ export function AprovarEmpenhoList() {
           });
         },
        },
-      { field: "usuarioName", headerName: "Usuário", maxWidth: 150, minWidth: 150, hide: mostrarHistorico },
+      { field: "usuarioName", headerName: "Usuário", minWidth: 150, hide: mostrarHistorico },
       {
         field: "empenhoSituacao",
-        headerName: "Status",
-        maxWidth: 150, minWidth: 150,
+        headerName: "Status",  minWidth: 150,
         cellRenderer: ({ data: row }) => {
           const label = STATUS_APROVAR_EMPENHO[row.empenhoSituacao];
           let icon;
@@ -363,13 +358,13 @@ export function AprovarEmpenhoList() {
           );
         },
       },
-      { field: "usuarioAprovadorName", headerName: "Usuário Aprovador", maxWidth: 150, minWidth: 150 },
+      { field: "usuarioAprovadorName", headerName: "Usuário Aprovador", minWidth: 150 },
       { field: "empenhoMotivoAprovacao", headerName: "Descrição/Motivo", maxWidth: 220, minWidth: 220 },
-      { field: "empenhoDataAprovacao", headerName: "Data Aprov/Repro", maxWidth: 150, minWidth: 150,
+      { field: "empenhoDataAprovacao", headerName: "Data Aprov/Repro", minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataCriacao).format("DD/MM/YYYY"),
        },
-      { field: "clienteTipoCredito", headerName: "Tipo Crédito", maxWidth: 150, minWidth: 150, hide: mostrarHistorico },
+      { field: "clienteTipoCredito", headerName: "Tipo Crédito", minWidth: 150, hide: mostrarHistorico },
       {
         field: "usuarioPodeAprovarReprovar",
         headerName: "Aprovar",

@@ -17,3 +17,31 @@ export interface EmpenhoItemAprovarPayload {
     usuarioId: string;
     motivo: string;
   }
+
+  export interface AprovarEmpenhoFilterForm {
+    mostrarHistoricoAprovacao: boolean;
+    filtroPeriodoDe: string;
+    filtroPeriodoAte: string;
+    clienteIdERP: string;
+    empenhoSituacao: string[];
+    clienteRazaoSocial: string;
+    filiais: { label: string; value: string } | null;
+    fabricanteNome: { label: string; value: number } | null;
+    contratoLicitacaoId: string;
+    representante: { label: string; value: number } | null;
+    empenhoCodigoId: string;
+  }
+
+  export const aprovarEmepnhoDefaultFilters: AprovarEmpenhoFilterForm = {
+    mostrarHistoricoAprovacao: false,
+    filtroPeriodoDe: "",
+    filtroPeriodoAte: "",
+    clienteIdERP: "",
+    empenhoSituacao: [],
+    clienteRazaoSocial: "",
+    filiais: null,
+    fabricanteNome: null,
+    contratoLicitacaoId: "",
+    representante: null,
+    empenhoCodigoId: "",
+  };

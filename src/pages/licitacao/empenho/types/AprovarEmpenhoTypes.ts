@@ -93,31 +93,3 @@ export interface EmpenhoDetalhado {
   usuarioPodeAprovarReprovar: boolean;
 }
 
-
-export interface AprovarEmpenhoFilterForm {
-  usuarioId?: string;
-  mostrarHistoricoAprovacao: boolean;
-  empenhoCodigoId?: string;
-  contratoLicitacaoId?: string;
-  clienteIdERP?: number;
-  clienteRazaoSocial?: string;
-  clienteEndereco?: string;
-  empenhoData?: string;
-  clienteTipoCredito?: string;
-  usuarioIdAprovacao?: string;
-  empenhoMotivoAprovacao?: string;
-  empenhoDataAprovacao?: string;
-  filtroPeriodoDe?: string;
-  filtroPeriodoAte?: string;
-  empenhoSituacao?: string[];
-  itemDescricao?: string;
-  empenhoItemQtd?: string;
-  empenhoItemQtdeValor?: number;
-  estabelecimentoId?: string;
-  clienteId?: number;
-  itemId?: string;
-  tipoEnderecoId?: string;
-  fabricanteNome?: string;
-  representante?: string;
-  filtroPeriodo?: string;
-}
