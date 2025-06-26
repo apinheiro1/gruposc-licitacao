@@ -168,7 +168,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
                   dayjs(row.dataCriacao).format("DD/MM/YYYY"),
       },
       { field: "usuarioId", headerName: "Nome"},
-      { field: "MUDAR", headerName: "", maxWidth: 150, minWidth: 150,
+      { field: "", headerName: "", maxWidth: 150, minWidth: 150,
         cellRenderer: ({ data: row }) => (
           <Tooltip title="Baixar arquivo">
           <IconButton

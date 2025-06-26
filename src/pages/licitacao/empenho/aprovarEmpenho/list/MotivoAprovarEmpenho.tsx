@@ -1,13 +1,12 @@
 import { AgColDef, AgTable, Button, Modal } from "gruposc-ui";
-import { EmpenhoHistoricoItem } from "../../types/EmpenhoHistoricoItemTypes"
+import { EmpenhoHistoricoItem } from "../../types/EmpenhoHistoricoItemTypes";
+import { useEffect, useRef, useState } from "react";
+import { IconButton, Stack, TextField, Tooltip } from "@mui/material";
+import UploadFileIcon from '@mui/icons-material/UploadFile';
 import AutoSizer from 'react-virtualized-auto-sizer'
-import { Chip, IconButton, Stack, Tooltip } from '@mui/material'
-import { useEffect, useState } from 'react'
-import LogAprovarEmpenhoService from '../../services/LogAprovarEmpenhoService'
 import dayjs from 'dayjs'
-import { FaCircle } from 'react-icons/fa'
-import { AprovarEmpenhoStatus } from '../../constants/AprovarEmpenhoConstants'
-import { BsFillCloudDownloadFill } from 'react-icons/bs'
+import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
+import { downloadBlobFile } from '@/utils/downloadBlobFile'
 
 interface MotivoAprovarEmpenhoProps {
   item: EmpenhoHistoricoItem | null;
@@ -16,62 +15,221 @@ interface MotivoAprovarEmpenhoProps {
 
 export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProps) {
   const pageSize = 50;
+  const [fileName, setFileName] = useState("");
+  const [description, setDescription] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [dataUser, setDataUser] = useState<any[]>([]);
-  const [dataFiles, setDataFiles] = useState<any[]>([]);
+  const [data, setData] = useState<any[]>([]);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (item) {
-      setDataUser([]);
-      setDataFiles([]);
-      setCurrentPage(1);
+      setFileName("");
+      setDescription("");
+      setFile(null);
+      setData([
+        {
+          id: 1,
+          dataCriacao: new Date(),
+          nome: "Arquivo do backend",
+          preview: "",
+        }
+      ]);
     }
   }, [item]);
+
+  function handleAttach() {
+     const newItem = {
+      id: Date.now(),
+      dataCriacao: new Date(),
+      nome: fileName,
+      preview: URL.createObjectURL(file),
+      file: file,
+    };
+
+    setData((prev) => [...prev, newItem]);
+    setFile(null);
+    setFileName("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+
+
+
+  function handleDelete(id: number) {
+    setData((prev) => prev.filter((item) => item.id !== id));
+  }
+
+  function handleClear() {
+    setFile(null);
+    setFileName("");
+    setData([]);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+
+  async function handleGetData(page: number) {
+
+  }
+
+  function handleDownloadFile(id: number) {
+    const item = data.find((d) => d.id === id);
+    downloadBlobFile(item.file, item.nome, item.file.type)
+  }
+
+  function handleSalvar() {
+    handleClose();
+  }
 
   function handleClose() {
     onClose?.();
   }
 
-  async function handleGetData(page: number) {
-
-    try {
-      const response = await LogAprovarEmpenhoService.listDataFiles({
-        contratoLicitacaoId: item.contratoLicitacaoId,
-        clienteId: item.clienteId,
-        estabelecimentoId: item.estabelecimentoId,
-        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-        tipoPedidoId: item.tipoPedidoId,
-        empenhoCodigoId: item.empenhoCodigoId,
-        clienteIdFaturamento: item.clienteIdFaturamento,
-      });
-
-      const { data } = response;
-
-      setCurrentPage(page);
-      setDataFiles(data);
-    } catch (e) {
-      console.log("erro handleGetDataFiles", e);
-    }
+  function handleDeleteFile(id: number) {
+    setData((prev) => prev.filter((item) => item.id !== id));
   }
 
-  function getTableColumns() {
-    const columns: AgColDef<any>[] = [
-      { field: "usuarioId", headerName: "Nome"},
+  function getTableColumns(): AgColDef<any>[] {
+    return [
+      {
+        field: "dataCriacao",
+        headerName: "DATA",
+        cellRenderer: ({ data: row }) => dayjs(row.dataCriacao).format("DD/MM/YYYY"),
+      },
+      {
+        field: "nome",
+        headerName: "NOME",
+      },
+      { field: "", headerName: "", maxWidth: 150, minWidth: 150,
+        cellRenderer: ({ data: row }) => (
+          <Tooltip title="Baixar arquivo">
+          <IconButton
+            onClick={() => handleDownloadFile(row.id)}
+            sx={{
+              transition: "transform 0.2s ease-in-out",
+              color: "text.secondary",
+              "&:hover": {
+                transform: "scale(1.2)",
+                color: "primary.main",
+              },
+            }}
+          >
+            <BsFillCloudDownloadFill size={25} />
+          </IconButton>
+        </Tooltip>
+        )
+      },
+      {
+        field: "id",
+        headerName: "",
+        maxWidth: 80,
+        cellRenderer: ({ data: row }) => (
+          <Tooltip title="Excluir">
+          <IconButton
+            onClick={() => handleDeleteFile(row.id)}
+            sx={{
+              transition: "transform 0.2s ease-in-out",
+              color: "text.secondary",
+              "&:hover": {
+                transform: "scale(1.2)",
+                color: "primary.main",
+              },
+            }}
+          >
+            <BsTrashFill size={25} />
+          </IconButton>
+        </Tooltip>
+        )
+      }
     ];
+  }
 
-    return columns;
+  useEffect(() => {
+    (window as any).__deleteRow = handleDelete;
+  }, []);
+
+  function handleFileChange(e) {
+    const f = e.target.files?.[0] || null;
+    setFile(f);
+    if (f) setFileName(f.name);
   }
 
   return (
     <Modal
-    maxWidth="xl"
-    fullWidth
-    title="Log de Aprovação e Reprovação"
-    open={item != null}
-    onClose={handleClose}
-  >
-    MotivoAprovarEmpenhoProps
-  </Modal>
+      maxWidth="xl"
+      fullWidth
+      title="Item divergente x Motivo aprovação"
+      open={item !== null}
+      onClose={handleClose}
+    >
+      <Stack direction="column" spacing={2}>
+        <TextField
+          label="Nome Arquivo"
+          value={fileName}
+          onChange={(e) => setFileName(e.target.value)}
+        />
 
+        <Stack spacing={1}>
+          <label><strong>Arquivo:</strong></label>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            style={{ display: "none" }}
+            onChange={handleFileChange}
+            id="upload-button-file"
+          />
+
+          <label htmlFor="upload-button-file">
+            <Button
+              variant="outlined"
+              component="span"
+              startIcon={<UploadFileIcon />}
+            >
+              Selecionar Arquivo
+            </Button>
+          </label>
+
+          <Stack direction="row" spacing={1} justifyContent="center">
+            <Button variant="outlined" onClick={handleAttach}>Anexar</Button>
+            <Button variant="outlined" onClick={handleClear}>Limpar</Button>
+          </Stack>
+        </Stack>
+
+        <Stack sx={{ height: 150 }}>
+          <AutoSizer>
+            {({ width }) => (
+              <AgTable
+                columnDefs={getTableColumns()}
+                rowData={data}
+                totalCount={1}
+                paginationType="infinite"
+                onGetData={handleGetData}
+                pageSize={pageSize}
+                page={currentPage}
+                autoFireFirstTime={false}
+                height={150}
+                width={width}
+              />
+            )}
+          </AutoSizer>
+        </Stack>
+
+
+        <TextField
+          label="Descrição / Motivo:"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          multiline
+          rows={3}
+        />
+
+        <Stack direction="row" spacing={1} justifyContent="flex-end">
+          <Button variant="contained" onClick={handleSalvar}>Salvar</Button>
+          <Button variant="outlined" onClick={handleClose}>Cancelar</Button>
+        </Stack>
+      </Stack>
+    </Modal>
   );
 }
