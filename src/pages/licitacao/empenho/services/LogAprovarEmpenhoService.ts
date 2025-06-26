@@ -5,7 +5,7 @@ import { EmpenhoParams } from '../types/LogAprovarEmpenhoTypes'
 
 class LogAprovarEmpenhoService {
   listDataUser = (params?: Partial<EmpenhoParams>) => {
-    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoHistoricoItem>>({
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoParams>>({
       url: "/aprovar-empenhos/historico-aprovacao/detalhe",
       method: "GET",
       params,
@@ -13,7 +13,7 @@ class LogAprovarEmpenhoService {
   };
 
   listDataFiles = (params?: Partial<EmpenhoParams>) => {
-    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoHistoricoItem>>({
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoParams>>({
       url: "/aprovar-empenhos/anexos-aprovacao/listar",
       method: "GET",
       params,
@@ -21,8 +21,8 @@ class LogAprovarEmpenhoService {
   };
 
   downloadDataFile = (params?: Partial<EmpenhoParams>) => {
-    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoHistoricoItem>>({
-      url: "MUDAR",
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoParams>>({
+      url: "/aprovar-empenhos/anexos-aprovacao/download",
       method: "GET",
       params,
     })

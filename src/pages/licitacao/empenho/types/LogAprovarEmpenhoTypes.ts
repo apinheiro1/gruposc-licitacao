@@ -8,4 +8,5 @@ export interface EmpenhoParams {
   clienteIdFaturamento: string | number;
   itemId: string;
   tipoEnderecoId: string;
+  empenhoDoctoSeq: string;
 }

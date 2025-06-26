@@ -58,4 +58,5 @@ export interface EmpenhoHistoricoItem {
   itemValorDescontoCAP: number;
   precoCompra: number;
   codIdentific: string;
+  empenhoDoctoSeq?: string;
 }

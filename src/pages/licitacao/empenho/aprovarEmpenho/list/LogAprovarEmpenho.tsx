@@ -90,6 +90,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
         tipoPedidoId: item.tipoPedidoId,
         empenhoCodigoId: item.empenhoCodigoId,
         clienteIdFaturamento: item.clienteIdFaturamento,
+        empenhoDoctoSeq: item.empenhoDoctoSeq,
       });
 
       console.log('data handleDownloadFile:', response)
