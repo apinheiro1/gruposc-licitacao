@@ -8,6 +8,7 @@ import { downloadBlobFile } from '@/utils/downloadBlobFile'
 
 class AprovarEmpenhoService {
   list = (params?: Record<string, any>) => {
+    console.log('params:', params)
     return apiBaseAprovarEmpenhoQuery<any>({
       url: "/aprovar-empenhos/aprovacoes",
       method: "GET",

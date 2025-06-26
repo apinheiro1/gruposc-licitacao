@@ -91,6 +91,8 @@ export function ChecklistList() {
         })
       );
 
+      console.log('response setLoadingChecklist:', response)
+
       const { data: rows, hasNextPage } = response;
 
       let newData = [...rows];

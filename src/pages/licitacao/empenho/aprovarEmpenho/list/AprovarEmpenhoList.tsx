@@ -71,7 +71,7 @@ export function AprovarEmpenhoList() {
   const [filters, setFilters] =
     useState<AprovarEmpenhoFilterForm>(aprovarEmepnhoDefaultFilters);
 
-  const { data: filiais } = useQuery<any[]>({
+  const { data: filiais } = useQuery<SelectOptionType[]>({
     queryKey: ["filiais"],
     queryFn: () =>
       FilialService.list().then((data) =>
@@ -95,7 +95,6 @@ export function AprovarEmpenhoList() {
         }))
       ),
   });
-
 
   const { data: representantes } = useQuery<SelectOptionType[]>({
     queryKey: ["representante"],
@@ -293,7 +292,7 @@ export function AprovarEmpenhoList() {
       { field: "clienteRazaoSocial", headerName: "Razão Social", minWidth: 220 },
       { field: "empenhoData", headerName: "Data do Empenho", minWidth: 150,
         cellRenderer: ({ data: row }) =>
-            dayjs(row.dataCriacao).format("DD/MM/YYYY"),
+            dayjs(row.empenhoData).format("DD/MM/YYYY"),
        },
       { field: "empenhoDocumento", headerName: "Empenho/Documento", maxWidth: 200, minWidth: 200 },
       { field: "empenhoCodigoId", headerName: "Código", minWidth: 150 },
@@ -475,7 +474,7 @@ export function AprovarEmpenhoList() {
           <InputControl
             control={control}
             label="Data do Empenho de"
-            name="filtroPeriodoDe"
+            name="filtroPeriodoInicio"
             type="date"
           />
         </Grid>
@@ -489,7 +488,7 @@ export function AprovarEmpenhoList() {
           <InputControl
             control={control}
             label="até"
-            name="filtroPeriodoAte"
+            name="filtroPeriodoFim"
             type="date"
           />
         </Grid>
@@ -560,7 +559,7 @@ export function AprovarEmpenhoList() {
           <InputControl
             control={control}
             label="Data do Empenho de"
-            name="filtroPeriodoDe"
+            name="filtroPeriodoInicio"
             type="date"
           />
         </Grid>
@@ -574,7 +573,7 @@ export function AprovarEmpenhoList() {
           <InputControl
             control={control}
             label="até"
-            name="filtroPeriodoAte"
+            name="filtroPeriodoFim"
             type="date"
           />
         </Grid>
@@ -745,7 +744,7 @@ export function AprovarEmpenhoList() {
         </AutoSizer>
 
         <MotivoAprovarEmpenho
-          item={data[motivoAprovarIndex]}
+          item={motivoAprovarIndex >= 0 ? data[motivoAprovarIndex] : null}
           onClose={handleCloseMotivoAprovarEmpenho}
         />
 

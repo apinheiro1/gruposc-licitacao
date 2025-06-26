@@ -7,6 +7,8 @@ import AutoSizer from 'react-virtualized-auto-sizer'
 import dayjs from 'dayjs'
 import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
+import { toast } from 'react-toastify'
+import LogAprovarEmpenhoService from '../../services/LogAprovarEmpenhoService'
 
 interface MotivoAprovarEmpenhoProps {
   item: EmpenhoHistoricoItem | null;
@@ -28,18 +30,16 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
       setFileName("");
       setDescription("");
       setFile(null);
-      setData([
-        {
-          id: 1,
-          dataCriacao: new Date(),
-          nome: "Arquivo do backend",
-          preview: "",
-        }
-      ]);
+      setData([]);
     }
   }, [item]);
 
   function handleAttach() {
+    if (!file) {
+      toast.error("Informe o arquivo a ser anexado!");
+      return
+    }
+
      const newItem = {
       id: Date.now(),
       dataCriacao: new Date(),
@@ -54,9 +54,6 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
-
-
-
   function handleDelete(id: number) {
     setData((prev) => prev.filter((item) => item.id !== id));
   }
@@ -68,9 +65,26 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
+  async function handleGetDataFiles(page: number) {
 
-  async function handleGetData(page: number) {
+    try {
+      const response = await LogAprovarEmpenhoService.listDataFiles({
+        contratoLicitacaoId: item.contratoLicitacaoId,
+        clienteId: item.clienteId,
+        estabelecimentoId: item.estabelecimentoId,
+        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+        tipoPedidoId: item.tipoPedidoId,
+        empenhoCodigoId: item.empenhoCodigoId,
+        clienteIdFaturamento: item.clienteIdFaturamento,
+      });
 
+      const { data } = response;
+
+      setCurrentPage(page);
+      setData(data);
+    } catch (e) {
+      console.log("erro handleGetDataFiles", e);
+    }
   }
 
   function handleDownloadFile(id: number) {
@@ -78,7 +92,11 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
     downloadBlobFile(item.file, item.nome, item.file.type)
   }
 
-  function handleSalvar() {
+  function handleSave() {
+    if (description === '') {
+      toast.error("Informe o motivo de aprovação!");
+      return
+    }
     handleClose();
   }
 
@@ -93,12 +111,12 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
   function getTableColumns(): AgColDef<any>[] {
     return [
       {
-        field: "dataCriacao",
+        field: "empenhoDoctoDataInclusao",
         headerName: "DATA",
-        cellRenderer: ({ data: row }) => dayjs(row.dataCriacao).format("DD/MM/YYYY"),
+        cellRenderer: ({ data: row }) => dayjs(row.empenhoDoctoDataInclusao).format("DD/MM/YYYY"),
       },
       {
-        field: "nome",
+        field: "usuarioId",
         headerName: "NOME",
       },
       { field: "", headerName: "", maxWidth: 150, minWidth: 150,
@@ -205,7 +223,7 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
                 rowData={data}
                 totalCount={1}
                 paginationType="infinite"
-                onGetData={handleGetData}
+                onGetData={handleGetDataFiles}
                 pageSize={pageSize}
                 page={currentPage}
                 autoFireFirstTime={false}
@@ -226,7 +244,7 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
         />
 
         <Stack direction="row" spacing={1} justifyContent="flex-end">
-          <Button variant="contained" onClick={handleSalvar}>Salvar</Button>
+          <Button variant="contained" onClick={handleSave}>Salvar</Button>
           <Button variant="outlined" onClick={handleClose}>Cancelar</Button>
         </Stack>
       </Stack>

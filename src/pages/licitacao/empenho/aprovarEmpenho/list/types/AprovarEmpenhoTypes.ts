@@ -20,8 +20,8 @@ export interface EmpenhoItemAprovarPayload {
 
   export interface AprovarEmpenhoFilterForm {
     mostrarHistoricoAprovacao: boolean;
-    filtroPeriodoDe: string;
-    filtroPeriodoAte: string;
+    filtroPeriodoInicio: string;
+    filtroPeriodoFim: string;
     clienteIdERP: string;
     empenhoSituacao: string[];
     clienteRazaoSocial: string;
@@ -34,8 +34,8 @@ export interface EmpenhoItemAprovarPayload {
 
   export const aprovarEmepnhoDefaultFilters: AprovarEmpenhoFilterForm = {
     mostrarHistoricoAprovacao: false,
-    filtroPeriodoDe: "",
-    filtroPeriodoAte: "",
+    filtroPeriodoInicio: "",
+    filtroPeriodoFim: "",
     clienteIdERP: "",
     empenhoSituacao: [],
     clienteRazaoSocial: "",
