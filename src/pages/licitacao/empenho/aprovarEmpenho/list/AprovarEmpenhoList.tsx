@@ -34,6 +34,7 @@ import dayjs from 'dayjs'
 import Checkbox from "@mui/material/Checkbox";
 import AprovarEmpenhoFiltroHistoricoService from '../../services/AprovarEmpenhoFiltroHistoricoService'
 import { aprovarEmepnhoDefaultFilters, AprovarEmpenhoFilterForm, EmpenhoItemAprovar, EmpenhoItemAprovarPayload } from './types/AprovarEmpenhoTypes'
+import { MotivoAprovarEmpenho } from './MotivoAprovarEmpenho'
 
 function getApiFilters(filters: AprovarEmpenhoFilterForm) {
   const { mostrarHistoricoAprovacao, ...apiFilters } = filters;
@@ -49,7 +50,6 @@ const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   {}
 );
 
-
 export function AprovarEmpenhoList() {
   useDispatchRouteChangeEvent({ data: { title: "Aprovar Empenho" } });
 
@@ -57,6 +57,7 @@ export function AprovarEmpenhoList() {
   const [loadingData, setLoadingData] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [count, setCount] = useState(0);
+  const [motivoAprovarIndex, setMotivoAprovarIndex] = useState(-1);
   const [logIndex, setLogIndex] = useState(-1);
   const pageSize = 50;
 
@@ -229,6 +230,10 @@ export function AprovarEmpenhoList() {
     setLogIndex(-1);
   }
 
+  function handleCloseMotivoAprovarEmpenho() {
+    setMotivoAprovarIndex(-1);
+  }
+
   function handleOpenLog(index: number) {
     setLogIndex(index);
   }
@@ -370,7 +375,7 @@ export function AprovarEmpenhoList() {
         headerName: "Aprovar",
         maxWidth: 150, minWidth: 150,
         hide: mostrarHistorico,
-        cellRenderer: ({ data: row }) => (
+        cellRenderer: ({ data: row, node: { rowIndex } }) => (
           <Stack
             direction="row"
             gap="4px"
@@ -378,7 +383,7 @@ export function AprovarEmpenhoList() {
             alignItems="center"
           >
             <IconButton disabled={!row.usuarioPodeAprovarReprovar}>
-              <BsHandThumbsUpFill onClick={() => handleApprove(row, true)} />
+              <BsHandThumbsUpFill onClick={() => setMotivoAprovarIndex(rowIndex)} />
             </IconButton>
           </Stack>
         ),
@@ -388,7 +393,7 @@ export function AprovarEmpenhoList() {
         headerName: "Reprovar",
         maxWidth: 150, minWidth: 150,
         hide: mostrarHistorico,
-        cellRenderer: ({ data: row }) => (
+        cellRenderer: ({ data: row, node: { rowIndex } }) => (
           <Stack
             direction="row"
             gap="4px"
@@ -396,7 +401,7 @@ export function AprovarEmpenhoList() {
             alignItems="center"
           >
             <IconButton disabled={!row.usuarioPodeAprovarReprovar}>
-              <BsHandThumbsDownFill onClick={() => handleApprove(row, false)} />
+              <BsHandThumbsDownFill onClick={() => setMotivoAprovarIndex(rowIndex)} />
             </IconButton>
           </Stack>
         ),
@@ -738,6 +743,11 @@ export function AprovarEmpenhoList() {
             />
           )}
         </AutoSizer>
+
+        <MotivoAprovarEmpenho
+          item={data[motivoAprovarIndex]}
+          onClose={handleCloseMotivoAprovarEmpenho}
+        />
 
         <LogAprovarEmpenho
           item={data[logIndex]}
