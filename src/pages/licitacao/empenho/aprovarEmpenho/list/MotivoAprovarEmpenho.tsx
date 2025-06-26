@@ -80,8 +80,17 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
 
       const { data } = response;
 
+      const mapped = data.map((d: any) => ({
+        id: d.empenhoDoctoSeq,
+        nome: `${d.empenhoDoctoNomeArquivo}${d.empenhoDoctoExtensao}`,
+        dataCriacao: d.empenhoDoctoDataInclusao,
+        usuarioId: d.usuarioId,
+        isFromBackend: true,
+        file: null,
+      }));
+
       setCurrentPage(page);
-      setData(data);
+      setData(mapped);
     } catch (e) {
       console.log("erro handleGetDataFiles", e);
     }

@@ -210,6 +210,8 @@ export function AprovarEmpenhoList() {
       setCount(newCount);
     } catch (e) {
       console.log("erro handleGetData", e);
+    } finally {
+      setLoadingData(false);
     }
   }
 
@@ -366,7 +368,7 @@ export function AprovarEmpenhoList() {
       { field: "empenhoMotivoAprovacao", headerName: "Descrição/Motivo", maxWidth: 220, minWidth: 220 },
       { field: "empenhoDataAprovacao", headerName: "Data Aprov/Repro", minWidth: 150,
         cellRenderer: ({ data: row }) =>
-          dayjs(row.dataCriacao).format("DD/MM/YYYY"),
+          row.empenhoDataAprovacao? dayjs(row.empenhoDataAprovacao).format("DD/MM/YYYY") : '',
        },
       { field: "clienteTipoCredito", headerName: "Tipo Crédito", minWidth: 150, hide: mostrarHistorico },
       {

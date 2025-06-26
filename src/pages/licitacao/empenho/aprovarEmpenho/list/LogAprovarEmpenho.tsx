@@ -206,7 +206,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
     <Stack sx={{ height: "80vh" }}>
       <Stack flex={1}>
         <AutoSizer>
-          {({ width }) => (
+          {({ height, width }) => (
             <AgTable
             columnDefs={getTableColumnsDataUser()}
             rowData={dataUser}
@@ -216,7 +216,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
             pageSize={pageSize}
             page={currentPage}
             autoFireFirstTime={false}
-            height={150}
+            height={height}
             width={width}
             />
           )}
@@ -224,7 +224,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
       </Stack>
       <Stack flex={1}>
         <AutoSizer>
-          {({ width }) => (
+          {({ height, width }) => (
             <AgTable
             columnDefs={getTableColumnsDataFiles()}
             rowData={dataFiles}
@@ -234,7 +234,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
             pageSize={pageSize}
             page={currentPage}
             autoFireFirstTime={false}
-            height={150}
+            height={height}
             width={width}
             />
           )}
