@@ -33,6 +33,7 @@ export interface EmpenhoFilterForm {
 
   empenhoStatusIds?: string[];
   empenhoSituacoes?: string[];
+  empenhoSituacao?: string[];
 
   clienteRazaoSocial?: string;
   clienteCNPJ?: string;

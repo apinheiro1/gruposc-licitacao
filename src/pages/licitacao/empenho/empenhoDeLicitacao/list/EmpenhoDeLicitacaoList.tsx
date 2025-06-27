@@ -46,6 +46,7 @@ const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
 const defaultFilters: EmpenhoFilterForm = {
   empenhoStatusIds: [],
   empenhoSituacoes: [],
+  empenhoSituacao: [],
   fabricanteIds: [],
   itemIds: [],
   clienteIdsERP: [],
@@ -386,34 +387,6 @@ export function EmpenhoDeLicitacaoList() {
             name="clienteCNPJ"
           />
         </Grid>
-
-        {/*<Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Razão social"
-            name="clienteRazaoSocial"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label="CD"
-            name="estabelecimentoId"
-            options={estabelecimentos}
-          />
-        </Grid>
         <Grid
           size={{
             lg: 4,
@@ -437,8 +410,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="Contrato"
-            name="contratoLicitacaoId"
+            label="Produto"
+            name="MUDAR"
           />
         </Grid>
         <Grid
@@ -462,12 +435,13 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <AutocompleteControl
             control={control}
-            label="Empenho"
-            name="empenhoCodigoId"
+            label="Modalidade"
+            name="modalidade"
+            options={representantes}
           />
-        </Grid> */}
+        </Grid>
       </Grid>
     );
   }
