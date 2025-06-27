@@ -265,8 +265,6 @@ export function AprovarEmpenhoList() {
       motivo,
     };
 
-    console.log('payload:', payload)
-
     try {
       const response = await AprovarEmpenhoService.confirmApprove(payload);
       console.log(`response ${novoStatus.toLowerCase()}:`, response);

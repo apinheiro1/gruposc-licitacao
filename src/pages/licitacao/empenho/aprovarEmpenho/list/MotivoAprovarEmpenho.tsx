@@ -125,7 +125,7 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
         cellRenderer: ({ data: row }) => dayjs(row.empenhoDoctoDataInclusao).format("DD/MM/YYYY"),
       },
       {
-        field: "usuarioId",
+        field: "nome",
         headerName: "NOME",
       },
       { field: "", headerName: "", maxWidth: 150, minWidth: 150,
