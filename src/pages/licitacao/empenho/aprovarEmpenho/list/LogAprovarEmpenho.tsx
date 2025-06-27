@@ -9,6 +9,7 @@ import { FaCircle } from 'react-icons/fa'
 import { AprovarEmpenhoStatus } from '../../constants/AprovarEmpenhoConstants'
 import { BsFillCloudDownloadFill } from 'react-icons/bs'
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
+import { LogAprovarEmpenhoDataUser, LogAprovarEmpenhoFileRow } from './types/LogAprovarEmpenhoTypes'
 
 interface LogAprovarEmpenhoProps {
   item: EmpenhoHistoricoItem | null;
@@ -18,8 +19,8 @@ interface LogAprovarEmpenhoProps {
 export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
   const pageSize = 50;
   const [currentPage, setCurrentPage] = useState(1);
-  const [dataUser, setDataUser] = useState<any[]>([]);
-  const [dataFiles, setDataFiles] = useState<any[]>([]);
+  const [dataUser, setDataUser] = useState([]);
+  const [dataFiles, setDataFiles] = useState([]);
 
   useEffect(() => {
     if (item) {
@@ -103,7 +104,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
   }
 
   function getTableColumnsDataUser() {
-      const columns: AgColDef<any>[] = [
+      const columns: AgColDef<LogAprovarEmpenhoDataUser>[] = [
         { field: "statusEmpenho", headerName: "Status",
           cellRenderer: ({ data: row }) => {
             const statusValue = row?.statusEmpenho;
@@ -207,7 +208,7 @@ export function LogAprovarEmpenho({ item, onClose }: LogAprovarEmpenhoProps) {
       <Stack flex={1}>
         <AutoSizer>
           {({ height, width }) => (
-            <AgTable
+            <AgTable<LogAprovarEmpenhoDataUser>
             columnDefs={getTableColumnsDataUser()}
             rowData={dataUser}
             totalCount={1}

@@ -21,7 +21,7 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
   const [description, setDescription] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 

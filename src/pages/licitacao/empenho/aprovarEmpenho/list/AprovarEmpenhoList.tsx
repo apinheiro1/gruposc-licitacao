@@ -53,7 +53,7 @@ const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
 export function AprovarEmpenhoList() {
   useDispatchRouteChangeEvent({ data: { title: "Aprovar Empenho" } });
 
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [count, setCount] = useState(0);
@@ -289,7 +289,7 @@ export function AprovarEmpenhoList() {
   }
 
   function getTableColumns() {
-    const columns: AgColDef<AprovarEmpenhoApiList, any>[] = [
+    const columns: AgColDef<AprovarEmpenhoApiList>[] = [
       { field: "clienteIdERP", headerName: "Cód. Cliente ERP", minWidth: 150 },
       { field: "clienteRazaoSocial", headerName: "Razão Social", minWidth: 220 },
       { field: "empenhoData", headerName: "Data do Empenho", minWidth: 150,
