@@ -22,12 +22,13 @@ import { AprovarEmpenhoStatus } from "../../constants/AprovarEmpenhoConstants";
 import FabricanteService from "../../services/FabricanteService";
 import RepresentanteService from "../../services/RepresentanteService";
 import { EmpenhoApiList, EmpenhoFilterForm } from "../../types/EmpenhoTypes";
-import EmpenhoService from "../../services/EmpenhoService";
+import EmpenhosService from "../../services/EmpenhosService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { EmpenhoStatus, FinanceiroStatus } from "../../constants/EmpenhoConstants";
 import FilialService from "../../services/FilialService";
 import ModalidadesService from '../../services/ModalidadesService'
 import UfsFaturamentoService from '../../services/UfsFaturamentoService'
+import dayjs from 'dayjs'
 
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   (acc, item) => {
@@ -145,7 +146,7 @@ export function EmpenhoDeLicitacaoList() {
     setLoadingData(true);
 
     try {
-      const response = await EmpenhoService.list();
+      const response = await EmpenhosService.list();
 
       const { data: rows, hasNextPage } = response;
 
@@ -181,17 +182,31 @@ export function EmpenhoDeLicitacaoList() {
 
   function getTableColumns() {
     const columns: AgColDef<EmpenhoApiList, any>[] = [
-      { field: "contratoLicitacaoId", headerName: "Contrato/Licitação", minWidth: 200 },
-      { field: "empenhoCodigoId", headerName: "Empenho/Documento", minWidth: 200 },
-      { field: "clienteCnpjFaturamento", headerName: "CNPJ de faturamento", minWidth: 200 },
+      { field: "contratoLicitacaoFormatado", headerName: "Contrato/Licitação", minWidth: 200 },
+      { field: "empenhoDocumento", headerName: "Empenho/Documento", minWidth: 200 },
+      { field: "clienteCNPJFaturamento", headerName: "CNPJ de faturamento", minWidth: 200,
+        cellRenderer: ({ value }: { value: string }) => {
+          if (!value) return "";
+          return value.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+        },
+       },
       { field: "ufFaturamento", headerName: "UF faturamento", minWidth: 200 },
-      { field: "estabelecimentoId", headerName: "Filial", minWidth: 200 },
-      { field: "empenhoSituacao", headerName: "Status do empenho", minWidth: 200 },
-      { field: "clienteId", headerName: "Status financeiro", minWidth: 200 },
-      { field: "empenhoData", headerName: "Data do empenho", minWidth: 200 },
-      { field: "empenhoDataEmissao", headerName: "Data de lançamento", minWidth: 200 },
-      { field: "empenhoDataLimiteEntrega", headerName: "Data limite entrega", minWidth: 200 },
-      { field: "usuarioId", headerName: "Emissor", minWidth: 200 },
+      { field: "filial", headerName: "Filial", minWidth: 200 },
+      { field: "statusEmpenho", headerName: "Status do empenho", minWidth: 200 },
+      { field: "statusFinanceiro", headerName: "Status financeiro", minWidth: 200 },
+      { field: "empenhoData", headerName: "Data do empenho", minWidth: 200,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.empenhoData).format("DD/MM/YYYY"),
+       },
+      { field: "empenhoDataEmissao", headerName: "Data de lançamento", minWidth: 200,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.empenhoData).format("DD/MM/YYYY"),
+       },
+      { field: "empenhoDataLimiteEntrega", headerName: "Data limite entrega", minWidth: 200,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.empenhoData).format("DD/MM/YYYY"),
+       },
+      { field: "emissor", headerName: "Emissor", minWidth: 200 },
       {
         field: "ordemCompraNumero",
         headerName: "OC",
@@ -212,7 +227,7 @@ export function EmpenhoDeLicitacaoList() {
         },
       },
       {
-        field: "",
+        field: "ordemCompraNumero",
         headerName: "",
         cellRenderer: ({ data: row }) => {
           return (

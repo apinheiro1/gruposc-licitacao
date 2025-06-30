@@ -1,21 +1,17 @@
 export interface EmpenhoApiList {
-  empenhoCodigoId: string;
-  contratoLicitacaoId: string;
-  clienteId: number;
-  estabelecimentoId: string;
-  tipoPedidoId: string;
-  clienteIdFaturamento: number;
-  contratoLicitacaoSeq: number;
-  empenhoStatusId: string;
+  contratoLicitacaoFormatado: string;
+  empenhoDocumento: string;
+  clienteCNPJFaturamento: string;
+  clienteRazaoSocialFaturamento: string;
+  ufFaturamento: string;
+  filial: string;
+  statusEmpenho: string;
+  statusFinanceiro: string;
   empenhoData: Date;
-  usuarioId: string;
   empenhoDataEmissao: Date | null;
   empenhoDataLimiteEntrega: Date | null;
-  empenhoSituacao: string;
-  clienteCnpjFaturamento: string;
-  clienteRazaoSocialFaturamento: string;
-  ufId: string;
-  ufFaturamento: string;
+  emissor: string;
+  ordemCompraNumero: string;
 }
 
 export interface EmpenhoFilterForm {
