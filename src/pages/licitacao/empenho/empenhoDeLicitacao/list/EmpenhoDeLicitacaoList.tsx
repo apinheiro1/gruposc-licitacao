@@ -29,6 +29,7 @@ import FilialService from "../../services/FilialService";
 import ModalidadesService from '../../services/ModalidadesService'
 import UfsFaturamentoService from '../../services/UfsFaturamentoService'
 import dayjs from 'dayjs'
+import { OcEmpenho } from './OcEmpenho'
 
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   (acc, item) => {
@@ -69,7 +70,7 @@ export function EmpenhoDeLicitacaoList() {
   const [loadingData, setLoadingData] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [count, setCount] = useState(0);
-  const [logIndex, setLogIndex] = useState(-1);
+  const [ocIndex, setOcIndex] = useState(-1);
   const pageSize = 50;
 
   const { control, handleSubmit, reset, watch } = useForm<EmpenhoFilterForm>({
@@ -180,6 +181,14 @@ export function EmpenhoDeLicitacaoList() {
     }
   }
 
+  function handleOpenOc(index: number) {
+    setOcIndex(index);
+  }
+
+  function handleCloseOc() {
+    setOcIndex(-1);
+  }
+
   function getTableColumns() {
     const columns: AgColDef<EmpenhoApiList, any>[] = [
       { field: "contratoLicitacaoFormatado", headerName: "Contrato/Licitação", minWidth: 200 },
@@ -210,7 +219,7 @@ export function EmpenhoDeLicitacaoList() {
       {
         field: "ordemCompraNumero",
         headerName: "OC",
-        cellRenderer: ({ data: row }) => {
+        cellRenderer: ({ data: row, node: { rowIndex }  }) => {
             return (
               <Stack
                 direction="row"
@@ -219,7 +228,7 @@ export function EmpenhoDeLicitacaoList() {
                 alignItems="center"
               >
                 <IconButton>
-                  <HiOutlineMagnifyingGlass />
+                  <HiOutlineMagnifyingGlass onClick={() => setOcIndex(rowIndex)} />
                 </IconButton>
               </Stack>
             );
@@ -257,13 +266,6 @@ export function EmpenhoDeLicitacaoList() {
 
   function handleSearch(data: EmpenhoFilterForm) {
     setFilters(data);
-  }
-
-  function handleCloseLog() {
-    setLogIndex(-1);
-  }
-  function handleOpenLog(index: number) {
-    setLogIndex(index);
   }
 
   function renderSingleFilter() {
@@ -606,6 +608,11 @@ export function EmpenhoDeLicitacaoList() {
             />
           )}
         </AutoSizer>
+
+        <OcEmpenho
+            item={data[ocIndex]}
+            onClose={handleCloseOc}
+          />
       </Stack>
     </Stack>
   );
