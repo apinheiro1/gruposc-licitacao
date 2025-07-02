@@ -564,7 +564,7 @@ export function EmpenhoDeLicitacaoList() {
         >
           Exportar
         </Button>
-        <Link to="/checklist/novo">
+        <Link to="/empenho/novo">
           <Button variant="contained" color="primary" startIcon={<RiAddFill />}>
             Novo
           </Button>

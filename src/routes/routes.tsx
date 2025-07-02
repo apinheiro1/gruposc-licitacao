@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { ChecklistList } from '../pages/licitacao/checklist/list/ChecklistList';
 import ChecklistForm from '@/pages/licitacao/checklist/form/ChecklistForm';
 import { AprovarEmpenhoList } from '@/pages/licitacao/empenho/aprovarEmpenho/list/AprovarEmpenhoList';
+import { NovoEmpenhoDeLicitacao } from '@/pages/licitacao/empenho/empenhoDeLicitacao/form/NovoEmpenho';
 import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList';
 
 const appRouter = createBrowserRouter(
@@ -29,6 +30,10 @@ const appRouter = createBrowserRouter(
     {
       path: "/empenho",
       element: <EmpenhoDeLicitacaoList />,
+    },
+    {
+      path: "/empenho/novo",
+      element: <NovoEmpenhoDeLicitacao />,
     },
   ],
   {
