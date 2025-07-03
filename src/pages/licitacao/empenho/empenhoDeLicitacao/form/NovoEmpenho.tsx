@@ -28,6 +28,7 @@ import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
 import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
 import { toast } from 'react-toastify'
 import { EmpenhoHistorico } from './components/EmpenhoHistorico'
+import { ProcessoAnexo } from './components/ProcessoAnexo'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -50,6 +51,7 @@ export function NovoEmpenhoDeLicitacao() {
   const [observationsCommitment, setObservationsCommitment] = useState("");
   const [activeFields, setActiveFields] = useState(true);
   const [empenhoDocumentoAnexoIndex, setEmpenhoDocumentoAnexoIndex] = useState(-1);
+  const [processoIndex, setProcessoIndex] = useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
 
   const { control, handleSubmit, reset, watch } = useForm<any>({
@@ -318,12 +320,18 @@ export function NovoEmpenhoDeLicitacao() {
             xs: 12,
           }}
         >
-          <InputControl
-            control={control}
-            label="Processo"
-            name="MUDAR"
-            disabled={true}
-          />
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <InputControl
+              control={control}
+              label="Processo"
+              name="MUDAR"
+              disabled={true}
+              fullWidth
+            />
+            <IconButton size="small" onClick={() => setEmpenhoDocumentoAnexoIndex(0)}>
+              <AttachFileIcon />
+            </IconButton>
+          </Stack>
         </Grid>
         <Grid
           size={{
@@ -471,11 +479,11 @@ export function NovoEmpenhoDeLicitacao() {
             <InputControl
               control={control}
               label="Empenho/Documento"
-              name="empenhoDocumento"
+              name="MUDAR"
               disabled={true}
               fullWidth
             />
-            <IconButton size="small" onClick={() => setEmpenhoDocumentoAnexoIndex(0)}>
+            <IconButton size="small" onClick={() => setProcessoIndex(0)}>
               <AttachFileIcon />
             </IconButton>
           </Stack>
@@ -560,6 +568,10 @@ export function NovoEmpenhoDeLicitacao() {
 
   function handleCloseEmpenhoDocumentoAnexo () {
     setEmpenhoDocumentoAnexoIndex(-1);
+  }
+
+  function handleCloseProcessoAnexo () {
+    setProcessoIndex(-1);
   }
 
   return (
@@ -767,6 +779,11 @@ export function NovoEmpenhoDeLicitacao() {
       <EmpenhoHistorico
         open={showModalHistorico}
         onClose={() => setShowModalHistorico(false)}
+      />
+
+      <ProcessoAnexo
+        item={processoIndex >= 0 ? data[processoIndex] : null}
+        onClose={handleCloseProcessoAnexo}
       />
 
       <EmpenhoDocumentoAnexo
