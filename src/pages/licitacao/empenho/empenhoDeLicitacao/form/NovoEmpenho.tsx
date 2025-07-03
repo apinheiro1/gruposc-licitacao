@@ -14,6 +14,7 @@ import {
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Checkbox, Grid2 as Grid, IconButton, Paper, Popover, TextField, Tooltip, Typography } from "@mui/material";
+import AttachFileIcon from '@mui/icons-material/AttachFile';
 import { PiDownloadSimple } from "react-icons/pi";
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
@@ -23,7 +24,10 @@ import NovoEmpenhosService from '../../services/NovoEmpenhosService'
 import { FaClipboard } from 'react-icons/fa'
 import { BsHandThumbsUpFill, BsTrashFill } from 'react-icons/bs'
 import { AiOutlineInfoCircle } from 'react-icons/ai'
-import React from 'react'
+import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
+import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
+import { toast } from 'react-toastify'
+import { EmpenhoHistorico } from './components/EmpenhoHistorico'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -32,6 +36,11 @@ const defaultFilters: any = {
 export function NovoEmpenhoDeLicitacao() {
   useDispatchRouteChangeEvent({ data: { title: "Dados do Empenho" } });
 
+  const pageSize = 50;
+  const [anchorElDadosBancarios, setAnchorElDadosBancarios] = useState<null | HTMLElement>(null);
+  const openDadosBancarios = Boolean(anchorElDadosBancarios);
+  const [anchorElDocumentos, setAnchorElDocumentos] = useState<null | HTMLElement>(null);
+  const openDocumentos = Boolean(anchorElDocumentos);
   const [data, setData] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -39,7 +48,9 @@ export function NovoEmpenhoDeLicitacao() {
   const [observationsContract, setObservationsContract] = useState("");
   const [activeObservationsContract, setActiveObservationsContract] = useState(true);
   const [observationsCommitment, setObservationsCommitment] = useState("");
-  const pageSize = 50;
+  const [activeFields, setActiveFields] = useState(true);
+  const [empenhoDocumentoAnexoIndex, setEmpenhoDocumentoAnexoIndex] = useState(-1);
+  const [showModalHistorico, setShowModalHistorico] = useState(false);
 
   const { control, handleSubmit, reset, watch } = useForm<any>({
     defaultValues: defaultFilters,
@@ -57,6 +68,15 @@ export function NovoEmpenhoDeLicitacao() {
 
   }
 
+  function handleHistorico() {
+    if (activeFields) {
+      setShowModalHistorico(true);
+      return;
+    }
+
+    toast.error("Erro tentando mostrar historico da proposta: Index was outside the bounds of the array.");
+  }
+
   const renderActions = useMemo(() => {
       return (
         <>
@@ -68,7 +88,7 @@ export function NovoEmpenhoDeLicitacao() {
           >
             Cancelar
           </Button>
-          <Button variant="contained" color="primary">
+          <Button variant="contained" color="primary" onClick={() => handleHistorico()}>
             Histórico
           </Button>
           <Button
@@ -211,18 +231,12 @@ export function NovoEmpenhoDeLicitacao() {
     setFilters(data);
   }
 
-  const [anchorElDadosBancarios, setAnchorElDadosBancarios] = React.useState<null | HTMLElement>(null);
-  const openDadosBancarios = Boolean(anchorElDadosBancarios);
-
   const handleOpenDadosBancarios = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorElDadosBancarios(event.currentTarget);
   };
   const handleCloseDadosBancarios = () => {
     setAnchorElDadosBancarios(null);
   };
-
-  const [anchorElDocumentos, setAnchorElDocumentos] = React.useState<null | HTMLElement>(null);
-  const openDocumentos = Boolean(anchorElDocumentos);
 
   const handleOpenDocumentos = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorElDocumentos(event.currentTarget);
@@ -453,12 +467,18 @@ export function NovoEmpenhoDeLicitacao() {
             xs: 12,
           }}
         >
-          <InputControl
-            control={control}
-            label="Empenho/Documento"
-            name="MUDAR"
-            disabled={true}
-          />
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <InputControl
+              control={control}
+              label="Empenho/Documento"
+              name="empenhoDocumento"
+              disabled={true}
+              fullWidth
+            />
+            <IconButton size="small" onClick={() => setEmpenhoDocumentoAnexoIndex(0)}>
+              <AttachFileIcon />
+            </IconButton>
+          </Stack>
         </Grid>
         <Grid
           size={{
@@ -536,6 +556,10 @@ export function NovoEmpenhoDeLicitacao() {
         </Grid>
       </Grid>
     );
+  }
+
+  function handleCloseEmpenhoDocumentoAnexo () {
+    setEmpenhoDocumentoAnexoIndex(-1);
   }
 
   return (
@@ -640,40 +664,40 @@ export function NovoEmpenhoDeLicitacao() {
                       />
                     </Stack>
                     <Stack justifyContent="center">
-                            <Stack
-                              sx={{
-                                height: "34px",
-                                background: "var(--mui-palette-primary-main)",
-                                borderRadius: "8px",
-                                padding: "0 4px 0 10px",
-                              }}
-                              alignItems="center"
-                              direction="row"
-                            >
-                              <Stack
-                                sx={{
-                                  color: "#fff",
-                                  padding: "0 10px 0 0",
-                                  textWrap: "nowrap",
-                                }}
-                                flexWrap="nowrap"
-                              >
-                                Empenho valor total:
-                              </Stack>
-                              <Stack
-                                sx={{
-                                  background: "#fff",
-                                  color: "var(--mui-palette-primary-main)",
-                                  padding: "0px 10px",
-                                  borderRadius: "0px 6px 6px 0px",
-                                  height: "26px",
-                                  textWrap: "nowrap",
-                                }}
-                              >
-                                {formatCurrency(230.00)}
-                              </Stack>
-                            </Stack>
-                          </Stack>
+                      <Stack
+                        sx={{
+                          height: "34px",
+                          background: "var(--mui-palette-primary-main)",
+                          borderRadius: "8px",
+                          padding: "0 4px 0 10px",
+                        }}
+                        alignItems="center"
+                        direction="row"
+                      >
+                        <Stack
+                          sx={{
+                            color: "#fff",
+                            padding: "0 10px 0 0",
+                            textWrap: "nowrap",
+                          }}
+                          flexWrap="nowrap"
+                        >
+                          Empenho valor total:
+                        </Stack>
+                        <Stack
+                          sx={{
+                            background: "#fff",
+                            color: "var(--mui-palette-primary-main)",
+                            padding: "0px 10px",
+                            borderRadius: "0px 6px 6px 0px",
+                            height: "26px",
+                            textWrap: "nowrap",
+                          }}
+                        >
+                          {formatCurrency(230.00)}
+                        </Stack>
+                      </Stack>
+                    </Stack>
                     <Stack  justifyContent="center">
                       <Tooltip title="Gerar ordem de compra" arrow>
                       <Button
@@ -686,16 +710,16 @@ export function NovoEmpenhoDeLicitacao() {
                       </Button>
                       </Tooltip>
                     </Stack>
-                    <Stack justifyContent="center">
-                        <Button
-                          variant="contained"
-                          color="secondary"
-                          startIcon={<PiDownloadSimple />}
-                        >
-                          Exportar
-                        </Button>
+                    <Stack justifyContent="center" sx={{ display: activeFields ? 'flex' : 'none' }}>
+                      <Button
+                        variant="contained"
+                        color="secondary"
+                        startIcon={<PiDownloadSimple />}
+                      >
+                        Exportar
+                      </Button>
                     </Stack>
-                    <Stack justifyContent="center" alignItems="center">
+                    <Stack justifyContent="center" alignItems="center" sx={{ display: activeFields ? 'flex' : 'none' }}>
                       <Tooltip title="Visualizar registros de ordem de compra" arrow>
                         <Button
                           variant="contained"
@@ -704,7 +728,7 @@ export function NovoEmpenhoDeLicitacao() {
                         </Button>
                       </Tooltip>
                     </Stack>
-                    <Stack justifyContent="center" alignItems="center">
+                    <Stack justifyContent="center" alignItems="center" sx={{ display: activeFields ? 'flex' : 'none' }}>
                       <Tooltip title="Aprovar tudo" arrow>
                         <Button
                           variant="contained"
@@ -739,6 +763,22 @@ export function NovoEmpenhoDeLicitacao() {
           </Stack>
         </Card>
       </Box>
+
+      <EmpenhoHistorico
+        open={showModalHistorico}
+        onClose={() => setShowModalHistorico(false)}
+      />
+
+      <EmpenhoDocumentoAnexo
+        item={empenhoDocumentoAnexoIndex >= 0 ? data[empenhoDocumentoAnexoIndex] : null}
+        onClose={handleCloseEmpenhoDocumentoAnexo}
+      />
+
+      <EmpenhoContratoItem
+         item={empenhoDocumentoAnexoIndex >= 0 ? data[empenhoDocumentoAnexoIndex] : null}
+         onClose={handleCloseEmpenhoDocumentoAnexo}
+       />
+
     </Stack>
   );
 }
