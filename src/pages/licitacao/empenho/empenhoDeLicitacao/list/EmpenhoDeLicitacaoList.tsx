@@ -138,7 +138,7 @@ export function EmpenhoDeLicitacaoList() {
     setLoadingData(true);
 
     try {
-      const response = await EmpenhosService.list();
+      const response = await EmpenhosService.list(filters);
 
       const { data: rows, hasNextPage } = response;
 
@@ -260,6 +260,7 @@ export function EmpenhoDeLicitacaoList() {
   }
 
   function handleSearch(data: EmpenhoFilterForm) {
+    handleGetData(1);
     setFilters(data);
   }
 

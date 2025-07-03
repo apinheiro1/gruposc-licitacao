@@ -1,10 +1,11 @@
 import { apiBaseAprovarEmpenhoQuery } from '@/utils/Api'
 
 class EmpenhosService {
-  list = () => {
+  list = (params) => {
     return apiBaseAprovarEmpenhoQuery<any>({
       url: "/empenhos",
       method: "GET",
+      params,
      })
   };
 }
