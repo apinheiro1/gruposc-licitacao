@@ -144,14 +144,6 @@ export function NovoEmpenhoDeLicitacao() {
 
   function getTableColumns() {
     const columns: AgColDef<any>[] = [
-      {
-        checkboxSelection: true,
-        headerCheckboxSelection: true,
-        field: "id",
-        headerName: "",
-        maxWidth: 50,
-        minWidth: 50,
-      },
       { field: "TavarItem", headerName: "Tavar Item", minWidth: 110,
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
           const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -710,18 +702,6 @@ export function NovoEmpenhoDeLicitacao() {
                         </Stack>
                       </Stack>
                     </Stack>
-                    <Stack  justifyContent="center">
-                      <Tooltip title="Gerar ordem de compra" arrow>
-                      <Button
-                        variant="contained"
-                        color="primary"
-                        startIcon={<FaClipboard style={{ fontSize: 18 }} />}
-                        sx={{ gap: "8px", lineHeight: 1, alignItems: "center" }}
-                      >
-                        Gerar OC
-                      </Button>
-                      </Tooltip>
-                    </Stack>
                     <Stack justifyContent="center" sx={{ display: activeFields ? 'flex' : 'none' }}>
                       <Button
                         variant="contained"
@@ -737,16 +717,6 @@ export function NovoEmpenhoDeLicitacao() {
                           variant="contained"
                         >
                           OC
-                        </Button>
-                      </Tooltip>
-                    </Stack>
-                    <Stack justifyContent="center" alignItems="center" sx={{ display: activeFields ? 'flex' : 'none' }}>
-                      <Tooltip title="Aprovar tudo" arrow>
-                        <Button
-                          variant="contained"
-                          sx={{ minWidth: 48, padding: 1 }}
-                        >
-                          <BsHandThumbsUpFill size={20} />
                         </Button>
                       </Tooltip>
                     </Stack>
