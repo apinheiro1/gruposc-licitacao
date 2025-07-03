@@ -66,10 +66,10 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
-  async function handleGetDataFiles(page: number) {
+  async function handleGetData(page: number) {
 
     try {
-      const response = await LogAprovarEmpenhoService.listDataFiles({
+      /*const response = await LogAprovarEmpenhoService.listDataFiles({
         contratoLicitacaoId: item.contratoLicitacaoId,
         clienteId: item.clienteId,
         estabelecimentoId: item.estabelecimentoId,
@@ -92,9 +92,9 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
       }));
 
       setCurrentPage(page);
-      setData(mapped);
+      setData(mapped);*/
     } catch (e) {
-      console.log("erro handleGetDataFiles", e);
+      console.log("erro handleGetData", e);
     }
   }
 
@@ -249,7 +249,7 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
                 rowData={data}
                 totalCount={1}
                 paginationType="infinite"
-                onGetData={handleGetDataFiles}
+                onGetData={handleGetData}
                 pageSize={pageSize}
                 page={currentPage}
                 autoFireFirstTime={false}

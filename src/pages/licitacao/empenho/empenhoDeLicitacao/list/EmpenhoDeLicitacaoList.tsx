@@ -31,35 +31,27 @@ import UfsFaturamentoService from '../../services/UfsFaturamentoService'
 import dayjs from 'dayjs'
 import { OcEmpenho } from './OcEmpenho'
 
-const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
-  (acc, item) => {
-    acc[item.value] = item.label;
-    return acc;
-  },
-  {}
-);
-
 const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
 
 const defaultFilters: EmpenhoFilterForm = {
-  dataInicio: undefined,
-  dataFim: undefined,
-  contratoLicitacaoId: undefined,
-  empenhoCodigoId: undefined,
-  empenhoStatusId: '',
-  empenhoSituacao: '',
-  estabelecimentoId: undefined,
-  ufsFaturamento: '',
-  ordemCompraNumero: undefined,
-  clienteIdsERP: '',
-  clienteRazaoSocial: undefined,
-  clienteCNPJ: undefined,
-  fabricanteId: '',
-  itemId: '',
-  representanteId: '',
-  modalidadeId: '',
-  usuarioId: undefined,
+  dataInicio: new Date().toISOString().split("T")[0],
+  dataFim: new Date().toISOString().split("T")[0],
+  contratoLicitacaoId: "",
+  empenhoCodigoId: "",
+  empenhoStatusId: "",
+  empenhoSituacao: "",
+  estabelecimentoId: "",
+  ufsFaturamento: "",
+  ordemCompraNumero: "",
+  clienteIdsERP: "",
+  clienteRazaoSocial: "",
+  clienteCNPJ: "",
+  fabricanteId: "",
+  itemId: "",
+  representanteId: "",
+  modalidadeId: "",
+  usuarioId: "",
 };
 
 
@@ -138,7 +130,6 @@ export function EmpenhoDeLicitacaoList() {
   });
 
   useEffect(() => {
-    handleGetData(1);
     setData([]);
     setCount(0);
   }, [filters]);
@@ -260,7 +251,11 @@ export function EmpenhoDeLicitacaoList() {
   }
 
   function handleClear() {
-    reset({ ...defaultFilters });
+    reset({ ...defaultFilters,
+        dataInicio: '',
+        dataFim: '',
+
+     });
     setFilters(defaultFilters);
   }
 
@@ -416,8 +411,8 @@ export function EmpenhoDeLicitacaoList() {
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 3,
+            md: 3,
             xs: 12,
           }}
         >
@@ -497,8 +492,8 @@ export function EmpenhoDeLicitacaoList() {
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 3,
+            md: 3,
             xs: 12,
           }}
         >
@@ -511,8 +506,8 @@ export function EmpenhoDeLicitacaoList() {
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 3,
+            md: 3,
             xs: 12,
           }}
         >
@@ -524,8 +519,8 @@ export function EmpenhoDeLicitacaoList() {
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 3,
+            md: 3,
             xs: 12,
           }}
         >
@@ -538,8 +533,8 @@ export function EmpenhoDeLicitacaoList() {
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 3,
+            md: 3,
             xs: 12,
           }}
         >

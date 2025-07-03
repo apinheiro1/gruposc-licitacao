@@ -15,8 +15,8 @@ export interface EmpenhoApiList {
 }
 
 export interface EmpenhoFilterForm {
-  dataInicio?: Date;
-  dataFim?: Date;
+  dataInicio?: Date | string;
+  dataFim?: Date | string;
   contratoLicitacaoId?: string;
   empenhoCodigoId?: string;
   empenhoStatusId?: string;

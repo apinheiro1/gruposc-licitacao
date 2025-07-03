@@ -320,7 +320,7 @@ export function NovoEmpenhoDeLicitacao() {
               disabled={true}
               fullWidth
             />
-            <IconButton size="small" onClick={() => setEmpenhoDocumentoAnexoIndex(0)}>
+            <IconButton size="small" onClick={() => setProcessoIndex(0)}>
               <AttachFileIcon />
             </IconButton>
           </Stack>
@@ -475,7 +475,7 @@ export function NovoEmpenhoDeLicitacao() {
               disabled={true}
               fullWidth
             />
-            <IconButton size="small" onClick={() => setProcessoIndex(0)}>
+            <IconButton size="small" onClick={() => setEmpenhoDocumentoAnexoIndex(0)}>
               <AttachFileIcon />
             </IconButton>
           </Stack>
