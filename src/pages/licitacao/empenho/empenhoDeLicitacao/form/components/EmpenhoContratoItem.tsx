@@ -1,11 +1,12 @@
 
-import { AgColDef, AgTable, InputControl, InputNumberControl, Modal, SelectControl } from "gruposc-ui";
+import { AgColDef, AgTable, Button, CardFilter, InputControl, InputNumberControl, Modal, SelectControl } from "gruposc-ui";
 import { useEffect, useState } from "react";
-import { IconButton, Stack } from "@mui/material";
 import AutoSizer from 'react-virtualized-auto-sizer'
 import { FcCheckmark } from 'react-icons/fc'
 import EmpenhosContratoItemService from '../../../services/EmpenhosContratoItemService'
 import { useForm } from 'react-hook-form'
+import { toast } from 'react-toastify'
+import { Grid2 as Grid, IconButton, Stack } from "@mui/material";
 
 interface EmpenhoContratoItemProps {
   item: any;
@@ -21,6 +22,8 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
   const [loadingData, setLoadingData] = useState(true);
   const [count, setCount] = useState(0);
 
+  const [filters, setFilters] = useState<any>(defaultFilters);
+
   const { control, handleSubmit, reset, watch } = useForm<any>({
       defaultValues: defaultFilters,
     });
@@ -35,7 +38,7 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
       setLoadingData(true);
 
       try {
-        const response = await EmpenhosContratoItemService.list();
+        const response = await EmpenhosContratoItemService.list(filters);
 
         const { data: rows, hasNextPage } = response;
 
@@ -70,7 +73,24 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
     }
 
   function handleClose() {
-    onClose?.();
+      onClose?.();
+    }
+
+  function handleSelecionarItem() {
+    const validations = [
+      { field: watch("quantidadeInp"), message: "A quantidade do item não foi informada!" },
+      { field: watch("valorUnitario"), message: "O valor do item não foi informado!" },
+      { field: watch("previsaoEntrega"), message: "Informe o endereço de entrega do item !" },
+    ];
+
+    const invalid = validations.find(({ field }) => field === undefined || field === null);
+
+    if (invalid) {
+      toast.error(invalid.message);
+      return;
+    }
+
+    handleClose()
   }
 
   function getTableColumns() {
@@ -86,11 +106,11 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
       { field: "itemCodigo", headerName: "Código" },
       { field: "itemDescricao", headerName: "Descrição", minWidth: 200 },
       { field: "fabricanteNome", headerName: "Fabricante", minWidth: 150 },
-      { field: "quantidade", headerName: "Qtd", minWidth: 150,
+      { field: "quantidadeInp", headerName: "Qtd", minWidth: 150,
         cellRenderer: () => (
           <InputControl
             control={control}
-            name="MUDAR"
+            name="quantidadeInp"
           />
         ),
        },
@@ -100,7 +120,7 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
           cellRenderer: () => (
             <InputNumberControl
               control={control}
-              name="MUDAR"
+              name="valorUnitario"
             />
           ),
         },
@@ -130,8 +150,15 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
           cellRenderer: ({ value, rowIndex }) => (
             <SelectControl
               control={control}
-              name="MUDAR"
-              options={[]}
+              name="previsaoEntrega"
+              options={
+                [
+                  {
+                    label: "Entrega",
+                    value: "Entrega",
+                  }
+                ]
+              }
             />
           ),
         },
@@ -145,13 +172,72 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
                 },
               }}
             >
-              <FcCheckmark size={28} />
+              <FcCheckmark onClick={handleSelecionarItem} />
             </IconButton>
           ),
         },
     ];
 
     return columns;
+  }
+
+  function handleSearch(data) {
+    setFilters(data);
+  }
+
+  function handleClear() {
+    reset({ ...defaultFilters });
+    setFilters(defaultFilters);
+    setData([]);
+    setCount(0);
+  }
+
+  function renderSingleFilter () {
+    return (
+      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+        <InputControl
+          control={control}
+          name="itemCodigo"
+          label="Código"
+          size="small"
+        />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+        <InputControl
+          control={control}
+          name="itemDescricao"
+          label="Descrição"
+          size="small"
+        />
+        </Grid>
+      </Grid>
+    );
+  }
+
+  function renderAdditionalButtonsRigth() {
+    return [
+      <Button
+        variant="outlined"
+        color="primary"
+        onClick={handleSubmit(handleSearch)}
+        startIcon={<FcCheckmark />}
+      >
+        Adicionar
+      </Button>,
+    ];
   }
 
   return (
@@ -162,6 +248,13 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
       open={item !== null}
       onClose={handleClose}
     >
+      <CardFilter
+        title=""
+        onClear={handleClear}
+        onSearch={handleSubmit(handleSearch)}
+        singleFilter={renderSingleFilter()}
+        additionalButtonsRight={renderAdditionalButtonsRigth()}
+       />
       <Stack direction="column" spacing={2} height={400}>
         <AutoSizer>
           {({ width, height }) => (
@@ -177,6 +270,7 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
               height={height}
               width={width}
               loading={loadingData}
+              rowSelection="multiple"
             />
           )}
         </AutoSizer>
@@ -184,3 +278,4 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
     </Modal>
   );
 }
+

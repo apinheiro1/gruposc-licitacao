@@ -3,10 +3,11 @@ import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
 //import { EmpenhosContratoItemApiList } from "../types/EmpenhosContratoItemTypes";
 
 class EmpenhosContratoItemService {
-  list = () => {
+  list = (params) => {
    /* return apiBaseAprovarEmpenhoQuery<any>({
       url: "/MUDAR",
       method: "GET",
+      params,
     }) */
 
       return Promise.resolve({
