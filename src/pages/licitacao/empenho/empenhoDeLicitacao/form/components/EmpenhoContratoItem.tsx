@@ -1,269 +1,185 @@
-import { AgColDef, AgTable, Button, Modal } from "gruposc-ui";
-import { EmpenhoHistoricoItem } from "../../../types/EmpenhoHistoricoItemTypes";
-import { useEffect, useRef, useState } from "react";
-import { IconButton, Stack, TextField, Tooltip } from "@mui/material";
-import UploadFileIcon from '@mui/icons-material/UploadFile';
+
+import { AgColDef, AgTable, InputControl, InputNumberControl, Modal, SelectControl } from "gruposc-ui";
+import { useEffect, useState } from "react";
+import { IconButton, Stack } from "@mui/material";
 import AutoSizer from 'react-virtualized-auto-sizer'
-import dayjs from 'dayjs'
-import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
-import { downloadBlobFile } from '@/utils/downloadBlobFile'
-import { toast } from 'react-toastify'
-import LogAprovarEmpenhoService from '../../../services/LogAprovarEmpenhoService'
+import { FcCheckmark } from 'react-icons/fc'
+import EmpenhosContratoItemService from '../../../services/EmpenhosContratoItemService'
+import { useForm } from 'react-hook-form'
 
 interface EmpenhoContratoItemProps {
-  item: EmpenhoHistoricoItem | null;
+  item: any;
   onClose: () => void;
 }
 
+const defaultFilters: any = {};
+
 export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps) {
   const pageSize = 50;
-  const [fileName, setFileName] = useState("");
-  const [observations, setObservations] = useState("");
-  const [file, setFile] = useState<File | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [data, setData] = useState([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [count, setCount] = useState(0);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { control, handleSubmit, reset, watch } = useForm<any>({
+      defaultValues: defaultFilters,
+    });
 
   useEffect(() => {
     if (item) {
-      setFileName("");
-      setObservations("");
-      setFile(null);
-      setData([]);
+      handleGetData(1);
     }
   }, [item]);
 
-  function handleAttach() {
-    if (!file) {
-      toast.error("Informe o arquivo a ser anexado!");
-      return
+  async function handleGetData(page: number) {
+      setLoadingData(true);
+
+      try {
+        const response = await EmpenhosContratoItemService.list();
+
+        const { data: rows, hasNextPage } = response;
+
+        let newData = [...rows];
+
+        if (page > currentPage) {
+          newData = [...data, ...newData];
+        }
+
+        let newCount = 0;
+
+        if (hasNextPage) {
+          const rowWithFullPages = pageSize * page;
+          newCount = rowWithFullPages + 1;
+        } else {
+          if (page <= 1) {
+            newCount = rows.length;
+          } else {
+            const fullPages = page - 1;
+            const rowWithFullPages = fullPages * pageSize;
+            newCount = rowWithFullPages + rows.length;
+          }
+        }
+
+        setCurrentPage(page);
+        setData(newData);
+        setCount(newCount);
+        setLoadingData(false);
+      } catch (e) {
+        console.log("erro handleGetData", e);
+      }
     }
-
-     const newItem = {
-      id: Date.now(),
-      dataCriacao: new Date(),
-      nome: fileName,
-      preview: URL.createObjectURL(file),
-      file: file,
-      observacoes: observations,
-    };
-
-    setData((prev) => [...prev, newItem]);
-    setFile(null);
-    setFileName("");
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  }
-
-  function handleDelete(id: number) {
-    setData((prev) => prev.filter((item) => item.id !== id));
-  }
-
-  function handleClear() {
-    setFile(null);
-    setFileName("");
-    setData([]);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  }
-
-  async function handleGetDataFiles(page: number) {
-
-    try {
-      const response = await LogAprovarEmpenhoService.listDataFiles({
-        contratoLicitacaoId: item.contratoLicitacaoId,
-        clienteId: item.clienteId,
-        estabelecimentoId: item.estabelecimentoId,
-        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-        tipoPedidoId: item.tipoPedidoId,
-        empenhoCodigoId: item.empenhoCodigoId,
-        clienteIdFaturamento: item.clienteIdFaturamento,
-      });
-
-      const { data } = response;
-
-      const mapped = data.map((d: any) => ({
-        id: d.empenhoDoctoSeq,
-        nome: `${d.empenhoDoctoNomeArquivo}${d.empenhoDoctoExtensao}`,
-        dataCriacao: d.empenhoDoctoDataInclusao,
-        usuarioId: d.usuarioId,
-        isFromBackend: true,
-        file: null,
-        observacoes: d.observacoes || "",
-      }));
-
-      setCurrentPage(page);
-      setData(mapped);
-    } catch (e) {
-      console.log("erro handleGetDataFiles", e);
-    }
-  }
-
-  function handleDownloadFile(id: number) {
-    const item = data.find((d) => d.id === id);
-    downloadBlobFile(item.file, item.nome, item.file.type)
-  }
-
-  function handleSave() {
-    if (observations === '') {
-      toast.error("Informe o motivo de aprovação!");
-      return
-    }
-    handleClose();
-  }
 
   function handleClose() {
     onClose?.();
   }
 
-  function handleDeleteFile(id: number) {
-    setData((prev) => prev.filter((item) => item.id !== id));
-  }
-
-  function getTableColumns(): AgColDef<any>[] {
-    return [
+  function getTableColumns() {
+    const columns: AgColDef<any>[] = [
       {
-        field: "empenhoDoctoDataInclusao",
-        headerName: "DATA",
-        cellRenderer: ({ data: row }) => dayjs(row.empenhoDoctoDataInclusao).format("DD/MM/YYYY"),
-      },
-      {
-        field: "nome",
-        headerName: "NOME",
-      },
-      {
-        field: "observacoes",
-        headerName: "OBSERVAÇÕES",
-        flex: 1,
-        minWidth: 200,
-        cellRenderer: ({ data: row }) => row.observacoes || "-",
-      },
-      { field: "", headerName: "", maxWidth: 150, minWidth: 150,
-        cellRenderer: ({ data: row }) => (
-          <Tooltip title="Baixar arquivo">
-          <IconButton
-            onClick={() => handleDownloadFile(row.id)}
-            sx={{
-              transition: "transform 0.2s ease-in-out",
-              color: "text.secondary",
-              "&:hover": {
-                transform: "scale(1.2)",
-                color: "primary.main",
-              },
-            }}
-          >
-            <BsFillCloudDownloadFill size={25} />
-          </IconButton>
-        </Tooltip>
-        )
-      },
-      {
+        checkboxSelection: true,
+        headerCheckboxSelection: true,
         field: "id",
         headerName: "",
-        maxWidth: 80,
-        cellRenderer: ({ data: row }) => (
-          <Tooltip title="Excluir">
-          <IconButton
-            onClick={() => handleDeleteFile(row.id)}
-            sx={{
-              transition: "transform 0.2s ease-in-out",
-              color: "text.secondary",
-              "&:hover": {
-                transform: "scale(1.2)",
-                color: "primary.main",
-              },
-            }}
-          >
-            <BsTrashFill size={25} />
-          </IconButton>
-        </Tooltip>
-        )
-      }
+        maxWidth: 50,
+        minWidth: 50,
+      },
+      { field: "itemCodigo", headerName: "Código" },
+      { field: "itemDescricao", headerName: "Descrição", minWidth: 200 },
+      { field: "fabricanteNome", headerName: "Fabricante", minWidth: 150 },
+      { field: "quantidade", headerName: "Qtd", minWidth: 150,
+        cellRenderer: () => (
+          <InputControl
+            control={control}
+            name="MUDAR"
+          />
+        ),
+       },
+       { field: "quantidade", headerName: "Qtd"},
+       { field: "saldo", headerName: "Saldo" },
+       { field: "valorUnitario", headerName: "Valor", minWidth: 150,
+          cellRenderer: () => (
+            <InputNumberControl
+              control={control}
+              name="MUDAR"
+            />
+          ),
+        },
+       { field: "valorUnitarioComDesconto", headerName: "Valor",
+        cellRenderer: ({ value }) =>
+          new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          }).format(value ?? 0),
+        },
+       { field: "valorTotal", headerName: "Total",
+        cellRenderer: ({ value }) =>
+          new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          }).format(value ?? 0),
+        },
+       { field: "notaFiscalDevolucao", headerName: "NF Devolução", minWidth: 150,
+          cellRenderer: () => (
+            <InputControl
+              control={control}
+              name="MUDAR"
+            />
+          ),
+        },
+       { field: "previsaoEntrega", headerName: "Entrega", minWidth: 150,
+          cellRenderer: ({ value, rowIndex }) => (
+            <SelectControl
+              control={control}
+              name="MUDAR"
+              options={[]}
+            />
+          ),
+        },
+        { field: "", headerName: "",
+          cellRenderer: ({ rowIndex }) => (
+            <IconButton
+              sx={{
+                transition: "transform 0.2s ease-in-out",
+                "&:hover": {
+                  transform: "scale(1.2)",
+                },
+              }}
+            >
+              <FcCheckmark size={28} />
+            </IconButton>
+          ),
+        },
     ];
-  }
 
-  useEffect(() => {
-    (window as any).__deleteRow = handleDelete;
-  }, []);
-
-  function handleFileChange(e) {
-    const f = e.target.files?.[0] || null;
-    setFile(f);
-    if (f) setFileName(f.name);
+    return columns;
   }
 
   return (
     <Modal
       maxWidth="xl"
       fullWidth
-      title="Item divergente x Motivo aprovação"
+      title="Historico"
       open={item !== null}
       onClose={handleClose}
     >
-      <Stack direction="column" spacing={2}>
-        <TextField
-          label="Nome Arquivo"
-          value={fileName}
-          onChange={(e) => setFileName(e.target.value)}
-        />
-
-        <Stack spacing={1}>
-          <label><strong>Arquivo:</strong></label>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            style={{ display: "none" }}
-            onChange={handleFileChange}
-            id="upload-button-file"
-          />
-
-          <label htmlFor="upload-button-file">
-            <Button
-              variant="outlined"
-              component="span"
-              startIcon={<UploadFileIcon />}
-            >
-              Selecionar Arquivo
-            </Button>
-          </label>
-
-          <TextField
-            label="Observações"
-            value={observations}
-            onChange={(e) => setObservations(e.target.value)}
-            multiline
-            rows={3}
-          />
-
-          <Stack direction="row" spacing={1} justifyContent="center">
-            <Button variant="outlined" onClick={handleAttach}>Anexar</Button>
-            <Button variant="outlined" onClick={handleClear}>Limpar</Button>
-          </Stack>
-        </Stack>
-
-        <Stack sx={{ height: 150 }}>
-          <AutoSizer>
-            {({ width }) => (
-              <AgTable
-                columnDefs={getTableColumns()}
-                rowData={data}
-                totalCount={1}
-                paginationType="infinite"
-                onGetData={handleGetDataFiles}
-                pageSize={pageSize}
-                page={currentPage}
-                autoFireFirstTime={false}
-                height={150}
-                width={width}
-              />
-            )}
-          </AutoSizer>
-        </Stack>
-
-        <Stack direction="row" spacing={1} justifyContent="flex-end">
-          <Button variant="contained" onClick={handleSave}>Salvar</Button>
-          <Button variant="outlined" onClick={handleClose}>Cancelar</Button>
-        </Stack>
+      <Stack direction="column" spacing={2} height={400}>
+        <AutoSizer>
+          {({ width, height }) => (
+            <AgTable<any>
+              columnDefs={getTableColumns()}
+              rowData={data ?? []}
+              totalCount={count}
+              paginationType="infinite"
+              onGetData={handleGetData}
+              pageSize={pageSize}
+              page={currentPage}
+              autoFireFirstTime={true}
+              height={height}
+              width={width}
+              loading={loadingData}
+            />
+          )}
+        </AutoSizer>
       </Stack>
     </Modal>
   );

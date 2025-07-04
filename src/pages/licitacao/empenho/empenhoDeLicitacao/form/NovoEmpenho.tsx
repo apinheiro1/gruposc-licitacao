@@ -50,8 +50,9 @@ export function NovoEmpenhoDeLicitacao() {
   const [activeObservationsContract, setActiveObservationsContract] = useState(true);
   const [observationsCommitment, setObservationsCommitment] = useState("");
   const [activeFields, setActiveFields] = useState(true);
-  const [empenhoDocumentoAnexoIndex, setEmpenhoDocumentoAnexoIndex] = useState(-1);
-  const [processoIndex, setProcessoIndex] = useState(-1);
+  const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] = useState(-1);
+  const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(-1);
+  const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] = useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
 
   const { control, handleSubmit, reset, watch } = useForm<any>({
@@ -320,7 +321,7 @@ export function NovoEmpenhoDeLicitacao() {
               disabled={true}
               fullWidth
             />
-            <IconButton size="small" onClick={() => setProcessoIndex(0)}>
+            <IconButton size="small" onClick={() => setShowModalProcessoAnexo(0)}>
               <AttachFileIcon />
             </IconButton>
           </Stack>
@@ -475,7 +476,7 @@ export function NovoEmpenhoDeLicitacao() {
               disabled={true}
               fullWidth
             />
-            <IconButton size="small" onClick={() => setEmpenhoDocumentoAnexoIndex(0)}>
+            <IconButton size="small" onClick={() => setShowModalEmpenhoDocumentoAnexo(0)}>
               <AttachFileIcon />
             </IconButton>
           </Stack>
@@ -559,11 +560,15 @@ export function NovoEmpenhoDeLicitacao() {
   }
 
   function handleCloseEmpenhoDocumentoAnexo () {
-    setEmpenhoDocumentoAnexoIndex(-1);
+    setShowModalEmpenhoDocumentoAnexo(-1);
   }
 
   function handleCloseProcessoAnexo () {
-    setProcessoIndex(-1);
+    setShowModalProcessoAnexo(-1);
+  }
+
+  function handleCloseEmpenhoContratoItem () {
+    setShowModalEmpenhoContratoItem(-1);
   }
 
   return (
@@ -639,7 +644,7 @@ export function NovoEmpenhoDeLicitacao() {
                   >
                     Selecionar itens do Empenho:
                     <IconButton>
-                      <HiOutlineMagnifyingGlass onClick={() => {}} />
+                      <HiOutlineMagnifyingGlass onClick={() => setShowModalEmpenhoContratoItem(0) } />
                     </IconButton>
                   </Stack>
                 </Grid>
@@ -752,18 +757,18 @@ export function NovoEmpenhoDeLicitacao() {
       />
 
       <ProcessoAnexo
-        item={processoIndex >= 0 ? data[processoIndex] : null}
+        item={showModalProcessoAnexo >= 0 ? data[showModalProcessoAnexo] : null}
         onClose={handleCloseProcessoAnexo}
       />
 
       <EmpenhoDocumentoAnexo
-        item={empenhoDocumentoAnexoIndex >= 0 ? data[empenhoDocumentoAnexoIndex] : null}
+        item={showModalEmpenhoDocumentoAnexo >= 0 ? data[showModalEmpenhoDocumentoAnexo] : null}
         onClose={handleCloseEmpenhoDocumentoAnexo}
       />
 
       <EmpenhoContratoItem
-         item={empenhoDocumentoAnexoIndex >= 0 ? data[empenhoDocumentoAnexoIndex] : null}
-         onClose={handleCloseEmpenhoDocumentoAnexo}
+         item={showModalEmpenhoContratoItem >= 0 ? data[showModalEmpenhoContratoItem] : null}
+         onClose={handleCloseEmpenhoContratoItem}
        />
 
     </Stack>
