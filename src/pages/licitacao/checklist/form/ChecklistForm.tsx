@@ -63,6 +63,7 @@ import ChecklistService from "../services/ChecklistService";
 import { useCellSelectOnChange } from "./useCellSelectOnChange";
 import EstabelecimentosService from "../services/EstabelecimentosService";
 import { useCellInputNumberOnBlur } from "./useCellInputNumberOnBlur";
+import AliquotaService from '../services/AliquotaService'
 
 const OPTIONS_PORTAL_PAGO = Object.values(PortalPago);
 const OPTIONS_DESCONTO_CAP = Object.values(DescontoCap);
@@ -120,6 +121,7 @@ export default function ChecklistForm() {
             value: item.estabelecimentoId,
           }))
         ),
+        enabled: productItems.length > 0,
     });
 
   const { data: modalidades, isLoading: loadingModalidades } = useQuery<
@@ -147,6 +149,7 @@ export default function ChecklistForm() {
         }))
       ),
   });
+
 
   const { control, watch, handleSubmit, setValue, reset } =
     useForm<ChecklistFormData>({
@@ -204,6 +207,13 @@ export default function ChecklistForm() {
     setValue("clienteId", clienteCNPJ?.clienteId ?? "");
     setValue("uf", clienteCNPJ?.ufId ?? "");
     setValue("cnpj", clienteCNPJ?.clienteCNPJ ?? "");
+
+    if (clienteCNPJ?.ufId) {
+      AliquotaService.list(clienteCNPJ?.ufId).then((icms) => {
+        setValue("icms", icms);
+      })
+    }
+
   }, [clienteCNPJ]);
 
   useEffect(() => {
@@ -788,6 +798,7 @@ export default function ChecklistForm() {
         headerName: "Loja",
         minWidth: 120,
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          if (!row) return null;
           const inputProps = useCellSelectOnChange<ChecklistItemFormData>(
             row!,
             "estabelecimentoId",
@@ -1093,7 +1104,7 @@ export default function ChecklistForm() {
                       control={control}
                       label="ICMS"
                       name="icms"
-                      // disabled
+                      disabled
                     />
                   </Grid>
                   <Grid
