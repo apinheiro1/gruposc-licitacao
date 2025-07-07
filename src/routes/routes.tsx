@@ -4,7 +4,7 @@ import ChecklistForm from '@/pages/licitacao/checklist/form/ChecklistForm';
 import { AprovarEmpenhoList } from '@/pages/licitacao/empenho/aprovarEmpenho/list/AprovarEmpenhoList';
 import { NovoEmpenhoDeLicitacao } from '@/pages/licitacao/empenho/empenhoDeLicitacao/form/NovoEmpenho';
 import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList';
-import { ImportacaoDadosAdicionaisItensList } from '@/pages/licitacao/importacaoDadosAdicionaisItens/ImportacaoDadosAdicionaisItensList'
+import { ImportacaoDadosAdicionaisItensList } from '@/pages/licitacao/importacaoDadosAdicionaisItens/list/ImportacaoDadosAdicionaisItensList'
 
 const appRouter = createBrowserRouter(
   [

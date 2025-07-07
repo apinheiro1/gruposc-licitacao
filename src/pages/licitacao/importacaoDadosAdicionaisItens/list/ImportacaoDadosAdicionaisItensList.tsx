@@ -1,9 +1,10 @@
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent'
 import { Grid, Stack } from '@mui/system'
-import { Button, CardFilter, InputControl } from 'gruposc-ui'
+import { Button, Card, CardFilter, InputControl } from 'gruposc-ui'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form';
-import { UploadArquivoItens } from './componente/UploadArquivoItens'
+import { UploadArquivoItens } from '../componente/UploadArquivoItens'
+import { NovoItem } from './NovoItem';
 
 const VIEW_FILTRO = 0;
 const VIEW_UPLOAD = 1;
@@ -17,6 +18,7 @@ export function ImportacaoDadosAdicionaisItensList() {
     const [filters, setFilters] = useState<any>(defaultFilters);
     const [loadingData, setLoadingData] = useState(true);
     const [view, setView] = useState<number>(VIEW_FILTRO);
+    const [showModalNovoItem, setShowModalNovoItem] = useState(false);
 
     const { control, handleSubmit, reset, watch } = useForm<any>({
         defaultValues: defaultFilters,
@@ -81,6 +83,7 @@ export function ImportacaoDadosAdicionaisItensList() {
             <Button
                 variant="outlined"
                 color="primary"
+                onClick={() => setShowModalNovoItem(true)}
               >
                 Novo Item
               </Button>
@@ -129,38 +132,48 @@ export function ImportacaoDadosAdicionaisItensList() {
           gap={"14px"}
           height="100%"
         >
+          <Card>
             <Stack
-                direction="row"
-                justifyContent="end"
-                alignItems="center"
-                flexWrap="wrap"
-                gap={1}
-                width="100%"
-            >
-                <Button
-                    variant="outlined"
-                    color="primary"
-                    onClick={() => setView(VIEW_UPLOAD)}
-                >
-                    Envio de Arquivo
-                </Button>
-                <Button
-                    variant="outlined"
-                    color="primary"
-                    onClick={() => setView(VIEW_FILTRO)}
-                >
-                    Visualizar Dados
-                </Button>
-            </Stack>
+                  direction="row"
+                  justifyContent="end"
+                  alignItems="center"
+                  flexWrap="wrap"
+                  gap={1}
+                  width="100%"
+              >
+                    <Button
+                        variant="outlined"
+                        color="primary"
+                        onClick={() => setView(VIEW_UPLOAD)}
+                    >
+                        Envio de Arquivo
+                    </Button>
+                    <Button
+                        variant="outlined"
+                        color="primary"
+                        onClick={() => setView(VIEW_FILTRO)}
+                    >
+                        Visualizar Dados
+                    </Button>
+              </Stack>
+            </Card>
 
             {view === VIEW_FILTRO && (
-                <CardFilter
-                    title="Selecionar Itens"
-                    onClear={handleClear}
-                    onSearch={handleSubmit(handleSearch)}
-                    headerButtons={renderHeaderButtons()}
-                    singleFilter={renderSingleFilter()}
-                />
+                <Stack>
+                    <CardFilter
+                      title="Selecionar Itens"
+                      onClear={handleClear}
+                      onSearch={handleSubmit(handleSearch)}
+                      headerButtons={renderHeaderButtons()}
+                      singleFilter={renderSingleFilter()}
+                      />
+
+                  <NovoItem
+                    open={showModalNovoItem}
+                    onClose={() => setShowModalNovoItem(false)}
+                  />
+                </ Stack>
+
             )}
 
             {view === VIEW_UPLOAD && (
