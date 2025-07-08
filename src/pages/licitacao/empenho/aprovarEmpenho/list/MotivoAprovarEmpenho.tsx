@@ -1,24 +1,31 @@
-import { AgColDef, AgTable, Button, Modal } from "gruposc-ui";
-import { EmpenhoHistoricoItem } from "../../types/EmpenhoHistoricoItemTypes";
-import { useEffect, useRef, useState } from "react";
-import { IconButton, Stack, TextField, Tooltip } from "@mui/material";
+import { AgColDef, AgTable, Button, Modal } from 'gruposc-ui';
+import { EmpenhoHistoricoItem } from '../../types/EmpenhoHistoricoItemTypes';
+import { useEffect, useRef, useState } from 'react';
+import { IconButton, Stack, TextField, Tooltip } from '@mui/material';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
-import AutoSizer from 'react-virtualized-auto-sizer'
-import dayjs from 'dayjs'
-import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
-import { downloadBlobFile } from '@/utils/downloadBlobFile'
-import { toast } from 'react-toastify'
-import LogAprovarEmpenhoService from '../../services/LogAprovarEmpenhoService'
+import AutoSizer from 'react-virtualized-auto-sizer';
+import dayjs from 'dayjs';
+import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs';
+import { downloadBlobFile } from '@/utils/downloadBlobFile';
+import { toast } from 'react-toastify';
+import LogAprovarEmpenhoService from '../../services/LogAprovarEmpenhoService';
+import { EmpenhoItemAprovarPayload } from './types/AprovarEmpenhoTypes';
+import AprovarEmpenhoService from '../../services/AprovarEmpenhoService';
 
 interface MotivoAprovarEmpenhoProps {
   item: EmpenhoHistoricoItem | null;
+  approve: boolean;
   onClose: () => void;
 }
 
-export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProps) {
+export function MotivoAprovarEmpenho({
+  item,
+  approve,
+  onClose,
+}: MotivoAprovarEmpenhoProps) {
   const pageSize = 50;
-  const [fileName, setFileName] = useState("");
-  const [description, setDescription] = useState("");
+  const [fileName, setFileName] = useState('');
+  const [description, setDescription] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [data, setData] = useState([]);
@@ -27,8 +34,8 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
 
   useEffect(() => {
     if (item) {
-      setFileName("");
-      setDescription("");
+      setFileName('');
+      setDescription('');
       setFile(null);
       setData([]);
     }
@@ -36,11 +43,11 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
 
   function handleAttach() {
     if (!file) {
-      toast.error("Informe o arquivo a ser anexado!");
-      return
+      toast.error('Informe o arquivo a ser anexado!');
+      return;
     }
 
-     const newItem = {
+    const newItem = {
       id: Date.now(),
       dataCriacao: new Date(),
       nome: fileName,
@@ -50,8 +57,8 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
 
     setData((prev) => [...prev, newItem]);
     setFile(null);
-    setFileName("");
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    setFileName('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
   function handleDelete(id: number) {
@@ -60,13 +67,12 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
 
   function handleClear() {
     setFile(null);
-    setFileName("");
+    setFileName('');
     setData([]);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
   async function handleGetDataFiles(page: number) {
-
     try {
       const response = await LogAprovarEmpenhoService.listDataFiles({
         contratoLicitacaoId: item.contratoLicitacaoId,
@@ -92,21 +98,81 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
       setCurrentPage(page);
       setData(mapped);
     } catch (e) {
-      console.log("erro handleGetDataFiles", e);
+      console.log('erro handleGetDataFiles', e);
     }
   }
 
   function handleDownloadFile(id: number) {
     const item = data.find((d) => d.id === id);
-    downloadBlobFile(item.file, item.nome, item.file.type)
+    downloadBlobFile(item.file, item.nome, item.file.type);
   }
 
-  function handleSave() {
-    if (description === '') {
-      toast.error("Informe o motivo de aprovação!");
-      return
+  async function handleSave() {
+    if (!description.trim()) {
+      toast.error('Informe o motivo de aprovação!');
+      return;
     }
-    handleClose();
+
+    if (!item) {
+      toast.error('Item inválido!');
+      return;
+    }
+
+    const novoStatus = approve ? 'APROVADO' : 'REPROVADO';
+
+    try {
+      const documentos = data.map((doc) => {
+        return {
+          contratoLicitacaoId: item.contratoLicitacaoId,
+          empenhoCodigoId: item.empenhoCodigoId,
+          clienteId: item.clienteId,
+          estabelecimentoId: item.estabelecimentoId,
+          contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+          tipoPedidoId: item.tipoPedidoId,
+          clienteIdFaturamento: item.clienteIdFaturamento,
+          empenhoDoctoNomeArquivo: doc.nome,
+          empenhoDoctoArquivo: doc.file, // <-- aqui enviando File ou Blob direto
+          empenhoDoctoExtensao: doc.nome?.split('.').pop() ?? 'pdf',
+          empenhoDoctoDataInclusao: new Date().toISOString(),
+          usuarioId: item.usuarioId ?? 'usuario.atual',
+          empenhoDoctObservacoes: 'NF referente ao empenho',
+        };
+      });
+
+      const payload: EmpenhoItemAprovarPayload = {
+        item: [
+          {
+            empenhoCodigoId: item.empenhoCodigoId,
+            contratoLicitacaoId: item.contratoLicitacaoId,
+            contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+            clienteId: item.clienteId,
+            clienteIdFaturamento: item.clienteIdFaturamento,
+            estabelecimentoId: item.estabelecimentoId,
+            tipoPedidoId: item.tipoPedidoId,
+            itemId: item.itemId,
+            tipoEnderecoId: item.tipoEnderecoId,
+            empenhoGradeSeq: item.empenhoGradeSeq,
+          },
+        ],
+        novoStatus,
+        usuarioId: item.usuarioId ?? 'usuario.atual',
+        motivo: description.trim(),
+        documentos,
+      };
+
+      await AprovarEmpenhoService.confirmApprove(payload);
+
+      toast.success(
+        novoStatus === 'APROVADO'
+          ? 'Aprovação realizada com sucesso!'
+          : 'Reprovação realizada com sucesso!'
+      );
+
+      handleClose();
+    } catch (error) {
+      console.error('Erro ao salvar:', error);
+      toast.error('Erro ao salvar. Tente novamente.');
+    }
   }
 
   function handleClose() {
@@ -120,55 +186,60 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
   function getTableColumns(): AgColDef<any>[] {
     return [
       {
-        field: "empenhoDoctoDataInclusao",
-        headerName: "DATA",
-        cellRenderer: ({ data: row }) => dayjs(row.empenhoDoctoDataInclusao).format("DD/MM/YYYY"),
+        field: 'empenhoDoctoDataInclusao',
+        headerName: 'DATA',
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.empenhoDoctoDataInclusao).format('DD/MM/YYYY'),
       },
       {
-        field: "nome",
-        headerName: "NOME",
+        field: 'nome',
+        headerName: 'NOME',
       },
-      { field: "", headerName: "", maxWidth: 150, minWidth: 150,
+      {
+        field: '',
+        headerName: '',
+        maxWidth: 150,
+        minWidth: 150,
         cellRenderer: ({ data: row }) => (
-          <Tooltip title="Baixar arquivo">
-          <IconButton
-            onClick={() => handleDownloadFile(row.id)}
-            sx={{
-              transition: "transform 0.2s ease-in-out",
-              color: "text.secondary",
-              "&:hover": {
-                transform: "scale(1.2)",
-                color: "primary.main",
-              },
-            }}
-          >
-            <BsFillCloudDownloadFill size={25} />
-          </IconButton>
-        </Tooltip>
-        )
+          <Tooltip title='Baixar arquivo'>
+            <IconButton
+              onClick={() => handleDownloadFile(row.id)}
+              sx={{
+                transition: 'transform 0.2s ease-in-out',
+                color: 'text.secondary',
+                '&:hover': {
+                  transform: 'scale(1.2)',
+                  color: 'primary.main',
+                },
+              }}
+            >
+              <BsFillCloudDownloadFill size={25} />
+            </IconButton>
+          </Tooltip>
+        ),
       },
       {
-        field: "id",
-        headerName: "",
+        field: 'id',
+        headerName: '',
         maxWidth: 80,
         cellRenderer: ({ data: row }) => (
-          <Tooltip title="Excluir">
-          <IconButton
-            onClick={() => handleDeleteFile(row.id)}
-            sx={{
-              transition: "transform 0.2s ease-in-out",
-              color: "text.secondary",
-              "&:hover": {
-                transform: "scale(1.2)",
-                color: "primary.main",
-              },
-            }}
-          >
-            <BsTrashFill size={25} />
-          </IconButton>
-        </Tooltip>
-        )
-      }
+          <Tooltip title='Excluir'>
+            <IconButton
+              onClick={() => handleDeleteFile(row.id)}
+              sx={{
+                transition: 'transform 0.2s ease-in-out',
+                color: 'text.secondary',
+                '&:hover': {
+                  transform: 'scale(1.2)',
+                  color: 'primary.main',
+                },
+              }}
+            >
+              <BsTrashFill size={25} />
+            </IconButton>
+          </Tooltip>
+        ),
+      },
     ];
   }
 
@@ -184,43 +255,49 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
 
   return (
     <Modal
-      maxWidth="xl"
+      maxWidth='xl'
       fullWidth
-      title="Item divergente x Motivo aprovação"
+      title='Item divergente x Motivo aprovação'
       open={item !== null}
       onClose={handleClose}
     >
-      <Stack direction="column" spacing={2}>
+      <Stack direction='column' spacing={2}>
         <TextField
-          label="Nome Arquivo"
+          label='Nome Arquivo'
           value={fileName}
           onChange={(e) => setFileName(e.target.value)}
         />
 
         <Stack spacing={1}>
-          <label><strong>Arquivo:</strong></label>
+          <label>
+            <strong>Arquivo:</strong>
+          </label>
 
           <input
             ref={fileInputRef}
-            type="file"
-            style={{ display: "none" }}
+            type='file'
+            style={{ display: 'none' }}
             onChange={handleFileChange}
-            id="upload-button-file"
+            id='upload-button-file'
           />
 
-          <label htmlFor="upload-button-file">
+          <label htmlFor='upload-button-file'>
             <Button
-              variant="outlined"
-              component="span"
+              variant='outlined'
+              component='span'
               startIcon={<UploadFileIcon />}
             >
               Selecionar Arquivo
             </Button>
           </label>
 
-          <Stack direction="row" spacing={1} justifyContent="center">
-            <Button variant="outlined" onClick={handleAttach}>Anexar</Button>
-            <Button variant="outlined" onClick={handleClear}>Limpar</Button>
+          <Stack direction='row' spacing={1} justifyContent='center'>
+            <Button variant='outlined' onClick={handleAttach}>
+              Anexar
+            </Button>
+            <Button variant='outlined' onClick={handleClear}>
+              Limpar
+            </Button>
           </Stack>
         </Stack>
 
@@ -231,7 +308,7 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
                 columnDefs={getTableColumns()}
                 rowData={data}
                 totalCount={1}
-                paginationType="infinite"
+                paginationType='infinite'
                 onGetData={handleGetDataFiles}
                 pageSize={pageSize}
                 page={currentPage}
@@ -243,18 +320,21 @@ export function MotivoAprovarEmpenho({ item, onClose }: MotivoAprovarEmpenhoProp
           </AutoSizer>
         </Stack>
 
-
         <TextField
-          label="Descrição / Motivo:"
+          label='Descrição / Motivo:'
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           multiline
           rows={3}
         />
 
-        <Stack direction="row" spacing={1} justifyContent="flex-end">
-          <Button variant="contained" onClick={handleSave}>Salvar</Button>
-          <Button variant="outlined" onClick={handleClose}>Cancelar</Button>
+        <Stack direction='row' spacing={1} justifyContent='flex-end'>
+          <Button variant='contained' onClick={handleSave}>
+            Salvar
+          </Button>
+          <Button variant='outlined' onClick={handleClose}>
+            Cancelar
+          </Button>
         </Stack>
       </Stack>
     </Modal>

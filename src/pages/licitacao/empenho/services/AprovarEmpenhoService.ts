@@ -1,9 +1,7 @@
 import {
   apiBaseAprovarEmpenhoQuery,
-  apiBaseLicitacoesQuery,
 } from "@/utils/Api";
 import { AprovarEmpenhoApiList } from "../types/AprovarEmpenhoTypes";
-import { AprovarEmpenhoStatus } from "../constants/AprovarEmpenhoConstants";
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
 
 class AprovarEmpenhoService {
