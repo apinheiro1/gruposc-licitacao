@@ -93,7 +93,7 @@ export const ChecklistSchema = z.object({
   cod: z.string(),
   dtAbertura: z.string(),
   dtLimite: z.string(),
-  prazoEntregaDias: z.string(), // é numerico
+  prazoEntregaDias: z.number(), // é numerico
   dtCredenc: z.string(),
   formaEnvioId: OptionSchema.optional(),
   nivelImportanciaId: OptionSchema,
