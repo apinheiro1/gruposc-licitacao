@@ -1,185 +1,249 @@
-import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent'
-import { Grid, Stack } from '@mui/system'
-import { Button, Card, CardFilter, InputControl } from 'gruposc-ui'
-import { useState } from 'react'
+import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
+import { Grid, Stack } from '@mui/system';
+import {
+  AgColDef,
+  AgTable,
+  Button,
+  Card,
+  CardFilter,
+  InputControl,
+} from 'gruposc-ui';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { UploadArquivoItens } from '../componente/UploadArquivoItens'
+import { UploadArquivoItens } from '../componente/UploadArquivoItens';
 import { NovoItem } from './NovoItem';
+import AutoSizer from 'react-virtualized-auto-sizer';
+import dayjs from 'dayjs';
+import { IconButton } from '@mui/material';
+import { PiPencilSimple } from 'react-icons/pi';
+import ImportacaoDadosAdicionaisItensService from '../services/ImportacaoDadosAdicionaisItensService';
 
 const VIEW_FILTRO = 0;
 const VIEW_UPLOAD = 1;
 const defaultFilters = {
-    itemId: '',
-    produtoNome: '',
+  itemId: '',
+  produtoNome: '',
 };
 
 export function ImportacaoDadosAdicionaisItensList() {
-    useDispatchRouteChangeEvent({ data: { title: "Importação - Dados Adicionais Itens (Propostas)" } });
-    const [filters, setFilters] = useState<any>(defaultFilters);
-    const [loadingData, setLoadingData] = useState(true);
-    const [view, setView] = useState<number>(VIEW_FILTRO);
-    const [showModalNovoItem, setShowModalNovoItem] = useState(false);
+  useDispatchRouteChangeEvent({
+    data: { title: 'Importação - Dados Adicionais Itens (Propostas)' },
+  });
+  const pageSize = 50;
+  const [count, setCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [filters, setFilters] = useState<any>(defaultFilters);
+  const [loadingData, setLoadingData] = useState(true);
+  const [view, setView] = useState<number>(VIEW_FILTRO);
+  const [data, setData] = useState(null);
+  const [showModalNovoItem, setShowModalNovoItem] = useState(false);
 
-    const { control, handleSubmit, reset, watch } = useForm<any>({
-        defaultValues: defaultFilters,
-      });
+  const { control, handleSubmit, reset, watch } = useForm<any>({
+    defaultValues: defaultFilters,
+  });
 
-     async function handleGetData(page: number) {
-          setLoadingData(true);
+  useEffect(() => {
+    handleGetData(1);
+    setCount(0);
+  }, [filters]);
 
-          try {
-            /*
-            const response = await EmpenhosService.list(filters);
+  async function handleGetData(page: number) {
+    setLoadingData(true);
 
-            const { data: rows, hasNextPage } = response;
+    try {
+      const response = await ImportacaoDadosAdicionaisItensService.list();
 
-            let newData = [...rows];
+      const { data: rows, hasNextPage } = response;
 
-            if (page > currentPage) {
-              newData = [...data, ...newData];
-            }
+      let newData = [...rows];
 
-            let newCount = 0;
-
-            if (hasNextPage) {
-              const rowWithFullPages = pageSize * page;
-              newCount = rowWithFullPages + 1;
-            } else {
-              if (page <= 1) {
-                newCount = rows.length;
-              } else {
-                const fullPages = page - 1;
-                const rowWithFullPages = fullPages * pageSize;
-                newCount = rowWithFullPages + rows.length;
-              }
-            }
-
-            setCurrentPage(page);
-            setData(newData);
-            setCount(newCount);
-            setLoadingData(false);*/
-          } catch (e) {
-            console.log("erro handleGetData", e);
-          }
+      if (page > currentPage) {
+        newData = [...data, ...newData];
       }
 
-      function handleSearch(data) {
-        handleGetData(1);
-        setFilters(data);
+      let newCount = 0;
+
+      if (hasNextPage) {
+        const rowWithFullPages = pageSize * page;
+        newCount = rowWithFullPages + 1;
+      } else {
+        if (page <= 1) {
+          newCount = rows.length;
+        } else {
+          const fullPages = page - 1;
+          const rowWithFullPages = fullPages * pageSize;
+          newCount = rowWithFullPages + rows.length;
+        }
       }
 
-      function handleClear() {
-        reset({ ...defaultFilters,
-            dataInicio: '',
-            dataFim: '',
+      setCurrentPage(page);
+      setData(newData);
+      setCount(newCount);
+      setLoadingData(false);
+    } catch (e) {
+      console.log('erro handleGetData', e);
+    }
+  }
 
-         });
-        setFilters(defaultFilters);
-      }
+  function handleSearch(data) {
+    handleGetData(1);
+    setFilters(data);
+  }
 
-      function renderHeaderButtons() {
-        return (
-          <>
-            <Button
-                variant="outlined"
-                color="primary"
-                onClick={() => setShowModalNovoItem(true)}
-              >
-                Novo Item
-              </Button>
-          </>
-        );
-      }
+  function handleClear() {
+    reset({ ...defaultFilters });
+    setFilters(defaultFilters);
+  }
 
-      function renderSingleFilter() {
-        return (
-          <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
-            <Grid
-              size={{
-                lg: 4,
-                md: 4,
-                xs: 12,
-              }}
-            >
-              <InputControl
-                control={control}
-                label="Item ID:"
-                name="itemId"
-              />
-            </Grid>
-            <Grid
-              size={{
-                lg: 4,
-                md: 4,
-                xs: 12,
-              }}
-            >
-              <InputControl
-                control={control}
-                label="Nome Produto:"
-                name="produtoNome"
-              />
-            </Grid>
-          </Grid>
-        );
-      }
-
+  function renderHeaderButtons() {
     return (
-        <Stack
-          direction="column"
-          flexGrow={1}
-          flexBasis={0}
-          gap={"14px"}
-          height="100%"
+      <>
+        <Button
+          variant='outlined'
+          color='primary'
+          onClick={() => setShowModalNovoItem(true)}
         >
-          <Card>
-            <Stack
-                  direction="row"
-                  justifyContent="end"
-                  alignItems="center"
-                  flexWrap="wrap"
-                  gap={1}
-                  width="100%"
-              >
-                    <Button
-                        variant="outlined"
-                        color="primary"
-                        onClick={() => setView(VIEW_UPLOAD)}
-                    >
-                        Envio de Arquivo
-                    </Button>
-                    <Button
-                        variant="outlined"
-                        color="primary"
-                        onClick={() => setView(VIEW_FILTRO)}
-                    >
-                        Visualizar Dados
-                    </Button>
-              </Stack>
-            </Card>
+          Novo Item
+        </Button>
+      </>
+    );
+  }
 
-            {view === VIEW_FILTRO && (
-                <Stack>
-                    <CardFilter
-                      title="Selecionar Itens"
-                      onClear={handleClear}
-                      onSearch={handleSubmit(handleSearch)}
-                      headerButtons={renderHeaderButtons()}
-                      singleFilter={renderSingleFilter()}
-                      />
+  function renderSingleFilter() {
+    return (
+      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl control={control} label='Item ID:' name='itemId' />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Nome Produto:'
+            name='produtoNome'
+          />
+        </Grid>
+      </Grid>
+    );
+  }
 
-                  <NovoItem
-                    open={showModalNovoItem}
-                    onClose={() => setShowModalNovoItem(false)}
-                  />
-                </ Stack>
-
-            )}
-
-            {view === VIEW_UPLOAD && (
-             <UploadArquivoItens />
-            )}
+  function getTableColumns() {
+    const columns: AgColDef<any>[] = [
+      { field: 'itemId', headerName: 'Item ID' },
+      { field: 'nomeProduto', headerName: 'Nome Produto', minWidth: 250 },
+      { field: 'rms', headerName: 'RMS' },
+      { field: 'codGGREM', headerName: 'Cod. GGREM' },
+      { field: 'validade', headerName: 'Validade' },
+      { field: 'procedencia', headerName: 'Procedência' },
+      { field: 'fabricante', headerName: 'Fabricante', minWidth: 250 },
+      { field: 'usuario', headerName: 'Usuário' },
+      {
+        field: 'dataCriacao',
+        headerName: 'Data Carga',
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.dataCriacao).format('DD/MM/YYYY'),
+      },
+      {
+        field: 'acoes',
+        headerName: 'Actions',
+        maxWidth: 120,
+        minWidth: 120,
+        width: 120,
+        cellRenderer: ({ data: row }) => (
+          <Stack direction='row' gap='4px'>
+            <IconButton>
+              <PiPencilSimple />
+            </IconButton>
           </Stack>
-    )
+        ),
+      },
+    ];
 
+    return columns;
+  }
+
+  return (
+    <Stack
+      direction='column'
+      flexGrow={1}
+      flexBasis={0}
+      gap={'14px'}
+      height='100%'
+    >
+      <Card>
+        <Stack
+          direction='row'
+          justifyContent='end'
+          alignItems='center'
+          flexWrap='wrap'
+          gap={1}
+          width='100%'
+        >
+          <Button
+            variant='outlined'
+            color='primary'
+            onClick={() => setView(VIEW_UPLOAD)}
+          >
+            Envio de Arquivo
+          </Button>
+          <Button
+            variant='outlined'
+            color='primary'
+            onClick={() => setView(VIEW_FILTRO)}
+          >
+            Visualizar Dados
+          </Button>
+        </Stack>
+      </Card>
+
+      {view === VIEW_FILTRO && (
+        <Stack>
+          <CardFilter
+            title='Selecionar Itens'
+            onClear={handleClear}
+            onSearch={handleSubmit(handleSearch)}
+            headerButtons={renderHeaderButtons()}
+            singleFilter={renderSingleFilter()}
+          />
+
+          <Stack flexGrow={1}>
+            <AutoSizer>
+              {({ height, width }) => (
+                <AgTable
+                  columnDefs={getTableColumns()}
+                  rowData={data ?? []}
+                  totalCount={count}
+                  onGetData={handleGetData}
+                  pageSize={pageSize}
+                  //loading={loadingChecklist}
+                  page={currentPage}
+                  autoFireFirstTime={false}
+                  height={height}
+                  width={width}
+                />
+              )}
+            </AutoSizer>
+          </Stack>
+
+          <NovoItem
+            open={showModalNovoItem}
+            onClose={() => setShowModalNovoItem(false)}
+          />
+        </Stack>
+      )}
+
+      {view === VIEW_UPLOAD && <UploadArquivoItens />}
+    </Stack>
+  );
 }
