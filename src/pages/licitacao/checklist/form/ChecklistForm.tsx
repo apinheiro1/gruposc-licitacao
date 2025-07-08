@@ -1069,7 +1069,7 @@ export default function ChecklistForm() {
                       fetchOptions={fetchClientes}
                       getOptionLabel={(opt) => `${opt.clienteCNPJ}`}
                       getOptionKey={(opt) => opt.ufId}
-                      helperText="Digite no mínimo 3 letras para buscar"
+                      helperText={clienteCNPJ? "" : "Digite no mínimo 3 letras para buscar"}
                       paginated={false}
                       renderOption={renderClientOption}
                     />
