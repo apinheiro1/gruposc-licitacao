@@ -27,7 +27,7 @@ import { useNavigate, useParams } from "react-router";
 import { RouterLink } from "@/components";
 import { Checkbox, Grid2 as Grid, IconButton } from "@mui/material";
 import { RiAddFill } from "react-icons/ri";
-import { Box } from "@mui/system";
+import { Box, height } from "@mui/system";
 import { MdCheck, MdDelete } from "react-icons/md";
 
 import {
@@ -63,6 +63,7 @@ import ChecklistService from "../services/ChecklistService";
 import { useCellSelectOnChange } from "./useCellSelectOnChange";
 import EstabelecimentosService from "../services/EstabelecimentosService";
 import { useCellInputNumberOnBlur } from "./useCellInputNumberOnBlur";
+import AliquotaService from '../services/AliquotaService'
 
 const OPTIONS_PORTAL_PAGO = Object.values(PortalPago);
 const OPTIONS_DESCONTO_CAP = Object.values(DescontoCap);
@@ -120,6 +121,7 @@ export default function ChecklistForm() {
             value: item.estabelecimentoId,
           }))
         ),
+        enabled: productItems.length > 0,
     });
 
   const { data: modalidades, isLoading: loadingModalidades } = useQuery<
@@ -147,6 +149,7 @@ export default function ChecklistForm() {
         }))
       ),
   });
+
 
   const { control, watch, handleSubmit, setValue, reset } =
     useForm<ChecklistFormData>({
@@ -190,7 +193,10 @@ export default function ChecklistForm() {
           responsaveis
         );
 
-        reset(formData);
+        reset({
+          ...formData,
+          prazoEntregaDias: Number(formData.prazoEntregaDias)
+        });
 
         setProductItems(prdItens);
       });
@@ -204,6 +210,13 @@ export default function ChecklistForm() {
     setValue("clienteId", clienteCNPJ?.clienteId ?? "");
     setValue("uf", clienteCNPJ?.ufId ?? "");
     setValue("cnpj", clienteCNPJ?.clienteCNPJ ?? "");
+
+    if (clienteCNPJ?.ufId) {
+      AliquotaService.list(clienteCNPJ?.ufId).then((icms) => {
+        setValue("icms", icms);
+      })
+    }
+
   }, [clienteCNPJ]);
 
   useEffect(() => {
@@ -788,6 +801,7 @@ export default function ChecklistForm() {
         headerName: "Loja",
         minWidth: 120,
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          if (!row) return null;
           const inputProps = useCellSelectOnChange<ChecklistItemFormData>(
             row!,
             "estabelecimentoId",
@@ -1004,6 +1018,26 @@ export default function ChecklistForm() {
           <Grid container spacing="14px">
             <Grid
               size={{
+                lg: 12,
+                md: 12,
+                xs: 12,
+              }}
+              container
+              spacing="14px"
+            >
+
+            <Grid
+              size={{
+                lg: 12,
+                md: 12,
+                xs: 12,
+              }}
+              container
+              spacing="14px"
+            >
+
+            <Grid
+              size={{
                 lg: 9,
                 md: 9,
                 xs: 12,
@@ -1035,7 +1069,7 @@ export default function ChecklistForm() {
                       fetchOptions={fetchClientes}
                       getOptionLabel={(opt) => `${opt.clienteCNPJ}`}
                       getOptionKey={(opt) => opt.ufId}
-                      helperText="Digite no mínimo 3 letras para buscar"
+                      helperText={clienteCNPJ? "" : "Digite no mínimo 3 letras para buscar"}
                       paginated={false}
                       renderOption={renderClientOption}
                     />
@@ -1093,7 +1127,7 @@ export default function ChecklistForm() {
                       control={control}
                       label="ICMS"
                       name="icms"
-                      // disabled
+                      disabled
                     />
                   </Grid>
                   <Grid
@@ -1140,6 +1174,59 @@ export default function ChecklistForm() {
                   </Grid>
                 </Grid>
               </Card>
+            </Grid>
+            <Grid
+              size={{
+                lg: 3,
+                md: 3,
+                xs: 12,
+              }}
+              container
+            >
+              <Card>
+                <Stack>
+                  <Typography
+                    sx={{ fontSize: 18 }}
+                    color="var(--mui-palette-primary-main)"
+                  >
+                    Observações Internas
+                  </Typography>
+                </Stack>
+                <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+                  <Grid
+                    size={{
+                      lg: 12,
+                      md: 12,
+                      xs: 12,
+                    }}
+                  >
+                    <InputControl
+                      multiline
+                      maxRows={5}
+                      control={control}
+                      label="Observação"
+                      name="observacao"
+                    />
+                  </Grid>
+                  <Grid
+                    size={{
+                      lg: 12,
+                      md: 12,
+                      xs: 12,
+                    }}
+                  >
+                    <InputControl
+                      control={control}
+                      label="Link da pasta"
+                      name="pathArquivos"
+                    />
+                  </Grid>
+                </Grid>
+              </Card>
+            </Grid>
+
+            </Grid>
+
               <Card>
                 <Stack>
                   <Typography
@@ -1561,55 +1648,6 @@ export default function ChecklistForm() {
                     />
                   </Stack>
                 </Stack>
-              </Card>
-            </Grid>
-
-            <Grid
-              size={{
-                lg: 3,
-                md: 3,
-                xs: 12,
-              }}
-            >
-              <Card>
-                <Stack>
-                  <Typography
-                    sx={{ fontSize: 18 }}
-                    color="var(--mui-palette-primary-main)"
-                  >
-                    Observações Internas
-                  </Typography>
-                </Stack>
-                <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
-                  <Grid
-                    size={{
-                      lg: 12,
-                      md: 12,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      multiline
-                      maxRows={5}
-                      control={control}
-                      label="Observação"
-                      name="observacao"
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 12,
-                      md: 12,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label="Link da pasta"
-                      name="pathArquivos"
-                    />
-                  </Grid>
-                </Grid>
               </Card>
             </Grid>
           </Grid>

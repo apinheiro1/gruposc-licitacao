@@ -157,7 +157,7 @@ export function ChecklistList() {
 
   function getTableColumns() {
     const columns: AgColDef<ChecklistApiList, any>[] = [
-      { field: "cod", headerName: "Cód. Checklist" },
+      { field: "checkListId", headerName: "Cód. Checklist", minWidth: 150 },
       {
         field: "status",
         headerName: "Status",
@@ -234,23 +234,25 @@ export function ChecklistList() {
           );
         },
       },
-      { field: "clienteCNPJ", headerName: "CNPJ" },
-      { field: "clienteId", headerName: "Cód. Cliente" },
-      { field: "razao", headerName: "Razão Social" },
+      { field: "clienteCNPJ", headerName: "CNPJ", minWidth: 150  },
+      { field: "clienteId", headerName: "Cód. Cliente", minWidth: 150  },
+      { field: "razao", headerName: "Razão Social", minWidth: 300 },
       { field: "uf", headerName: "UF" },
       { field: "icms", headerName: "ICMS %" },
-      { field: "totalTitulo", headerName: "Total Títulos" },
-      { field: "responsCaptacao", headerName: "Resp. Captação" },
-      { field: "valorTotal", headerName: "Valor Total" },
+      { field: "totalTitulo", headerName: "Total Títulos", minWidth: 150  },
+      { field: "responsCaptacao", headerName: "Resp. Captação", minWidth: 250  },
+      { field: "valorTotal", headerName: "Valor Total", minWidth: 150  },
       {
         field: "dataCriacao",
         headerName: "Data Lançamento",
+        minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataCriacao).format("DD/MM/YYYY"),
       },
       {
         field: "dtAbertura",
         headerName: "Data Abertura",
+        minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dtAbertura).format("DD/MM/YYYY"),
       },
