@@ -27,7 +27,7 @@ import { useNavigate, useParams } from "react-router";
 import { RouterLink } from "@/components";
 import { Checkbox, Grid2 as Grid, IconButton } from "@mui/material";
 import { RiAddFill } from "react-icons/ri";
-import { Box } from "@mui/system";
+import { Box, height } from "@mui/system";
 import { MdCheck, MdDelete } from "react-icons/md";
 
 import {
@@ -193,7 +193,10 @@ export default function ChecklistForm() {
           responsaveis
         );
 
-        reset(formData);
+        reset({
+          ...formData,
+          prazoEntregaDias: Number(formData.prazoEntregaDias)
+        });
 
         setProductItems(prdItens);
       });
@@ -1015,6 +1018,26 @@ export default function ChecklistForm() {
           <Grid container spacing="14px">
             <Grid
               size={{
+                lg: 12,
+                md: 12,
+                xs: 12,
+              }}
+              container
+              spacing="14px"
+            >
+
+            <Grid
+              size={{
+                lg: 12,
+                md: 12,
+                xs: 12,
+              }}
+              container
+              spacing="14px"
+            >
+
+            <Grid
+              size={{
                 lg: 9,
                 md: 9,
                 xs: 12,
@@ -1151,6 +1174,59 @@ export default function ChecklistForm() {
                   </Grid>
                 </Grid>
               </Card>
+            </Grid>
+            <Grid
+              size={{
+                lg: 3,
+                md: 3,
+                xs: 12,
+              }}
+              container
+            >
+              <Card>
+                <Stack>
+                  <Typography
+                    sx={{ fontSize: 18 }}
+                    color="var(--mui-palette-primary-main)"
+                  >
+                    Observações Internas
+                  </Typography>
+                </Stack>
+                <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+                  <Grid
+                    size={{
+                      lg: 12,
+                      md: 12,
+                      xs: 12,
+                    }}
+                  >
+                    <InputControl
+                      multiline
+                      maxRows={5}
+                      control={control}
+                      label="Observação"
+                      name="observacao"
+                    />
+                  </Grid>
+                  <Grid
+                    size={{
+                      lg: 12,
+                      md: 12,
+                      xs: 12,
+                    }}
+                  >
+                    <InputControl
+                      control={control}
+                      label="Link da pasta"
+                      name="pathArquivos"
+                    />
+                  </Grid>
+                </Grid>
+              </Card>
+            </Grid>
+
+            </Grid>
+
               <Card>
                 <Stack>
                   <Typography
@@ -1572,55 +1648,6 @@ export default function ChecklistForm() {
                     />
                   </Stack>
                 </Stack>
-              </Card>
-            </Grid>
-
-            <Grid
-              size={{
-                lg: 3,
-                md: 3,
-                xs: 12,
-              }}
-            >
-              <Card>
-                <Stack>
-                  <Typography
-                    sx={{ fontSize: 18 }}
-                    color="var(--mui-palette-primary-main)"
-                  >
-                    Observações Internas
-                  </Typography>
-                </Stack>
-                <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
-                  <Grid
-                    size={{
-                      lg: 12,
-                      md: 12,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      multiline
-                      maxRows={5}
-                      control={control}
-                      label="Observação"
-                      name="observacao"
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 12,
-                      md: 12,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label="Link da pasta"
-                      name="pathArquivos"
-                    />
-                  </Grid>
-                </Grid>
               </Card>
             </Grid>
           </Grid>
