@@ -23,12 +23,12 @@ export interface EmpenhoDocumento {
   empenhoDoctoArquivo: string;
   empenhoDoctoExtensao: string;
   empenhoDoctoDataInclusao: string;
-  usuarioId: string;
+  //usuarioId: string;
   empenhoDoctObservacoes: string;
 }
 
 export interface EmpenhoItemAprovarPayload {
-  item: EmpenhoItemAprovar[];
+  item: EmpenhoItemAprovar;
   novoStatus: string;
   usuarioId: string;
   motivo: string;

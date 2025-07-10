@@ -142,31 +142,28 @@ export function MotivoAprovarEmpenho({
             tipoPedidoId: item.tipoPedidoId,
             clienteIdFaturamento: item.clienteIdFaturamento,
             empenhoDoctoNomeArquivo: doc.nome,
-            empenhoDoctoArquivo:
-              'JVBERi0xLjQKJaqrrK0KNCAwIG9iago8PC9UeXBlIC9QYWdlPj4KZW5kb2JqCg==',
+            empenhoDoctoArquivo: base64,
             empenhoDoctoExtensao: doc.nome?.split('.').pop() ?? 'pdf',
             empenhoDoctoDataInclusao: new Date().toISOString(),
-            usuarioId: USUARIO_AUTHENTICADO,
+            //usuarioId: USUARIO_AUTHENTICADO,
             empenhoDoctObservacoes: 'NF referente ao empenho',
           };
         })
       );
 
       const payload: EmpenhoItemAprovarPayload = {
-        item: [
-          {
-            empenhoCodigoId: item.empenhoCodigoId,
-            contratoLicitacaoId: item.contratoLicitacaoId,
-            contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-            clienteId: item.clienteId,
-            clienteIdFaturamento: item.clienteIdFaturamento,
-            estabelecimentoId: item.estabelecimentoId,
-            tipoPedidoId: item.tipoPedidoId,
-            itemId: item.itemId,
-            tipoEnderecoId: item.tipoEnderecoId,
-            empenhoGradeSeq: item.empenhoGradeSeq,
-          },
-        ],
+        item: {
+          empenhoCodigoId: item.empenhoCodigoId,
+          contratoLicitacaoId: item.contratoLicitacaoId,
+          contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+          clienteId: item.clienteId,
+          clienteIdFaturamento: item.clienteIdFaturamento,
+          estabelecimentoId: item.estabelecimentoId,
+          tipoPedidoId: item.tipoPedidoId,
+          itemId: item.itemId,
+          tipoEnderecoId: item.tipoEnderecoId,
+          empenhoGradeSeq: item.empenhoGradeSeq,
+        },
         novoStatus,
         usuarioId: USUARIO_AUTHENTICADO,
         motivo: description.trim(),
@@ -183,8 +180,12 @@ export function MotivoAprovarEmpenho({
 
       handleClose();
     } catch (error) {
-      console.error('Erro ao salvar:', error);
-      toast.error('Erro ao salvar. Tente novamente.');
+      try {
+        console.error('Erro ao salvar:', error.response.data.error);
+        toast.error(error.response.data.error.errors[0]);
+      } catch (err) {
+        toast.error('Erro ao salvar item.');
+      }
     }
   }
 
