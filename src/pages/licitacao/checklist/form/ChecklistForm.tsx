@@ -1043,9 +1043,12 @@ export default function ChecklistForm() {
                         alignItems={'center'}
                         gap={'5px'}
                       >
-                        <Button variant='contained' color='primary'>
-                          Imprimir
-                        </Button>
+                        {id && (
+                          <Button variant='contained' color='primary'>
+                            Imprimir
+                          </Button>
+                        )}
+
                         <Button
                           component={RouterLink}
                           href='/checklist'
@@ -1054,12 +1057,7 @@ export default function ChecklistForm() {
                         >
                           Voltar
                         </Button>
-                        <Button
-                          component={RouterLink}
-                          href='/checklist'
-                          variant='outlined'
-                          color='primary'
-                        >
+                        <Button variant='outlined' color='primary'>
                           Limpar
                         </Button>
                         <Button
