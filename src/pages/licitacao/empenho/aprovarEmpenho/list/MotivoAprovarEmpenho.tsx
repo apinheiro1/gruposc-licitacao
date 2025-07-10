@@ -11,6 +11,9 @@ import { toast } from 'react-toastify';
 import LogAprovarEmpenhoService from '../../services/LogAprovarEmpenhoService';
 import { EmpenhoItemAprovarPayload } from './types/AprovarEmpenhoTypes';
 import AprovarEmpenhoService from '../../services/AprovarEmpenhoService';
+import { useFileToBase64 } from '@/hooks/useFileToBase64';
+
+const USUARIO_AUTHENTICADO = 'JOSE.NETO.EXT';
 
 interface MotivoAprovarEmpenhoProps {
   item: EmpenhoHistoricoItem | null;
@@ -31,6 +34,7 @@ export function MotivoAprovarEmpenho({
   const [data, setData] = useState([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { convert } = useFileToBase64();
 
   useEffect(() => {
     if (item) {
@@ -121,23 +125,32 @@ export function MotivoAprovarEmpenho({
     const novoStatus = approve ? 'APROVADO' : 'REPROVADO';
 
     try {
-      const documentos = data.map((doc) => {
-        return {
-          contratoLicitacaoId: item.contratoLicitacaoId,
-          empenhoCodigoId: item.empenhoCodigoId,
-          clienteId: item.clienteId,
-          estabelecimentoId: item.estabelecimentoId,
-          contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-          tipoPedidoId: item.tipoPedidoId,
-          clienteIdFaturamento: item.clienteIdFaturamento,
-          empenhoDoctoNomeArquivo: doc.nome,
-          empenhoDoctoArquivo: doc.file, // <-- aqui enviando File ou Blob direto
-          empenhoDoctoExtensao: doc.nome?.split('.').pop() ?? 'pdf',
-          empenhoDoctoDataInclusao: new Date().toISOString(),
-          usuarioId: item.usuarioId ?? 'usuario.atual',
-          empenhoDoctObservacoes: 'NF referente ao empenho',
-        };
-      });
+      const documentos = await Promise.all(
+        data.map(async (doc) => {
+          let base64 = null;
+
+          if (doc.file) {
+            base64 = await convert(doc.file);
+          }
+
+          return {
+            contratoLicitacaoId: item.contratoLicitacaoId,
+            empenhoCodigoId: item.empenhoCodigoId,
+            clienteId: item.clienteId,
+            estabelecimentoId: item.estabelecimentoId,
+            contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+            tipoPedidoId: item.tipoPedidoId,
+            clienteIdFaturamento: item.clienteIdFaturamento,
+            empenhoDoctoNomeArquivo: doc.nome,
+            empenhoDoctoArquivo:
+              'JVBERi0xLjQKJaqrrK0KNCAwIG9iago8PC9UeXBlIC9QYWdlPj4KZW5kb2JqCg==',
+            empenhoDoctoExtensao: doc.nome?.split('.').pop() ?? 'pdf',
+            empenhoDoctoDataInclusao: new Date().toISOString(),
+            usuarioId: USUARIO_AUTHENTICADO,
+            empenhoDoctObservacoes: 'NF referente ao empenho',
+          };
+        })
+      );
 
       const payload: EmpenhoItemAprovarPayload = {
         item: [
@@ -155,7 +168,7 @@ export function MotivoAprovarEmpenho({
           },
         ],
         novoStatus,
-        usuarioId: item.usuarioId ?? 'usuario.atual',
+        usuarioId: USUARIO_AUTHENTICADO,
         motivo: description.trim(),
         documentos,
       };
