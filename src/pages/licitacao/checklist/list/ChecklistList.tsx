@@ -32,7 +32,7 @@ import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { Link } from 'react-router';
 import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
-import RelatorioSimplificadoService from '../services/RelatoriosEscelService';
+import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
