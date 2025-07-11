@@ -1057,7 +1057,56 @@ export default function ChecklistForm() {
                         >
                           Voltar
                         </Button>
-                        <Button variant='outlined' color='primary'>
+                        <Button
+                          variant='outlined'
+                          color='primary'
+                          onClick={() => {
+                            reset({
+                              status: null,
+                              clienteCNPJ: {
+                                clienteCNPJ: '',
+                                clienteId: '',
+                                clienteIdERP: '',
+                                clienteIdSap: '',
+                                clienteRazaoSocial: '',
+                              },
+                              razao: '',
+                              cod: '',
+                              clienteIdSap: '',
+                              clienteId: '',
+                              uf: '',
+                              cnpj: '',
+                              icms: 0,
+                              modalidadeId: null,
+                              observacao: '',
+                              pathArquivos: '',
+                              edital: '',
+                              processo: '',
+                              totalTitulo: '',
+                              titulosAcima: 0,
+                              dtAbertura: '',
+                              dtLimite: '',
+                              dtCredenc: '',
+                              dtEnvioDoc: '',
+                              prazoEntregaDias: 0,
+                              formaEnvioId: null,
+                              vigencia: '',
+                              cap: null,
+                              capPorcent: '',
+                              nivelImportanciaId: null,
+                              responsConferenc1: '',
+                              responsConferenc2: '',
+                              responsCaptacao: '',
+                              responsAutoriz: null,
+                              validadeExigida: '',
+                              portalPago: null,
+                            });
+                            setProductItems([]);
+                            setValueItem('item', null);
+                            setTotal(0);
+                            setErrosNaGrid([]);
+                          }}
+                        >
                           Limpar
                         </Button>
                         <Button
