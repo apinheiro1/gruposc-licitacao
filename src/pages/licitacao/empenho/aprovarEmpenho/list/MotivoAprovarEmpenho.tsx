@@ -182,7 +182,7 @@ export function MotivoAprovarEmpenho({
     } catch (error) {
       try {
         console.error('Erro ao salvar:', error.response.data.error);
-        toast.error(error.response.data.error.errors[0]);
+        toast.warn(error.response.data.error.errors[0]);
       } catch (err) {
         toast.error('Erro ao salvar item.');
       }
