@@ -23,7 +23,7 @@ export interface EmpenhoDocumento {
   empenhoDoctoArquivo: string;
   empenhoDoctoExtensao: string;
   empenhoDoctoDataInclusao: string;
-  //usuarioId: string;
+  usuarioId: string;
   empenhoDoctObservacoes: string;
 }
 

@@ -145,7 +145,7 @@ export function MotivoAprovarEmpenho({
             empenhoDoctoArquivo: base64,
             empenhoDoctoExtensao: doc.nome?.split('.').pop() ?? 'pdf',
             empenhoDoctoDataInclusao: new Date().toISOString(),
-            //usuarioId: USUARIO_AUTHENTICADO,
+            usuarioId: USUARIO_AUTHENTICADO,
             empenhoDoctObservacoes: 'NF referente ao empenho',
           };
         })
