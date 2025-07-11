@@ -548,17 +548,29 @@ export function ChecklistList() {
     );
   }
 
-  async function handleExportarRelatorioSimplificado() {
+  async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
     const filtros = ChecklistTypesUtils.toApiFilter(filters);
 
     try {
-      const response = await RelatorioSimplificadoService.excelSimplificado({
-        exportarComo: 'Excel',
-      });
+      let response;
+
+      if (tipo === 'detalhado') {
+        response = await RelatorioSimplificadoService.excelSimplificado({
+          ...filtros,
+          exportarComo: 'Excel',
+        });
+      } else {
+        response = await ChecklistService.listTimeline({
+          ...filtros,
+          exportarComo: 'Excel',
+        });
+      }
 
       downloadBlobFile(
-        response,
-        'relatorio-resumido.xlsx',
+        response.data,
+        tipo === 'resumido'
+          ? 'relatorio-resumido.xlsx'
+          : 'relatorio-detalhado.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {
@@ -573,7 +585,15 @@ export function ChecklistList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
-          onClick={handleExportarRelatorioSimplificado}
+          onClick={() => handleExportarRelatorio('detalhado')}
+        >
+          Exportar Detalhado
+        </Button>
+        <Button
+          variant='contained'
+          color='secondary'
+          startIcon={<PiDownloadSimple />}
+          onClick={() => handleExportarRelatorio('resumido')}
         >
           Exportar Resumido
         </Button>

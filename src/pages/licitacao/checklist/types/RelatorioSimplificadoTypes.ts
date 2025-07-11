@@ -1,6 +1,6 @@
 interface Modalidade {
-  modalidadeLicitacaoId: number;
-  modalidadeLicitacaoDescricao: string;
+  modalidadeLicitacaoId?: number;
+  modalidadeLicitacaoDescricao?: string;
 }
 
 export interface RelatorioSimplificadoItem {

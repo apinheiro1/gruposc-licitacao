@@ -3,6 +3,7 @@ import { RelatorioSimplificadoApiExcelSimplificado } from '../types/RelatorioSim
 
 class RelatorioSimplificadoService {
   excelSimplificado = (params: RelatorioSimplificadoApiExcelSimplificado) => {
+    console.log('params:', params)
     return apiBaseLicitacoesQuery<Blob>({
       url: '/relatorio-simplificado',
       method: 'GET',
