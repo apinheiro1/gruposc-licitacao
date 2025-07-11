@@ -1,44 +1,41 @@
 import {
   apiBaseAprovarEmpenhoQuery,
-  apiBaseLicitacoesQuery,
 } from "@/utils/Api";
 import { AprovarEmpenhoApiList } from "../types/AprovarEmpenhoTypes";
-import { AprovarEmpenhoStatus } from "../constants/AprovarEmpenhoConstants";
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
 
 class AprovarEmpenhoService {
   list = (params?: Record<string, any>) => {
     return apiBaseAprovarEmpenhoQuery<any>({
-      url: "/aprovar-empenhos/aprovacoes",
-      method: "GET",
+      url: '/aprovar-empenhos/aprovacoes',
+      method: 'GET',
       params,
     });
   };
 
   downloadExcel = async (params?: Record<string, any>) => {
     const data = await apiBaseAprovarEmpenhoQuery<Blob>({
-      url: "/aprovar-empenhos/exportar",
-      method: "GET",
-      responseType: "blob",
+      url: '/aprovar-empenhos/exportar',
+      method: 'GET',
+      responseType: 'blob',
       params: {
         ...params,
-        exportarComo: "Excel",
+        exportarComo: 'Excel',
       },
     });
 
     downloadBlobFile(
       data as BlobPart,
       `aprovacao-empenhos.xlsx`,
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     );
   };
 
-
-  confirmApprove = (params?: Record<string, any>) => {
+  confirmApprove = (body?: Record<string, any>) => {
     return apiBaseAprovarEmpenhoQuery<any>({
-      url: "/aprovar-empenhos/aprovacao-itens",
-      method: "POST",
-      params,
+      url: '/aprovar-empenhos/aprovar-item',
+      method: 'POST',
+      data: body,
     });
   };
 }
