@@ -6,10 +6,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { ImportacaoDadosAdicionaisItensFormDataSchema, importacaoDadosAdicionaisItensFormSchema } from './ImportacaoDadosAdicionaisItensForm.Schema'
 import ImportacaoDadosAdicionaisItensService from '../services/ImportacaoDadosAdicionaisItensService'
 import { ImportacaoDadosAdicionaisItensFormData } from '../types/ImportacaoDadosAdicionaisItensTypes'
+import { useEffect } from 'react'
 
 interface ImportacaoDadosAdicionaisItensFormProps {
     open: boolean;
     onClose: () => void;
+    item: ImportacaoDadosAdicionaisItensFormData
 }
 
 const defaultFilters: ImportacaoDadosAdicionaisItensFormDataSchema = {
@@ -21,11 +23,25 @@ const defaultFilters: ImportacaoDadosAdicionaisItensFormDataSchema = {
   fabricante: '',
 };
 
-export function ImportacaoDadosAdicionaisItensForm({ open, onClose }: ImportacaoDadosAdicionaisItensFormProps) {
+export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: ImportacaoDadosAdicionaisItensFormProps) {
   const { control, reset, handleSubmit } = useForm<ImportacaoDadosAdicionaisItensFormDataSchema>({
     defaultValues: defaultFilters,
     resolver: zodResolver(importacaoDadosAdicionaisItensFormSchema),
   });
+
+  useEffect(() => {
+  if (item) {
+    reset({
+      itemId: Number(item.itemId),
+      rms: Number(item.rms),
+      codGGREM: Number(item.codGGREM),
+      validade: Number(item.validade),
+      procedencia: item.procedencia || '',
+      fabricante: item.fabricante || '',
+    });
+  }
+}, [item, reset]);
+
 
   function handleClose() {
     reset(defaultFilters);

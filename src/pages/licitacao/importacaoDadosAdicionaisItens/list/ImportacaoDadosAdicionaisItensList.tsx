@@ -40,6 +40,7 @@ export function ImportacaoDadosAdicionaisItensList() {
   const [view, setView] = useState<number>(VIEW_FILTRO);
   const [data, setData] = useState(null);
   const [showModalNovoItem, setShowModalNovoItem] = useState(false);
+  const [itemIndex, setItemIndex] = useState(-1);
 
   const { control, handleSubmit, reset, watch } = useForm<any>({
     defaultValues: defaultFilters,
@@ -103,7 +104,10 @@ export function ImportacaoDadosAdicionaisItensList() {
       <>
         <Button
           variant='contained' color='primary' startIcon={<RiAddFill />}
-          onClick={() => setShowModalNovoItem(true)}
+          onClick={() => {
+            setItemIndex(-1)
+            setShowModalNovoItem(true)
+          }}
         >
           Novo Item
         </Button>
@@ -162,9 +166,12 @@ export function ImportacaoDadosAdicionaisItensList() {
         maxWidth: 120,
         minWidth: 120,
         width: 120,
-        cellRenderer: ({ data: row }) => (
+        cellRenderer: ({ data: row, node: { rowIndex } }) => (
           <Stack direction='row' gap='4px'>
-            <IconButton>
+            <IconButton onClick={() => {
+              setItemIndex(rowIndex)
+              setShowModalNovoItem(true)
+              }}>
               <PiPencilSimple />
             </IconButton>
           </Stack>
@@ -245,6 +252,7 @@ export function ImportacaoDadosAdicionaisItensList() {
           <ImportacaoDadosAdicionaisItensForm
             open={showModalNovoItem}
             onClose={() => setShowModalNovoItem(false)}
+            item={itemIndex >= 0 ? data[itemIndex] : null}
           />
         </Stack>
       )}
