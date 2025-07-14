@@ -27,3 +27,4 @@ export interface ImportacaoDadosAdicionaisItensFormDataNewItem {
   procedencia: string;
   fabricante: string;
 }
+

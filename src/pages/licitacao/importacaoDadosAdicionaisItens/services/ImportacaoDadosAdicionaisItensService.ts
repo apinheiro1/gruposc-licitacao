@@ -18,6 +18,14 @@ class ImportacaoDadosAdicionaisItensService {
       data,
     });
   };
+
+  updateItem = (itemId: string, data: ImportacaoDadosAdicionaisItensFormDataNewItem) => {
+    return apiBaseImportacaoDadosAdicionaisItensQuery({
+      url: `/importacao-informacoes-adicionais-itens/${itemId}` ,
+      method: "PUT",
+      data,
+    });
+  };
 }
 
 export default new ImportacaoDadosAdicionaisItensService();

@@ -5,13 +5,13 @@ import { toast } from 'react-toastify'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ImportacaoDadosAdicionaisItensFormDataSchema, importacaoDadosAdicionaisItensFormSchema } from './ImportacaoDadosAdicionaisItensForm.Schema'
 import ImportacaoDadosAdicionaisItensService from '../services/ImportacaoDadosAdicionaisItensService'
-import { ImportacaoDadosAdicionaisItensFormData } from '../types/ImportacaoDadosAdicionaisItensTypes'
+import { ImportacaoDadosAdicionaisItensApiList, ImportacaoDadosAdicionaisItensFormData } from '../types/ImportacaoDadosAdicionaisItensTypes'
 import { useEffect } from 'react'
 
 interface ImportacaoDadosAdicionaisItensFormProps {
     open: boolean;
     onClose: () => void;
-    item: ImportacaoDadosAdicionaisItensFormData
+    item: ImportacaoDadosAdicionaisItensApiList
 }
 
 const defaultFilters: ImportacaoDadosAdicionaisItensFormDataSchema = {
@@ -51,8 +51,22 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
    async function handleSave(newItem: ImportacaoDadosAdicionaisItensFormData) {
     try {
 
+     if (item) {
       const payload = {
-        ...newItem,
+        itemId: String(item.itemId),
+        rms: String(newItem.rms),
+        codGGREM: String(newItem.codGGREM),
+        validade: String(newItem.validade),
+        procedencia: newItem.procedencia,
+        fabricante: newItem.fabricante,
+        usuario: item.usuario,
+      };
+
+      await ImportacaoDadosAdicionaisItensService.updateItem(String(item.itemId), payload);
+      toast.success("Item atualizado com sucesso!");
+    } else {
+
+      const payload = {
         itemId: String(newItem.itemId),
         rms: String(newItem.rms),
         codGGREM: String(newItem.codGGREM),
@@ -61,10 +75,10 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
         fabricante: newItem.fabricante,
       };
 
-      const response = await ImportacaoDadosAdicionaisItensService.addItem(payload);
-      console.log('newItem response:', response)
+      await ImportacaoDadosAdicionaisItensService.addItem(payload);
+      toast.success("Item adicionado com sucesso!");
+    }
 
-      toast.success('Item adicionado com sucesso!');
       reset(defaultFilters);
       onClose();
     } catch (e) {
