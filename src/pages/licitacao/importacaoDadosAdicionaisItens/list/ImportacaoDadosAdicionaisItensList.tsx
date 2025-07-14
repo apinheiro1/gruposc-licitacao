@@ -252,7 +252,10 @@ export function ImportacaoDadosAdicionaisItensList() {
 
           <ImportacaoDadosAdicionaisItensForm
             open={showModalNovoItem}
-            onClose={() => setShowModalNovoItem(false)}
+            onClose={() => {
+              setShowModalNovoItem(false)
+              handleGetData(1);
+            }}
             item={itemIndex >= 0 ? data[itemIndex] : null}
           />
         </Stack>

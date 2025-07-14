@@ -30,7 +30,7 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
   });
 
   useEffect(() => {
-  if (item) {
+   if (item) {
     reset({
       itemId: Number(item.itemId),
       rms: Number(item.rms),
@@ -39,6 +39,8 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
       procedencia: item.procedencia || '',
       fabricante: item.fabricante || '',
     });
+  } else {
+    reset(defaultFilters);
   }
 }, [item, reset]);
 
@@ -80,9 +82,9 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
     }
 
     handleClose()
-  } catch (e) {
-    console.error("erro handleSave", e);
-    toast.error(e.response.data);
+  } catch (err) {
+    console.error("erro handleSave", err.response.data);
+    toast.error(err.response.data);
   }
 }
 
