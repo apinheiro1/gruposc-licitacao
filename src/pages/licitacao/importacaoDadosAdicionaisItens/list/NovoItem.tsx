@@ -1,4 +1,4 @@
-import { AgColDef, AgTable, Button, Card, CardFilter, InputControl, Modal } from "gruposc-ui";
+import { Button, Card, InputControl, InputNumberControl, Modal } from "gruposc-ui";
 import { Grid, Stack } from '@mui/system'
 import { useState } from 'react'
 import AutoSizer from 'react-virtualized-auto-sizer'
@@ -72,10 +72,10 @@ export function NovoItem({ open, onClose }: NovoItemProps) {
         open={open}
         onClose={handleClose}
    >
-    <Stack sx={{ height: "80vh" }}>
-      <Stack flex={1}>
+    <Stack sx={{ height: "75vh" }}>
+      <Stack flex={1} gap={'14px'}>
         <Card>
-        <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+          <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
             <Grid
               size={{
                 lg: 4,
@@ -83,12 +83,21 @@ export function NovoItem({ open, onClose }: NovoItemProps) {
                 xs: 12,
               }}
             >
-              <InputControl
+              <InputNumberControl
                 control={control}
                 label="Item ID:"
                 name="itemId"
+                decimalScale={0}
+                thousandSeparator={false}
+                allowNegative={false}
+                max={9999999}
+                min={0}
               />
             </Grid>
+          </Grid>
+        </Card>
+        <Card>
+          <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
             <Grid
               size={{
                 lg: 4,
@@ -96,10 +105,15 @@ export function NovoItem({ open, onClose }: NovoItemProps) {
                 xs: 12,
               }}
             >
-              <InputControl
+              <InputNumberControl
                 control={control}
                 label="RMS:"
-                name="produtoNome"
+                name="rms"
+                decimalScale={0}
+                thousandSeparator={false}
+                allowNegative={false}
+                max={9999999999999999}
+                min={0}
               />
             </Grid>
             <Grid
@@ -109,10 +123,15 @@ export function NovoItem({ open, onClose }: NovoItemProps) {
                 xs: 12,
               }}
             >
-              <InputControl
+              <InputNumberControl
                 control={control}
                 label="Codigo GGREM:"
-                name="MUDAR"
+                name="codGGREM"
+                decimalScale={0}
+                thousandSeparator={false}
+                allowNegative={false}
+                max={9999999999999999999999999}
+                min={0}
               />
             </Grid>
             <Grid
@@ -122,10 +141,15 @@ export function NovoItem({ open, onClose }: NovoItemProps) {
                 xs: 12,
               }}
             >
-              <InputControl
+              <InputNumberControl
                 control={control}
                 label="Validade:"
-                name="MUDAR"
+                name="validade"
+                decimalScale={0}
+                thousandSeparator={false}
+                allowNegative={false}
+                max={9999999999999999}
+                min={0}
               />
             </Grid>
             <Grid
@@ -138,7 +162,7 @@ export function NovoItem({ open, onClose }: NovoItemProps) {
               <InputControl
                 control={control}
                 label="Procedencia:"
-                name="MUDAR"
+                name="procedencia"
               />
             </Grid>
             <Grid
@@ -151,7 +175,7 @@ export function NovoItem({ open, onClose }: NovoItemProps) {
               <InputControl
                 control={control}
                 label="Fabricante:"
-                name="MUDAR"
+                name="fabricante"
               />
             </Grid>
             <Grid
@@ -167,7 +191,7 @@ export function NovoItem({ open, onClose }: NovoItemProps) {
                 gap={'5px'}
               >
                 <Button
-                variant="outlined"
+                variant="contained"
                 color="primary"
                 onClick={() => {}}
                 >

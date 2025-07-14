@@ -19,6 +19,7 @@ import { PiPencilSimple } from 'react-icons/pi';
 import ImportacaoDadosAdicionaisItensService from '../services/ImportacaoDadosAdicionaisItensService';
 import { ImportacaoDadosAdicionaisItensApiList } from '../types/ImportacaoDadosAdicionaisItensTypes'
 import { cleanFiltersObjectKeys } from '@/utils/cleanFiltersObjectKeys'
+import { RiAddFill } from 'react-icons/ri'
 
 const VIEW_FILTRO = 0;
 const VIEW_UPLOAD = 1;
@@ -101,8 +102,7 @@ export function ImportacaoDadosAdicionaisItensList() {
     return (
       <>
         <Button
-          variant='outlined'
-          color='primary'
+          variant='contained' color='primary' startIcon={<RiAddFill />}
           onClick={() => setShowModalNovoItem(true)}
         >
           Novo Item
@@ -158,7 +158,7 @@ export function ImportacaoDadosAdicionaisItensList() {
       },
       {
         field: 'itemId',
-        headerName: 'Actions',
+        headerName: 'Editar',
         maxWidth: 120,
         minWidth: 120,
         width: 120,
