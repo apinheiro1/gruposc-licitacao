@@ -2,16 +2,17 @@ import { Button, Card, InputControl, InputNumberControl, Modal } from "gruposc-u
 import { Grid, Stack } from '@mui/system'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
-import { ImportacaoDadosAdicionaisItensFormData } from '../types/ImportacaoDadosAdicionaisItensTypes'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { NovoItemFormData, novoItemSchema } from './NovoItemForm.Schema'
+import { ImportacaoDadosAdicionaisItensFormDataSchema, importacaoDadosAdicionaisItensFormSchema } from './ImportacaoDadosAdicionaisItensForm.Schema'
+import ImportacaoDadosAdicionaisItensService from '../services/ImportacaoDadosAdicionaisItensService'
+import { ImportacaoDadosAdicionaisItensFormData } from '../types/ImportacaoDadosAdicionaisItensTypes'
 
-interface NovoItemProps {
+interface ImportacaoDadosAdicionaisItensFormProps {
     open: boolean;
     onClose: () => void;
 }
 
-const defaultFilters = {
+const defaultFilters: ImportacaoDadosAdicionaisItensFormDataSchema = {
   itemId: undefined,
   rms: undefined,
   codGGREM: undefined,
@@ -20,11 +21,11 @@ const defaultFilters = {
   fabricante: '',
 };
 
-export function NovoItem({ open, onClose }: NovoItemProps) {
-  const { control, reset, handleSubmit } = useForm<NovoItemFormData>({
-      defaultValues: defaultFilters,
-      resolver: zodResolver(novoItemSchema),
-    });
+export function ImportacaoDadosAdicionaisItensForm({ open, onClose }: ImportacaoDadosAdicionaisItensFormProps) {
+  const { control, reset, handleSubmit } = useForm<ImportacaoDadosAdicionaisItensFormDataSchema>({
+    defaultValues: defaultFilters,
+    resolver: zodResolver(importacaoDadosAdicionaisItensFormSchema),
+  });
 
   function handleClose() {
     reset(defaultFilters);
@@ -33,16 +34,26 @@ export function NovoItem({ open, onClose }: NovoItemProps) {
 
    async function handleSave(newItem: ImportacaoDadosAdicionaisItensFormData) {
     try {
-      console.log('newItem:', newItem)
 
-      //await ImportacaoDadosAdicionaisItensService.addItem(data);
+      const payload = {
+        ...newItem,
+        itemId: String(newItem.itemId),
+        rms: String(newItem.rms),
+        codGGREM: String(newItem.codGGREM),
+        validade: String(newItem.validade),
+        procedencia: newItem.procedencia,
+        fabricante: newItem.fabricante,
+      };
+
+      const response = await ImportacaoDadosAdicionaisItensService.addItem(payload);
+      console.log('newItem response:', response)
 
       toast.success('Item adicionado com sucesso!');
       reset(defaultFilters);
       onClose();
     } catch (e) {
       console.error("erro handleSave", e);
-      toast.error('Erro ao adicionar item!');
+      toast.error(e.response.data);
     }
   }
 
@@ -54,7 +65,7 @@ export function NovoItem({ open, onClose }: NovoItemProps) {
         title="Novo Item"
         open={open}
         onClose={handleClose}
-   >
+    >
     <Stack sx={{ height: "75vh" }}>
       <Stack flex={1} gap={'14px'}>
         <Card>

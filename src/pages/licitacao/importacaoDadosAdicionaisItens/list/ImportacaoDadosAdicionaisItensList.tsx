@@ -11,7 +11,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { UploadArquivoItens } from '../componente/UploadArquivoItens';
-import { NovoItem } from '../form/NovoItemForm';
+import { ImportacaoDadosAdicionaisItensForm } from '../form/ImportacaoDadosAdicionaisItensForm';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import dayjs from 'dayjs';
 import { IconButton } from '@mui/material';
@@ -242,7 +242,7 @@ export function ImportacaoDadosAdicionaisItensList() {
             </AutoSizer>
           </Stack>
 
-          <NovoItem
+          <ImportacaoDadosAdicionaisItensForm
             open={showModalNovoItem}
             onClose={() => setShowModalNovoItem(false)}
           />

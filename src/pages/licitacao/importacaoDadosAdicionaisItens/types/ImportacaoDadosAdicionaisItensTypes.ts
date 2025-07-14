@@ -18,3 +18,12 @@ export interface ImportacaoDadosAdicionaisItensFormData {
   procedencia: string;
   fabricante: string;
 }
+
+export interface ImportacaoDadosAdicionaisItensFormDataNewItem {
+  itemId: string;
+  rms: string;
+  codGGREM: string;
+  validade: string;
+  procedencia: string;
+  fabricante: string;
+}

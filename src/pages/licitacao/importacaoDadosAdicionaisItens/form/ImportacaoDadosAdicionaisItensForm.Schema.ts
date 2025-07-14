@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const novoItemSchema = z.object({
+export const importacaoDadosAdicionaisItensFormSchema = z.object({
   itemId: z.number({ required_error: 'Item ID é obrigatório' }),
   rms: z.number({ required_error: 'RMS é obrigatório' }),
   codGGREM: z.number({ required_error: 'Código GGREM é obrigatório' }),
@@ -9,4 +9,5 @@ export const novoItemSchema = z.object({
   fabricante: z.string().min(1, 'Fabricante é obrigatório'),
 });
 
-export type NovoItemFormData = z.infer<typeof novoItemSchema>;
+export type ImportacaoDadosAdicionaisItensFormDataSchema = z.infer<typeof importacaoDadosAdicionaisItensFormSchema>;
+
