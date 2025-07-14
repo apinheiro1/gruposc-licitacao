@@ -11,7 +11,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { UploadArquivoItens } from '../componente/UploadArquivoItens';
-import { NovoItem } from './NovoItem';
+import { NovoItem } from '../form/NovoItemForm';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import dayjs from 'dayjs';
 import { IconButton } from '@mui/material';

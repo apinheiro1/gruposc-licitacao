@@ -9,3 +9,12 @@ export interface ImportacaoDadosAdicionaisItensApiList {
   dataCarga: string;
   itemDescricao: string | null;
 }
+
+export interface ImportacaoDadosAdicionaisItensFormData {
+  itemId: number;
+  rms: number;
+  codGGREM: number;
+  validade: number;
+  procedencia: string;
+  fabricante: string;
+}
