@@ -18,12 +18,13 @@ import { IconButton } from '@mui/material';
 import { PiPencilSimple } from 'react-icons/pi';
 import ImportacaoDadosAdicionaisItensService from '../services/ImportacaoDadosAdicionaisItensService';
 import { ImportacaoDadosAdicionaisItensApiList } from '../types/ImportacaoDadosAdicionaisItensTypes'
+import { cleanFiltersObjectKeys } from '@/utils/cleanFiltersObjectKeys'
 
 const VIEW_FILTRO = 0;
 const VIEW_UPLOAD = 1;
 const defaultFilters = {
   itemId: '',
-  produtoNome: '',
+  itemDescricao: '',
 };
 
 export function ImportacaoDadosAdicionaisItensList() {
@@ -82,6 +83,7 @@ export function ImportacaoDadosAdicionaisItensList() {
       setCount(newCount);
       setLoadingData(false);
     } catch (e) {
+      setLoadingData(false);
       console.log('erro handleGetData', e);
     }
   }
@@ -131,7 +133,7 @@ export function ImportacaoDadosAdicionaisItensList() {
           <InputControl
             control={control}
             label='Nome Produto:'
-            name='produtoNome'
+            name='itemDescricao'
           />
         </Grid>
       </Grid>
@@ -231,7 +233,7 @@ export function ImportacaoDadosAdicionaisItensList() {
                   totalCount={count}
                   onGetData={handleGetData}
                   pageSize={pageSize}
-                  //loading={loading}
+                  loading={loadingData}
                   page={currentPage}
                   height={height}
                   width={width}
