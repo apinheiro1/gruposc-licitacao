@@ -51,7 +51,7 @@ export function ImportacaoDadosAdicionaisItensList() {
     setLoadingData(true);
 
     try {
-      const response = await ImportacaoDadosAdicionaisItensService.list();
+      const response = await ImportacaoDadosAdicionaisItensService.list(filters);
 
       const { data: rows, hasNextPage } = response;
 
@@ -76,6 +76,8 @@ export function ImportacaoDadosAdicionaisItensList() {
         }
       }
 
+      console.log('newData:', newData)
+
       setCurrentPage(page);
       setData(newData);
       setCount(newCount);
@@ -86,7 +88,6 @@ export function ImportacaoDadosAdicionaisItensList() {
   }
 
   function handleSearch(data) {
-    handleGetData(1);
     setFilters(data);
   }
 
@@ -149,13 +150,13 @@ export function ImportacaoDadosAdicionaisItensList() {
       { field: 'fabricante', headerName: 'Fabricante', minWidth: 250 },
       { field: 'usuario', headerName: 'Usuário' },
       {
-        field: 'dataCriacao',
+        field: 'dataCarga',
         headerName: 'Data Carga',
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataCriacao).format('DD/MM/YYYY'),
       },
       {
-        field: 'acoes',
+        field: 'itemId',
         headerName: 'Actions',
         maxWidth: 120,
         minWidth: 120,
@@ -226,7 +227,7 @@ export function ImportacaoDadosAdicionaisItensList() {
                   totalCount={count}
                   onGetData={handleGetData}
                   pageSize={pageSize}
-                  //loading={loadingChecklist}
+                  //loading={loading}
                   page={currentPage}
                   autoFireFirstTime={false}
                   height={height}
