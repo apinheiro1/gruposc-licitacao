@@ -17,6 +17,7 @@ import dayjs from 'dayjs';
 import { IconButton } from '@mui/material';
 import { PiPencilSimple } from 'react-icons/pi';
 import ImportacaoDadosAdicionaisItensService from '../services/ImportacaoDadosAdicionaisItensService';
+import { ImportacaoDadosAdicionaisItensApiList } from '../types/ImportacaoDadosAdicionaisItensTypes'
 
 const VIEW_FILTRO = 0;
 const VIEW_UPLOAD = 1;
@@ -75,8 +76,6 @@ export function ImportacaoDadosAdicionaisItensList() {
           newCount = rowWithFullPages + rows.length;
         }
       }
-
-      console.log('newData:', newData)
 
       setCurrentPage(page);
       setData(newData);
@@ -140,9 +139,9 @@ export function ImportacaoDadosAdicionaisItensList() {
   }
 
   function getTableColumns() {
-    const columns: AgColDef<any>[] = [
+    const columns: AgColDef<ImportacaoDadosAdicionaisItensApiList>[] = [
       { field: 'itemId', headerName: 'Item ID' },
-      { field: 'nomeProduto', headerName: 'Nome Produto', minWidth: 250 },
+      { field: 'itemDescricao', headerName: 'Nome Produto', minWidth: 250 },
       { field: 'rms', headerName: 'RMS' },
       { field: 'codGGREM', headerName: 'Cod. GGREM' },
       { field: 'validade', headerName: 'Validade' },
@@ -209,7 +208,12 @@ export function ImportacaoDadosAdicionaisItensList() {
       </Card>
 
       {view === VIEW_FILTRO && (
-        <Stack>
+        <Stack
+          direction="column"
+          flexGrow={1}
+          minHeight={0}
+          gap={'14px'}
+        >
           <CardFilter
             title='Selecionar Itens'
             onClear={handleClear}
@@ -218,10 +222,10 @@ export function ImportacaoDadosAdicionaisItensList() {
             singleFilter={renderSingleFilter()}
           />
 
-          <Stack flexGrow={1}>
+          <Stack flexGrow={1} minHeight={0}>
             <AutoSizer>
               {({ height, width }) => (
-                <AgTable
+                <AgTable<ImportacaoDadosAdicionaisItensApiList>
                   columnDefs={getTableColumns()}
                   rowData={data ?? []}
                   totalCount={count}
@@ -229,7 +233,6 @@ export function ImportacaoDadosAdicionaisItensList() {
                   pageSize={pageSize}
                   //loading={loading}
                   page={currentPage}
-                  autoFireFirstTime={false}
                   height={height}
                   width={width}
                 />
