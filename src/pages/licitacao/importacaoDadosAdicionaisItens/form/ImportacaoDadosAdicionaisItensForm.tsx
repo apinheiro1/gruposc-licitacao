@@ -79,14 +79,24 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
       toast.success("Item adicionado com sucesso!");
     }
 
-      reset(defaultFilters);
-      onClose();
-    } catch (e) {
-      console.error("erro handleSave", e);
-      toast.error(e.response.data);
-    }
+    handleClose()
+  } catch (e) {
+    console.error("erro handleSave", e);
+    toast.error(e.response.data);
   }
+}
 
+  async function handleDelete() {
+    try {
+      const response = await ImportacaoDadosAdicionaisItensService.updateItem(String(item.itemId), item);
+      console.log('response handleDelete:', response)
+      toast.success("Item deletado com sucesso!");
+    } catch (err) {
+      console.error("erro handleDelete", err);
+      toast.error(err.response.data);
+    }
+     handleClose()
+  }
 
   return (
     <Modal
@@ -111,6 +121,7 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
                 control={control}
                 label="Item ID:"
                 name="itemId"
+                disabled={item?true:false}
                 decimalScale={0}
                 thousandSeparator={false}
                 allowNegative={false}
@@ -215,12 +226,21 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
                 gap={'5px'}
               >
                 <Button
-                variant="contained"
-                color="primary"
-                onClick={handleSubmit(handleSave)}
-                >
+                  variant="contained"
+                  color="primary"
+                  onClick={handleSubmit(handleSave)}
+                  >
                     Gravar
                 </Button>
+                {item && (
+                  <Button
+                    variant="contained"
+                    color="error"
+                    onClick={handleDelete}
+                    >
+                      Excluir
+                  </Button>
+                )}
                 <Button
                     variant="outlined"
                     color="primary"

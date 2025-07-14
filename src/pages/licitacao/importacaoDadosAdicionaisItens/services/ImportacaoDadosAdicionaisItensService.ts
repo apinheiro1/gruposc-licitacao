@@ -1,5 +1,5 @@
 import { apiBaseImportacaoDadosAdicionaisItensQuery } from "@/utils/Api";
-import { ImportacaoDadosAdicionaisItensApiList, ImportacaoDadosAdicionaisItensFormData, ImportacaoDadosAdicionaisItensFormDataNewItem } from "../types/ImportacaoDadosAdicionaisItensTypes";
+import { ImportacaoDadosAdicionaisItensApiList, ImportacaoDadosAdicionaisItensFormDataNewItem } from "../types/ImportacaoDadosAdicionaisItensTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 
 class ImportacaoDadosAdicionaisItensService {
@@ -23,6 +23,14 @@ class ImportacaoDadosAdicionaisItensService {
     return apiBaseImportacaoDadosAdicionaisItensQuery({
       url: `/importacao-informacoes-adicionais-itens/${itemId}` ,
       method: "PUT",
+      data,
+    });
+  };
+
+  deleteItem = (itemId: string, data: ImportacaoDadosAdicionaisItensApiList) => {
+    return apiBaseImportacaoDadosAdicionaisItensQuery({
+      url: `/importacao-informacoes-adicionais-itens/${itemId}` ,
+      method: "DELETE",
       data,
     });
   };

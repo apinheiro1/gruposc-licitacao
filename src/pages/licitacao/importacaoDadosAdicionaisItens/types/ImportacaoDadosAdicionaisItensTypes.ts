@@ -7,7 +7,7 @@ export interface ImportacaoDadosAdicionaisItensApiList {
   fabricante: string;
   usuario: string;
   dataCarga: string;
-  itemDescricao: string | null;
+  itemDescricao?: string | null;
 }
 
 export interface ImportacaoDadosAdicionaisItensFormData {

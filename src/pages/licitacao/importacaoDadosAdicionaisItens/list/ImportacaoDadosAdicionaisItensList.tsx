@@ -240,6 +240,7 @@ export function ImportacaoDadosAdicionaisItensList() {
                   totalCount={count}
                   onGetData={handleGetData}
                   pageSize={pageSize}
+                  paginationType='infinite'
                   loading={loadingData}
                   page={currentPage}
                   height={height}
