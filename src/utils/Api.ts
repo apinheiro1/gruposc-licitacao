@@ -37,6 +37,13 @@ export const aprovarEmpenhoApi = axios.create({
   },
 });
 
+export const ordemCompraApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-ordem-compra/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
 /**
  * Generic API base function for useQuery in TanStack
  */
@@ -45,6 +52,13 @@ export const apiBaseAprovarEmpenhoQuery = async <TResponse>(
 ): Promise<TResponse> => {
   const response = await aprovarEmpenhoApi.request<TResponse>(requestConfig);
   return response?.data;
+};
+
+export const apiBaseOrdemCompraQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await ordemCompraApi.request<TResponse>(requestConfig);
+    return response?.data;
 };
 
 /**
