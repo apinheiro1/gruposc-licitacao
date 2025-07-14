@@ -7,7 +7,6 @@ import {
     SelectOptionType,
     AgTable,
     AgColDef,
-    SelectControl,
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
