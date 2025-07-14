@@ -32,6 +32,8 @@ import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { Link } from 'react-router';
 import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
+import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
+import { downloadBlobFile } from '@/utils/downloadBlobFile';
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
@@ -88,8 +90,6 @@ export function ChecklistList() {
           pageSize,
         })
       );
-
-      console.log('response setLoadingChecklist:', response);
 
       const { data: rows, hasNextPage } = response;
 
@@ -548,6 +548,36 @@ export function ChecklistList() {
     );
   }
 
+  async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
+    const filtros = ChecklistTypesUtils.toApiFilter(filters);
+
+    try {
+      let response;
+
+      if (tipo === 'detalhado') {
+        response = await RelatorioSimplificadoService.excelSimplificado({
+          ...filtros,
+          exportarComo: 'Excel',
+        });
+      } else {
+        response = await ChecklistService.listTimeline({
+          ...filtros,
+          exportarComo: 'Excel',
+        });
+      }
+
+      downloadBlobFile(
+        response.data,
+        tipo === 'resumido'
+          ? 'relatorio-resumido.xlsx'
+          : 'relatorio-detalhado.xlsx',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
+    } catch (e) {
+      console.error('Erro ao exportar:', e);
+    }
+  }
+
   function renderHeaderButtons() {
     return (
       <>
@@ -555,8 +585,17 @@ export function ChecklistList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
+          onClick={() => handleExportarRelatorio('detalhado')}
         >
-          Exportar
+          Exportar Detalhado
+        </Button>
+        <Button
+          variant='contained'
+          color='secondary'
+          startIcon={<PiDownloadSimple />}
+          onClick={() => handleExportarRelatorio('resumido')}
+        >
+          Exportar Resumido
         </Button>
         <Link to='/checklist/novo'>
           <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
