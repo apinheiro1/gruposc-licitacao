@@ -138,6 +138,7 @@ export interface ChecklistGetParams {
   aplicarPaginacao?: boolean;
   pageNumber?: number;
   pageSize?: number;
+  exportarComo?: string;
 }
 
 export interface ChecklistFilterForm
