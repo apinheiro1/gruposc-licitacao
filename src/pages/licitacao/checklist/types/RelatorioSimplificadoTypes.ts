@@ -22,7 +22,7 @@ export interface RelatorioSimplificadoApiExcelSimplificado {
   dataAberturaDe?: string;
   dataAberturaAte?: string;
   edital?: string;
-  modalidade?: Modalidade[];
+  modalidade?: string;
   status?: string[];
   uf?: string[];
   respCaptacao?: string;
