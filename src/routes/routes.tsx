@@ -4,6 +4,7 @@ import ChecklistForm from '@/pages/licitacao/checklist/form/ChecklistForm';
 import { AprovarEmpenhoList } from '@/pages/licitacao/empenho/aprovarEmpenho/list/AprovarEmpenhoList';
 import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList';
 import { OrdemCompraList } from '@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList';
+import { LogEmpenhoList } from '../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList';
 const appRouter = createBrowserRouter(
     [
         {
@@ -34,6 +35,12 @@ const appRouter = createBrowserRouter(
         {
             path: "/ordemcompra",
             element: <OrdemCompraList/>,
+        },
+
+
+        {
+            path: "/logempenho",
+            element: <LogEmpenhoList />,
         },
     ],
     {

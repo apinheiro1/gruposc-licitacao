@@ -1,0 +1,60 @@
+import {
+    apiBaseOrdemCompraQuery,
+   apiBaseLogempenhoQuery
+} from "@/utils/Api";
+import { downloadBlobFile } from '@/utils/downloadBlobFile'
+import { StatusApiList } from "../types/StatusTypes";
+
+class RelatorioService {
+  list = (params?: Record<string, any>) => {
+      return apiBaseOrdemCompraQuery<any>({
+        url: "/relatorio-ordem-compra",
+      method: "GET",
+      params,
+    });
+    };
+
+    listLog = (params?: Record<string, any>) => {
+        return apiBaseLogempenhoQuery<any>({
+            url: "/relatorio-licitacao-empenho/pesquisa",
+            method: "GET",
+            params,
+        });
+    };
+
+    listLogGrade = (params?: Record<string, any>) => {
+        return apiBaseLogempenhoQuery<any>({
+            url: "/relatorio-licitacao-empenho/pesquisa-grade",
+            method: "GET",
+            params,
+        });
+    };
+
+    listStatusEmpenho = () => {
+        return apiBaseLogempenhoQuery<StatusApiList[]>({
+            url: "relatorio-licitacao-empenho/status",
+            method: "GET",
+        })
+    };
+
+
+  downloadExcel = async (params?: Record<string, any>) => {
+      const data = await apiBaseOrdemCompraQuery<Blob>({
+      url: "/aprovar-empenhos/exportar",
+      method: "GET",
+      responseType: "blob",
+      params: {
+        ...params,
+        exportarComo: "Excel",
+      },
+    });
+
+    downloadBlobFile(
+      data as BlobPart,
+      `aprovacao-empenhos.xlsx`,
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+  };
+}
+
+export default new RelatorioService();

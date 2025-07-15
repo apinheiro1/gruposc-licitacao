@@ -14,7 +14,6 @@ export interface OrdemCompraApiList {
     dataLog: string
 }
 
-
 export interface OrdemCompraFilterForm {
     dataLogDe: "",
     dataLogAte: "",
@@ -36,10 +35,4 @@ export const OrdemCompraDefaultFilters: OrdemCompraFilterForm = {
     estabelecimentoId: '',
 
 };
-
-
-
-
-
-
 

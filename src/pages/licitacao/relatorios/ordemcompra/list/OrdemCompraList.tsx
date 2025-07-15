@@ -15,7 +15,7 @@ import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { OrdemCompraApiList, OrdemCompraDefaultFilters, OrdemCompraFilterForm } from "../../types/OrdemCompraTypes";
-import OrdemCompraService from "../../services/OrdemCompraService";
+import OrdemCompraService from "../../services/RelatorioService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import FilialService from '../../services/FilialService'
 import dayjs from 'dayjs'
