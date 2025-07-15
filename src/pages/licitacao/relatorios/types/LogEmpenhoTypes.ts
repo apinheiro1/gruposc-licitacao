@@ -1,5 +1,5 @@
 
-export interface OrdemCompraFilterForm {
+export interface LogEmpenhoFilterForm {
     contratoEmpenhoId: string
     empenhoId: string
     clienteCNPJEmpenho: string
@@ -11,7 +11,7 @@ export interface OrdemCompraFilterForm {
 
 }
 
-export const OrdemCompraDefaultFilters: OrdemCompraFilterForm = {
+export const LogEmpenhoDefaultFilters: LogEmpenhoFilterForm = {
     contratoEmpenhoId: '',
     empenhoId: '',
     clienteCNPJEmpenho: '',

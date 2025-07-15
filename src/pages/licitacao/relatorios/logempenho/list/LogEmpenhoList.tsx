@@ -14,15 +14,13 @@ import { PiDownloadSimple } from "react-icons/pi";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { LogEmpenhoApiList, LogEmpenhoApiListGrade, OrdemCompraDefaultFilters, OrdemCompraFilterForm } from "../../types/LogEmpenhoTypes";
+import { LogEmpenhoApiList, LogEmpenhoApiListGrade, LogEmpenhoDefaultFilters, LogEmpenhoFilterForm } from "../../types/LogEmpenhoTypes";
 import LogEmpennhoService from "../../services/RelatorioService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import FilialService from '../../services/FilialService'
 import dayjs from 'dayjs'
 
-
-
-function getApiFilters(filters: OrdemCompraFilterForm) {
+function getApiFilters(filters: LogEmpenhoFilterForm) {
     const { ...apiFilters } = filters;
     return apiFilters;
 }
@@ -37,11 +35,11 @@ export function LogEmpenhoList() {
     const pageSize = 50;
 
     const { control, handleSubmit, reset } =
-        useForm<OrdemCompraFilterForm>({
-            defaultValues: OrdemCompraDefaultFilters,
+        useForm<LogEmpenhoFilterForm>({
+            defaultValues: LogEmpenhoDefaultFilters,
         });
 
-    const [filters, setFilters] =  useState<OrdemCompraFilterForm>(OrdemCompraDefaultFilters);
+    const [filters, setFilters] = useState<LogEmpenhoFilterForm>(LogEmpenhoDefaultFilters);
 
     const { data: filiais } = useQuery<SelectOptionType[]>({
         queryKey: ["filiais"],
@@ -167,14 +165,14 @@ export function LogEmpenhoList() {
     }
 
     function handleClear() {
-        reset({ ...OrdemCompraDefaultFilters });
-        setFilters(OrdemCompraDefaultFilters);
+        reset({ ...LogEmpenhoDefaultFilters });
+        setFilters(LogEmpenhoDefaultFilters);
         setData([]);
         setCount(0);
         setCurrentPage(1);
     }
 
-    function handleSearch(data: OrdemCompraFilterForm) {
+    function handleSearch(data: LogEmpenhoFilterForm) {
 
         if (data.estabelecimento && data.estabelecimento.value !== null && data.estabelecimento.value !== undefined) {
             data.estabelecimentoEmpenho = data.estabelecimento.value.toString();
