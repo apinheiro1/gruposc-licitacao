@@ -43,6 +43,10 @@ const appRouter = createBrowserRouter(
             path: "/logempenho",
             element: <LogEmpenhoList />,
         },
+        {
+            path: "/empenho/novo",
+            element: <NovoEmpenhoDeLicitacao />,
+        },
     ],
     {
         basename: "/licitacao",

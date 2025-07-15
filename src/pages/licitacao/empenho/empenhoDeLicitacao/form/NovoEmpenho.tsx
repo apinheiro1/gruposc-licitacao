@@ -11,6 +11,7 @@ import {
   Card,
   formatCurrency,
   SelectControl,
+  SelectOptionType,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Checkbox, Grid2 as Grid, IconButton, Paper, Popover, TextField, Tooltip, Typography } from "@mui/material";
@@ -29,6 +30,8 @@ import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
 import { toast } from 'react-toastify'
 import { EmpenhoHistorico } from './components/EmpenhoHistorico'
 import { ProcessoAnexo } from './components/ProcessoAnexo'
+import { useQuery } from '@tanstack/react-query'
+import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -66,6 +69,17 @@ export function NovoEmpenhoDeLicitacao() {
     setData([]);
     setCount(0);
   }, [filters]);
+
+  const { data: naturezaempenho } = useQuery<SelectOptionType[]>({
+    queryKey: ['naturezaempenho'],
+    queryFn: () =>
+      NaturezaEmpenhoService.list().then((res) =>
+        res.data.map((item) => ({
+          label: `${item.naturezaId} - ${item.descricao}`,
+          value: item.naturezaId,
+        }))
+      ),
+  });
 
   function onSubmit(data) {
 
@@ -506,9 +520,9 @@ export function NovoEmpenhoDeLicitacao() {
           <SelectControl
               control={control}
               label="Natureza do empenho"
-              name="MUDAR"
-              options={[]}
-              disabled={true}
+              name="naturezaempenho"
+              options={naturezaempenho}
+              //disabled={true}
             />
         </Grid>
         <Grid
@@ -740,7 +754,7 @@ export function NovoEmpenhoDeLicitacao() {
                 loading={loadingData}
                 page={currentPage}
                 autoFireFirstTime={false}
-                rowSelection="multiple"
+                //rowSelection="multiple"
                 onSelectionChanged={(params) => {
                   const selectedRows = params.api.getSelectedRows();
                   console.log("Selecionados:", selectedRows);
