@@ -740,7 +740,7 @@ export function NovoEmpenhoDeLicitacao() {
                 loading={loadingData}
                 page={currentPage}
                 autoFireFirstTime={false}
-                rowSelection="multiple"
+                //rowSelection="multiple"
                 onSelectionChanged={(params) => {
                   const selectedRows = params.api.getSelectedRows();
                   console.log("Selecionados:", selectedRows);

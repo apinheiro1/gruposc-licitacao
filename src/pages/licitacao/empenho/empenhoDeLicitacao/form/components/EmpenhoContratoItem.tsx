@@ -270,7 +270,7 @@ export function EmpenhoContratoItem({ item, onClose }: EmpenhoContratoItemProps)
               height={height}
               width={width}
               loading={loadingData}
-              rowSelection="multiple"
+              //rowSelection="multiple"
             />
           )}
         </AutoSizer>

@@ -18,7 +18,6 @@ import { IconButton } from '@mui/material';
 import { PiPencilSimple } from 'react-icons/pi';
 import ImportacaoDadosAdicionaisItensService from '../services/ImportacaoDadosAdicionaisItensService';
 import { ImportacaoDadosAdicionaisItensApiList } from '../types/ImportacaoDadosAdicionaisItensTypes'
-import { cleanFiltersObjectKeys } from '@/utils/cleanFiltersObjectKeys'
 import { RiAddFill } from 'react-icons/ri'
 
 const VIEW_FILTRO = 0;
@@ -35,14 +34,14 @@ export function ImportacaoDadosAdicionaisItensList() {
   const pageSize = 50;
   const [count, setCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState<any>(defaultFilters);
+  const [filters, setFilters] = useState(defaultFilters);
   const [loadingData, setLoadingData] = useState(true);
   const [view, setView] = useState<number>(VIEW_FILTRO);
   const [data, setData] = useState(null);
   const [showModalNovoItem, setShowModalNovoItem] = useState(false);
   const [itemIndex, setItemIndex] = useState(-1);
 
-  const { control, handleSubmit, reset, watch } = useForm<any>({
+  const { control, handleSubmit, reset } = useForm<ImportacaoDadosAdicionaisItensApiList>({
     defaultValues: defaultFilters,
   });
 
