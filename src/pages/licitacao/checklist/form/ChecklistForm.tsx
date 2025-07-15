@@ -115,13 +115,13 @@ export default function ChecklistForm() {
     useQuery<SelectOptionType[]>({
       queryKey: ['estabelecimentos'],
       queryFn: () =>
-        EstabelecimentosService.list().then((data) =>
-          data.map((item) => ({
+        EstabelecimentosService.list().then((res) =>
+          res.data.map((item) => ({
             label: `${item.ufId} - ${item.estabelecimentoId}`,
-            value: item.estabelecimentoId,
+            value: item.descricao,
           }))
-        ),
-      enabled: productItems.length > 0,
+        )
+
     });
 
   const { data: modalidades, isLoading: loadingModalidades } = useQuery<
@@ -777,7 +777,7 @@ export default function ChecklistForm() {
         headerName: 'Loja',
         minWidth: 120,
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          if (!row) return null;
+          console.log('estabelecimentos cellRenderer:', estabelecimentos)
           const inputProps = useCellSelectOnChange<ChecklistItemFormData>(
             row!,
             'estabelecimentoId',

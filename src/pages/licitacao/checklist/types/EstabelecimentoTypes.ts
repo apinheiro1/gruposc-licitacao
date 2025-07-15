@@ -3,4 +3,5 @@ export interface EstabelecimentoApiList {
   estabelecimentoRazaoSocial: "string";
   empresaId: "string";
   ufId: "string";
+  descricao: "string";
 }
