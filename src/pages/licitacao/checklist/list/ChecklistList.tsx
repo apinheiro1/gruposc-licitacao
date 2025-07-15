@@ -593,6 +593,10 @@ export function ChecklistList() {
       if (tipo === 'detalhado') {
         response = await RelatorioSimplificadoService.excelSimplificado({
           ...filtros,
+            modalidade: filtros.modalidade?.map((id) => ({
+              modalidadeLicitacaoId: id,
+              modalidadeLicitacaoDescricao: '',
+          })),
           exportarComo: 'Excel',
         });
       } else {

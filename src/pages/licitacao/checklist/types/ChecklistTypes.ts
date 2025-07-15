@@ -123,10 +123,7 @@ export interface ChecklistGetParams {
   dataAberturaDe?: string;
   dataAberturaAte?: string;
   edital?: string;
-  modalidade?: {
-    modalidadeLicitacaoId?: number;
-    modalidadeLicitacaoDescricao?: string;
-  }[];
+  modalidade?: number[];
   status?: string[];
   uf?: string[];
   respCaptacao?: string;
@@ -187,10 +184,7 @@ function toApiFilter(
 
   return {
     ...cleaned,
-    modalidade: cleaned.modalidade?.map?.((item) => ({
-      modalidadeLicitacaoId: item.value,
-      modalidadeLicitacaoDescricao: item.label,
-    })),
+    modalidade: cleaned.modalidade?.map?.((item) => item.value),
     status: cleaned.status?.map?.((item) => item.value),
     uf: cleaned.uf?.map?.((item) => item.value),
     produto: cleaned.produto?.value,
