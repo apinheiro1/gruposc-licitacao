@@ -777,7 +777,6 @@ export default function ChecklistForm() {
         headerName: 'Loja',
         minWidth: 120,
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          console.log('estabelecimentos cellRenderer:', estabelecimentos)
           const inputProps = useCellSelectOnChange<ChecklistItemFormData>(
             row!,
             'estabelecimentoId',
