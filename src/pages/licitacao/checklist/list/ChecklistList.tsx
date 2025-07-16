@@ -7,6 +7,8 @@ import {
   SelectOptionType,
   AgColDef,
   AgTable,
+  useDialogConfirm,
+  DialogConfirm,
 } from 'gruposc-ui';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
@@ -28,7 +30,7 @@ import FabricanteService from '../services/FabricanteService';
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
 import ChecklistService from '../services/ChecklistService';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import { Link } from 'react-router';
 import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
@@ -153,6 +155,40 @@ export function ChecklistList() {
       ),
   });
 
+  function handleRemoveItem(index: number) {
+    dialog.handleOpen({
+      index,
+    });
+  }
+
+  const dialog = useDialogConfirm<{ index: number }>();
+
+    const renderedDialogConfirmDelete = useMemo(() => {
+      const description = 'Você tem certeza de que deseja excluir o item?';
+      return (
+        <DialogConfirm
+          open={dialog.open}
+          title='Excluir'
+          description={description}
+          buttonCancelText='Não'
+          buttonConfirmText='Sim'
+          buttonConfirmVariant='contained'
+          onCancel={dialog.handleClose}
+          onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
+          maxWidth='xs'
+        />
+      );
+    }, [dialog.open, handleOnConfirmDelete]);
+
+  async function handleOnConfirmDelete(checkListId) {
+    //const response = await ChecklistService.delete(checkListId);
+    //console.log('response handleDelete:', response)
+    setDataChecklist((prev) =>
+      prev.filter((item) => item.checkListId !== checkListId)
+    );
+    dialog.handleClose();
+  }
+
   function getTableColumns() {
     const columns: AgColDef<ChecklistApiList, any>[] = [
       { field: 'checkListId', headerName: 'Cód. Checklist' },
@@ -257,14 +293,14 @@ export function ChecklistList() {
         field: 'checkListId',
         headerName: 'Actions',
         width: 120,
-        cellRenderer: ({ data: row }): React.JSX.Element => (
+         cellRenderer: ({ data: row }): React.JSX.Element => (
           <Stack direction='row' gap='4px'>
             <Link to={`/checklist/${row.checkListId}/edit`}>
               <IconButton>
                 <PiPencilSimple />
               </IconButton>
             </Link>
-            <IconButton>
+            <IconButton onClick={() => handleRemoveItem(row.checkListId)}>
               <MdDelete />
             </IconButton>
           </Stack>
@@ -641,6 +677,7 @@ export function ChecklistList() {
           )}
         </AutoSizer>
       </Stack>
+      {renderedDialogConfirmDelete}
     </Stack>
   );
 }

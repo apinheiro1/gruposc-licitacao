@@ -21,6 +21,13 @@ class ChecklistService {
     })
   };
 
+  delete = (id: string) => {
+    return apiBaseLicitacoesQuery<ChecklistGetApi>({
+      url: `/registros/${id}`,
+      method: "DELETE",
+    })
+  };
+
   getChecklist = (id: string) => {
     return apiBaseLicitacoesQuery<ChecklistGetApi>({
       url: `/registros/${id}`,
