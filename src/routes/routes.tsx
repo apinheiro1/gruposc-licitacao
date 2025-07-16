@@ -5,6 +5,7 @@ import { AprovarEmpenhoList } from '@/pages/licitacao/empenho/aprovarEmpenho/lis
 import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList';
 import { OrdemCompraList } from '@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList';
 import { LogEmpenhoList } from '../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList';
+import { LicitacaoList } from '../pages/licitacao/relatorios/licitacoes/list/LicitacaoList';
 const appRouter = createBrowserRouter(
     [
         {
@@ -42,6 +43,13 @@ const appRouter = createBrowserRouter(
             path: "/logempenho",
             element: <LogEmpenhoList />,
         },
+
+        
+        {
+            path: "/Relatorio-licitacoes",
+            element: <LicitacaoList />,
+        },
+        
     ],
     {
         basename: "/licitacao",
