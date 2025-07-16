@@ -124,8 +124,8 @@ export interface ChecklistGetParams {
   dataAberturaAte?: string;
   edital?: string;
   modalidade?: string;
-  status?: string[];
-  uf?: string[];
+  status?: string;
+  uf?: string;
   respCaptacao?: string;
   respProcessos?: string;
   razaoSocial?: string;
@@ -185,8 +185,8 @@ function toApiFilter(
   return {
     ...cleaned,
     modalidade: cleaned.modalidade?.map?.((item) => item.value).join(','),
-    status: cleaned.status?.map?.((item) => item.value),
-    uf: cleaned.uf?.map?.((item) => item.value),
+    status: cleaned.status?.map?.((item) => item.value).join(','),
+    uf: cleaned.uf?.map?.((item) => item.value).join(','),
     produto: cleaned.produto?.value,
     fabricante: cleaned.fabricante?.value,
     ...pagntion,

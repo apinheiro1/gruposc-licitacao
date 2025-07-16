@@ -5,6 +5,7 @@ import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
 class ChecklistService {
   listTimeline = (params?: ChecklistGetParams) => {
+    console.log('params:', params)
     const cleanedParams = removeUndefined(params ?? {});
     return apiBaseLicitacoesQuery<ResponseHasNextType<ChecklistApiList>>({
       url: "/registros-timeline",
