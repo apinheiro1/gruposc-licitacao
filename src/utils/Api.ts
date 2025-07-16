@@ -65,6 +65,14 @@ export const importacaoConcorrentesApi = axios.create({
     },
 });
 
+export const relatorioLicitacaoApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-contrato/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
+
 /**
  * Generic API base function for useQuery in TanStack
  */
@@ -95,15 +103,6 @@ export const apiBaseimportacaoProdutosConcorrentesQuery = async <TResponse>(
     const response = await importacaoProdutosConcorrentesApi.request<TResponse>(requestConfig);
     return response?.data;
 };
-
-export const apiBaseimportacaoConcorrentesQuery = async <TResponse>(
-    requestConfig: AxiosRequestConfig
-): Promise<TResponse> => {
-    const response = await importacaoConcorrentesApi.request<TResponse>(requestConfig);
-    return response?.data;
-};
-
-
 
 
 /**

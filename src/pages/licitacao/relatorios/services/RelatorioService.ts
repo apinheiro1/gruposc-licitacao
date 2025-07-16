@@ -1,6 +1,8 @@
 import {
-    apiBaseOrdemCompraQuery,
-   apiBaseLogempenhoQuery
+    apiBaseLogempenhoQuery,
+    apiBaseOrdemCompraQuery,    
+    apiBaseRelatorioLicitacaoQuery
+    
 } from "@/utils/Api";
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
 import { StatusApiList } from "../types/StatusTypes";
@@ -37,6 +39,33 @@ class RelatorioService {
         })
     };
 
+        listRelLicitacoes = (params?: Record<string, any>) => {
+        return apiBaseRelatorioLicitacaoQuery<any>({
+            url: "/relatorio-contrato/carrega-contratos-por-filtro",
+            method: "GET",
+            params,
+        });
+    };
+
+    downloadExcelRelLicitacoes = async (params?: Record<string, any>) => {
+      const data = await apiBaseRelatorioLicitacaoQuery<Blob>({
+      url: "/relatorio-contrato/carrega-contratos-por-filtro",
+      method: "GET",
+      responseType: "blob",
+      params: {
+        ...params,
+        exportarComo: "Excel",
+      },
+    });
+
+    downloadBlobFile(
+      data as BlobPart,
+      `relatorio-contratos.xlsx`,
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+  };
+
+    
 
   downloadExcel = async (params?: Record<string, any>) => {
       const data = await apiBaseOrdemCompraQuery<Blob>({
