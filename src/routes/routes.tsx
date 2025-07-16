@@ -63,11 +63,8 @@ const appRouter = createBrowserRouter(
             {
             path: "/importacao-Concorrentes/:id/edit",
             element: <ConcorrenteList />,
-        },
-
-        
-        },
-
+        },        
+       
         
         {
             path: "/Relatorio-licitacoes",
