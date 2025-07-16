@@ -284,12 +284,12 @@ export function AprovarEmpenhoList() {
           dayjs(row.empenhoData).format('DD/MM/YYYY'),
       },
       {
-        field: 'empenhoDocumento',
+        field: 'empenhoCodigoId',
         headerName: 'Empenho/Documento',
         maxWidth: 200,
         minWidth: 200,
       },
-      { field: 'empenhoCodigoId', headerName: 'Código', minWidth: 150 },
+      { field: 'itemId', headerName: 'Código', minWidth: 150 },
       { field: 'itemDescricao', headerName: 'Descrição', minWidth: 150 },
       {
         field: 'clienteEndereco',
@@ -327,7 +327,7 @@ export function AprovarEmpenhoList() {
         },
       },
       {
-        field: 'usuarioName',
+        field: 'usuarioId',
         headerName: 'Usuário',
         minWidth: 150,
         hide: mostrarHistorico,
