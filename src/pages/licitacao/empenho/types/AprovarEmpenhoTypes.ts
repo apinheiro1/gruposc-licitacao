@@ -23,8 +23,7 @@ export interface AprovarEmpenhoApiList {
   representante: string;
   filtroPeriodo: string;
   usuarioPodeAprovarReprovar: boolean
-
-  // adicionei pois não achei no obj original, validar com backend quando api estiver liberada
+  usuarioId: string;
   empenhoDocumento: string;
   usuarioName: string;
   usuarioAprovadorName: string;
@@ -35,7 +34,7 @@ export interface EmpenhoDetalhado {
   clienteIdERP: string;
   clienteTipoCredito: string;
   representanteNome: string;
-  empenhoData: string; // ISO date string
+  empenhoData: string;
   empenhoCodigoId: string;
   contratoLicitacaoId: string;
   clienteId: number;
