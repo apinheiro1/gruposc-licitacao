@@ -97,10 +97,25 @@ export const apiBaseLogempenhoQuery = async <TResponse>(
     return response?.data;
 };
 
+export const apiBaseRelatorioLicitacaoQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await relatorioLicitacaoApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+
 export const apiBaseimportacaoProdutosConcorrentesQuery = async <TResponse>(
     requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
     const response = await importacaoProdutosConcorrentesApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseimportacaoConcorrentesQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await importacaoConcorrentesApi.request<TResponse>(requestConfig);
     return response?.data;
 };
 
