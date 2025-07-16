@@ -51,6 +51,20 @@ export const logEmpenhoApi = axios.create({
     },
 });
 
+export const importacaoProdutosConcorrentesApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-produtos-concorrentes/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
+export const importacaoConcorrentesApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-concorrentes/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
 export const relatorioLicitacaoApi = axios.create({
     baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-contrato/api/v1`,
     headers: {
@@ -83,10 +97,10 @@ export const apiBaseLogempenhoQuery = async <TResponse>(
     return response?.data;
 };
 
-export const apiBaseRelatorioLicitacaoQuery = async <TResponse>(
+export const apiBaseimportacaoProdutosConcorrentesQuery = async <TResponse>(
     requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-    const response = await relatorioLicitacaoApi.request<TResponse>(requestConfig);
+    const response = await importacaoProdutosConcorrentesApi.request<TResponse>(requestConfig);
     return response?.data;
 };
 
