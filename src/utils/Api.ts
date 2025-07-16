@@ -51,6 +51,20 @@ export const logEmpenhoApi = axios.create({
     },
 });
 
+export const importacaoProdutosConcorrentesApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-produtos-concorrentes/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
+export const importacaoConcorrentesApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-concorrentes/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
 /**
  * Generic API base function for useQuery in TanStack
  */
@@ -74,6 +88,22 @@ export const apiBaseLogempenhoQuery = async <TResponse>(
     const response = await logEmpenhoApi.request<TResponse>(requestConfig);
     return response?.data;
 };
+
+export const apiBaseimportacaoProdutosConcorrentesQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await importacaoProdutosConcorrentesApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseimportacaoConcorrentesQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await importacaoConcorrentesApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+
 
 
 /**

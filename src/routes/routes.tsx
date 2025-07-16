@@ -5,6 +5,8 @@ import { AprovarEmpenhoList } from '@/pages/licitacao/empenho/aprovarEmpenho/lis
 import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList';
 import { OrdemCompraList } from '@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList';
 import { LogEmpenhoList } from '../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList';
+import { ConcorrenteList } from '../pages/licitacao/importacao/concorrentes/list/ConcorrenteList';
+import { ProdutosConcorrenteList } from '../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList';
 const appRouter = createBrowserRouter(
     [
         {
@@ -41,7 +43,28 @@ const appRouter = createBrowserRouter(
         {
             path: "/logempenho",
             element: <LogEmpenhoList />,
+        },    
+
+        {
+            path: "/importacao-Concorrentes",
+            element: <ConcorrenteList />,
         },
+
+        {
+            path: "/importacao-Produtos-Concorrentes",
+            element: <ProdutosConcorrenteList />,
+        },
+
+        {
+            path: "/importacao-Produtos-Concorrentes/:id/edit",
+            element: <ProdutosConcorrenteList />,
+        },
+            {
+            path: "/importacao-Concorrentes/:id/edit",
+            element: <ConcorrenteList />,
+        },
+
+        
     ],
     {
         basename: "/licitacao",

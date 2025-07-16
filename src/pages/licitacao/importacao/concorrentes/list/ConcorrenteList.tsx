@@ -1,0 +1,235 @@
+import { Stack } from "@mui/system";
+import {
+    Button,
+    CardFilter,
+    InputControl,
+    AutocompleteControl,
+    SelectOptionType,
+    AgTable,
+    AgColDef,
+} from "gruposc-ui";
+import { Controller, useForm } from "react-hook-form";
+import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
+import { PiDownloadSimple } from "react-icons/pi";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { ProdutoConcorrenteApiList, ProdutoConcorrenteDefaultFilters, ProdutoConcorrenteFilterForm } from "../../types/ProdutosConcorrenteTypes";
+import importacaoService from "../../services/ImportacaoService";
+import AutoSizer from "react-virtualized-auto-sizer";
+import dayjs from 'dayjs'
+import { Link } from 'react-router';
+import { PiPencilSimple } from 'react-icons/pi';
+import { RiAddFill } from 'react-icons/ri';
+import { MdDelete } from 'react-icons/md';
+import { FaCircle } from 'react-icons/fa';
+
+
+function getApiFilters(filters: ProdutoConcorrenteFilterForm) {
+    const { ...apiFilters } = filters;
+    return apiFilters;
+}
+
+export function ConcorrenteList() {
+    useDispatchRouteChangeEvent({ data: { title: "Importação - Produtos Concorrentes" } });
+
+    const [data, setData] = useState([]);
+    const [loadingData, setLoadingData] = useState(true);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [count, setCount] = useState(0);
+    const pageSize = 50;
+
+    const { control, handleSubmit, reset } =
+        useForm<ProdutoConcorrenteFilterForm>({
+            defaultValues: ProdutoConcorrenteDefaultFilters,
+        });
+
+    const [filters, setFilters] =  useState<ProdutoConcorrenteFilterForm>(ProdutoConcorrenteDefaultFilters);
+
+
+
+
+    useEffect(() => {
+        handleGetData(1);
+        setData([]);
+        setCount(0);
+    }, [filters]);
+
+    function calcularPaginacao<T>(
+        rows: T[],
+        hasNextPage: boolean,
+        page: number,
+        currentPage: number,
+        pageSize: number,
+        previousData: T[]
+    ) {
+        let newData = [...rows];
+
+        if (page > currentPage) {
+            newData = [...previousData, ...newData];
+        }
+
+        let newCount = 0;
+
+        if (hasNextPage) {
+            const rowWithFullPages = pageSize * page;
+            newCount = rowWithFullPages + 1;
+        } else {
+            if (page <= 1) {
+                newCount = rows.length;
+            } else {
+                const fullPages = page - 1;
+                const rowWithFullPages = fullPages * pageSize;
+                newCount = rowWithFullPages + rows.length;
+            }
+        }
+
+        return { newData, newCount };
+    }
+
+
+
+    async function handleGetData(page: number) {
+        const apiFilters = getApiFilters(filters);
+        setLoadingData(true);
+
+        try {
+            const response = await importacaoService.listConcorrentes({ ...apiFilters });
+            const { data: rows, hasNextPage } = response;
+
+            const { newData, newCount } = calcularPaginacao(
+                rows,
+                hasNextPage,
+                page,
+                currentPage,
+                pageSize,
+                data
+            );
+
+            setCurrentPage(page);
+            setData(newData);
+            setCount(newCount);
+        } catch (e) {
+            console.log("erro handleGetData", e);
+        } finally {
+            setLoadingData(false);
+        }
+    }
+
+    function handleClear() {
+        reset({ ...ProdutoConcorrenteDefaultFilters });
+        setFilters(ProdutoConcorrenteDefaultFilters);
+        setData([]);
+        setCount(0);
+        setCurrentPage(1);
+    }
+
+    function handleSearch(data: ProdutoConcorrenteFilterForm) {
+        
+        setFilters(data);        
+    }
+   
+
+    function getTableColumns() {
+        const columns: AgColDef<ProdutoConcorrenteApiList>[] = [
+            { field: "id", headerName: "id", minWidth: 150 },
+            { field: "descricao", headerName: "Descrição", minWidth: 220 },
+            {
+              field: 'id',
+              headerName: 'Actions',
+              width: 50,
+              cellRenderer: ({ data: row }): React.JSX.Element => (
+                                 <Stack direction='row' gap='4px'>
+                                <Link to={`/importacao-Concorrentes/${row.id}/edit`}>
+                                    <IconButton>
+                                        <PiPencilSimple />
+                                    </IconButton>
+                                </Link>
+                            <IconButton>
+                                    <MdDelete />
+                            </IconButton>
+                                </Stack>
+        ),
+      },
+      
+
+        ];
+
+        return columns;
+    }
+
+    function renderAllFilters() {
+        return (
+            <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+                <Grid
+                    size={{
+                        lg: 12,
+                        md: 12,
+                        xs: 12,
+                    }}
+                >
+
+                </Grid>            
+
+
+               
+                 <Grid
+                    size={{
+                        lg: 4,
+                        md: 4,
+                        xs: 12,
+                    }}
+                >
+                    <InputControl
+                        control={control}
+                        label="Concorrente"
+                        name="descricao"
+                    />
+                </Grid>
+               
+            </Grid>
+        );
+    }
+
+
+
+    return (
+        <Stack
+            direction="column"
+            flexGrow={1}
+            flexBasis={0}
+            gap={"14px"}
+            height="100%"
+        >
+            <CardFilter
+                title="Filtros"
+                onClear={handleClear}
+                onSearch={handleSubmit(handleSearch)}                                
+                singleFilter={renderAllFilters()}
+            />
+
+            <Stack flexGrow={1}>
+                <AutoSizer>
+                    {({ height, width }) => (
+                        <AgTable<ProdutoConcorrenteApiList>
+                            columnDefs={getTableColumns()}
+                            rowData={data}
+                            totalCount={count}
+                            paginationType="infinite"
+                            onGetData={handleGetData}
+                            pageSize={pageSize}
+                            loading={loadingData}
+                            page={currentPage}
+                            autoFireFirstTime={false}
+                            height={height}
+                            width={width}
+                        />
+                    )}
+                </AutoSizer>
+
+            </Stack>
+
+
+        </Stack>
+    );
+}
