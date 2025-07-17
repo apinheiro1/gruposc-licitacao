@@ -12,6 +12,10 @@ import { ProdutosConcorrentesForm } from '../pages/licitacao/importacao/produtos
 import { ConcorrentesForm } from '../pages/licitacao/importacao/concorrentes/form/ConcorrentesForm';
 import { AnalistaForm } from '../pages/licitacao/responsavel/analista/form/AnalistaForm';
 import { AnalistaList } from '../pages/licitacao/responsavel/analista/list/AnalistaList';
+import { ProcessoList } from '../pages/licitacao/responsavel/processo/list/ProcessoList';
+import { ProcessoForm } from '../pages/licitacao/responsavel/processo/form/ProcessoForm';
+import { SignatarioForm } from '../pages/licitacao/responsavel/signatario/form/SignatarioForm';
+import { SignatarioList } from '../pages/licitacao/responsavel/signatario/list/SignatarioList';
 
 const appRouter = createBrowserRouter(
     [
@@ -96,6 +100,49 @@ const appRouter = createBrowserRouter(
         {
             path: "/analistaresponsavel/novo",
             element: <AnalistaForm />,
+        },
+
+
+        {
+            path: "/analistaresponsavel/:id/edit",
+            element: <AnalistaForm />,
+        },
+
+
+
+        {
+            path: "/responsavelprocesso",
+            element: <ProcessoList />,
+        },
+
+
+        {
+            path: "/responsavelprocesso/novo",
+            element: <ProcessoForm />,
+        },
+
+
+        {
+            path: "/responsavelprocesso/:id/edit",
+            element: <ProcessoForm />,
+        },
+
+
+        {
+            path: "/signatarioproposta",
+            element: <SignatarioList />,
+        },
+
+
+        {
+            path: "/signatarioproposta/novo",
+            element: <SignatarioForm />,
+        },
+
+
+        {
+            path: "/signatarioproposta/:id/edit",
+            element: <SignatarioForm />,
         },
 
 
