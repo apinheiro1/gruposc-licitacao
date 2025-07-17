@@ -42,7 +42,7 @@ import { z } from "zod";
 
 
 export function AnalistaForm() {
-    useDispatchRouteChangeEvent({ data: { title: "Importação - Produtos Concorrentes" } });
+    useDispatchRouteChangeEvent({ data: { title: "Analistas de Propostas de Licitação" } });
 
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
@@ -72,9 +72,9 @@ export function AnalistaForm() {
 type ResponsavelFormData = z.infer<typeof ResponsavelSchema>;
 
  if (isEdit) {
-    useDispatchRouteChangeEvent({ data: { title: 'Edição de Produtos Concorrente' } });
+     useDispatchRouteChangeEvent({ data: { title: 'Edição de Propostas de Licitação' } });
   } else {
-    useDispatchRouteChangeEvent({ data: { title: 'Cadastrar Produtos Concorrente' } });
+     useDispatchRouteChangeEvent({ data: { title: 'Cadastrar Propostas de Licitação' } });
   }
 
 const onSubmit = (data: ResponsavelFormData) => {
@@ -86,7 +86,7 @@ const onSubmit = (data: ResponsavelFormData) => {
                 const id = response?.data?.id;
 
                 if (!isEdit && id != null) {
-                    navigate(`/importacao-Produtos-Concorrentes/${id}/edit`);
+                    navigate(`/analistaresponsavel/${id}/edit`);
                 }
             })
             .catch((error) => {
@@ -159,7 +159,7 @@ const onSubmit = (data: ResponsavelFormData) => {
       <>
         <Button
           component={RouterLink}
-          href="/importacao-Produtos-Concorrentes"
+          href="/analistaresponsavel"
           variant="outlined"
           color="primary"
         >
@@ -184,7 +184,7 @@ const onSubmit = (data: ResponsavelFormData) => {
             <SubHeader
               actions={renderActions}
               goToBackLabel="Voltar"
-              goToBackHref="/importacao-Produtos-Concorrentes"
+              goToBackHref="/analistaresponsavel"
               routerLink={RouterLink}
             />
           </Stack>
@@ -193,7 +193,7 @@ const onSubmit = (data: ResponsavelFormData) => {
           <Card>            
               <Grid >
                 <Typography variant="h6" color="text.primary">
-                  Importação - Concorrentes
+                              Analistas de Propostas de Licitação
                 </Typography>
                  <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
                       <Grid

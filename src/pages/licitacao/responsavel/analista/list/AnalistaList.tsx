@@ -50,9 +50,9 @@ export function AnalistaList() {
         });
     const [productItems, setProductItems] = useState<ResponsavelFilterForm[]>([]);
     const [filters, setFilters] = useState<ResponsavelFilterForm>(ResponsavelDefaultFilters);
-    const handleEdit = (produto: { id: string; descricao: string }) => {
-          navigate(`/importacao-Produtos-Concorrentes/${produto.id}/edit`, {
-          state: { id: produto.id, descricao: produto.descricao },
+    const handleEdit = (produto: { id: string; nome: string }) => {
+        navigate(`/analistaresponsavel/${produto.id}/edit`, {
+          state: { id: produto.id, descricao: produto.nome },
         });
 };
 
@@ -204,25 +204,12 @@ export function AnalistaList() {
         return columns;
     }
 
-    function renderHeaderButtons() {
-        return (
-            <>           
-                <Link to='/importacao-Produtos-Concorrentes/novo'>
-                    <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
-                        Novo
-                    </Button>
-                </Link>
-            </>
-        );
-    }
-
-
     const renderActions = useMemo(() => {
         return (
             <>
                 <Button
                     component={RouterLink}
-                    href="/importacao-Produtos-Concorrentes"
+                    href="/analistaresponsavel/novo"
                     variant="outlined"
                     color="primary"
                 >
