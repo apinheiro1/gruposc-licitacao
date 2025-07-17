@@ -93,6 +93,12 @@ const appRouter = createBrowserRouter(
         },
 
 
+        {
+            path: "/analistaresponsavel/novo",
+            element: <AnalistaForm />,
+        },
+
+
 
 
 

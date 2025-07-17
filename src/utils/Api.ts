@@ -72,6 +72,13 @@ export const relatorioLicitacaoApi = axios.create({
     },
 });
 
+export const analistaResponsavelApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-analista-responsavel/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
 
 /**
  * Generic API base function for useQuery in TanStack
@@ -119,6 +126,14 @@ export const apiBaseimportacaoConcorrentesQuery = async <TResponse>(
     return response?.data;
 };
 
+export const apiBaseanalistaResponsavelQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await analistaResponsavelApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+
 
 /**
  * Generic API base function for useMutation in TanStack
@@ -141,5 +156,12 @@ export const apiBaseimportacaoConcorrenteMutation = async <TResponse = unknown, 
     requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
     const response = await importacaoConcorrentesApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseanalistaResponsavelMutation = async <TResponse = unknown, TData = unknown>(
+    requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+    const response = await analistaResponsavelApi.request<TResponse>(requestConfig);
     return response?.data;
 };
