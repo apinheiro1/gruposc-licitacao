@@ -9,7 +9,9 @@ import { LicitacaoList } from '../pages/licitacao/relatorios/licitacoes/list/Lic
 import { ConcorrenteList } from '../pages/licitacao/importacao/concorrentes/list/ConcorrentesList';
 import { ProdutosConcorrenteList } from '../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList';
 import { ProdutosConcorrentesForm } from '../pages/licitacao/importacao/produtosConcorrentes/form/ProdutosConcorrentesForm';
-import { ConcorrentesForm } from '../pages/licitacao/importacao/Concorrentes/form/ConcorrentesForm';
+import { ConcorrentesForm } from '../pages/licitacao/importacao/concorrentes/form/ConcorrentesForm';
+import { AnalistaForm } from '../pages/licitacao/responsavel/analista/form/AnalistaForm';
+import { AnalistaList } from '../pages/licitacao/responsavel/analista/list/AnalistaList';
 
 const appRouter = createBrowserRouter(
     [
@@ -40,14 +42,14 @@ const appRouter = createBrowserRouter(
 
         {
             path: "/ordemcompra",
-            element: <OrdemCompraList/>,
+            element: <OrdemCompraList />,
         },
 
 
         {
             path: "/logempenho",
             element: <LogEmpenhoList />,
-        },    
+        },
 
         {
             path: "/importacao-Concorrentes",
@@ -63,12 +65,12 @@ const appRouter = createBrowserRouter(
             path: "/importacao-Produtos-Concorrentes/:id/edit",
             element: <ProdutosConcorrentesForm />,
         },
-        
+
         {
             path: "/importacao-Produtos-Concorrentes/novo",
             element: <ProdutosConcorrentesForm />,
         },
-        
+
         {
             path: "/importacao-Concorrentes/:id/edit",
             element: <ConcorrentesForm />,
@@ -80,15 +82,25 @@ const appRouter = createBrowserRouter(
             element: <ConcorrentesForm />,
         },
 
+        {
+            path: "/importacao-Concorrentes/novo",
+            element: <ConcorrentesForm />,
+        },
+
+        {
+            path: "/analistaresponsavel",
+            element: <AnalistaList />,
+        },
 
 
-       
-        
+
+
+
         {
             path: "/Relatorio-licitacoes",
             element: <LicitacaoList />,
         },
-        
+
     ],
     {
         basename: "/licitacao",
