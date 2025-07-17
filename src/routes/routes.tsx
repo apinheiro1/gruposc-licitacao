@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { ChecklistList } from '../pages/licitacao/checklist/list/ChecklistList';
 import ChecklistForm from '@/pages/licitacao/checklist/form/ChecklistForm';
 import { AprovarEmpenhoList } from '@/pages/licitacao/empenho/aprovarEmpenho/list/AprovarEmpenhoList';
+import { NovoEmpenhoDeLicitacao } from '@/pages/licitacao/empenho/empenhoDeLicitacao/form/NovoEmpenho';
 import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList';
 import { OrdemCompraList } from '@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList';
 import { LogEmpenhoList } from '../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList';
@@ -44,8 +45,6 @@ const appRouter = createBrowserRouter(
             path: "/ordemcompra",
             element: <OrdemCompraList />,
         },
-
-
         {
             path: "/logempenho",
             element: <LogEmpenhoList />,
@@ -54,6 +53,10 @@ const appRouter = createBrowserRouter(
         {
             path: "/importacao-Concorrentes",
             element: <ConcorrenteList />,
+        },
+        {
+            path: "/empenho/novo",
+            element: <NovoEmpenhoDeLicitacao />,
         },
 
         {
@@ -76,7 +79,6 @@ const appRouter = createBrowserRouter(
             element: <ConcorrentesForm />,
         },
 
-
         {
             path: "/importacao-Concorrentes/novo",
             element: <ConcorrentesForm />,
@@ -92,16 +94,10 @@ const appRouter = createBrowserRouter(
             element: <AnalistaList />,
         },
 
-
         {
             path: "/analistaresponsavel/novo",
             element: <AnalistaForm />,
         },
-
-
-
-
-
         {
             path: "/Relatorio-licitacoes",
             element: <LicitacaoList />,
