@@ -7,6 +7,8 @@ import {
   SelectOptionType,
   AgColDef,
   AgTable,
+  useDialogConfirm,
+  DialogConfirm,
 } from 'gruposc-ui';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
@@ -28,10 +30,12 @@ import FabricanteService from '../services/FabricanteService';
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
 import ChecklistService from '../services/ChecklistService';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import { Link } from 'react-router';
 import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
+import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
+import { downloadBlobFile } from '@/utils/downloadBlobFile';
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
@@ -88,8 +92,6 @@ export function ChecklistList() {
           pageSize,
         })
       );
-
-      console.log('response setLoadingChecklist:', response);
 
       const { data: rows, hasNextPage } = response;
 
@@ -152,6 +154,40 @@ export function ChecklistList() {
         }))
       ),
   });
+
+  function handleRemoveItem(index: number) {
+    dialog.handleOpen({
+      index,
+    });
+  }
+
+  const dialog = useDialogConfirm<{ index: number }>();
+
+    const renderedDialogConfirmDelete = useMemo(() => {
+      const description = 'Você tem certeza de que deseja excluir o item?';
+      return (
+        <DialogConfirm
+          open={dialog.open}
+          title='Excluir'
+          description={description}
+          buttonCancelText='Não'
+          buttonConfirmText='Sim'
+          buttonConfirmVariant='contained'
+          onCancel={dialog.handleClose}
+          onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
+          maxWidth='xs'
+        />
+      );
+    }, [dialog.open, handleOnConfirmDelete]);
+
+  async function handleOnConfirmDelete(checkListId) {
+    //const response = await ChecklistService.delete(checkListId);
+    //console.log('response handleDelete:', response)
+    setDataChecklist((prev) =>
+      prev.filter((item) => item.checkListId !== checkListId)
+    );
+    dialog.handleClose();
+  }
 
   function getTableColumns() {
     const columns: AgColDef<ChecklistApiList, any>[] = [
@@ -257,14 +293,14 @@ export function ChecklistList() {
         field: 'checkListId',
         headerName: 'Actions',
         width: 120,
-        cellRenderer: ({ data: row }): React.JSX.Element => (
+         cellRenderer: ({ data: row }): React.JSX.Element => (
           <Stack direction='row' gap='4px'>
             <Link to={`/checklist/${row.checkListId}/edit`}>
               <IconButton>
                 <PiPencilSimple />
               </IconButton>
             </Link>
-            <IconButton>
+            <IconButton onClick={() => handleRemoveItem(row.checkListId)}>
               <MdDelete />
             </IconButton>
           </Stack>
@@ -548,6 +584,36 @@ export function ChecklistList() {
     );
   }
 
+  async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
+    const filtros = ChecklistTypesUtils.toApiFilter(filters);
+
+    try {
+      let response;
+
+      if (tipo === 'detalhado') {
+        response = await RelatorioSimplificadoService.excelSimplificado({
+          ...filtros,
+          exportarComo: 'Excel',
+        });
+      } else {
+        response = await ChecklistService.listTimeline({
+          ...filtros,
+          exportarComo: 'Excel',
+        });
+      }
+
+      downloadBlobFile(
+        response.data,
+        tipo === 'resumido'
+          ? 'relatorio-resumido.xlsx'
+          : 'relatorio-detalhado.xlsx',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      );
+    } catch (e) {
+      console.error('Erro ao exportar:', e);
+    }
+  }
+
   function renderHeaderButtons() {
     return (
       <>
@@ -555,8 +621,17 @@ export function ChecklistList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
+          onClick={() => handleExportarRelatorio('detalhado')}
         >
-          Exportar
+          Exportar Detalhado
+        </Button>
+        <Button
+          variant='contained'
+          color='secondary'
+          startIcon={<PiDownloadSimple />}
+          onClick={() => handleExportarRelatorio('resumido')}
+        >
+          Exportar Resumido
         </Button>
         <Link to='/checklist/novo'>
           <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
@@ -602,6 +677,7 @@ export function ChecklistList() {
           )}
         </AutoSizer>
       </Stack>
+      {renderedDialogConfirmDelete}
     </Stack>
   );
 }

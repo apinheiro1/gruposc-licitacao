@@ -37,6 +37,49 @@ export const aprovarEmpenhoApi = axios.create({
   },
 });
 
+export const ordemCompraApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-ordem-compra/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
+export const logEmpenhoApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-empenho/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
+export const importacaoProdutosConcorrentesApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-produtos-concorrentes/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
+export const importacaoConcorrentesApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-concorrentes/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
+export const relatorioLicitacaoApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-contrato/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
+export const analistaResponsavelApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-analista-responsavel/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
+
 /**
  * Generic API base function for useQuery in TanStack
  */
@@ -47,10 +90,55 @@ export const apiBaseAprovarEmpenhoQuery = async <TResponse>(
   return response?.data;
 };
 
+export const apiBaseOrdemCompraQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await ordemCompraApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseLogempenhoQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await logEmpenhoApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseRelatorioLicitacaoQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await relatorioLicitacaoApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+
+export const apiBaseimportacaoProdutosConcorrentesQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await importacaoProdutosConcorrentesApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseimportacaoConcorrentesQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await importacaoConcorrentesApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseanalistaResponsavelQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await analistaResponsavelApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+
+
 /**
  * Generic API base function for useMutation in TanStack
  */
-export const apiBaseAprovarEmpenhoMutation = async <TResponse = unknown, TData = unknown>(
+export const apiBaseimportacaoProdutosConcorrentesMutation = async <TResponse = unknown, TData = unknown>(
   requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
   const response = await aprovarEmpenhoApi.request<TResponse>(requestConfig);
@@ -83,4 +171,24 @@ export const apiBaseImportacaoDadosAdicionaisItensMutation = async <TResponse = 
 ): Promise<TResponse> => {
   const response = await importacaoDadosAdicionaisItensApi.request<TResponse>(requestConfig);
   return response?.data;
+};
+export const apiBaseimportacaoProdutosConcorrenteMutation = async <TResponse = unknown, TData = unknown>(
+    requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+    const response = await importacaoProdutosConcorrentesApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseimportacaoConcorrenteMutation = async <TResponse = unknown, TData = unknown>(
+    requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+    const response = await importacaoConcorrentesApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseanalistaResponsavelMutation = async <TResponse = unknown, TData = unknown>(
+    requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+    const response = await analistaResponsavelApi.request<TResponse>(requestConfig);
+    return response?.data;
 };

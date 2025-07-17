@@ -5,41 +5,98 @@ import { AprovarEmpenhoList } from '@/pages/licitacao/empenho/aprovarEmpenho/lis
 import { NovoEmpenhoDeLicitacao } from '@/pages/licitacao/empenho/empenhoDeLicitacao/form/NovoEmpenho';
 import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList';
 import { ImportacaoDadosAdicionaisItensList } from '@/pages/licitacao/importacaoDadosAdicionaisItens/list/ImportacaoDadosAdicionaisItensList'
+import { OrdemCompraList } from '@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList';
+import { LogEmpenhoList } from '../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList';
+import { LicitacaoList } from '../pages/licitacao/relatorios/licitacoes/list/LicitacaoList';
+import { ConcorrenteList } from '../pages/licitacao/importacao/concorrentes/list/ConcorrentesList';
+import { ProdutosConcorrenteList } from '../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList';
+import { ProdutosConcorrentesForm } from '../pages/licitacao/importacao/produtosConcorrentes/form/ProdutosConcorrentesForm';
+import { ConcorrentesForm } from '../pages/licitacao/importacao/concorrentes/form/ConcorrentesForm';
+import { AnalistaForm } from '../pages/licitacao/responsavel/analista/form/AnalistaForm';
+import { AnalistaList } from '../pages/licitacao/responsavel/analista/list/AnalistaList';
 
 const appRouter = createBrowserRouter(
-  [
-    {
-      path: "/",
-      element: <Navigate to="/checklist" />,
-    },
-    {
-      path: "/checklist",
-      element: <ChecklistList />,
-    },
-    {
-      path: "/checklist/novo",
-      element: <ChecklistForm />,
-    },
-    {
-      path: "/checklist/:id/edit",
-      element: <ChecklistForm />,
-    },
-    {
-      path: "/aprovar-empenho",
-      element: <AprovarEmpenhoList />,
-    },
-    {
-      path: "/empenho",
-      element: <EmpenhoDeLicitacaoList />,
-    },
-    {
-      path: "/empenho/novo",
-      element: <NovoEmpenhoDeLicitacao />,
-    },
-    {
-      path: "/importacao-dados-adicionais-itens",
-      element: <ImportacaoDadosAdicionaisItensList />,
-    }
+    [
+        {
+            path: "/",
+            element: <Navigate to="/checklist" />,
+        },
+        {
+            path: "/checklist",
+            element: <ChecklistList />,
+        },
+        {
+            path: "/checklist/novo",
+            element: <ChecklistForm />,
+        },
+        {
+            path: "/checklist/:id/edit",
+            element: <ChecklistForm />,
+        },
+        {
+            path: "/aprovar-empenho",
+            element: <AprovarEmpenhoList />,
+        },
+        {
+            path: "/empenho",
+            element: <EmpenhoDeLicitacaoList />,
+        },
+        {
+            path: "/ordemcompra",
+            element: <OrdemCompraList />,
+        },
+        {
+            path: "/logempenho",
+            element: <LogEmpenhoList />,
+        },
+        {
+            path: "/importacao-Concorrentes",
+            element: <ConcorrenteList />,
+        },
+        {
+            path: "/importacao-Produtos-Concorrentes",
+            element: <ProdutosConcorrenteList />,
+        },
+        {
+            path: "/importacao-Produtos-Concorrentes/:id/edit",
+            element: <ProdutosConcorrentesForm />,
+        },
+        {
+            path: "/importacao-Produtos-Concorrentes/novo",
+            element: <ProdutosConcorrentesForm />,
+        },
+        {
+            path: "/importacao-Concorrentes/:id/edit",
+            element: <ConcorrentesForm />,
+        },
+        {
+            path: "/importacao-Concorrentes/novo",
+            element: <ConcorrentesForm />,
+        },
+        {
+            path: "/importacao-Concorrentes/novo",
+            element: <ConcorrentesForm />,
+        },
+        {
+            path: "/analistaresponsavel",
+            element: <AnalistaList />,
+        },
+        {
+            path: "/analistaresponsavel/novo",
+            element: <AnalistaForm />,
+        },
+        {
+            path: "/Relatorio-licitacoes",
+            element: <LicitacaoList />,
+        },
+        {
+        path: "/empenho/novo",
+        element: <NovoEmpenhoDeLicitacao />,
+        },
+        {
+        path: "/importacao-dados-adicionais-itens",
+        element: <ImportacaoDadosAdicionaisItensList />,
+        }
   ],
   {
     basename: "/licitacao",
