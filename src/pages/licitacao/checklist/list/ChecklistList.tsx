@@ -36,6 +36,7 @@ import { Link } from 'react-router';
 import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
 import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
+import { toast } from 'react-toastify'
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
@@ -86,7 +87,7 @@ export function ChecklistList() {
     setLoadingChecklist(true);
 
     try {
-      const response = await ChecklistService.listTimeline(
+      const response = await ChecklistService.list(
         ChecklistTypesUtils.toApiFilter(filters, {
           pageNumber: page,
           pageSize,
@@ -181,8 +182,10 @@ export function ChecklistList() {
     }, [dialog.open, handleOnConfirmDelete]);
 
   async function handleOnConfirmDelete(checkListId) {
-    //const response = await ChecklistService.delete(checkListId);
-    //console.log('response handleDelete:', response)
+    const response = await ChecklistService.delete(checkListId);
+    if (!response) {
+      toast.success('Item excluido com sucesso.')
+    }
     setDataChecklist((prev) =>
       prev.filter((item) => item.checkListId !== checkListId)
     );
@@ -596,7 +599,7 @@ export function ChecklistList() {
           exportarComo: 'Excel',
         });
       } else {
-        response = await ChecklistService.listTimeline({
+        response = await ChecklistService.list({
           ...filtros,
           exportarComo: 'Excel',
         });
