@@ -50,9 +50,9 @@ export function AnalistaList() {
         });
     const [productItems, setProductItems] = useState<ResponsavelFilterForm[]>([]);
     const [filters, setFilters] = useState<ResponsavelFilterForm>(ResponsavelDefaultFilters);
-    const handleEdit = (produto: { id: string; nome: string }) => {
-        navigate(`/analistaresponsavel/${produto.id}/edit`, {
-          state: { id: produto.id, descricao: produto.nome },
+    const handleEdit = (resp: { id: string; nome: string; cpf: string; rg: string; cargo: string;ativo:boolean }) => {
+        navigate(`/analistaresponsavel/${resp.id}/edit`, {
+            state: { id: resp.id, nome: resp.nome, rg: resp.rg, cpf: resp.cpf, cargo: resp.cargo,ativo:resp.ativo},
         });
 };
 
@@ -180,7 +180,8 @@ export function AnalistaList() {
         const columns: AgColDef<ResponsavelApiList>[] = [
             { field: "cpf", headerName: "cpf", minWidth: 150 },
             { field: "nome", headerName: "nome", minWidth: 220 },
-            { field: "cargo", headerName: "nome", minWidth: 220 },
+            { field: "rg", headerName: "rg", minWidth: 220 },
+            { field: "cargo", headerName: "cargo", minWidth: 220 },
             { field: "ativo", headerName: "ativo", minWidth: 220 },
             {
               field: 'id',
