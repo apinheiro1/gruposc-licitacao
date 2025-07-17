@@ -178,8 +178,10 @@ export function AnalistaList() {
 
     function getTableColumns() {
         const columns: AgColDef<ResponsavelApiList>[] = [
-            { field: "cpf", headerName: "nome", minWidth: 150 },
+            { field: "cpf", headerName: "cpf", minWidth: 150 },
             { field: "nome", headerName: "nome", minWidth: 220 },
+            { field: "cargo", headerName: "nome", minWidth: 220 },
+            { field: "ativo", headerName: "ativo", minWidth: 220 },
             {
               field: 'id',
               headerName: 'Actions',
