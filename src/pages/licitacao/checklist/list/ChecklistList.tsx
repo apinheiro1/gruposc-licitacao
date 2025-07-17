@@ -72,7 +72,7 @@ export function ChecklistList() {
     useState<Partial<ChecklistFilterForm>>(defaultFilters);
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [dataChecklist, setDataChecklist] = useState<any[]>([]);
+  const [dataChecklist, setDataChecklist] = useState([]);
   const [count, setCount] = useState(0);
   const [loadingChecklist, setLoadingChecklist] = useState(true);
   const pageSize = 50;
@@ -181,19 +181,24 @@ export function ChecklistList() {
       );
     }, [dialog.open, handleOnConfirmDelete]);
 
-  async function handleOnConfirmDelete(checkListId) {
-    const response = await ChecklistService.delete(checkListId);
-    if (!response) {
-      toast.success('Item excluido com sucesso.')
+  async function handleOnConfirmDelete(checkListId: number) {
+    try {
+      await ChecklistService.delete(checkListId);
+      toast.success('Item excluído com sucesso.');
+      setDataChecklist((prev) =>
+        prev.filter((item) => item.checkListId !== checkListId)
+      );
+      dialog.handleClose();
+      setLoadingChecklist(false)
+    } catch (error) {
+      console.error('Erro ao excluir item:', error);
+      toast.error('Erro ao excluir item.');
+      setLoadingChecklist(false)
     }
-    setDataChecklist((prev) =>
-      prev.filter((item) => item.checkListId !== checkListId)
-    );
-    dialog.handleClose();
   }
 
   function getTableColumns() {
-    const columns: AgColDef<ChecklistApiList, any>[] = [
+    const columns: AgColDef<ChecklistApiList>[] = [
       { field: 'checkListId', headerName: 'Cód. Checklist' },
       {
         field: 'status',
