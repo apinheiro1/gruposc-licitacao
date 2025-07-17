@@ -1,0 +1,31 @@
+export interface ClientesEmpenhoApiList {
+  contratoLicitacaoId: string
+  clienteId: number
+  estabelecimentoId: string
+  contratoLicitacaoSeq: number
+  representanteId: string
+  modalidadeLicitacaoId: number
+  contratoLicitacaoData: string
+  contratoLicitacaoVigencia: string
+  contratoLicitacaoValidade: string
+  contratoLicitacaoPrazo: number
+  contratoLicitacaoBancario: string
+  contratoLicitacaoDoctEfetivo: string
+  contratoLicitacaoObservacoes: string
+  usuarioId: string
+  contratoLicitacaoDataEmissao: string
+  contratoStatusId: string
+  contratoLicitacaoProcesso: string
+  propostaIdOrigem: number
+  ataRecebida: boolean
+  multa: boolean
+  clienteCNPJ: string
+  clienteRazaoSocial: string
+  clienteIdERP: string
+  ufId: string
+  estabelecimentoRazaoSocial: string
+  lojaFormatada: string
+  modalidadeLicitacaoDescricao: string
+  representanteNome: string
+  contratoStatusDescricao: string
+}
