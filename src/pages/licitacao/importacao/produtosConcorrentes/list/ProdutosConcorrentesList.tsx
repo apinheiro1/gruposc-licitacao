@@ -141,7 +141,7 @@ export function ProdutosConcorrenteList() {
         setProductItems((prev) =>
             prev.filter((item) => item.id !== id)            
         );
-        const response = await importacaoService.delete(id);
+        const response = await importacaoService.deleteConcorrentesProdutos(id);
         dialog.handleClose();
         const apiFilters = getApiFilters(filters);
         handleSearch(apiFilters);

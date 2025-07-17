@@ -79,7 +79,7 @@ type ProdutoConcorrenteFormData = z.infer<typeof produtoConcorrenteSchema>;
 
 const onSubmit = (data: ProdutoConcorrenteFormData) => {
     if (!isEdit && id != null) {
-        importacaoService.create(data)
+        importacaoService.createConcorrentesProdutos(data)
             .then((response) => {
                 toast.success('Salvo com sucesso!');
 
@@ -115,7 +115,7 @@ const onSubmit = (data: ProdutoConcorrenteFormData) => {
 
     else
     {        
-        importacaoService.update(data)
+        importacaoService.updateConcorrentesProdutos(data)
             .then((response) => {
                 toast.success('Salvo com sucesso!');
 

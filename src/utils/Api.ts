@@ -136,3 +136,10 @@ export const apiBaseimportacaoProdutosConcorrenteMutation = async <TResponse = u
     const response = await importacaoProdutosConcorrentesApi.request<TResponse>(requestConfig);
     return response?.data;
 };
+
+export const apiBaseimportacaoConcorrenteMutation = async <TResponse = unknown, TData = unknown>(
+    requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+    const response = await importacaoConcorrentesApi.request<TResponse>(requestConfig);
+    return response?.data;
+};

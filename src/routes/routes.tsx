@@ -6,9 +6,10 @@ import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicit
 import { OrdemCompraList } from '@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList';
 import { LogEmpenhoList } from '../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList';
 import { LicitacaoList } from '../pages/licitacao/relatorios/licitacoes/list/LicitacaoList';
-import { ConcorrenteList } from '../pages/licitacao/importacao/concorrentes/list/ConcorrenteList';
+import { ConcorrenteList } from '../pages/licitacao/importacao/concorrentes/list/ConcorrentesList';
 import { ProdutosConcorrenteList } from '../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList';
 import { ProdutosConcorrentesForm } from '../pages/licitacao/importacao/produtosConcorrentes/form/ProdutosConcorrentesForm';
+import { ConcorrentesForm } from '../pages/licitacao/importacao/Concorrentes/form/ConcorrentesForm';
 
 const appRouter = createBrowserRouter(
     [
@@ -70,8 +71,17 @@ const appRouter = createBrowserRouter(
         
         {
             path: "/importacao-Concorrentes/:id/edit",
-            element: <ConcorrenteList />,
-        },        
+            element: <ConcorrentesForm />,
+        },
+
+
+        {
+            path: "/importacao-Concorrentes/novo",
+            element: <ConcorrentesForm />,
+        },
+
+
+
        
         
         {
