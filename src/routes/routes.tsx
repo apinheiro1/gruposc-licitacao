@@ -8,6 +8,8 @@ import { LogEmpenhoList } from '../pages/licitacao/relatorios/logempenho/list/Lo
 import { LicitacaoList } from '../pages/licitacao/relatorios/licitacoes/list/LicitacaoList';
 import { ConcorrenteList } from '../pages/licitacao/importacao/concorrentes/list/ConcorrenteList';
 import { ProdutosConcorrenteList } from '../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList';
+import { ProdutosConcorrentesForm } from '../pages/licitacao/importacao/produtosConcorrentes/form/ProdutosConcorrentesForm';
+
 const appRouter = createBrowserRouter(
     [
         {
@@ -58,9 +60,15 @@ const appRouter = createBrowserRouter(
 
         {
             path: "/importacao-Produtos-Concorrentes/:id/edit",
-            element: <ProdutosConcorrenteList />,
+            element: <ProdutosConcorrentesForm />,
         },
-            {
+        
+        {
+            path: "/importacao-Produtos-Concorrentes/novo",
+            element: <ProdutosConcorrentesForm />,
+        },
+        
+        {
             path: "/importacao-Concorrentes/:id/edit",
             element: <ConcorrenteList />,
         },        

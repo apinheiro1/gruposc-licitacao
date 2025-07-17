@@ -1,5 +1,6 @@
 import { Stack } from "@mui/system";
 import {
+    useDialogConfirm,
     Button,
     CardFilter,
     InputControl,
@@ -7,18 +8,19 @@ import {
     SelectOptionType,
     AgTable,
     AgColDef,
+    DialogConfirm
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
 import { PiDownloadSimple } from "react-icons/pi";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ProdutoConcorrenteApiList, ProdutoConcorrenteDefaultFilters, ProdutoConcorrenteFilterForm } from "../../types/ProdutosConcorrenteTypes";
 import importacaoService from "../../services/ImportacaoService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import dayjs from 'dayjs'
-import { Link } from 'react-router';
+import { Link,useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 import { MdDelete } from 'react-icons/md';
@@ -31,8 +33,8 @@ function getApiFilters(filters: ProdutoConcorrenteFilterForm) {
 }
 
 export function ProdutosConcorrenteList() {
-    useDispatchRouteChangeEvent({ data: { title: "Importação - Produtos Concorrentes" } });
-
+    const navigate = useNavigate();
+    useDispatchRouteChangeEvent({ data: { title: "Importação - Produtos Concorrentes" } });    
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
@@ -43,9 +45,13 @@ export function ProdutosConcorrenteList() {
         useForm<ProdutoConcorrenteFilterForm>({
             defaultValues: ProdutoConcorrenteDefaultFilters,
         });
-
+    const [productItems, setProductItems] = useState<ProdutoConcorrenteFilterForm[]>([]);
     const [filters, setFilters] =  useState<ProdutoConcorrenteFilterForm>(ProdutoConcorrenteDefaultFilters);
-
+    const handleEdit = (produto: { id: string; descricao: string }) => {
+          navigate(`/importacao-Produtos-Concorrentes/${produto.id}/edit`, {
+          state: { id: produto.id, descricao: produto.descricao },
+        });
+};
 
 
 
@@ -128,6 +134,42 @@ export function ProdutosConcorrenteList() {
         
         setFilters(data);        
     }
+
+    const dialog = useDialogConfirm<{ index: number }>();
+
+    async function handleOnConfirmDelete(id) {       
+        setProductItems((prev) =>
+            prev.filter((item) => item.id !== id)            
+        );
+        const response = await importacaoService.delete(id);
+        dialog.handleClose();
+        const apiFilters = getApiFilters(filters);
+        handleSearch(apiFilters);
+    }
+    
+
+    const renderedDialogConfirmDelete = useMemo(() => {
+        const description = 'Você tem certeza de que deseja excluir o item?';
+        return (
+            <DialogConfirm
+                open={dialog.open}
+                title='Excluir'
+                description={description}
+                buttonCancelText='Não'
+                buttonConfirmText='Sim'
+                buttonConfirmVariant='contained'
+                onCancel={dialog.handleClose}
+                onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
+                maxWidth='xs'
+            />
+        );
+    }, [dialog.open, handleOnConfirmDelete]);
+
+    function handleRemoveItem(index: number) {
+        dialog.handleOpen({
+            index,
+        });
+    }
    
 
     function getTableColumns() {
@@ -137,17 +179,15 @@ export function ProdutosConcorrenteList() {
             {
               field: 'id',
               headerName: 'Actions',
-              width: 50,
+              minWidth: 100,
               cellRenderer: ({ data: row }): React.JSX.Element => (
-                                 <Stack direction='row' gap='4px'>
-                                <Link to={`/importacao-Produtos-Concorrentes/${row.id}/edit`}>
-                                    <IconButton>
+                                 <Stack direction='row' gap='4px'>                                
+                                    <IconButton onClick={() => handleEdit(row)}>
                                         <PiPencilSimple />
-                                    </IconButton>
-                                </Link>
-                            <IconButton>
-                                    <MdDelete />
-                            </IconButton>
+                                    </IconButton>                                
+                      <IconButton onClick={() => handleRemoveItem(row.id)}>
+                          <MdDelete />
+                      </IconButton>
                                 </Stack>
         ),
       },
@@ -157,6 +197,19 @@ export function ProdutosConcorrenteList() {
 
         return columns;
     }
+
+    function renderHeaderButtons() {
+        return (
+            <>           
+                <Link to='/importacao-Produtos-Concorrentes/novo'>
+                    <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
+                        Novo
+                    </Button>
+                </Link>
+            </>
+        );
+    }
+
 
     function renderAllFilters() {
         return (
@@ -206,6 +259,7 @@ export function ProdutosConcorrenteList() {
                 onClear={handleClear}
                 onSearch={handleSubmit(handleSearch)}                                
                 singleFilter={renderAllFilters()}
+                headerButtons={renderHeaderButtons()}
             />
 
             <Stack flexGrow={1}>
@@ -226,7 +280,7 @@ export function ProdutosConcorrenteList() {
                         />
                     )}
                 </AutoSizer>
-
+                {renderedDialogConfirmDelete}
             </Stack>
 
 

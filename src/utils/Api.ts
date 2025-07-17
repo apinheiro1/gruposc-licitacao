@@ -123,9 +123,16 @@ export const apiBaseimportacaoConcorrentesQuery = async <TResponse>(
 /**
  * Generic API base function for useMutation in TanStack
  */
-export const apiBaseAprovarEmpenhoMutation = async <TResponse = unknown, TData = unknown>(
+export const apiBaseimportacaoProdutosConcorrentesMutation = async <TResponse = unknown, TData = unknown>(
   requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
   const response = await aprovarEmpenhoApi.request<TResponse>(requestConfig);
   return response?.data;
+};
+
+export const apiBaseimportacaoProdutosConcorrenteMutation = async <TResponse = unknown, TData = unknown>(
+    requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+    const response = await importacaoProdutosConcorrentesApi.request<TResponse>(requestConfig);
+    return response?.data;
 };
