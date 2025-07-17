@@ -1,47 +1,36 @@
 export interface EmpenhoApiList {
-  empenhoCodigoId: string;
-  contratoLicitacaoId: string;
-  clienteId: number;
-  estabelecimentoId: string;
-  tipoPedidoId: string;
-  clienteIdFaturamento: number;
-  contratoLicitacaoSeq: number;
-
-  empenhoStatusId: string;
+  contratoLicitacaoFormatado: string;
+  empenhoDocumento: string;
+  clienteCNPJFaturamento: string;
+  clienteRazaoSocialFaturamento: string;
+  ufFaturamento: string;
+  filial: string;
+  statusEmpenho: string;
+  statusFinanceiro: string;
   empenhoData: Date;
-  usuarioId: string;
   empenhoDataEmissao: Date | null;
   empenhoDataLimiteEntrega: Date | null;
-  empenhoSituacao: string;
-
-  clienteCnpjFaturamento: string;
-  clienteRazaoSocialFaturamento: string;
-  ufId: string;
-  ufFaturamento: string;
+  emissor: string;
+  ordemCompraNumero: string;
 }
 
 export interface EmpenhoFilterForm {
-  dataInicio?: Date;
-  dataFim?: Date;
-
+  dataInicio?: Date | string;
+  dataFim?: Date | string;
   contratoLicitacaoId?: string;
   empenhoCodigoId?: string;
-  clienteId?: number;
+  empenhoStatusId?: string;
+  empenhoSituacao?: string;
   estabelecimentoId?: string;
-  tipoPedidoId?: string;
-  usuarioId?: string;
-
-  empenhoStatusIds?: string[];
-  empenhoSituacoes?: string[];
-
+  ufsFaturamento?: string;
+  ordemCompraNumero?: string;
+  clienteIdsERP?: string;
   clienteRazaoSocial?: string;
   clienteCNPJ?: string;
-  ordemCompraNumero?: string;
-
-  fabricanteIds?: string[];
-  itemIds?: string[];
-  clienteIdsERP?: string[];
-  representanteIds?: string[];
-  modalidadeIds?: string[];
-  ufsFaturamento?: string[];
+  fabricanteId?: string;
+  itemId?: string;
+  representanteId?: string;
+  modalidadeId?: string;
+  usuarioId?: string;
 }
+

@@ -2,7 +2,9 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { ChecklistList } from '../pages/licitacao/checklist/list/ChecklistList';
 import ChecklistForm from '@/pages/licitacao/checklist/form/ChecklistForm';
 import { AprovarEmpenhoList } from '@/pages/licitacao/empenho/aprovarEmpenho/list/AprovarEmpenhoList';
+import { NovoEmpenhoDeLicitacao } from '@/pages/licitacao/empenho/empenhoDeLicitacao/form/NovoEmpenho';
 import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList';
+import { ImportacaoDadosAdicionaisItensList } from '@/pages/licitacao/importacaoDadosAdicionaisItens/list/ImportacaoDadosAdicionaisItensList'
 import { OrdemCompraList } from '@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList';
 import { LogEmpenhoList } from '../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList';
 import { LicitacaoList } from '../pages/licitacao/relatorios/licitacoes/list/LicitacaoList';
@@ -43,60 +45,51 @@ const appRouter = createBrowserRouter(
             path: "/empenho",
             element: <EmpenhoDeLicitacaoList />,
         },
-
         {
             path: "/ordemcompra",
             element: <OrdemCompraList />,
         },
-
-
         {
             path: "/logempenho",
             element: <LogEmpenhoList />,
         },
-
         {
             path: "/importacao-Concorrentes",
             element: <ConcorrenteList />,
+        },
+        {
+            path: "/empenho/novo",
+            element: <NovoEmpenhoDeLicitacao />,
         },
 
         {
             path: "/importacao-Produtos-Concorrentes",
             element: <ProdutosConcorrenteList />,
         },
-
         {
             path: "/importacao-Produtos-Concorrentes/:id/edit",
             element: <ProdutosConcorrentesForm />,
         },
-
         {
             path: "/importacao-Produtos-Concorrentes/novo",
             element: <ProdutosConcorrentesForm />,
         },
-
         {
             path: "/importacao-Concorrentes/:id/edit",
             element: <ConcorrentesForm />,
         },
-
-
         {
             path: "/importacao-Concorrentes/novo",
             element: <ConcorrentesForm />,
         },
-
         {
             path: "/importacao-Concorrentes/novo",
             element: <ConcorrentesForm />,
         },
-
         {
             path: "/analistaresponsavel",
             element: <AnalistaList />,
         },
-
-
         {
             path: "/analistaresponsavel/novo",
             element: <AnalistaForm />,
@@ -153,11 +146,18 @@ const appRouter = createBrowserRouter(
             path: "/Relatorio-licitacoes",
             element: <LicitacaoList />,
         },
-
-    ],
-    {
-        basename: "/licitacao",
-    }
+        {
+        path: "/empenho/novo",
+        element: <NovoEmpenhoDeLicitacao />,
+        },
+        {
+        path: "/importacao-dados-adicionais-itens",
+        element: <ImportacaoDadosAdicionaisItensList />,
+        }
+  ],
+  {
+    basename: "/licitacao",
+  }
 );
 
 

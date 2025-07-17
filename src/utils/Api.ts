@@ -145,6 +145,33 @@ export const apiBaseimportacaoProdutosConcorrentesMutation = async <TResponse = 
   return response?.data;
 };
 
+/** importacao dados adicionais itens apis */
+export const importacaoDadosAdicionaisItensApi = axios.create({
+  baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-info-item/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+/**
+ * Generic API base function for useQuery in TanStack
+ */
+export const apiBaseImportacaoDadosAdicionaisItensQuery = async <TResponse>(
+  requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+  const response = await importacaoDadosAdicionaisItensApi.request<TResponse>(requestConfig);
+  return response?.data;
+};
+
+/**
+ * Generic API base function for useMutation in TanStack
+ */
+export const apiBaseImportacaoDadosAdicionaisItensMutation = async <TResponse = unknown, TData = unknown>(
+  requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+  const response = await importacaoDadosAdicionaisItensApi.request<TResponse>(requestConfig);
+  return response?.data;
+};
 export const apiBaseimportacaoProdutosConcorrenteMutation = async <TResponse = unknown, TData = unknown>(
     requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
