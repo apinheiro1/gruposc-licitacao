@@ -30,13 +30,6 @@ import { RiAddFill } from 'react-icons/ri';
 import { Box, height } from '@mui/system';
 import { MdCheck, MdDelete } from 'react-icons/md';
 
-import {
-  ChecklistFormData,
-  ChecklistItemFormData,
-  ChecklistProductItemData,
-  ChecklistSchema,
-  ListChecklistGridItemSchema,
-} from './ChecklistForm.Schema';
 import { ClienteApiList } from '../types/ClienteTypes';
 import { useQuery } from '@tanstack/react-query';
 import ClienteService from '../services/ClienteService';
@@ -52,18 +45,19 @@ import {
   Regime,
 } from '../constants/ContratoConstants';
 import FormaEnvioService from '../services/FormaEnvioService';
-import { ChecklistNewItemForm } from './ChecklistNewItemForm';
 import { ProdutoApiList } from '../types/ProdutoTypes';
 import ProdutoService from '../services/ProdutoService';
 import { toast } from 'react-toastify';
 import { useCellInputOnBlur } from './useCellInputOnBlur';
 import { useCellCheckboxOnChange } from './useCellCheckboxOnChange';
-import { ChecklistTypesUtils } from '../types/ChecklistTypes';
-import ChecklistService from '../services/ChecklistService';
 import { useCellSelectOnChange } from './useCellSelectOnChange';
 import EstabelecimentosService from '../services/EstabelecimentosService';
 import { useCellInputNumberOnBlur } from './useCellInputNumberOnBlur';
 import AliquotaService from '../services/AliquotaService';
+import { ChecklistFormData, ChecklistItemFormData, ChecklistProductItemData, ChecklistSchema, ListChecklistGridItemSchema } from './ContratoForm.Schema';
+import { ChecklistNewItemForm } from './ContratoNewItemForm';
+import { ChecklistTypesUtils } from '../types/ContratoTypes';
+import ChecklistService from '../../checklist/services/ChecklistService';
 
 const OPTIONS_PORTAL_PAGO = Object.values(PortalPago);
 const OPTIONS_DESCONTO_CAP = Object.values(DescontoCap);

@@ -10,8 +10,9 @@ import {
 import { useForm } from "react-hook-form";
 import {
   ChecklistItemFormData,
-  ChecklistNewItemFormData, ChecklistNewItemSchema
-} from "./ChecklistForm.Schema";
+  ChecklistNewItemFormData,
+  ChecklistNewItemSchema,
+} from "./ContratoForm.Schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Grid2 as Grid } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
@@ -21,7 +22,7 @@ import {
   Autorizado,
   MeEPP,
   Regime,
-} from "../constants/ChecklistConstants";
+} from "../constants/ContratoConstants";
 import { number } from "zod";
 
 interface ChecklistNewItemFormProps {
@@ -56,7 +57,7 @@ export function ChecklistNewItemForm({
     watch,
     handleSubmit,
     formState: { isSubmitted },
-    reset
+    reset,
   } = useForm<ChecklistNewItemFormData>({
     resolver: zodResolver(ChecklistNewItemSchema),
   });
