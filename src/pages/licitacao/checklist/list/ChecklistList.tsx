@@ -36,6 +36,7 @@ import { Link } from 'react-router';
 import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
 import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
+import { toast } from 'react-toastify'
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
@@ -71,7 +72,7 @@ export function ChecklistList() {
     useState<Partial<ChecklistFilterForm>>(defaultFilters);
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [dataChecklist, setDataChecklist] = useState<any[]>([]);
+  const [dataChecklist, setDataChecklist] = useState([]);
   const [count, setCount] = useState(0);
   const [loadingChecklist, setLoadingChecklist] = useState(true);
   const pageSize = 50;
@@ -86,7 +87,7 @@ export function ChecklistList() {
     setLoadingChecklist(true);
 
     try {
-      const response = await ChecklistService.listTimeline(
+      const response = await ChecklistService.list(
         ChecklistTypesUtils.toApiFilter(filters, {
           pageNumber: page,
           pageSize,
@@ -180,17 +181,24 @@ export function ChecklistList() {
       );
     }, [dialog.open, handleOnConfirmDelete]);
 
-  async function handleOnConfirmDelete(checkListId) {
-    //const response = await ChecklistService.delete(checkListId);
-    //console.log('response handleDelete:', response)
-    setDataChecklist((prev) =>
-      prev.filter((item) => item.checkListId !== checkListId)
-    );
-    dialog.handleClose();
+  async function handleOnConfirmDelete(checkListId: number) {
+    try {
+      await ChecklistService.delete(checkListId);
+      toast.success('Item excluído com sucesso.');
+      setDataChecklist((prev) =>
+        prev.filter((item) => item.checkListId !== checkListId)
+      );
+      dialog.handleClose();
+      setLoadingChecklist(false)
+    } catch (error) {
+      console.error('Erro ao excluir item:', error);
+      toast.error('Erro ao excluir item.');
+      setLoadingChecklist(false)
+    }
   }
 
   function getTableColumns() {
-    const columns: AgColDef<ChecklistApiList, any>[] = [
+    const columns: AgColDef<ChecklistApiList>[] = [
       { field: 'checkListId', headerName: 'Cód. Checklist' },
       {
         field: 'status',
@@ -596,7 +604,7 @@ export function ChecklistList() {
           exportarComo: 'Excel',
         });
       } else {
-        response = await ChecklistService.listTimeline({
+        response = await ChecklistService.list({
           ...filtros,
           exportarComo: 'Excel',
         });

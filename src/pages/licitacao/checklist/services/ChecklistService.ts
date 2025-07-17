@@ -4,10 +4,10 @@ import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
 class ChecklistService {
-  listTimeline = (params?: ChecklistGetParams) => {
+  list = (params?: ChecklistGetParams) => {
     const cleanedParams = removeUndefined(params ?? {});
     return apiBaseLicitacoesQuery<ResponseHasNextType<ChecklistApiList>>({
-      url: "/registros-timeline",
+      url: "/registros",
       method: "GET",
       params: cleanedParams,
     })
@@ -21,7 +21,7 @@ class ChecklistService {
     })
   };
 
-  delete = (id: string) => {
+  delete = (id: number) => {
     return apiBaseLicitacoesQuery<ChecklistGetApi>({
       url: `/registros/${id}`,
       method: "DELETE",
