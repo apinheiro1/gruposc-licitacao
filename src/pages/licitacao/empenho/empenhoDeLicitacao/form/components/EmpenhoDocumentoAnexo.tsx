@@ -241,9 +241,13 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
           </Stack>
         </Stack>
 
+        <Stack direction="row" spacing={1} justifyContent="flex-end">
+          <Button variant="contained" onClick={handleSave}>Salvar</Button>
+          <Button variant="outlined" onClick={handleClose}>Cancelar</Button>
+        </Stack>
         <Stack sx={{ height: 150 }}>
           <AutoSizer>
-            {({ width }) => (
+            {({ height, width }) => (
               <AgTable
                 columnDefs={getTableColumns()}
                 rowData={data}
@@ -253,18 +257,13 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
                 pageSize={pageSize}
                 page={currentPage}
                 autoFireFirstTime={false}
-                height={150}
                 width={width}
               />
             )}
           </AutoSizer>
+          </Stack>
         </Stack>
 
-        <Stack direction="row" spacing={1} justifyContent="flex-end">
-          <Button variant="contained" onClick={handleSave}>Salvar</Button>
-          <Button variant="outlined" onClick={handleClose}>Cancelar</Button>
-        </Stack>
-      </Stack>
     </Modal>
   );
 }

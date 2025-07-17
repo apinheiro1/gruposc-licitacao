@@ -32,6 +32,7 @@ import { EmpenhoHistorico } from './components/EmpenhoHistorico'
 import { ProcessoAnexo } from './components/ProcessoAnexo'
 import { useQuery } from '@tanstack/react-query'
 import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
+import ClientesEmpenhoService from '../../services/ClientesEmpenhoService'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -254,6 +255,77 @@ export function NovoEmpenhoDeLicitacao() {
     setAnchorElDocumentos(null);
   };
 
+   function fetchClientes(
+      query: string,
+      page: number
+    ): Promise<any> {
+      if (query?.length >= 3) {
+        return ClientesEmpenhoService.contratoCliente({
+          cnpj: query,
+          idIERP: query,
+          razaoSocial: query,
+        })
+          .then((data) => data ?? [])
+          .catch(() => []);
+      }
+
+      return Promise.resolve([]);
+    }
+
+    function renderClientOption(props, option: any) {
+        return (
+          <li {...props} key={`${option.clienteId}-${option.ufId}`}>
+            <Stack direction='column' flexGrow={1}>
+              <Typography
+                sx={{ fontSize: 12, fontWeight: 600 }}
+                color='var(--mui-palette-primary-main)'
+              >
+                {option.clienteRazaoSocial}
+              </Typography>
+              <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
+                <Grid
+                  size={{
+                    xs: 12,
+                  }}
+                >
+                  <Typography
+                    sx={{ fontSize: 11 }}
+                    color='var(--mui-palette-neutral-800)'
+                  >
+                    <strong>ERP ID:</strong> {option.clienteIdERP}
+                  </Typography>
+                </Grid>
+                <Grid
+                  size={{
+                    xs: 12,
+                  }}
+                >
+                  <Typography
+                    sx={{ fontSize: 11 }}
+                    color='var(--mui-palette-neutral-800)'
+                  >
+                    <strong>CNPJ:</strong> {option.clienteCNPJ}
+                  </Typography>
+                </Grid>
+                <Grid
+                  size={{
+                    xs: 12,
+                  }}
+                >
+                  <Typography
+                    sx={{ fontSize: 11 }}
+                    color='var(--mui-palette-neutral-800)'
+                  >
+                    <strong>TIPO DE CRÉDITO:</strong>{' '}
+                    {option.clienteTipoCredito ?? ''}
+                  </Typography>
+                </Grid>
+              </Grid>
+            </Stack>
+          </li>
+        );
+      }
+
 
   function renderSingleFilter() {
     return (
@@ -266,17 +338,17 @@ export function NovoEmpenhoDeLicitacao() {
           }}
         >
 
-          {/*<AsyncAutocompleteControl
-            control={control}
-            name="Cliente"
-            label="CNPJ"
-            //fetchOptions={fetchClientes}
-            //getOptionLabel={(opt) => `${opt.clienteCNPJ}`}
-            //getOptionKey={(opt) => opt.ufId}
-            //renderOption={renderClientOption}
-            helperText="Contrato/Licitação / CNPJ / Razão Social / CD"
-            paginated={false}
-          />*/}
+          <AsyncAutocompleteControl<any>
+              control={control}
+              name='clienteCNPJ'
+              label='CNPJ'
+              fetchOptions={fetchClientes}
+              getOptionLabel={(opt) => `${opt.clienteCNPJ}`}
+              getOptionKey={(opt) => opt.ufId}
+              helperText={'Digite no mínimo 3 letras para buscar'}
+              paginated={false}
+              renderOption={renderClientOption}
+            />
         </Grid>
         <Grid
           size={{
