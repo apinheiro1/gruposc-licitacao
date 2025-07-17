@@ -1,16 +1,20 @@
 export interface ProdutoConcorrenteApiList {
     id:string,
     descricao: string,
-
+    usuario?: string;
 }
 
 export interface ProdutoConcorrenteFilterForm {   
-    descricao: string;
-
+    id?: string,
+    descricao?: string;
+    usuario?: string;
 }
 
 export const ProdutoConcorrenteDefaultFilters: ProdutoConcorrenteFilterForm = {
+    id: "",
     descricao: "",
-
+    usuario: "",
 };
+
+
 

@@ -7,8 +7,13 @@ import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicit
 import { OrdemCompraList } from '@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList';
 import { LogEmpenhoList } from '../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList';
 import { LicitacaoList } from '../pages/licitacao/relatorios/licitacoes/list/LicitacaoList';
-import { ConcorrenteList } from '../pages/licitacao/importacao/concorrentes/list/ConcorrenteList';
+import { ConcorrenteList } from '../pages/licitacao/importacao/concorrentes/list/ConcorrentesList';
 import { ProdutosConcorrenteList } from '../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList';
+import { ProdutosConcorrentesForm } from '../pages/licitacao/importacao/produtosConcorrentes/form/ProdutosConcorrentesForm';
+import { ConcorrentesForm } from '../pages/licitacao/importacao/concorrentes/form/ConcorrentesForm';
+import { AnalistaForm } from '../pages/licitacao/responsavel/analista/form/AnalistaForm';
+import { AnalistaList } from '../pages/licitacao/responsavel/analista/list/AnalistaList';
+
 const appRouter = createBrowserRouter(
     [
         {
@@ -38,10 +43,8 @@ const appRouter = createBrowserRouter(
 
         {
             path: "/ordemcompra",
-            element: <OrdemCompraList/>,
+            element: <OrdemCompraList />,
         },
-
-
         {
             path: "/logempenho",
             element: <LogEmpenhoList />,
@@ -63,14 +66,38 @@ const appRouter = createBrowserRouter(
 
         {
             path: "/importacao-Produtos-Concorrentes/:id/edit",
-            element: <ProdutosConcorrenteList />,
+            element: <ProdutosConcorrentesForm />,
         },
-            {
+
+        {
+            path: "/importacao-Produtos-Concorrentes/novo",
+            element: <ProdutosConcorrentesForm />,
+        },
+
+        {
             path: "/importacao-Concorrentes/:id/edit",
-            element: <ConcorrenteList />,
+            element: <ConcorrentesForm />,
         },
 
+        {
+            path: "/importacao-Concorrentes/novo",
+            element: <ConcorrentesForm />,
+        },
 
+        {
+            path: "/importacao-Concorrentes/novo",
+            element: <ConcorrentesForm />,
+        },
+
+        {
+            path: "/analistaresponsavel",
+            element: <AnalistaList />,
+        },
+
+        {
+            path: "/analistaresponsavel/novo",
+            element: <AnalistaForm />,
+        },
         {
             path: "/Relatorio-licitacoes",
             element: <LicitacaoList />,
