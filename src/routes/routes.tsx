@@ -18,7 +18,7 @@ import { ProcessoList } from '../pages/licitacao/responsavel/processo/list/Proce
 import { ProcessoForm } from '../pages/licitacao/responsavel/processo/form/ProcessoForm';
 import { SignatarioForm } from '../pages/licitacao/responsavel/signatario/form/SignatarioForm';
 import { SignatarioList } from '../pages/licitacao/responsavel/signatario/list/SignatarioList';
-import { ContratoList } from   '../pages/licitacao/contrato/list/ContratoList';
+
 
 
 const appRouter = createBrowserRouter(
@@ -139,18 +139,6 @@ const appRouter = createBrowserRouter(
             path: "/signatarioproposta/:id/edit",
             element: <SignatarioForm />,
         },
-
-
-
-        {
-            path: "/contrato",
-            element: <ContratoList />,
-        },
-
-
-        
-
-
 
 
         {
