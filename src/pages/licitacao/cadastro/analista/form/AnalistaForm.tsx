@@ -62,8 +62,8 @@ export function AnalistaForm() {
     }
 
 
-    const onSubmit = (data: ResponsavelFormData) => {
-        console.log(data);
+    const onSubmit = (data: ResponsavelFormData) => {        
+        
         if (!isEdit) {
             analistaService.create(data)
                 .then((response) => {
