@@ -79,6 +79,20 @@ export const analistaResponsavelApi = axios.create({
     },
 });
 
+export const responsavelProcessoApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-responsaveis-processo/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
+export const signatarioApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-signatario-proposta/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
 
 /**
  * Generic API base function for useQuery in TanStack
@@ -130,6 +144,20 @@ export const apiBaseanalistaResponsavelQuery = async <TResponse>(
     requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
     const response = await analistaResponsavelApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseresponsavelProcessoQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await responsavelProcessoApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBasesignatarioQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await signatarioApi.request<TResponse>(requestConfig);
     return response?.data;
 };
 
@@ -190,5 +218,19 @@ export const apiBaseanalistaResponsavelMutation = async <TResponse = unknown, TD
     requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
     const response = await analistaResponsavelApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBaseresponsavelProcessoMutation = async <TResponse = unknown, TData = unknown>(
+    requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+    const response = await responsavelProcessoApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBasesignatarioMutation = async <TResponse = unknown, TData = unknown>(
+    requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+    const response = await signatarioApi.request<TResponse>(requestConfig);
     return response?.data;
 };

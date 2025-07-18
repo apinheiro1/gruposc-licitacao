@@ -5,7 +5,6 @@ import {
     AgColDef,    
     SubHeader
 } from "gruposc-ui";
-import { useForm } from "react-hook-form";
 import { Grid2 as Grid, IconButton } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import React, { useEffect, useState, useMemo } from "react";
@@ -24,7 +23,7 @@ function getApiFilters(filters: ResponsavelFilterForm) {
 
 export function SignatarioList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Analistas de Propostas de Licitação" } });
+    useDispatchRouteChangeEvent({ data: { title: "Signatários de Propostas de Licitação" } });
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
@@ -34,7 +33,7 @@ export function SignatarioList() {
 
     const [filters, setFilters] = useState<ResponsavelFilterForm>(ResponsavelDefaultFilters);
     const handleEdit = (responsavelFilterForm: ResponsavelFilterForm) => {
-        navigate(`/analistaresponsavel/edit`, {
+        navigate(`/signatarioproposta/edit`, {
             state: { responsavelFilterForm },
         });
     };
@@ -136,7 +135,7 @@ export function SignatarioList() {
             <>
                 <Button
                     component={RouterLink}
-                    href="/analistaresponsavel/novo"
+                    href="/signatarioproposta/novo"
                     variant="outlined"
                     color="primary"
                 >

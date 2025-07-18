@@ -24,7 +24,7 @@ function getApiFilters(filters: ResponsavelFilterForm) {
 
 export function ProcessoList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Analistas de Propostas de Licitação" } });
+    useDispatchRouteChangeEvent({ data: { title: "Responsáveis por Processo (Checklist)" } });
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
@@ -33,7 +33,7 @@ export function ProcessoList() {
 
     const [filters, setFilters] = useState<ResponsavelFilterForm>(ResponsavelDefaultFilters);
     const handleEdit = (responsavelFilterForm: ResponsavelFilterForm) => {
-        navigate(`/analistaresponsavel/edit`, {
+        navigate(`/responsavelprocesso/edit`, {
             state: { responsavelFilterForm },
         });
     };
@@ -139,7 +139,7 @@ export function ProcessoList() {
             <>
                 <Button
                     component={RouterLink}
-                    href="/analistaresponsavel/novo"
+                    href="/responsavelprocesso/novo"
                     variant="outlined"
                     color="primary"
                 >

@@ -12,27 +12,34 @@ import { useForm } from "react-hook-form";
 import { Grid2 as Grid, IconButton, Checkbox } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import React, { useState, useMemo } from "react";
-import { ResponsavelDefaultFilters, ResponsavelFilterForm } from "../../types/ResponsaveisTypes";
+import { ResponsavelDefaultFilters, ResponsavelFilterForm} from "../../types/ResponsaveisTypes";
 import analistaService from "../services/AnalistaService";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useParams, useLocation } from 'react-router';
 import { RouterLink } from '@/components';
 import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
+import { validarCPF } from "@/utils/cpf";
 import { z } from "zod";
 
 
 export function AnalistaForm() {
     useDispatchRouteChangeEvent({ data: { title: "Analistas de Propostas de Licitação" } });
-    const { id } = useParams<{ id: string }>();    
-    const isEdit = Boolean(id);    
+    const { pathname } = useLocation();
+    const isEdit = Boolean(pathname.includes('/edit'));  
+       
     const navigate = useNavigate();
     const ResponsavelSchema = z.object({
         nome: z.string().min(1, "Descrição é obrigatória").max(50),
         cargo: z.string().min(1, "Descrição é obrigatória").max(50),
-        cpf: z.string().min(1, "Descrição é obrigatória").max(50),
+        cpf: z.string()
+            .min(11, "CPF deve ter 11 dígitos")
+            .max(11, "CPF deve ter 11 dígitos")
+            .regex(/^\d{11}$/, "CPF deve conter apenas números")
+            .refine(validarCPF, { message: "CPF inválido" }),
         id: z.string().optional(),
-        usuario: z.string().optional()
+        usuario: z.string().optional(),
+        rg: z.string().min(1, "Descrição é obrigatória").max(50),
     });
 
     const location = useLocation();
@@ -48,23 +55,19 @@ export function AnalistaForm() {
     type ResponsavelFormData = z.infer<typeof ResponsavelSchema>;
 
     if (isEdit) {
-        useDispatchRouteChangeEvent({ data: { title: 'Edição de Propostas de Licitação' } });
+        useDispatchRouteChangeEvent({ data: { title: 'Edição de Analistas de Propostas de Licitação' } });
     } else {
-        useDispatchRouteChangeEvent({ data: { title: 'Cadastrar Propostas de Licitação' } });
+        useDispatchRouteChangeEvent({ data: { title: 'Cadastrar Analistas de Propostas de Licitação' } });
     }
 
 
     const onSubmit = (data: ResponsavelFormData) => {
-        if (!isEdit && id != null) {
+        if (!isEdit) {
             analistaService.create(data)
                 .then((response) => {
-                    toast.success('Salvo com sucesso!');
-
-                    const id = response?.data?.id;
-
-                    if (!isEdit && id != null) {
-                        navigate(`/analistaresponsavel/${id}/edit`);
-                    }
+                    toast.success('Salvo com sucesso!');                    
+                        navigate(`/analistaresponsavel`);
+                    
                 })
                 .catch((error) => {
                     const response = error?.response;
@@ -163,9 +166,7 @@ export function AnalistaForm() {
                 <Stack>
                     <Card>
                         <Grid >
-                            <Typography variant="h6" color="text.primary">
-                                Analistas de Propostas de Licitação
-                            </Typography>
+                           
                             <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
 
                                 <Grid

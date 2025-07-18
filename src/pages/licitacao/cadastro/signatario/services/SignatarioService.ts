@@ -1,22 +1,22 @@
 import {    
-    apiBaseanalistaResponsavelMutation,
-    apiBaseanalistaResponsavelQuery
+    apiBasesignatarioMutation,
+    apiBasesignatarioQuery
 } from "@/utils/Api";
 
 
 
 class AnalistaService {
   list = (params?: Record<string, any>) => {
-      return apiBaseanalistaResponsavelQuery<any>({
-          url: "/analistaResponsavel",
+      return apiBasesignatarioQuery<any>({
+          url: "/signatario",
       method: "GET",
       params,
     });
     }; 
 
     create = (data?: any) => {
-        return apiBaseanalistaResponsavelMutation<any>({
-            url: "/analistaResponsavel",
+        return apiBasesignatarioMutation<any>({
+            url: "/signatario",
             method: "POST",
             data,
         })
@@ -24,8 +24,8 @@ class AnalistaService {
 
     update = (data?: any) => {
        
-        return apiBaseanalistaResponsavelMutation<any>({
-            url: `/analistaResponsavel/${data.cpf}`,
+        return apiBasesignatarioMutation<any>({
+            url: `/signatario/${data.cpf}`,
             method: "PUT",
             data,
         })

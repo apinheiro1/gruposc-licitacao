@@ -1,21 +1,21 @@
 import {    
-    apiBaseanalistaResponsavelMutation,
-    apiBaseanalistaResponsavelQuery
+    apiBaseresponsavelProcessoMutation,
+    apiBaseresponsavelProcessoQuery
 } from "@/utils/Api";
 
 
 class ProcessoService {
   list = (params?: Record<string, any>) => {
-      return apiBaseanalistaResponsavelQuery<any>({
-          url: "/analistaResponsavel",
+      return apiBaseresponsavelProcessoQuery<any>({
+          url: "/ResponsaveisProcesso",
       method: "GET",
       params,
     });
     }; 
 
     create = (data?: any) => {
-        return apiBaseanalistaResponsavelMutation<any>({
-            url: "/analistaResponsavel",
+        return apiBaseresponsavelProcessoMutation<any>({
+            url: "/ResponsaveisProcesso",
             method: "POST",
             data,
         })
@@ -23,8 +23,8 @@ class ProcessoService {
 
     update = (data?: any) => {
        
-        return apiBaseanalistaResponsavelMutation<any>({
-            url: `/analistaResponsavel/${data.cpf}`,
+        return apiBaseresponsavelProcessoMutation<any>({
+            url: `/ResponsaveisProcesso/${data.cpf}`,
             method: "PUT",
             data,
         })

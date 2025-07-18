@@ -17,20 +17,26 @@ import { useNavigate, useParams, useLocation } from 'react-router';
 import { RouterLink } from '@/components';
 import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
+import { validarCPF } from "@/utils/cpf";
 import { z } from "zod";
 
 
 export function ProcessoForm() {
-    useDispatchRouteChangeEvent({ data: { title: "Analistas de Propostas de Licitação" } });
-    const { id } = useParams<{ id: string }>();    
-    const isEdit = Boolean(id);    
+    useDispatchRouteChangeEvent({ data: { title: "Responsáveis por Processo (Checklist)" } });
+    const { pathname } = useLocation();
+    const isEdit = Boolean(pathname.includes('/edit'));     
     const navigate = useNavigate();
     const ResponsavelSchema = z.object({
         nome: z.string().min(1, "Descrição é obrigatória").max(50),
         cargo: z.string().min(1, "Descrição é obrigatória").max(50),
-        cpf: z.string().min(1, "Descrição é obrigatória").max(50),
+        cpf: z.string()
+            .min(11, "CPF deve ter 11 dígitos")
+            .max(11, "CPF deve ter 11 dígitos")
+            .regex(/^\d{11}$/, "CPF deve conter apenas números")
+            .refine(validarCPF, { message: "CPF inválido" }),
         id: z.string().optional(),
-        usuario: z.string().optional()
+        usuario: z.string().optional(),
+        rg:z.string().min(1, "Descrição é obrigatória").max(50),
     });
 
     const location = useLocation();
@@ -46,23 +52,18 @@ export function ProcessoForm() {
     type ResponsavelFormData = z.infer<typeof ResponsavelSchema>;
 
     if (isEdit) {
-        useDispatchRouteChangeEvent({ data: { title: 'Edição de Propostas de Licitação' } });
+        useDispatchRouteChangeEvent({ data: { title: 'Edição de Responsáveis por Processo (Checklist)' } });
     } else {
-        useDispatchRouteChangeEvent({ data: { title: 'Cadastrar Propostas de Licitação' } });
+        useDispatchRouteChangeEvent({ data: { title: 'Cadastrar Responsáveis por Processo (Checklist)' } });
     }
 
 
     const onSubmit = (data: ResponsavelFormData) => {
-        if (!isEdit && id != null) {
+        if (!isEdit) {
             analistaService.create(data)
                 .then((response) => {
                     toast.success('Salvo com sucesso!');
-
-                    const id = response?.data?.id;
-
-                    if (!isEdit && id != null) {
-                        navigate(`/analistaresponsavel/${id}/edit`);
-                    }
+                        navigate(`/responsavelprocesso`);                    
                 })
                 .catch((error) => {
                     const response = error?.response;
@@ -128,7 +129,7 @@ export function ProcessoForm() {
             <>
                 <Button
                     component={RouterLink}
-                    href="/analistaresponsavel"
+                    href="/responsavelprocesso"
                     variant="outlined"
                     color="primary"
                 >
@@ -153,17 +154,14 @@ export function ProcessoForm() {
                         <SubHeader
                             actions={renderActions}
                             goToBackLabel="Voltar"
-                            goToBackHref="/analistaresponsavel"
+                            goToBackHref="/responsavelprocesso"
                             routerLink={RouterLink}
                         />
                     </Stack>
                 </Stack>
                 <Stack>
                     <Card>
-                        <Grid >
-                            <Typography variant="h6" color="text.primary">
-                                Analistas de Propostas de Licitação
-                            </Typography>
+                        <Grid >                           
                             <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
 
                                 <Grid
