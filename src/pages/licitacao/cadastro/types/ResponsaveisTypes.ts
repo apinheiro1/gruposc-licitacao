@@ -1,5 +1,4 @@
-export interface ResponsavelApiList {
-    id?: string,
+export interface ResponsavelApiList {    
     cpf?: string;
     nome?: string;
     cargo?: string;
@@ -7,8 +6,7 @@ export interface ResponsavelApiList {
     rg?: string;
 }
 
-export interface ResponsavelFilterForm {
-    id?: string,
+export interface ResponsavelFilterForm {    
     cpf?: string;
     rg?: string;
     nome?: string;
@@ -16,14 +14,12 @@ export interface ResponsavelFilterForm {
     ativo?: boolean;
 }
 
-export const ResponsavelDefaultFilters: ResponsavelFilterForm = {
-    id: "",
+export const ResponsavelDefaultFilters: ResponsavelFilterForm = {    
     cpf: "",
     nome: "",
     cargo: "",
     ativo: null,
-    rg: null,
+    rg: "",
 };
-
 
 

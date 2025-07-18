@@ -1,0 +1,204 @@
+import { Stack } from "@mui/system";
+import {    
+    Button, 
+    AgTable,
+    AgColDef,    
+    SubHeader
+} from "gruposc-ui";
+import { Grid2 as Grid, IconButton } from "@mui/material";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
+import React, { useEffect, useState, useMemo } from "react";
+import { ResponsavelApiList, ResponsavelDefaultFilters, ResponsavelFilterForm } from "../../types/ResponsaveisTypes";
+import signatarioService from "../services/SignatarioService";
+import AutoSizer from "react-virtualized-auto-sizer";
+import {  useNavigate } from 'react-router';
+import { PiPencilSimple } from 'react-icons/pi';
+import { RouterLink } from "../../../../../components";
+
+
+function getApiFilters(filters: ResponsavelFilterForm) {
+    const { ...apiFilters } = filters;
+    return apiFilters;
+}
+
+export function SignatarioList() {
+    const navigate = useNavigate();
+    useDispatchRouteChangeEvent({ data: { title: "Signatários de Propostas de Licitação" } });
+    const [data, setData] = useState([]);
+    const [loadingData, setLoadingData] = useState(true);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [count, setCount] = useState(0);
+    const pageSize = 50;
+
+
+    const [filters, setFilters] = useState<ResponsavelFilterForm>(ResponsavelDefaultFilters);
+    const handleEdit = (responsavelFilterForm: ResponsavelFilterForm) => {
+        navigate(`/signatarioproposta/edit`, {
+            state: { responsavelFilterForm },
+        });
+    };
+
+    useEffect(() => {
+        handleGetData(1);
+        setData([]);
+        setCount(0);
+    }, [filters]);
+
+
+    function calcularPaginacao<T>(
+        rows: T[],
+        hasNextPage: boolean,
+        page: number,
+        currentPage: number,
+        pageSize: number,
+        previousData: T[]
+    ) {
+        let newData = [...rows];
+
+        if (page > currentPage) {
+            newData = [...previousData, ...newData];
+        }
+
+        let newCount = 0;
+
+        if (hasNextPage) {
+            const rowWithFullPages = pageSize * page;
+            newCount = rowWithFullPages + 1;
+        } else {
+            if (page <= 1) {
+                newCount = rows.length;
+            } else {
+                const fullPages = page - 1;
+                const rowWithFullPages = fullPages * pageSize;
+                newCount = rowWithFullPages + rows.length;
+            }
+        }
+
+        return { newData, newCount };
+    }
+
+    async function handleGetData(page: number) {
+        const apiFilters = getApiFilters(filters);
+        setLoadingData(true);
+
+        try {
+            const response = await signatarioService.list({ ...apiFilters });
+            const { data: rows, hasNextPage } = response;
+
+            const { newData, newCount } = calcularPaginacao(
+                rows,
+                hasNextPage,
+                page,
+                currentPage,
+                pageSize,
+                data
+            );
+
+            setCurrentPage(page);
+            setData(newData);
+            setCount(newCount);
+        } catch (e) {
+            console.log("erro handleGetData", e);
+        } finally {
+            setLoadingData(false);
+        }
+    }
+
+    function getTableColumns() {
+        const columns: AgColDef<ResponsavelApiList>[] = [
+            { field: "cpf", headerName: "Cpf", minWidth: 150 },
+            { field: "nome", headerName: "Nome", minWidth: 220 },
+            { field: "rg", headerName: "Rg", minWidth: 220 },
+            { field: "cargo", headerName: "Cargo", minWidth: 220 },
+            { field: "ativo", headerName: "Status", minWidth: 220 },
+            {
+                field: 'cpf',
+                headerName: 'Actions',
+                minWidth: 100,
+                cellRenderer: ({ data: row }): React.JSX.Element => (
+                    <Stack direction='row' gap='4px'>
+                        <IconButton onClick={() => handleEdit(row)}>
+                            <PiPencilSimple />
+                        </IconButton>
+                    </Stack>
+                ),
+            },
+
+
+        ];
+
+        return columns;
+    }
+
+    const renderActions = useMemo(() => {
+        return (
+            <>
+                <Button
+                    component={RouterLink}
+                    href="/signatarioproposta/novo"
+                    variant="outlined"
+                    color="primary"
+                >
+                    Novo
+                </Button>
+
+            </>
+        );
+    }, []);
+
+
+    return (
+        <React.Fragment>
+            <Stack direction="column" flexGrow={1} gap={"14px"}>
+                <Stack>
+                    <Stack>
+                        <SubHeader
+                            actions={renderActions}
+                            goToBackLabel={undefined}
+                            goToBackHref={undefined}
+                            routerLink={RouterLink}
+                        />
+                    </Stack>
+                </Stack>
+            </Stack>
+
+
+            <Stack
+                direction="column"
+                flexGrow={1}
+                flexBasis={0}
+                gap={"14px"}
+                height="100%"
+            >
+                <Stack />
+
+                <Stack flexGrow={1}>
+                    <AutoSizer>
+                        {({ height, width }) => (
+                            <AgTable<ResponsavelApiList>
+                                columnDefs={getTableColumns()}
+                                rowData={data}
+                                totalCount={count}
+                                paginationType="infinite"
+                                onGetData={handleGetData}
+                                pageSize={pageSize}
+                                loading={loadingData}
+                                page={currentPage}
+                                autoFireFirstTime={false}
+                                height={height}
+                                width={width}
+                            />
+                        )}
+                    </AutoSizer>
+                </Stack>
+
+
+            </Stack>
+
+        </React.Fragment>
+
+
+
+    );
+
+}

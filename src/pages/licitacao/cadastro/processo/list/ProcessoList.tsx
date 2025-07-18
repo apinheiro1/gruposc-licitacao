@@ -1,32 +1,19 @@
 import { Stack } from "@mui/system";
-import {
-    useDialogConfirm,
-    Button,
-    CardFilter,
-    InputControl,
-    AutocompleteControl,
-    SelectOptionType,
+import {    
+    Button, 
     AgTable,
-    AgColDef,
-    DialogConfirm,
-    Card,
-    SubHeader    
+    AgColDef,    
+    SubHeader
 } from "gruposc-ui";
-import { Controller, useForm } from "react-hook-form";
-import { Chip, FormControlLabel, Grid2 as Grid, IconButton, Typography } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
+import { useForm } from "react-hook-form";
+import { Grid2 as Grid, IconButton } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useQuery } from "@tanstack/react-query";
-import React,{ useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { ResponsavelApiList, ResponsavelDefaultFilters, ResponsavelFilterForm } from "../../types/ResponsaveisTypes";
-import importacaoService from "../../services/ResponsavelService";
+import analistaService from "../services/ProcessoService";
 import AutoSizer from "react-virtualized-auto-sizer";
-import dayjs from 'dayjs'
-import { Link,useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { MdDelete } from 'react-icons/md';
-import { FaCircle } from 'react-icons/fa';
 import { RouterLink } from "../../../../../components";
 
 
@@ -37,24 +24,19 @@ function getApiFilters(filters: ResponsavelFilterForm) {
 
 export function ProcessoList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Analistas de Processos de Licitação" } });    
+    useDispatchRouteChangeEvent({ data: { title: "Responsáveis por Processo (Checklist)" } });
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const [count, setCount] = useState(0);
-    const pageSize = 50;
+    const pageSize = 50;    
 
-    const { control, handleSubmit, reset } =
-        useForm<ResponsavelFilterForm>({
-            defaultValues: ResponsavelDefaultFilters,
-        });
-    const [productItems, setProductItems] = useState<ResponsavelFilterForm[]>([]);
     const [filters, setFilters] = useState<ResponsavelFilterForm>(ResponsavelDefaultFilters);
-    const handleEdit = (produto: { id: string; nome: string }) => {
-        navigate(`/responsavelprocesso/${produto.id}/edit`, {
-          state: { id: produto.id, descricao: produto.nome },
+    const handleEdit = (responsavelFilterForm: ResponsavelFilterForm) => {
+        navigate(`/responsavelprocesso/edit`, {
+            state: { responsavelFilterForm },
         });
-};
+    };
 
 
 
@@ -104,7 +86,7 @@ export function ProcessoList() {
         setLoadingData(true);
 
         try {
-            const response = await importacaoService.listConcorrentesProdutos({ ...apiFilters });
+            const response = await analistaService.list({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 
             const { newData, newCount } = calcularPaginacao(
@@ -126,78 +108,26 @@ export function ProcessoList() {
         }
     }
 
-    function handleClear() {
-        reset({ ...ResponsavelDefaultFilters });
-        setFilters(ResponsavelDefaultFilters);
-        setData([]);
-        setCount(0);
-        setCurrentPage(1);
-    }
-
-    function handleSearch(data: ResponsavelFilterForm) {
-        
-        setFilters(data);        
-    }
-
-    const dialog = useDialogConfirm<{ index: number }>();
-
-    async function handleOnConfirmDelete(id) {       
-        setProductItems((prev) =>
-            prev.filter((item) => item.id !== id)            
-        );
-        const response = await importacaoService.deleteConcorrentesProdutos(id);
-        dialog.handleClose();
-        const apiFilters = getApiFilters(filters);
-        handleSearch(apiFilters);
-    }
-    
-
-    const renderedDialogConfirmDelete = useMemo(() => {
-        const description = 'Você tem certeza de que deseja excluir o item?';
-        return (
-            <DialogConfirm
-                open={dialog.open}
-                title='Excluir'
-                description={description}
-                buttonCancelText='Não'
-                buttonConfirmText='Sim'
-                buttonConfirmVariant='contained'
-                onCancel={dialog.handleClose}
-                onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
-                maxWidth='xs'
-            />
-        );
-    }, [dialog.open, handleOnConfirmDelete]);
-
-    function handleRemoveItem(index: number) {
-        dialog.handleOpen({
-            index,
-        });
-    }
-   
-
     function getTableColumns() {
         const columns: AgColDef<ResponsavelApiList>[] = [
-            { field: "cpf", headerName: "cpf", minWidth: 150 },
-            { field: "nome", headerName: "nome", minWidth: 220 },
-            { field: "cargo", headerName: "nome", minWidth: 220 },
-            { field: "ativo", headerName: "ativo", minWidth: 220 },
+            { field: "cpf", headerName: "Cpf", minWidth: 150 },
+            { field: "nome", headerName: "Nome", minWidth: 220 },
+            { field: "rg", headerName: "Rg", minWidth: 220 },
+            { field: "cargo", headerName: "Cargo", minWidth: 220 },
+            { field: "ativo", headerName: "Ativo", minWidth: 220 },
             {
-              field: 'id',
-              headerName: 'Actions',
-              minWidth: 100,
-              cellRenderer: ({ data: row }): React.JSX.Element => (
-                                 <Stack direction='row' gap='4px'>                                
-                                    <IconButton onClick={() => handleEdit(row)}>
-                                        <PiPencilSimple />
-                                    </IconButton>                                
-                      <IconButton onClick={() => handleRemoveItem(row.id)}>
-                          <MdDelete />
-                      </IconButton>
-                                </Stack>
-        ),
-      },
-      
+                field: 'cpf',
+                headerName: 'Actions',
+                minWidth: 100,
+                cellRenderer: ({ data: row }): React.JSX.Element => (
+                    <Stack direction='row' gap='4px'>
+                        <IconButton onClick={() => handleEdit(row)}>
+                            <PiPencilSimple />
+                        </IconButton>
+                    </Stack>
+                ),
+            },
+
 
         ];
 
@@ -215,7 +145,7 @@ export function ProcessoList() {
                 >
                     Novo
                 </Button>
-                
+
             </>
         );
     }, []);
@@ -233,7 +163,7 @@ export function ProcessoList() {
                             routerLink={RouterLink}
                         />
                     </Stack>
-                </Stack>               
+                </Stack>
             </Stack>
 
 
@@ -244,9 +174,6 @@ export function ProcessoList() {
                 gap={"14px"}
                 height="100%"
             >
-
-
-
                 <Stack />
 
                 <Stack flexGrow={1}>
@@ -267,7 +194,6 @@ export function ProcessoList() {
                             />
                         )}
                     </AutoSizer>
-                    {renderedDialogConfirmDelete}
                 </Stack>
 
 
@@ -277,6 +203,6 @@ export function ProcessoList() {
 
 
 
-    ); 
-   
+    );
+
 }

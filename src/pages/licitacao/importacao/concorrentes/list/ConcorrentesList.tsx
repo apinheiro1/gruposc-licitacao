@@ -45,14 +45,13 @@ export function ConcorrenteList() {
         useForm<ConcorrenteFilterForm>({
             defaultValues: ConcorrenteDefaultFilters,
         });
-    const [productItems, setProductItems] = useState<ConcorrenteFilterForm[]>([]);
-    const [filters, setFilters] =  useState<ConcorrenteFilterForm>(ConcorrenteDefaultFilters);
-    const handleEdit = (produto: { id: string; descricao: string }) => {
-          navigate(`/importacao-Concorrentes/${produto.id}/edit`, {
-          state: { id: produto.id, descricao: produto.descricao },
+    const [productItems, setProductItems] = useState<ConcorrenteFilterForm[]>([]);  
+    const [filters, setFilters] = useState<ConcorrenteFilterForm>(ConcorrenteDefaultFilters);
+    const handleEdit = (concorrenteFilterForm: ConcorrenteFilterForm) => {
+        navigate(`/importacao-Concorrentes/edit`, {
+            state: { concorrenteFilterForm },
         });
-};
-
+    };
 
 
     useEffect(() => {

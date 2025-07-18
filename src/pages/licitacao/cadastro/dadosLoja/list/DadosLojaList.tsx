@@ -4,40 +4,35 @@ import {
     Button,
     CardFilter,
     InputControl,
-    AutocompleteControl,
-    SelectOptionType,
     AgTable,
     AgColDef,
     DialogConfirm,
-    Card,
-    SubHeader    
+    AutocompleteControl
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
-import { Chip, FormControlLabel, Grid2 as Grid, IconButton, Typography } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
+import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
-import React,{ useEffect, useState, useMemo } from "react";
-import { ResponsavelApiList, ResponsavelDefaultFilters, ResponsavelFilterForm } from "../../types/ResponsaveisTypes";
-import importacaoService from "../../services/ResponsavelService";
+import { useEffect, useState, useMemo } from "react";
+import { DadosLojaApiList, DadosLojaDefaultFilters, DadosLojaFilterForm } from "../types/DadosLojaTypes";
+import importacaoService from "../services/DadosLojaService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import dayjs from 'dayjs'
 import { Link,useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 import { MdDelete } from 'react-icons/md';
-import { FaCircle } from 'react-icons/fa';
-import { RouterLink } from "../../../../../components";
 
 
-function getApiFilters(filters: ResponsavelFilterForm) {
+
+function getApiFilters(filters: DadosLojaFilterForm) {
     const { ...apiFilters } = filters;
     return apiFilters;
 }
 
-export function AnalistaList() {
+export function DadosLojaList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Analistas de Propostas de Licitação" } });    
+    useDispatchRouteChangeEvent({ data: { title: "Estabelecimentos CNPJ" } });    
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
@@ -45,25 +40,22 @@ export function AnalistaList() {
     const pageSize = 50;
 
     const { control, handleSubmit, reset } =
-        useForm<ResponsavelFilterForm>({
-            defaultValues: ResponsavelDefaultFilters,
+        useForm<DadosLojaFilterForm>({
+            defaultValues: DadosLojaDefaultFilters,
         });
-    const [productItems, setProductItems] = useState<ResponsavelFilterForm[]>([]);
-    const [filters, setFilters] = useState<ResponsavelFilterForm>(ResponsavelDefaultFilters);
-    const handleEdit = (resp: { id: string; nome: string; cpf: string; rg: string; cargo: string;ativo:boolean }) => {
-        navigate(`/analistaresponsavel/${resp.id}/edit`, {
-            state: { id: resp.id, nome: resp.nome, rg: resp.rg, cpf: resp.cpf, cargo: resp.cargo,ativo:resp.ativo},
+    const [productItems, setProductItems] = useState<DadosLojaFilterForm[]>([]);
+    const [filters, setFilters] = useState<DadosLojaFilterForm>(DadosLojaDefaultFilters);    
+    const handleEdit = (produtosConcorrenteFilterForm: DadosLojaFilterForm) => {        
+        navigate(`/dadosloja/edit`, {
+            state: { produtosConcorrenteFilterForm },
         });
-};
-
-
+    };
 
     useEffect(() => {
         handleGetData(1);
         setData([]);
         setCount(0);
     }, [filters]);
-
 
     function calcularPaginacao<T>(
         rows: T[],
@@ -127,14 +119,14 @@ export function AnalistaList() {
     }
 
     function handleClear() {
-        reset({ ...ResponsavelDefaultFilters });
-        setFilters(ResponsavelDefaultFilters);
+        reset({ ...DadosLojaDefaultFilters });
+        setFilters(DadosLojaDefaultFilters);
         setData([]);
         setCount(0);
         setCurrentPage(1);
     }
 
-    function handleSearch(data: ResponsavelFilterForm) {
+    function handleSearch(data: DadosLojaFilterForm) {
         
         setFilters(data);        
     }
@@ -177,12 +169,10 @@ export function AnalistaList() {
    
 
     function getTableColumns() {
-        const columns: AgColDef<ResponsavelApiList>[] = [
-            { field: "cpf", headerName: "cpf", minWidth: 150 },
-            { field: "nome", headerName: "nome", minWidth: 220 },
-            { field: "rg", headerName: "rg", minWidth: 220 },
-            { field: "cargo", headerName: "cargo", minWidth: 220 },
-            { field: "ativo", headerName: "ativo", minWidth: 220 },
+        const columns: AgColDef<DadosLojaApiList>[] = [
+            { field: "cnpj", headerName: "Cnpj", minWidth: 150 },
+            { field: "estabelecimentoId", headerName: "Estabelecimento", minWidth: 220 },
+            { field: "uf", headerName: "Uf", minWidth: 220 },
             {
               field: 'id',
               headerName: 'Actions',
@@ -205,79 +195,120 @@ export function AnalistaList() {
         return columns;
     }
 
-    const renderActions = useMemo(() => {
+    function renderHeaderButtons() {
         return (
-            <>
-                <Button
-                    component={RouterLink}
-                    href="/analistaresponsavel/novo"
-                    variant="outlined"
-                    color="primary"
-                >
-                    Novo
-                </Button>
-                
+            <>           
+                <Link to='/importacao-Produtos-Concorrentes/novo'>
+                    <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
+                        Novo
+                    </Button>
+                </Link>
             </>
         );
-    }, []);
+    }
+
+
+    function renderAllFilters() {
+        return (
+            <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+                <Grid
+                    size={{
+                        lg: 12,
+                        md: 12,
+                        xs: 12,
+                    }}
+                >
+
+                </Grid>            
+                <Grid
+                    size={{
+                        lg: 4,
+                        md: 4,
+                        xs: 12,
+                    }}
+                >
+                    <AutocompleteControl
+                        control={control}
+                        label="Estabelecimento"
+                        name="estabelecimentoId"
+                        options={[]}
+                    />
+                </Grid>  
+
+                <Grid
+                    size={{
+                        lg: 4,
+                        md: 4,
+                        xs: 12,
+                    }}
+                >
+                    <AutocompleteControl
+                        control={control}
+                        label="Uf"
+                        name="uf"
+                        options={[]}
+                    />
+                </Grid>  
+
+               
+                 <Grid
+                    size={{
+                        lg: 4,
+                        md: 4,
+                        xs: 12,
+                    }}
+                >
+                    <InputControl
+                        control={control}
+                        label="Cnpj"
+                        name="cnpj"
+                    />
+                </Grid>
+               
+            </Grid>
+        );
+    }
+
 
 
     return (
-        <React.Fragment>
-            <Stack direction="column" flexGrow={1} gap={"14px"}>
-                <Stack>
-                    <Stack>
-                        <SubHeader
-                            actions={renderActions}
-                            goToBackLabel={undefined}
-                            goToBackHref={undefined}
-                            routerLink={RouterLink}
+        <Stack
+            direction="column"
+            flexGrow={1}
+            flexBasis={0}
+            gap={"14px"}
+            height="100%"
+        >
+            <CardFilter
+                title="Filtros"
+                onClear={handleClear}
+                onSearch={handleSubmit(handleSearch)}                                
+                singleFilter={renderAllFilters()}
+                headerButtons={renderHeaderButtons()}
+            />
+
+            <Stack flexGrow={1}>
+                <AutoSizer>
+                    {({ height, width }) => (
+                        <AgTable<DadosLojaApiList>
+                            columnDefs={getTableColumns()}
+                            rowData={data}
+                            totalCount={count}
+                            paginationType="infinite"
+                            onGetData={handleGetData}
+                            pageSize={pageSize}
+                            loading={loadingData}
+                            page={currentPage}
+                            autoFireFirstTime={false}
+                            height={height}
+                            width={width}
                         />
-                    </Stack>
-                </Stack>               
+                    )}
+                </AutoSizer>
+                {renderedDialogConfirmDelete}
             </Stack>
 
 
-            <Stack
-                direction="column"
-                flexGrow={1}
-                flexBasis={0}
-                gap={"14px"}
-                height="100%"
-            >
-
-
-
-                <Stack />
-
-                <Stack flexGrow={1}>
-                    <AutoSizer>
-                        {({ height, width }) => (
-                            <AgTable<ResponsavelApiList>
-                                columnDefs={getTableColumns()}
-                                rowData={data}
-                                totalCount={count}
-                                paginationType="infinite"
-                                onGetData={handleGetData}
-                                pageSize={pageSize}
-                                loading={loadingData}
-                                page={currentPage}
-                                autoFireFirstTime={false}
-                                height={height}
-                                width={width}
-                            />
-                        )}
-                    </AutoSizer>
-                    {renderedDialogConfirmDelete}
-                </Stack>
-
-
-            </Stack>
-
-        </React.Fragment>
-
-
-
-    ); 
-   
+        </Stack>
+    );
 }

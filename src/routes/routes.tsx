@@ -12,13 +12,15 @@ import { ConcorrenteList } from '../pages/licitacao/importacao/concorrentes/list
 import { ProdutosConcorrenteList } from '../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList';
 import { ProdutosConcorrentesForm } from '../pages/licitacao/importacao/produtosConcorrentes/form/ProdutosConcorrentesForm';
 import { ConcorrentesForm } from '../pages/licitacao/importacao/concorrentes/form/ConcorrentesForm';
-import { AnalistaForm } from '../pages/licitacao/responsavel/analista/form/AnalistaForm';
-import { AnalistaList } from '../pages/licitacao/responsavel/analista/list/AnalistaList';
-import { ProcessoList } from '../pages/licitacao/responsavel/processo/list/ProcessoList';
-import { ProcessoForm } from '../pages/licitacao/responsavel/processo/form/ProcessoForm';
-import { SignatarioForm } from '../pages/licitacao/responsavel/signatario/form/SignatarioForm';
-import { SignatarioList } from '../pages/licitacao/responsavel/signatario/list/SignatarioList';
-import { ContratoList } from   '../pages/licitacao/contrato/list/ContratoList';
+import { AnalistaForm } from '../pages/licitacao/cadastro/analista/form/AnalistaForm';
+import { AnalistaList } from '../pages/licitacao/cadastro/analista/list/AnalistaList';
+import { ProcessoList } from '../pages/licitacao/cadastro/processo/list/ProcessoList';
+import { ProcessoForm } from '../pages/licitacao/cadastro/processo/form/ProcessoForm';
+import { SignatarioForm } from '../pages/licitacao/cadastro/signatario/form/SignatarioForm';
+import { SignatarioList } from '../pages/licitacao/cadastro/signatario/list/SignatarioList';
+import { DadosLojaList } from '../pages/licitacao/cadastro/dadosLoja/list/DadosLojaList';
+import { DadosLojaForm } from '../pages/licitacao/cadastro/dadosLoja/form/DadosLojaForm';
+import { ContratoList } from '../pages/licitacao/contrato/list/ContratoList';
 
 
 const appRouter = createBrowserRouter(
@@ -69,7 +71,7 @@ const appRouter = createBrowserRouter(
             element: <ProdutosConcorrenteList />,
         },
         {
-            path: "/importacao-Produtos-Concorrentes/:id/edit",
+            path: "/importacao-Produtos-Concorrentes/edit",
             element: <ProdutosConcorrentesForm />,
         },
         {
@@ -77,7 +79,7 @@ const appRouter = createBrowserRouter(
             element: <ProdutosConcorrentesForm />,
         },
         {
-            path: "/importacao-Concorrentes/:id/edit",
+            path: "/importacao-Concorrentes/edit",
             element: <ConcorrentesForm />,
         },
         {
@@ -99,7 +101,7 @@ const appRouter = createBrowserRouter(
 
 
         {
-            path: "/analistaresponsavel/:id/edit",
+            path: "/analistaresponsavel/edit",
             element: <AnalistaForm />,
         },
 
@@ -118,7 +120,7 @@ const appRouter = createBrowserRouter(
 
 
         {
-            path: "/responsavelprocesso/:id/edit",
+            path: "/responsavelprocesso/edit",
             element: <ProcessoForm />,
         },
 
@@ -136,39 +138,41 @@ const appRouter = createBrowserRouter(
 
 
         {
-            path: "/signatarioproposta/:id/edit",
+            path: "/signatarioproposta/edit",
             element: <SignatarioForm />,
         },
-
-
 
         {
             path: "/contrato",
             element: <ContratoList />,
         },
 
-
-        
-
-
-
-
         {
             path: "/Relatorio-licitacoes",
             element: <LicitacaoList />,
         },
         {
-        path: "/empenho/novo",
-        element: <NovoEmpenhoDeLicitacao />,
+            path: "/empenho/novo",
+            element: <NovoEmpenhoDeLicitacao />,
         },
         {
-        path: "/importacao-dados-adicionais-itens",
-        element: <ImportacaoDadosAdicionaisItensList />,
+            path: "/importacao-dados-adicionais-itens",
+            element: <ImportacaoDadosAdicionaisItensList />,
+        },
+
+        {
+            path: "/dadosloja",
+            element: <DadosLojaList />,
+        },
+
+        {
+            path: "/dadosloja/edit",
+            element: <DadosLojaForm />,
         }
-  ],
-  {
-    basename: "/licitacao",
-  }
+    ],
+    {
+        basename: "/licitacao",
+    }
 );
 
 

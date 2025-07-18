@@ -4,15 +4,12 @@ import {
     Button,
     CardFilter,
     InputControl,
-    AutocompleteControl,
-    SelectOptionType,
     AgTable,
     AgColDef,
     DialogConfirm
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, useMemo } from "react";
@@ -24,7 +21,7 @@ import { Link,useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 import { MdDelete } from 'react-icons/md';
-import { FaCircle } from 'react-icons/fa';
+
 
 
 function getApiFilters(filters: ProdutoConcorrenteFilterForm) {
@@ -46,14 +43,12 @@ export function ProdutosConcorrenteList() {
             defaultValues: ProdutoConcorrenteDefaultFilters,
         });
     const [productItems, setProductItems] = useState<ProdutoConcorrenteFilterForm[]>([]);
-    const [filters, setFilters] =  useState<ProdutoConcorrenteFilterForm>(ProdutoConcorrenteDefaultFilters);
-    const handleEdit = (produto: { id: string; descricao: string }) => {
-          navigate(`/importacao-Produtos-Concorrentes/${produto.id}/edit`, {
-          state: { id: produto.id, descricao: produto.descricao },
+    const [filters, setFilters] =  useState<ProdutoConcorrenteFilterForm>(ProdutoConcorrenteDefaultFilters);    
+    const handleEdit = (produtosConcorrenteFilterForm: ProdutoConcorrenteFilterForm) => {        
+        navigate(`/importacao-Produtos-Concorrentes/edit`, {
+            state: { produtosConcorrenteFilterForm },
         });
-};
-
-
+    };
 
     useEffect(() => {
         handleGetData(1);
