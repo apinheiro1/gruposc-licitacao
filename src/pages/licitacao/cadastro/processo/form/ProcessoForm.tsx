@@ -36,7 +36,8 @@ export function ProcessoForm() {
             .refine(validarCPF, { message: "CPF inválido" }),
         id: z.string().optional(),
         usuario: z.string().optional(),
-        rg:z.string().min(1, "Descrição é obrigatória").max(50),
+        rg: z.string().min(1, "Descrição é obrigatória").max(50),
+        ativo: z.coerce.boolean().optional()
     });
 
     const location = useLocation();

@@ -18,7 +18,7 @@ export const ResponsavelDefaultFilters: ResponsavelFilterForm = {
     cpf: "",
     nome: "",
     cargo: "",
-    ativo: null,
+    ativo: false,
     rg: "",
 };
 
