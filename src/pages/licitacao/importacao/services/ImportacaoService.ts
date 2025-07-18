@@ -39,8 +39,7 @@ class ImportacaoService {
         })
     };
 
-    updateConcorrentesProdutos = (data?: any) => {
-       
+    updateConcorrentesProdutos = (data?: any) => {        
         return apiBaseimportacaoProdutosConcorrenteMutation<any>({
             url: `/concorrenteProduto/${data.id}`,
             method: "PUT",

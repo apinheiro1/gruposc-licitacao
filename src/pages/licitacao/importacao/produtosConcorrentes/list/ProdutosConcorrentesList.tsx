@@ -4,8 +4,6 @@ import {
     Button,
     CardFilter,
     InputControl,
-    AutocompleteControl,
-    SelectOptionType,
     AgTable,
     AgColDef,
     DialogConfirm
@@ -46,14 +44,12 @@ export function ProdutosConcorrenteList() {
             defaultValues: ProdutoConcorrenteDefaultFilters,
         });
     const [productItems, setProductItems] = useState<ProdutoConcorrenteFilterForm[]>([]);
-    const [filters, setFilters] =  useState<ProdutoConcorrenteFilterForm>(ProdutoConcorrenteDefaultFilters);
-    const handleEdit = (produto: { id: string; descricao: string }) => {
-          navigate(`/importacao-Produtos-Concorrentes/${produto.id}/edit`, {
-          state: { id: produto.id, descricao: produto.descricao },
+    const [filters, setFilters] =  useState<ProdutoConcorrenteFilterForm>(ProdutoConcorrenteDefaultFilters);    
+    const handleEdit = (produtosConcorrenteFilterForm: ProdutoConcorrenteFilterForm) => {        
+        navigate(`/importacao-Produtos-Concorrentes/edit`, {
+            state: { produtosConcorrenteFilterForm },
         });
-};
-
-
+    };
 
     useEffect(() => {
         handleGetData(1);

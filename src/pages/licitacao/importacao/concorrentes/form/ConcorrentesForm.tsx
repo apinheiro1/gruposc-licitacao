@@ -42,33 +42,27 @@ import { z } from "zod";
 
 
 export function ConcorrentesForm() {
-    useDispatchRouteChangeEvent({ data: { title: "Importação -  Concorrentes" } });
-
-    const [data, setData] = useState([]);
-    const [loadingData, setLoadingData] = useState(true);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [count, setCount] = useState(0);
-    const pageSize = 50;
-    const { id } = useParams<{ id: string }>();
-    const location = useLocation();
-    const isEdit = Boolean(id);
-    const { descricao } = location.state || {};
+    useDispatchRouteChangeEvent({ data: { title: "Importação -  Concorrentes" } });    
+    const { pathname } = useLocation();
+    const isEdit = Boolean(pathname.includes('/edit'));      
     const navigate = useNavigate();
     const ConcorrenteSchema = z.object({  
         descricao: z.string().min(1, "Descrição é obrigatória").max(50),
         id: z.string().optional(),
         usuario: z.string().optional()
     });
-   
-   const { control, handleSubmit, setValue,formState: { errors } } = useForm<ConcorrenteFilterForm>({
-    resolver: zodResolver(ConcorrenteSchema),
-    defaultValues: {
-    ...ConcorrenteDefaultFilters,
-        descricao: descricao || "",
-        id: id || "",
-        usuario:"1"
-  },
-  });
+
+    const location = useLocation();
+    const concorrente = location.state?.concorrenteFilterForm as ConcorrenteFilterForm;
+
+    const { control, handleSubmit, reset, formState: { errors } } = useForm<ConcorrenteFilterForm>({
+        resolver: zodResolver(ConcorrenteSchema),
+        defaultValues: {
+            ...ConcorrenteDefaultFilters,
+            ...concorrente
+
+        }
+    });
 type ConcorrenteFormData = z.infer<typeof ConcorrenteSchema>;
 
  if (isEdit) {
@@ -78,15 +72,16 @@ type ConcorrenteFormData = z.infer<typeof ConcorrenteSchema>;
   }
 
 const onSubmit = (data:ConcorrenteFormData) => {
-    if (!isEdit && id != null) {
+    data.usuario = '9467';
+    if (!isEdit) {
         importacaoService.createConcorrentes(data)
             .then((response) => {
                 toast.success('Salvo com sucesso!');
 
                 const id = response?.data?.id;
 
-                if (!isEdit && id != null) {
-                    navigate(`/importacao--Concorrentes/${id}/edit`);
+                if (!isEdit) {
+                    navigate(`/importacao--Concorrentes`);
                 }
             })
             .catch((error) => {

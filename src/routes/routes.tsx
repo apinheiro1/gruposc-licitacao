@@ -69,7 +69,7 @@ const appRouter = createBrowserRouter(
             element: <ProdutosConcorrenteList />,
         },
         {
-            path: "/importacao-Produtos-Concorrentes/:id/edit",
+            path: "/importacao-Produtos-Concorrentes/edit",
             element: <ProdutosConcorrentesForm />,
         },
         {
@@ -77,7 +77,7 @@ const appRouter = createBrowserRouter(
             element: <ProdutosConcorrentesForm />,
         },
         {
-            path: "/importacao-Concorrentes/:id/edit",
+            path: "/importacao-Concorrentes/edit",
             element: <ConcorrentesForm />,
         },
         {
