@@ -174,7 +174,7 @@ export function ProdutosConcorrenteList() {
             {
               field: 'id',
               headerName: 'Actions',
-              minWidth: 100,
+              minWidth: 140, maxWidth: 140,
               cellRenderer: ({ data: row }): React.JSX.Element => (
                                  <Stack direction='row' gap='4px'>                                
                                     <IconButton onClick={() => handleEdit(row)}>

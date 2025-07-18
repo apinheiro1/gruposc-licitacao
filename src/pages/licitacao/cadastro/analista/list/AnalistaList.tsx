@@ -112,7 +112,7 @@ export function AnalistaList() {
 
     function getTableColumns() {
         const columns: AgColDef<ResponsavelApiList>[] = [
-            { field: "cpf", headerName: "Cpf", minWidth: 150 },
+            { field: "cpf", headerName: "Cpf", minWidth: 220, maxWidth: 220 },
             { field: "nome", headerName: "Nome", minWidth: 220 },
             { field: "rg", headerName: "Rg", minWidth: 220 },
             { field: "cargo", headerName: "Cargo", minWidth: 220 },
@@ -120,7 +120,7 @@ export function AnalistaList() {
             {
                 field: 'cpf',
                 headerName: 'Actions',
-                minWidth: 100,
+                minWidth: 140, maxWidth: 140,
                 cellRenderer: ({ data: row }): React.JSX.Element => (
                     <Stack direction='row' gap='4px'>
                         <IconButton onClick={() => handleEdit(row)}>
