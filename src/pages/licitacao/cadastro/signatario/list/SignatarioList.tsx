@@ -2,8 +2,8 @@ import { Stack } from "@mui/system";
 import {    
     Button, 
     AgTable,
-    AgColDef,    
-    SubHeader
+    AgColDef,
+    Card
 } from "gruposc-ui";
 import { Grid2 as Grid, IconButton } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
@@ -130,38 +130,34 @@ export function SignatarioList() {
         return columns;
     }
 
-    const renderActions = useMemo(() => {
-        return (
-            <>
-                <Button
-                    component={RouterLink}
-                    href="/signatarioproposta/novo"
-                    variant="outlined"
-                    color="primary"
-                >
-                    Novo
-                </Button>
-
-            </>
-        );
-    }, []);
-
 
     return (
         <React.Fragment>
             <Stack direction="column" flexGrow={1} gap={"14px"}>
                 <Stack>
                     <Stack>
-                        <SubHeader
-                            actions={renderActions}
-                            goToBackLabel={undefined}
-                            goToBackHref={undefined}
-                            routerLink={RouterLink}
-                        />
-                    </Stack>
+                        <Card>
+                            <Stack
+                                direction='row'
+                                justifyContent='end'
+                                alignItems='center'
+                                flexWrap='wrap'
+                                gap={1}
+                                width='100%'
+                            >
+                                <Button
+                                    component={RouterLink}
+                                    href="/signatarioproposta/novo"
+                                    variant="outlined"
+                                    color="primary"
+                                >
+                                    Novo
+                                </Button>
+                            </Stack>
+                        </Card>
+                </Stack> 
                 </Stack>
             </Stack>
-
 
             <Stack
                 direction="column"

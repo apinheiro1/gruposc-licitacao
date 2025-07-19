@@ -3,7 +3,7 @@ import {
     Button, 
     AgTable,
     AgColDef,    
-    SubHeader
+    Card
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Grid2 as Grid, IconButton } from "@mui/material";
@@ -136,21 +136,7 @@ export function AnalistaList() {
         return columns;
     }
 
-    const renderActions = useMemo(() => {
-        return (
-            <>
-                <Button
-                    component={RouterLink}
-                    href="/analistaresponsavel/novo"
-                    variant="outlined"
-                    color="primary"
-                >
-                    Novo
-                </Button>
 
-            </>
-        );
-    }, []);
 
 
     return (
@@ -158,12 +144,25 @@ export function AnalistaList() {
             <Stack direction="column" flexGrow={1} gap={"14px"}>
                 <Stack>
                     <Stack>
-                        <SubHeader
-                            actions={renderActions}
-                            goToBackLabel={undefined}
-                            goToBackHref={undefined}
-                            routerLink={RouterLink}
-                        />
+                        <Card>
+                            <Stack
+                                direction='row'
+                                justifyContent='end'
+                                alignItems='center'
+                                flexWrap='wrap'
+                                gap={1}
+                                width='100%'
+                            >
+                                <Button
+                                    component={RouterLink}
+                                    href="/analistaresponsavel/novo"
+                                    variant="outlined"
+                                    color="primary"
+                                >
+                                    Novo
+                                </Button>
+                            </Stack>
+                        </Card>
                     </Stack>
                 </Stack>
             </Stack>
