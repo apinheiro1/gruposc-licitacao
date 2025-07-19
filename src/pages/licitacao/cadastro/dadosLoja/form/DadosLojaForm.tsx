@@ -2,8 +2,6 @@ import { Stack } from "@mui/system";
 import {
     AgColDef,
     AgTable,
-    AsyncAutocompleteControl,
-    AutocompleteControl,
     Button,
     Card,
     Input,
@@ -13,30 +11,22 @@ import {
     SubHeader,
     formatCurrency,
     useDialogConfirm,
-    DialogConfirm,
-    InputNumberControl,
-    InputNumber,
-    CardFilter
+    DialogConfirm
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import { Container, Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
 import { PiDownloadSimple } from "react-icons/pi";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { DadosLojaApiList, DadosLojaDefaultFilters, DadosLojaFilterForm } from "../types/DadosLojaTypes";
-import importacaoService from "../services/DadosLojaService";
+import dadosLojaService from "../services/DadosLojaService";
 import AutoSizer from "react-virtualized-auto-sizer";
-import dayjs from 'dayjs'
-import { Link } from 'react-router';
-import { PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { FaCircle } from 'react-icons/fa';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useParams, useLocation } from 'react-router';
 import { RouterLink } from '@/components';
 import { Box, height } from '@mui/system';
-import { MdCheck, MdDelete } from 'react-icons/md';
+import { MdDelete } from 'react-icons/md';
 import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
 import { z } from "zod";
@@ -54,21 +44,18 @@ export function DadosLojaForm() {
     const pageSize = 50;
     const [productItems, setProductItems] = useState<DadosLojaFilterForm[]>([]);
     const [filters, setFilters] = useState<DadosLojaFilterForm>(DadosLojaDefaultFilters);
-    const handleEdit = (dadosLojaFilterForm: DadosLojaFilterForm) => {
-        //navigate(`/dadosloja/edit`, {
-        //    state: { dadosLojaFilterForm },
-        //});
-    };
 
     useDispatchRouteChangeEvent({ data: { title: "Estabelecimentos CNPJ" } });
-    const { pathname } = useLocation();
-    const isEdit = Boolean(pathname.includes('/edit'));
+    
     const navigate = useNavigate();
     const DadosLojaSchema = z.object({
         id: z.number().optional(),
+        ufId: z.string().optional(),
         usuario: z.string().optional(),
         cnpj: z.string().optional(),
-        estabelecimentoId: z.string().optional()
+        estabelecimentoId: z.string().optional(),        
+        estabelecimentoRazaoSocial: z.string().optional(),
+        dadosBancarios: z.string().min(1, "Descrição é obrigatória").max(120),
     });
 
     const location = useLocation();
@@ -83,20 +70,24 @@ export function DadosLojaForm() {
         }
     });
     type DadosLojaFormData = z.infer<typeof DadosLojaSchema>;
+    
+    useDispatchRouteChangeEvent({ data: { title: 'Dados Bancário ' } });    
 
-    if (isEdit) {
-        useDispatchRouteChangeEvent({ data: { title: 'Estabelecimentos CNPJ' } });
-    } else {
-        useDispatchRouteChangeEvent({ data: { title: 'Estabelecimentos CNPJ' } });
-    }
+    const onSubmit = (data: any) => {        
 
-    const onSubmit = (data: DadosLojaFormData) => {
-        data.usuario = '9467';
-        if (!isEdit) {
-            importacaoService.createConcorrentesProdutos(data)
+        if (!data?.id) {
+
+            data.usuario = '9467';
+            const payload = {               
+                dadosBancarios: data.dadosBancarios,
+                usuario: data.usuario,
+                estabelecimentoId: data.estabelecimentoId
+            };
+            dadosLojaService.createDadosBancario(payload)
                 .then((response) => {
-                    toast.success('Salvo com sucesso!');
-                    navigate(`/dadosloja`);
+                    toast.success('Salvo com sucesso!'); 
+                    const apiFilters = getApiFilters(filters);
+                    handleSearch(apiFilters);
                 })
                 .catch((error) => {
                     const response = error?.response;
@@ -123,9 +114,7 @@ export function DadosLojaForm() {
         }
 
         else {
-
-
-            importacaoService.updateConcorrentesProdutos(data)
+            dadosLojaService.update(data)
                 .then((response) => {
                     toast.success('Salvo com sucesso!');
 
@@ -203,7 +192,7 @@ export function DadosLojaForm() {
         setLoadingData(true);
 
         try {
-            const response = await importacaoService.listConcorrentesProdutos({ ...dadosLojaFilterForm });
+            const response = await dadosLojaService.listDadosBancario({ ...dadosLojaFilterForm });
             const { data: rows, hasNextPage } = response;
             const { newData, newCount } = calcularPaginacao(
                 rows,
@@ -224,84 +213,155 @@ export function DadosLojaForm() {
         }
     }
 
-    function handleClear() {
-        reset({ ...DadosLojaDefaultFilters });
-        setFilters(DadosLojaDefaultFilters);
-        setData([]);
-        setCount(0);
-        setCurrentPage(1);
-    }
+
 
     function handleSearch(data: DadosLojaFilterForm) {
 
         setFilters(data);
     }
 
-    const dialog = useDialogConfirm<{ index: number }>();
+    const dialog1 = useDialogConfirm<{ data: any }>();
+    const dialog2 = useDialogConfirm<{ data: any }>();
 
-    async function handleOnConfirmDelete(id) {
+    async function handleOnConfirmDelete(obj) {
         setProductItems((prev) =>
-            prev.filter((item) => item.estabelecimentoId !== id)
+            prev.filter((item) => item.id !== obj.data.id)
         );
-        const response = await importacaoService.deleteConcorrentesProdutos(id);
-        dialog.handleClose();
+
+        obj.data.usuario = '9467';
+        const payload = {
+            id: obj.data.id,
+            usuario: obj.data.usuario
+        };        
+
+        const response = await dadosLojaService.delete(payload);
+        dialog1.handleClose();
         const apiFilters = getApiFilters(filters);
         handleSearch(apiFilters);
     }
+    const editPendingRef = useRef<{
+        rowData: any;
+        field: string;
+        oldValue: any;
+        newValue: any;
+        api: any;
+    } | null>(null);
+    const handleCellEditStop = (event: any) => {
+        const oldValue = event.oldValue;
+        const newValue = event.newValue;
 
+        if (oldValue === newValue) return;
+
+        // Salva os dados temporariamente no ref
+        editPendingRef.current = {
+            rowData: event.data,
+            field: event.colDef.field,
+            oldValue,
+            newValue,
+            api: event.api,
+        };
+
+        // Usa seu dialog padrão com apenas { index }
+        dialog2.handleOpen({ data: event.data });
+    };
+
+    async function handleOnConfirmEdit(obj: any) {
+        const edit = editPendingRef.current;
+        if (!edit) return;      
+
+        obj.data.usuario = '9467';
+        const payload = {
+            id: obj.data.id,
+            dadosBancarios: obj.data.dadosBancarios,
+            usuario: obj.data.usuario,
+            estabelecimentoId: obj.data.estabelecimentoId
+        };
+
+        onSubmit(payload);
+        editPendingRef.current = null;
+        dialog2.handleClose();
+    }
+
+    function handleCancelEdit() {
+        const edit = editPendingRef.current;
+
+        if (edit) {
+            // Reverte valor na grid
+            edit.rowData[edit.field] = edit.oldValue;
+            edit.api.applyTransaction({ update: [edit.rowData] });
+            editPendingRef.current = null;
+        }
+
+        dialog2.handleClose();
+    }
+    const renderedDialogConfirmEdit = useMemo(() => {
+        const description = 'Você confirma a alteração do campo?';
+        return (
+            <DialogConfirm
+                open={dialog2.open}
+                title='Confirmar Alteração'
+                description={description}
+                buttonCancelText='Cancelar'
+                buttonConfirmText='Confirmar'
+                buttonConfirmVariant='contained'
+                onCancel={handleCancelEdit}
+                onConfirm={() => handleOnConfirmEdit(dialog2.data)}
+                maxWidth='xs'
+            />
+        );
+    }, [dialog2.open]);
 
     const renderedDialogConfirmDelete = useMemo(() => {
         const description = 'Você tem certeza de que deseja excluir o item?';
         return (
             <DialogConfirm
-                open={dialog.open}
+                open={dialog1.open}
                 title='Excluir'
                 description={description}
                 buttonCancelText='Não'
                 buttonConfirmText='Sim'
                 buttonConfirmVariant='contained'
-                onCancel={dialog.handleClose}
-                onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
+                onCancel={dialog1.handleClose}
+                onConfirm={() => handleOnConfirmDelete(dialog1.data)}
                 maxWidth='xs'
             />
         );
-    }, [dialog.open, handleOnConfirmDelete]);
+    }, [dialog1.open, handleOnConfirmDelete]);
 
-    function handleRemoveItem(index: number) {
-        dialog.handleOpen({
-            index,
+    function handleRemoveItem(data: any) {
+        dialog1.handleOpen({
+            data,
         });
     }
 
-
+    
     function getTableColumns() {
         const columns: AgColDef<DadosLojaApiList>[] = [
-            { field: "estabelecimentoId", headerName: "Estabelecimento", minWidth: 200, maxWidth: 200 },
-            { field: "ufId", headerName: "Uf", minWidth: 100, maxWidth: 100 },
-            { field: "cnpj", headerName: "Cnpj", minWidth: 160, maxWidth: 180 },
-            { field: "estabelecimentoRazaoSocial", headerName: "Razao Social", minWidth: 150 },
+            { field: "id", headerName: "Codigo", minWidth: 140 },
+            { field: "estabelecimentoId", headerName: "Estabelecimento", minWidth: 140 },
+            { field: "dadosBancarios", headerName: "Conta", minWidth:200,editable:true,},
             {
                 field: 'estabelecimentoId',
                 headerName: 'Actions',
-                minWidth: 140,
-                maxWidth: 140,
-                cellRenderer: ({ data: row }): React.JSX.Element => (
-                    <Stack direction='row' gap='4px'>
-                        <IconButton onClick={() => handleEdit(row)}>
-                            <PiPencilSimple />
-                        </IconButton>
-                        <IconButton onClick={() => handleRemoveItem(row.id)}>
-                            <MdDelete />
-                        </IconButton>
-                    </Stack>
-                ),
-            },
-
+                minWidth: 100,
+                cellRenderer: (params) => {
+                    const {data } = params;
+                    return (
+                        <Stack direction="row" gap="4px">
+                            <IconButton onClick={() => handleRemoveItem(data)}>
+                                <MdDelete />
+                            </IconButton>
+                        </Stack>
+                    );
+                },
+            }
 
         ];
 
         return columns;
     }
+
+
 
 
     const renderActions = useMemo(() => {
@@ -394,6 +454,22 @@ export function DadosLojaForm() {
                                 </Grid>
 
 
+                                <Grid
+                                    size={{
+                                        lg: 4,
+                                        md: 4,
+                                        xs: 12,
+                                    }}
+                                >
+                                    <InputControl
+                                        control={control}
+                                        label='Conta'
+                                        name='dadosBancarios'
+                                        inputProps={{ maxLength: 120 }}                                        
+                                    />
+                                </Grid>
+
+
 
 
                             </Grid>
@@ -407,7 +483,7 @@ export function DadosLojaForm() {
                     flexGrow={1}
                     flexBasis={0}
                     gap={"14px"}
-                    height="60%"                   
+                    height="75%"                   
                 >
                 
                     <Stack flexGrow={1}>
@@ -425,10 +501,15 @@ export function DadosLojaForm() {
                                     autoFireFirstTime={false}
                                     height={height}
                                     width={width}
+                                    singleClickEdit={true}
+                                    suppressClickEdit={false}
+                                    stopEditingWhenCellsLoseFocus={true}
+                                    onCellEditingStopped={handleCellEditStop}
                                 />
                             )}
                         </AutoSizer>
-                        {renderedDialogConfirmDelete}
+                    {renderedDialogConfirmDelete}
+                    {renderedDialogConfirmEdit}
                     </Stack>                
                 </Stack>
            

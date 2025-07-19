@@ -7,20 +7,20 @@ import {
     AgTable,
     AgColDef,
     DialogConfirm,
-    AutocompleteControl
+    AutocompleteControl,
+    SelectOptionType
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, useMemo } from "react";
-import { DadosLojaApiList, DadosLojaDefaultFilters, DadosLojaFilterForm } from "../types/DadosLojaTypes";
-import importacaoService from "../services/DadosLojaService";
+import { DadosLojaApiList, DadosLojaDefaultFilters, DadosLojaFilterForm} from "../types/DadosLojaTypes";
+import dadosLojaService from "../services/DadosLojaService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import dayjs from 'dayjs'
 import { Link,useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
-
 
 function getApiFilters(filters: DadosLojaFilterForm) {
     const { ...apiFilters } = filters;
@@ -41,7 +41,7 @@ export function DadosLojaList() {
             defaultValues: DadosLojaDefaultFilters,
         });
     const [productItems, setProductItems] = useState<DadosLojaFilterForm[]>([]);
-    const [filters, setFilters] = useState<DadosLojaFilterForm>(DadosLojaDefaultFilters);    
+    const [filters, setFilters] = useState<DadosLojaFilterForm>(DadosLojaDefaultFilters);        
     const handleEdit = (dadosLojaFilterForm: DadosLojaFilterForm) => {        
         navigate(`/dadosloja/edit`, {
             state: { dadosLojaFilterForm },
@@ -93,7 +93,7 @@ export function DadosLojaList() {
         setLoadingData(true);
 
         try {
-            const response = await importacaoService.listConcorrentesProdutos({ ...apiFilters });
+            const response = await dadosLojaService.list({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
             const { newData, newCount } = calcularPaginacao(
                 rows,
@@ -114,6 +114,7 @@ export function DadosLojaList() {
         }
     }
 
+    
     function handleClear() {
         reset({ ...DadosLojaDefaultFilters });
         setFilters(DadosLojaDefaultFilters);
@@ -124,10 +125,38 @@ export function DadosLojaList() {
 
     function handleSearch(data: DadosLojaFilterForm) {
         
-        setFilters(data);        
-    }
+        if (data.estabelecimento && data.estabelecimento.value !== null && data.estabelecimento.value !== undefined) {
+            data.estabelecimentoId = data.estabelecimento.value.toString();
+        }
 
-    const dialog = useDialogConfirm<{ index: number }>();
+        if (data.ufIdFilter && data.ufIdFilter.value !== null && data.ufIdFilter.value !== undefined) {
+            data.uf = data.ufIdFilter.value.toString();
+        }
+        setFilters(data);        
+    }    
+
+    const { data: ufs } = useQuery<SelectOptionType[]>({
+        queryKey: ["ufs"],
+        queryFn: () =>
+            dadosLojaService.listUf().then((response) =>
+                response.data.map((item) => ({
+                    label: item.ufId,      
+                    value: item.ufId
+                }))
+            ),
+    });
+
+    const { data: lojas } = useQuery<SelectOptionType[]>({
+        queryKey: ["lojas"],
+        queryFn: () =>
+            dadosLojaService.listEstabelecimento().then((response) =>
+                response.data.map((item) => ({
+                    label: item.estabelecimentoId,
+                    value: item.estabelecimentoId
+                }))
+            ),
+    });
+
 
     function getTableColumns() {
         const columns: AgColDef<DadosLojaApiList>[] = [
@@ -176,8 +205,8 @@ export function DadosLojaList() {
                     <AutocompleteControl
                         control={control}
                         label="Estabelecimento"
-                        name="estabelecimentoId"
-                        options={[]}
+                        name="estabelecimento"
+                        options={lojas}
                     />
                 </Grid>  
 
@@ -191,8 +220,8 @@ export function DadosLojaList() {
                     <AutocompleteControl
                         control={control}
                         label="Uf"
-                        name="ufId"
-                        options={[]}
+                        name="ufIdFilter"
+                        options={ufs}
                     />
                 </Grid>  
 
