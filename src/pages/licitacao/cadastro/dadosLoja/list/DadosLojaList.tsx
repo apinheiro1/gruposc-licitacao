@@ -20,9 +20,6 @@ import AutoSizer from "react-virtualized-auto-sizer";
 import dayjs from 'dayjs'
 import { Link,useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { MdDelete } from 'react-icons/md';
-
 
 
 function getApiFilters(filters: DadosLojaFilterForm) {
@@ -45,9 +42,9 @@ export function DadosLojaList() {
         });
     const [productItems, setProductItems] = useState<DadosLojaFilterForm[]>([]);
     const [filters, setFilters] = useState<DadosLojaFilterForm>(DadosLojaDefaultFilters);    
-    const handleEdit = (produtosConcorrenteFilterForm: DadosLojaFilterForm) => {        
+    const handleEdit = (dadosLojaFilterForm: DadosLojaFilterForm) => {        
         navigate(`/dadosloja/edit`, {
-            state: { produtosConcorrenteFilterForm },
+            state: { dadosLojaFilterForm },
         });
     };
 
@@ -98,7 +95,6 @@ export function DadosLojaList() {
         try {
             const response = await importacaoService.listConcorrentesProdutos({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
-
             const { newData, newCount } = calcularPaginacao(
                 rows,
                 hasNextPage,
@@ -133,58 +129,22 @@ export function DadosLojaList() {
 
     const dialog = useDialogConfirm<{ index: number }>();
 
-    async function handleOnConfirmDelete(id) {       
-        setProductItems((prev) =>
-            prev.filter((item) => item.id !== id)            
-        );
-        const response = await importacaoService.deleteConcorrentesProdutos(id);
-        dialog.handleClose();
-        const apiFilters = getApiFilters(filters);
-        handleSearch(apiFilters);
-    }
-    
-
-    const renderedDialogConfirmDelete = useMemo(() => {
-        const description = 'Você tem certeza de que deseja excluir o item?';
-        return (
-            <DialogConfirm
-                open={dialog.open}
-                title='Excluir'
-                description={description}
-                buttonCancelText='Não'
-                buttonConfirmText='Sim'
-                buttonConfirmVariant='contained'
-                onCancel={dialog.handleClose}
-                onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
-                maxWidth='xs'
-            />
-        );
-    }, [dialog.open, handleOnConfirmDelete]);
-
-    function handleRemoveItem(index: number) {
-        dialog.handleOpen({
-            index,
-        });
-    }
-   
-
     function getTableColumns() {
         const columns: AgColDef<DadosLojaApiList>[] = [
-            { field: "cnpj", headerName: "Cnpj", minWidth: 150 },
-            { field: "estabelecimentoId", headerName: "Estabelecimento", minWidth: 220 },
-            { field: "uf", headerName: "Uf", minWidth: 220 },
+            { field: "estabelecimentoId", headerName: "Estabelecimento", minWidth:200, maxWidth:200 },
+            { field: "ufId", headerName: "Uf", minWidth: 100, maxWidth: 100 },
+            { field: "cnpj", headerName: "Cnpj", minWidth: 160,maxWidth:180 },
+            { field: "estabelecimentoRazaoSocial", headerName: "Razao Social", minWidth: 150 },
             {
-              field: 'id',
+              field: 'estabelecimentoId',
               headerName: 'Actions',
-              minWidth: 100,
+              minWidth: 140,
+              maxWidth:140,
               cellRenderer: ({ data: row }): React.JSX.Element => (
                                  <Stack direction='row' gap='4px'>                                
                                     <IconButton onClick={() => handleEdit(row)}>
                                         <PiPencilSimple />
-                                    </IconButton>                                
-                      <IconButton onClick={() => handleRemoveItem(row.id)}>
-                          <MdDelete />
-                      </IconButton>
+                                    </IconButton>
                                 </Stack>
         ),
       },
@@ -194,20 +154,6 @@ export function DadosLojaList() {
 
         return columns;
     }
-
-    function renderHeaderButtons() {
-        return (
-            <>           
-                <Link to='/importacao-Produtos-Concorrentes/novo'>
-                    <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
-                        Novo
-                    </Button>
-                </Link>
-            </>
-        );
-    }
-
-
     function renderAllFilters() {
         return (
             <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
@@ -245,7 +191,7 @@ export function DadosLojaList() {
                     <AutocompleteControl
                         control={control}
                         label="Uf"
-                        name="uf"
+                        name="ufId"
                         options={[]}
                     />
                 </Grid>  
@@ -284,7 +230,7 @@ export function DadosLojaList() {
                 onClear={handleClear}
                 onSearch={handleSubmit(handleSearch)}                                
                 singleFilter={renderAllFilters()}
-                headerButtons={renderHeaderButtons()}
+                
             />
 
             <Stack flexGrow={1}>
@@ -304,11 +250,8 @@ export function DadosLojaList() {
                             width={width}
                         />
                     )}
-                </AutoSizer>
-                {renderedDialogConfirmDelete}
+                </AutoSizer>                
             </Stack>
-
-
         </Stack>
     );
 }

@@ -1,12 +1,12 @@
 import {
-    apiBaseimportacaoProdutosConcorrentesQuery,   
-    apiBaseimportacaoProdutosConcorrenteMutation
+    apiBasedadosLojaQuery,   
+    apiBasedadosLojaMutation
 } from "@/utils/Api";
 import { DadosLojaApiList } from "../types/DadosLojaTypes";
 class DadosLojaService {
   listConcorrentesProdutos = (params?: Record<string, any>) => {
-      return apiBaseimportacaoProdutosConcorrentesQuery<any>({
-        url: "/concorrenteProduto",
+      return apiBasedadosLojaQuery<any>({
+          url: "/dadosLoja/pesquisar",
       method: "GET",
       params,
     });
@@ -15,23 +15,23 @@ class DadosLojaService {
 
 
     deleteConcorrentesProdutos = (id: string) => {
-        return apiBaseimportacaoProdutosConcorrentesQuery<DadosLojaApiList>({
-            url: `/concorrenteProduto/${id}/1`,
+        return apiBasedadosLojaQuery<DadosLojaApiList>({
+            url: `/dadosLoja/${id}/1`,
             method: "DELETE",
         })
     };
 
     createConcorrentesProdutos = (data?: any) => {
-        return apiBaseimportacaoProdutosConcorrenteMutation<any>({
-            url: "/concorrenteProduto",
+        return apiBasedadosLojaQuery<any>({
+            url: "/dadosLoja",
             method: "POST",
             data,
         })
     };
 
     updateConcorrentesProdutos = (data?: any) => {        
-        return apiBaseimportacaoProdutosConcorrenteMutation<any>({
-            url: `/concorrenteProduto/${data.id}`,
+        return apiBasedadosLojaMutation<any>({
+            url: `/dadosLoja/${data.id}`,
             method: "PUT",
             data,
         })

@@ -93,6 +93,13 @@ export const signatarioApi = axios.create({
     },
 });
 
+export const dadosLojaApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-dados-loja/api/`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
 
 /**
  * Generic API base function for useQuery in TanStack
@@ -161,6 +168,12 @@ export const apiBasesignatarioQuery = async <TResponse>(
     return response?.data;
 };
 
+export const apiBasedadosLojaQuery = async <TResponse>(
+    requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+    const response = await dadosLojaApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
 
 
 /**
@@ -232,5 +245,12 @@ export const apiBasesignatarioMutation = async <TResponse = unknown, TData = unk
     requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
     const response = await signatarioApi.request<TResponse>(requestConfig);
+    return response?.data;
+};
+
+export const apiBasedadosLojaMutation = async <TResponse = unknown, TData = unknown>(
+    requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+    const response = await dadosLojaApi.request<TResponse>(requestConfig);
     return response?.data;
 };
