@@ -31,7 +31,7 @@ function getApiFilters(filters: ProdutoConcorrenteFilterForm) {
 
 export function ProdutosConcorrenteList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Importação - Produtos Concorrentes" } });    
+    useDispatchRouteChangeEvent({ data: { title: "Importação - Produtos Concorrentes" } });
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
@@ -43,8 +43,8 @@ export function ProdutosConcorrenteList() {
             defaultValues: ProdutoConcorrenteDefaultFilters,
         });
     const [productItems, setProductItems] = useState<ProdutoConcorrenteFilterForm[]>([]);
-    const [filters, setFilters] =  useState<ProdutoConcorrenteFilterForm>(ProdutoConcorrenteDefaultFilters);    
-    const handleEdit = (produtosConcorrenteFilterForm: ProdutoConcorrenteFilterForm) => {        
+    const [filters, setFilters] =  useState<ProdutoConcorrenteFilterForm>(ProdutoConcorrenteDefaultFilters);
+    const handleEdit = (produtosConcorrenteFilterForm: ProdutoConcorrenteFilterForm) => {
         navigate(`/importacao-Produtos-Concorrentes/edit`, {
             state: { produtosConcorrenteFilterForm },
         });
@@ -126,22 +126,22 @@ export function ProdutosConcorrenteList() {
     }
 
     function handleSearch(data: ProdutoConcorrenteFilterForm) {
-        
-        setFilters(data);        
+
+        setFilters(data);
     }
 
     const dialog = useDialogConfirm<{ index: number }>();
 
-    async function handleOnConfirmDelete(id) {       
+    async function handleOnConfirmDelete(id) {
         setProductItems((prev) =>
-            prev.filter((item) => item.id !== id)            
+            prev.filter((item) => item.id !== id)
         );
         const response = await importacaoService.deleteConcorrentesProdutos(id);
         dialog.handleClose();
         const apiFilters = getApiFilters(filters);
         handleSearch(apiFilters);
     }
-    
+
 
     const renderedDialogConfirmDelete = useMemo(() => {
         const description = 'Você tem certeza de que deseja excluir o item?';
@@ -165,28 +165,28 @@ export function ProdutosConcorrenteList() {
             index,
         });
     }
-   
+
 
     function getTableColumns() {
         const columns: AgColDef<ProdutoConcorrenteApiList>[] = [
-            { field: "id", headerName: "id", minWidth: 150 },
-            { field: "descricao", headerName: "Descrição", minWidth: 220 },
+            { field: "id", headerName: "id", minWidth: 120, maxWidth: 120 },
+            { field: "descricao", headerName: "Descrição" },
             {
               field: 'id',
               headerName: 'Actions',
               minWidth: 140, maxWidth: 140,
               cellRenderer: ({ data: row }): React.JSX.Element => (
-                                 <Stack direction='row' gap='4px'>                                
-                                    <IconButton onClick={() => handleEdit(row)}>
-                                        <PiPencilSimple />
-                                    </IconButton>                                
-                      <IconButton onClick={() => handleRemoveItem(row.id)}>
-                          <MdDelete />
-                      </IconButton>
-                                </Stack>
+                <Stack direction='row' gap='4px'>
+                    <IconButton onClick={() => handleEdit(row)}>
+                        <PiPencilSimple />
+                    </IconButton>
+                    <IconButton onClick={() => handleRemoveItem(row.id)}>
+                        <MdDelete />
+                    </IconButton>
+               </Stack>
         ),
       },
-      
+
 
         ];
 
@@ -195,7 +195,7 @@ export function ProdutosConcorrenteList() {
 
     function renderHeaderButtons() {
         return (
-            <>           
+            <>
                 <Link to='/importacao-Produtos-Concorrentes/novo'>
                     <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
                         Novo
@@ -217,10 +217,10 @@ export function ProdutosConcorrenteList() {
                     }}
                 >
 
-                </Grid>            
+                </Grid>
 
 
-               
+
                  <Grid
                     size={{
                         lg: 4,
@@ -234,7 +234,7 @@ export function ProdutosConcorrenteList() {
                         name="descricao"
                     />
                 </Grid>
-               
+
             </Grid>
         );
     }
@@ -252,7 +252,7 @@ export function ProdutosConcorrenteList() {
             <CardFilter
                 title="Filtros"
                 onClear={handleClear}
-                onSearch={handleSubmit(handleSearch)}                                
+                onSearch={handleSubmit(handleSearch)}
                 singleFilter={renderAllFilters()}
                 headerButtons={renderHeaderButtons()}
             />
