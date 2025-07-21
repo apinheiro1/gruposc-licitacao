@@ -201,7 +201,7 @@ export function PropostaList() {
         width: 120,
          cellRenderer: ({ data: row }): React.JSX.Element => (
           <Stack direction='row' gap='4px'>
-            <Link to={`/proposta/${row.propostaId}/edit`}>
+            <Link to={`/propostaedit/${row.propostaId}/edit`}>
               <IconButton>
                 <PiPencilSimple />
               </IconButton>
