@@ -278,7 +278,7 @@ export default function PropostaForm() {
               toast.success('Salvo com sucesso!');
 
               if (!isEdit && response?.data?.id != null) {
-                navigate(`/checklist/${response?.data?.id}/edit`);
+                navigate(`/proposta/${response?.data?.id}/edit`);
               }
             } else {
               toast.error('Algo impediu de salvar o registro!');

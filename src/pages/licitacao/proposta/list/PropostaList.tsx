@@ -7,16 +7,12 @@ import {
   SelectOptionType,
   AgColDef,
   AgTable,
-  useDialogConfirm,
-  DialogConfirm,
 } from 'gruposc-ui';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
 import { Chip, Grid2 as Grid, IconButton } from '@mui/material';
 import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
-import { MdDelete } from 'react-icons/md';
-import { FaCircle } from 'react-icons/fa';
 
 import {
   ChecklistApiList,
@@ -205,7 +201,7 @@ export function PropostaList() {
         width: 120,
          cellRenderer: ({ data: row }): React.JSX.Element => (
           <Stack direction='row' gap='4px'>
-            <Link to={`/proposta/${row.checkListId}/edit`}>
+            <Link to={`/proposta/${row.propostaId}/edit`}>
               <IconButton>
                 <PiPencilSimple />
               </IconButton>
