@@ -9,12 +9,6 @@ export interface DadosLojaApiList {
     
 }
 
-//export interface UfApiList {
-//    currentPage: number;
-//    pageSize: number;
-//    hasNextPage: boolean;
-//    data: Uf[];
-//}
 
 export interface PagedResult<T> {
     currentPage: number;

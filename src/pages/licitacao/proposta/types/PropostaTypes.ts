@@ -324,24 +324,13 @@ function loadDataForm(
     totalTitulo: String(checklistData.totalTitulo),
     titulosAcima: Number(checklistData.titulosAcima),
 
-    // checkListId: checklistData.checkListId,
-    clienteId: clieCnpj.clienteId,
-    // cod: checklistData.cod,
-    // dtAbertura: checklistData.dtAbertura,
-    // dtCredenc: checklistData.dtCredenc,
-    // dtEnvioDoc: checklistData.dtEnvioDoc,
-    // dtLimite: checklistData.dtLimite,
-    // edital: checklistData.edital,
+    
+    clienteId: clieCnpj.clienteId, 
     observacao: checklistData.observacao ?? "",
     pathArquivos: checklistData.pathArquivos ?? "",
-    // processo: checklistData.processo,
+  
     razao: clieCnpj.clienteRazaoSocial,
-    // responsCaptacao: checklistData.responsCaptacao,
-    // responsConferenc1: checklistData.responsConferenc1,
-    // responsConferenc2: checklistData.responsConferenc2,
     uf: clieCnpj.ufId,
-    // validadeExigida: checklistData.validadeExigida,
-    // vigencia: checklistData.vigencia,
   };
 
   const prdItens: ChecklistItemFormData[] = checklistData.itens.map((item) => ({
