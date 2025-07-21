@@ -21,6 +21,8 @@ import { SignatarioList } from '../pages/licitacao/cadastro/signatario/list/Sign
 import { DadosLojaList } from '../pages/licitacao/cadastro/dadosLoja/list/DadosLojaList';
 import { DadosLojaForm } from '../pages/licitacao/cadastro/dadosLoja/form/DadosLojaForm';
 import { ContratoList } from '../pages/licitacao/contrato/list/ContratoList';
+import { PropostaList } from '../pages/licitacao/proposta/list/PropostaList';
+import PropostaForm from '@/pages/licitacao/proposta/form/PropostaForm';
 
 
 const appRouter = createBrowserRouter(
@@ -168,7 +170,27 @@ const appRouter = createBrowserRouter(
         {
             path: "/dadosloja/edit",
             element: <DadosLojaForm />,
-        }
+        },
+
+        {
+            path: "/proposta",
+            element: <PropostaList />,
+        },
+
+         {
+            path: "/proposta/edit",
+            element: <PropostaForm />,
+        },
+        
+        {
+            path: "/proposta/:id/edit",
+            element: <PropostaForm/>,
+        },
+
+
+        
+
+        
     ],
     {
         basename: "/licitacao",

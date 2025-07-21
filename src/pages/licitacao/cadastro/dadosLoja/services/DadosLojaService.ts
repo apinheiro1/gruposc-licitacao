@@ -1,42 +1,67 @@
 import {
-    apiBaseimportacaoProdutosConcorrentesQuery,   
-    apiBaseimportacaoProdutosConcorrenteMutation
+    apiBasedadosLojaQuery,   
+    apiBasedadosLojaMutation
 } from "@/utils/Api";
-import { DadosLojaApiList } from "../types/DadosLojaTypes";
+import {Estabelecimento, PagedResult, Uf} from "../types/DadosLojaTypes";
+
 class DadosLojaService {
-  listConcorrentesProdutos = (params?: Record<string, any>) => {
-      return apiBaseimportacaoProdutosConcorrentesQuery<any>({
-        url: "/concorrenteProduto",
-      method: "GET",
-      params,
-    });
-    };    
+    list = (params?: Record<string, any>) => {
+        return apiBasedadosLojaQuery<any>({
+            url: "/dadosLoja/pesquisar",
+            method: "GET",
+            params,
+        });
+    };
+
+    listDadosBancario = (params?: Record<string, any>) => {
+        return apiBasedadosLojaQuery<any>({
+            url: "/dadosLoja/carrega-dados-bancarios-loja",
+            method: "GET",
+            params,
+        });
+    };
 
 
-
-    deleteConcorrentesProdutos = (id: string) => {
-        return apiBaseimportacaoProdutosConcorrentesQuery<DadosLojaApiList>({
-            url: `/concorrenteProduto/${id}/1`,
+    delete = (data?: any) => {
+        return apiBasedadosLojaQuery<any>({
+            url: `/dadosLoja/remover-proposta-dados-bancarios-loja`,
             method: "DELETE",
+            data
         })
     };
 
-    createConcorrentesProdutos = (data?: any) => {
-        return apiBaseimportacaoProdutosConcorrenteMutation<any>({
-            url: "/concorrenteProduto",
+    createDadosBancario = (data?: any) => {
+        return apiBasedadosLojaQuery<any>({
+            url: "/dadosLoja/adicionar-proposta-dados-bancarios-loja",
             method: "POST",
             data,
         })
     };
 
-    updateConcorrentesProdutos = (data?: any) => {        
-        return apiBaseimportacaoProdutosConcorrenteMutation<any>({
-            url: `/concorrenteProduto/${data.id}`,
+    update = (data?: any) => {
+        return apiBasedadosLojaMutation<any>({
+            url: `/dadosLoja/atualiza-proposta-dados-bancarios-loja`,
             method: "PUT",
             data,
         })
     };
 
+    listUf = () => {
+        return apiBasedadosLojaQuery<PagedResult<Uf>>({
+            url: "/dadosLoja/uf",
+            method: "GET",
+        })
+    };
+
+    listEstabelecimento = () => {
+        return apiBasedadosLojaQuery<PagedResult<Estabelecimento>>({
+            url: "dadosLoja/estabelecimento",
+            method: "GET",
+        })
+    };
+
+
+    
 
  }
 

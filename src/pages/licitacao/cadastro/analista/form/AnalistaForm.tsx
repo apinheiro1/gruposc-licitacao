@@ -183,6 +183,7 @@ export function AnalistaForm() {
                                         label='Cpf'
                                         name='cpf'
                                         inputProps={{ maxLength: 50 }}
+                                        disabled={isEdit}
                                     />
                                 </Grid>
 
