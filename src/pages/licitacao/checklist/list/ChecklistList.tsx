@@ -625,6 +625,18 @@ export function ChecklistList() {
   function renderHeaderButtons() {
     return (
       <>
+        <Link to='/checklist/novo'>
+          <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
+            Novo
+          </Button>
+        </Link>
+      </>
+    );
+  }
+
+  function ButtonsRelatoriosEsxcel() {
+    return (
+      <>
         <Button
           variant='contained'
           color='secondary'
@@ -641,13 +653,8 @@ export function ChecklistList() {
         >
           Exportar Resumido
         </Button>
-        <Link to='/checklist/novo'>
-          <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
-            Novo
-          </Button>
-        </Link>
       </>
-    );
+    )
   }
 
   return (
@@ -662,6 +669,7 @@ export function ChecklistList() {
         title='Filtros'
         onClear={handleClear}
         onSearch={handleSubmit(handleSearch)}
+        additionalButtonsLeft={[ButtonsRelatoriosEsxcel()]}
         headerButtons={renderHeaderButtons()}
         allFilters={renderAllFilters()}
         singleFilter={renderSingleFilter()}
