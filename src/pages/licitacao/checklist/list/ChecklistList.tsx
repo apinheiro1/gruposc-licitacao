@@ -634,7 +634,7 @@ export function ChecklistList() {
     );
   }
 
-  function ButtonsRelatoriosEsxcel() {
+  function ButtonsRelatoriosExcel() {
     return (
       <>
         <Button
@@ -669,7 +669,7 @@ export function ChecklistList() {
         title='Filtros'
         onClear={handleClear}
         onSearch={handleSubmit(handleSearch)}
-        additionalButtonsLeft={[ButtonsRelatoriosEsxcel()]}
+        additionalButtonsLeft={[ButtonsRelatoriosExcel()]}
         headerButtons={renderHeaderButtons()}
         allFilters={renderAllFilters()}
         singleFilter={renderSingleFilter()}
