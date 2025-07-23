@@ -173,12 +173,12 @@ export function ConcorrenteList() {
 
     function getTableColumns() {
         const columns: AgColDef<ConcorrenteApiList>[] = [
-            { field: "id", headerName: "id", minWidth: 150 },
-            { field: "descricao", headerName: "Descrição", minWidth: 220 },
+            { field: "id", headerName: "id", minWidth: 120, maxWidth: 120 },
+            { field: "descricao", headerName: "Descrição"},
             {
               field: 'id',
               headerName: 'Actions',
-              minWidth: 100,
+               minWidth: 140, maxWidth: 140,
               cellRenderer: ({ data: row }): React.JSX.Element => (
                                  <Stack direction='row' gap='4px'>                                
                                     <IconButton onClick={() => handleEdit(row)}>
