@@ -529,7 +529,7 @@ export function ContratoList() {
   function renderHeaderButtons() {
     return (
       <>      
-        <Link to='/contrato/novo1'>
+        <Link to='/contrato/novo'>
           <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
             Novo
           </Button>

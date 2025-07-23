@@ -169,7 +169,7 @@ export function ProdutosConcorrenteList() {
 
     function getTableColumns() {
         const columns: AgColDef<ProdutoConcorrenteApiList>[] = [
-            { field: "id", headerName: "id", minWidth: 120, maxWidth: 120 },
+            { field: "id", headerName: "Código", minWidth: 120, maxWidth: 120 },
             { field: "descricao", headerName: "Descrição" },
             {
               field: 'id',

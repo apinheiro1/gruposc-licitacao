@@ -19,6 +19,7 @@ import {
   DialogConfirm,
   InputNumberControl,
   InputNumber,
+  SelectControl
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -66,7 +67,7 @@ const OPTIONS_NIVEL_IMPORTANCIA = Object.values(NivelImportancia);
 const OPTIONS_ME_EPP = Object.values(MeEPP);
 const OPTIONS_AUTORIZADO_GRID = Object.values(AutorizadoGrid);
 
-export default function ChecklistForm() {
+export default function ContratoForm() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
@@ -163,6 +164,8 @@ export default function ChecklistForm() {
       item: null,
     },
   });
+
+
 
   useEffect(() => {
     if (
@@ -912,7 +915,10 @@ export default function ChecklistForm() {
                 <strong>TIPO DE CRÉDITO:</strong>{' '}
                 {option.clienteTipoCredito ?? ''}
               </Typography>
-            </Grid>
+            </Grid>           
+                                              
+
+
           </Grid>
         </Stack>
       </li>

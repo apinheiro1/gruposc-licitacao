@@ -34,7 +34,7 @@ function getApiFilters(filters: ConcorrenteFilterForm) {
 
 export function ConcorrenteList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Importação - Produtos Concorrentes" } });    
+    useDispatchRouteChangeEvent({ data: { title: "Importação - Concorrentes" } });    
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
@@ -173,7 +173,7 @@ export function ConcorrenteList() {
 
     function getTableColumns() {
         const columns: AgColDef<ConcorrenteApiList>[] = [
-            { field: "id", headerName: "id", minWidth: 120, maxWidth: 120 },
+            { field: "id", headerName: "Código", minWidth: 120, maxWidth: 120 },
             { field: "descricao", headerName: "Descrição"},
             {
               field: 'id',
