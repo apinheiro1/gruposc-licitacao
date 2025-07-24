@@ -99,6 +99,8 @@ export function ConcorrenteList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await importacaoService.listConcorrentes({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 

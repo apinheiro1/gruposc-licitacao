@@ -95,6 +95,8 @@ export function ProdutosConcorrenteList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await importacaoService.listConcorrentesProdutos({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 
