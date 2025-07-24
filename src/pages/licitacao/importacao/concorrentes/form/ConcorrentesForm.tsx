@@ -187,9 +187,7 @@ const onSubmit = (data:ConcorrenteFormData) => {
         <Stack>
           <Card>            
               <Grid >
-                <Typography variant="h6" color="text.primary">
-                  Importação - Concorrentes
-                </Typography>
+                
                  <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
                       <Grid
                         size={{
