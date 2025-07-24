@@ -183,14 +183,6 @@ export function OrdemCompraList() {
             <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
                 <Grid
                     size={{
-                        lg: 12,
-                        md: 12,
-                        xs: 12,
-                    }}
-                >
-                </Grid>
-                <Grid
-                    size={{
                         lg: 4,
                         md: 4,
                         xs: 12,
