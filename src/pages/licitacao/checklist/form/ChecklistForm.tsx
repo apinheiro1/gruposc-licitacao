@@ -27,7 +27,7 @@ import { useNavigate, useParams } from 'react-router';
 import { RouterLink } from '@/components';
 import { Checkbox, Grid2 as Grid, IconButton } from '@mui/material';
 import { RiAddFill } from 'react-icons/ri';
-import { Box, height } from '@mui/system';
+import { Box, height, margin } from '@mui/system';
 import { MdCheck, MdDelete } from 'react-icons/md';
 
 import {
@@ -1310,53 +1310,44 @@ export default function ChecklistForm() {
                   </Typography>
                 </Stack>
                 <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
+
+                    <Grid
+                      size={{
+                        lg: 2,
+                        md: 2,
+                        xs: 12,
+                      }}
+                      marginTop={'1rem'}
+                      >
+                        <Card>
+                          <InputControl
+                            control={control}
+                            label='Código edital'
+                            name='edital'
+                          />
+                          <InputControl
+                            control={control}
+                            label='Código do processo'
+                            name='processo'
+                          />
+                        </Card>
+                    </Grid>
+
                   <Grid
                     size={{
-                      lg: 3,
-                      md: 3,
+                      lg: 2,
+                      md: 2,
                       xs: 12,
                     }}
+                    marginTop={'1rem'}
                   >
-                    <InputControl
-                      control={control}
-                      label='Código edital'
-                      name='edital'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Código do processo'
-                      name='processo'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
+                    <Card>
+                      <InputControl
                       control={control}
                       label='Total em títulos'
                       name='totalTitulo'
                       // disabled
                     />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
                     <InputNumberControl
                       control={control}
                       label='Títulos acima 90d'
@@ -1364,233 +1355,191 @@ export default function ChecklistForm() {
                       min={0}
                       max={999999999999999999}
                     />
+                    </Card>
                   </Grid>
                   <Grid
                     size={{
-                      lg: 3,
-                      md: 3,
+                      lg: 2,
+                      md: 2,
                       xs: 12,
                     }}
+                    marginTop={'1rem'}
                   >
-                    <InputControl
+                    <Card>
+                      <InputControl
                       control={control}
                       label='Data de abertura'
                       name='dtAbertura'
                       type='datetime-local'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
+                    /><InputControl
                       control={control}
                       label='Data limite'
                       name='dtLimite'
                       type='datetime-local'
                     />
+                    </Card>
                   </Grid>
                   <Grid
                     size={{
-                      lg: 3,
-                      md: 3,
+                      lg: 2,
+                      md: 2,
                       xs: 12,
                     }}
+                    marginTop={'1rem'}
                   >
-                    <InputControl
-                      control={control}
-                      label='Data do credenciamento'
-                      name='dtCredenc'
-                      type='date'
-                    />
+                    <Card>
+                      <InputControl
+                        control={control}
+                        label='Data do credenciamento'
+                        name='dtCredenc'
+                        type='date'
+                      />
+                      <InputControl
+                        control={control}
+                        label='Data envio documentos'
+                        name='dtEnvioDoc'
+                        type='date'
+                      />
+                    </Card>
                   </Grid>
                   <Grid
                     size={{
-                      lg: 3,
-                      md: 3,
+                      lg: 4,
+                      md: 4,
                       xs: 12,
                     }}
+                    marginTop={'1rem'}
                   >
-                    <InputControl
-                      control={control}
-                      label='Data envio documentos'
-                      name='dtEnvioDoc'
-                      type='date'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputNumberControl
-                      control={control}
-                      label='Prazo entrega (dias)'
-                      name='prazoEntregaDias'
-                      decimalScale={0}
-                      max={9999999999}
-                      min={0}
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <AutocompleteControl
-                      control={control}
-                      label='Forma de envio'
-                      name='formaEnvioId'
-                      options={formasEnvio}
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Vigência do contrato'
-                      name='vigencia'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <AutocompleteControl
-                      control={control}
-                      label='Desconto CAP'
-                      name='cap'
-                      options={OPTIONS_DESCONTO_CAP}
-                    />
-                  </Grid>
-
-                  {capitacao?.value === DescontoCap.s.value && (
-                    <Grid
-                      size={{
-                        lg: 3,
-                        md: 3,
-                        xs: 12,
-                      }}
-                    >
+                    <Card>
                       <InputNumberControl
                         control={control}
-                        label='Percent. desconto CAP'
-                        name='capPorcent'
+                        label='Prazo entrega (dias)'
+                        name='prazoEntregaDias'
+                        decimalScale={0}
+                        max={9999999999}
                         min={0}
-                        max={100}
-                        suffix='%'
                       />
-                    </Grid>
-                  )}
+                      <AutocompleteControl
+                        control={control}
+                        label='Forma de envio'
+                        name='formaEnvioId'
+                        options={formasEnvio}
+                      />
+                    </Card>
+                  </Grid>
                   <Grid
                     size={{
-                      lg: 3,
-                      md: 3,
+                      lg: 2,
+                      md: 2,
                       xs: 12,
                     }}
+                    marginTop={'1rem'}
                   >
-                    <AutocompleteControl
-                      control={control}
-                      label='Importância'
-                      name='nivelImportanciaId'
-                      options={OPTIONS_NIVEL_IMPORTANCIA}
-                    />
-                  </Grid>
-                  {(nivelImportancia?.value == NivelImportancia.Alto.value ||
-                    nivelImportancia?.value ==
-                      NivelImportancia.MuitoAlto.value) && (
-                    <Grid
-                      size={{
-                        lg: 3,
-                        md: 3,
-                        xs: 12,
-                      }}
-                    >
+                    <Card>
                       <InputControl
                         control={control}
-                        label='Responsável conferência (1)'
-                        name='responsConferenc1'
+                        label='Vigência do contrato'
+                        name='vigencia'
                       />
-                    </Grid>
-                  )}
+                      <AutocompleteControl
+                        control={control}
+                        label='Desconto CAP'
+                        name='cap'
+                        options={OPTIONS_DESCONTO_CAP}
+                      />
+                      {capitacao?.value === DescontoCap.s.value && (
+                          <InputNumberControl
+                            control={control}
+                            label='Percent. desconto CAP'
+                            name='capPorcent'
+                            min={0}
+                            max={100}
+                            suffix='%'
+                          />
+                      )}
+                    </Card>
+                  </Grid>
 
-                  {nivelImportancia?.value ==
-                    NivelImportancia.MuitoAlto.value && (
-                    <Grid
-                      size={{
-                        lg: 3,
-                        md: 3,
-                        xs: 12,
-                      }}
-                    >
+                  <Grid
+                    size={{
+                      lg: 2,
+                      md: 2,
+                      xs: 12,
+                    }}
+                    marginTop={'1rem'}
+                  >
+                    <Card>
+                      <AutocompleteControl
+                        control={control}
+                        label='Importância'
+                        name='nivelImportanciaId'
+                        options={OPTIONS_NIVEL_IMPORTANCIA}
+                      />
+                      {(nivelImportancia?.value == NivelImportancia.Alto.value ||
+                        nivelImportancia?.value ==
+                          NivelImportancia.MuitoAlto.value) && (
+                          <InputControl
+                            control={control}
+                            label='Responsável conferência (1)'
+                            name='responsConferenc1'
+                          />
+                      )}
+
+                      {nivelImportancia?.value ==
+                        NivelImportancia.MuitoAlto.value && (
+                          <InputControl
+                            control={control}
+                            label='Responsável conferência (2)'
+                            name='responsConferenc2'
+                          />
+                      )}
+                    </Card>
+                  </Grid>
+                  <Grid
+                    size={{
+                      lg: 2,
+                      md: 2,
+                      xs: 12,
+                    }}
+                    marginTop={'1rem'}
+                  >
+                    <Card>
                       <InputControl
                         control={control}
-                        label='Responsável conferência (2)'
-                        name='responsConferenc2'
+                        label='Responsável captação'
+                        name='responsCaptacao'
                       />
-                    </Grid>
-                  )}
+                      <AutocompleteControl
+                        control={control}
+                        label='Responsável processo'
+                        name='responsAutoriz'
+                        options={responsaveis}
+                      />
+                    </Card>
+                  </Grid>
                   <Grid
                     size={{
-                      lg: 3,
-                      md: 3,
+                      lg: 4,
+                      md: 4,
                       xs: 12,
                     }}
+                    marginTop={'1rem'}
                   >
                     <InputControl
                       control={control}
-                      label='Responsável captação'
-                      name='responsCaptacao'
+                      label="Validade exigida"
+                      name="validadeExigida"
+                      multiline
+                      minRows={5}
                     />
                   </Grid>
                   <Grid
                     size={{
-                      lg: 3,
-                      md: 3,
+                      lg: 2,
+                      md: 2,
                       xs: 12,
                     }}
-                  >
-                    <AutocompleteControl
-                      control={control}
-                      label='Responsável processo'
-                      name='responsAutoriz'
-                      options={responsaveis}
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Validade exigida'
-                      name='validadeExigida'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
+                    marginTop={'1rem'}
                   >
                     <AutocompleteControl
                       control={control}
