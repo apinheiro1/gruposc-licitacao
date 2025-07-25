@@ -1,41 +1,19 @@
 import { Stack } from "@mui/system";
 import {
-    AgColDef,
-    AgTable,
-    AsyncAutocompleteControl,
-    AutocompleteControl,
     Button,
     Card,
-    Input,
     InputControl,
-    Select,
-    SelectOptionType,
-    SubHeader,
-    formatCurrency,
-    useDialogConfirm,
-    DialogConfirm,
-    InputNumberControl,
-    InputNumber,
+    SubHeader
 } from "gruposc-ui";
-import { Controller, useForm } from "react-hook-form";
-import { Container, Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
+import { useForm } from "react-hook-form";
+import { Grid2 as Grid } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState, useMemo } from "react";
-import { ProdutoConcorrenteApiList, ProdutoConcorrenteDefaultFilters, ProdutoConcorrenteFilterForm } from "../../types/ProdutosConcorrenteTypes";
+import React, { useMemo } from "react";
+import { ProdutoConcorrenteDefaultFilters, ProdutoConcorrenteFilterForm } from "../../types/ProdutosConcorrenteTypes";
 import importacaoService from "../../services/ImportacaoService";
-import AutoSizer from "react-virtualized-auto-sizer";
-import dayjs from 'dayjs'
-import { Link } from 'react-router';
-import { PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { FaCircle } from 'react-icons/fa';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useParams, useLocation } from 'react-router';
 import { RouterLink } from '@/components';
-import { Box, height } from '@mui/system';
-import { MdCheck, MdDelete } from 'react-icons/md';
 import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
 import { z } from "zod";
@@ -65,8 +43,7 @@ export function ProdutosConcorrentesForm() {
     });
     type ProdutoConcorrenteFormData = z.infer<typeof ProdutoConcorrenteSchema>;
 
-    if (isEdit) {
-        console.log(produtoConcorrente);
+    if (isEdit) {       
         useDispatchRouteChangeEvent({ data: { title: 'Edição de Produtos Concorrente' } });
     } else {
         useDispatchRouteChangeEvent({ data: { title: 'Cadastrar Produtos Concorrente' } });

@@ -148,7 +148,7 @@ export function OrdemCompraList() {
         setLoadingData(true);
 
         try {
-            await OrdemCompraService.downloadExcel({ exportarComo: "Excel", ...apiFilters });
+            await OrdemCompraService.downloadExcelOC({ exportarComo: "Excel", ...apiFilters });
         } catch (e) {
             console.log("erro handleGetData", e);
         }

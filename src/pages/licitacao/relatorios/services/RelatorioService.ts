@@ -67,9 +67,9 @@ class RelatorioService {
 
     
 
-  downloadExcel = async (params?: Record<string, any>) => {
+  downloadExcelOC = async (params?: Record<string, any>) => {
       const data = await apiBaseOrdemCompraQuery<Blob>({
-      url: "/aprovar-empenhos/exportar",
+      url: "/relatorio-ordem-compra",
       method: "GET",
       responseType: "blob",
       params: {
@@ -80,10 +80,31 @@ class RelatorioService {
 
     downloadBlobFile(
       data as BlobPart,
-      `aprovacao-empenhos.xlsx`,
+      `ordem-compra.xlsx`,
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     );
   };
+
+downloadExcel = async (params?: Record<string, any>) => {
+      const data = await apiBaseOrdemCompraQuery<Blob>({
+      url: "/relatorio-ordem-compra",
+      method: "GET",
+      responseType: "blob",
+      params: {
+        ...params,
+        exportarComo: "Excel",
+      },
+    });
+
+    downloadBlobFile(
+      data as BlobPart,
+      `ordem-compra.xlsx`,
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+  };
+
+
+
 }
 
 export default new RelatorioService();

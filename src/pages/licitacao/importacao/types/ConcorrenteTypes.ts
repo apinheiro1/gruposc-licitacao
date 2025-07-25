@@ -1,12 +1,12 @@
 export interface ConcorrenteApiList {
-    id: string,
+    id: number,
     descricao: string,
     usuario?: string;
     
 }
 
 export interface ConcorrenteFilterForm {
-    id?: string,
+    id?: number,
     descricao?: string;
     usuario?: string;
     pageNumber?:number;
@@ -14,7 +14,7 @@ export interface ConcorrenteFilterForm {
 }
 
 export const ConcorrenteDefaultFilters: ConcorrenteFilterForm = {
-    id: "",
+    id: 0,
     descricao: "",
     usuario: "",
 };

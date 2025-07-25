@@ -1,41 +1,19 @@
 import { Stack } from "@mui/system";
 import {
-  AgColDef,
-  AgTable,
-  AsyncAutocompleteControl,
-  AutocompleteControl,
   Button,
   Card,
-  Input,
   InputControl,
-  Select,
-  SelectOptionType,
-  SubHeader,
-  formatCurrency,
-  useDialogConfirm,
-  DialogConfirm,
-  InputNumberControl,
-  InputNumber,
+  SubHeader
 } from "gruposc-ui";
-import { Controller, useForm } from "react-hook-form";
-import { Container,Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
+import { useForm } from "react-hook-form";
+import {Grid2 as Grid } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useQuery } from "@tanstack/react-query";
-import React,{ useEffect, useState,useMemo } from "react";
-import {ConcorrenteApiList, ConcorrenteDefaultFilters, ConcorrenteFilterForm } from "../../types/ConcorrenteTypes";
+import React,{useMemo } from "react";
+import { ConcorrenteDefaultFilters, ConcorrenteFilterForm } from "../../types/ConcorrenteTypes";
 import importacaoService from "../../services/ImportacaoService";
-import AutoSizer from "react-virtualized-auto-sizer";
-import dayjs from 'dayjs'
-import { Link } from 'react-router';
-import { PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { FaCircle } from 'react-icons/fa';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useParams,useLocation } from 'react-router';
 import { RouterLink } from '@/components';
-import { Box, height } from '@mui/system';
-import { MdCheck, MdDelete } from 'react-icons/md';
 import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
 import { z } from "zod";
@@ -48,13 +26,13 @@ export function ConcorrentesForm() {
     const navigate = useNavigate();
     const ConcorrenteSchema = z.object({  
         descricao: z.string().min(1, "Descrição é obrigatória").max(50),
-        id: z.string().optional(),
+        id: z.number().optional(),
         usuario: z.string().optional()
     });
 
     const location = useLocation();
     const concorrente = location.state?.concorrenteFilterForm as ConcorrenteFilterForm;
-
+    console.log(concorrente);
     const { control, handleSubmit, reset, formState: { errors } } = useForm<ConcorrenteFilterForm>({
         resolver: zodResolver(ConcorrenteSchema),
         defaultValues: {
@@ -77,11 +55,8 @@ const onSubmit = (data:ConcorrenteFormData) => {
         importacaoService.createConcorrentes(data)
             .then((response) => {
                 toast.success('Salvo com sucesso!');
-
-                const id = response?.data?.id;
-
                 if (!isEdit) {
-                    navigate(`/importacao--Concorrentes`);
+                    navigate(`/importacao-Concorrentes`);
                 }
             })
             .catch((error) => {
@@ -113,12 +88,6 @@ const onSubmit = (data:ConcorrenteFormData) => {
         importacaoService.updateConcorrentes(data)
             .then((response) => {
                 toast.success('Salvo com sucesso!');
-
-                const id = response?.data?.id;
-
-                if (!isEdit && id != null) {
-                    navigate(`/importacao-Concorrentes/${id}/edit`);
-                }
             })
             .catch((error) => {
                 const response = error?.response;
