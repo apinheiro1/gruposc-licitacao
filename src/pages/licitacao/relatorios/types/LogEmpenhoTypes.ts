@@ -8,6 +8,8 @@ export interface LogEmpenhoFilterForm {
     statusEmpenho: string
     estabelecimento: { label: string; value: string } | null;
     estabelecimentoEmpenho: string;
+    pageNumber?:number;
+    pageSize?:number;
 
 }
 

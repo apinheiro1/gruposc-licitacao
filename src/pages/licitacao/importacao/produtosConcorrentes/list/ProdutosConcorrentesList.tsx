@@ -95,6 +95,8 @@ export function ProdutosConcorrenteList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await importacaoService.listConcorrentesProdutos({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 
@@ -169,7 +171,7 @@ export function ProdutosConcorrenteList() {
 
     function getTableColumns() {
         const columns: AgColDef<ProdutoConcorrenteApiList>[] = [
-            { field: "id", headerName: "id", minWidth: 120, maxWidth: 120 },
+            { field: "id", headerName: "Código", minWidth: 120, maxWidth: 120 },
             { field: "descricao", headerName: "Descrição" },
             {
               field: 'id',

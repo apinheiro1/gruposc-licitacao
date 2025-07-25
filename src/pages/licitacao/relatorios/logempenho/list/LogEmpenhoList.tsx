@@ -114,6 +114,8 @@ export function LogEmpenhoList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await LogEmpennhoService.listLog({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 

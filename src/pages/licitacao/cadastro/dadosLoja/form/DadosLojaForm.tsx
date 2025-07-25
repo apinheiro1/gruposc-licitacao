@@ -74,10 +74,8 @@ export function DadosLojaForm() {
     useDispatchRouteChangeEvent({ data: { title: 'Dados Bancário ' } });    
 
     const onSubmit = (data: any) => {        
-
-        if (!data?.id) {
-
-            data.usuario = '9467';
+        data.usuario = '9467';
+        if (!data?.id) {            
             const payload = {               
                 dadosBancarios: data.dadosBancarios,
                 usuario: data.usuario,

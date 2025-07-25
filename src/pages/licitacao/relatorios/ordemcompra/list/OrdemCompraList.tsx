@@ -103,6 +103,8 @@ export function OrdemCompraList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await OrdemCompraService.list({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 
@@ -146,7 +148,7 @@ export function OrdemCompraList() {
         setLoadingData(true);
 
         try {
-            await OrdemCompraService.downloadExcel({ exportarComo: "Excel", ...apiFilters });
+            await OrdemCompraService.downloadExcelOC({ exportarComo: "Excel", ...apiFilters });
         } catch (e) {
             console.log("erro handleGetData", e);
         }

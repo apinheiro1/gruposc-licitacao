@@ -37,12 +37,12 @@ export function SignatarioForm() {
         id: z.string().optional(),
         usuario: z.string().optional(),
         rg: z.string().min(1, "Descrição é obrigatória").max(50),
-        ativo: z.coerce.boolean().optional()
+        ativo: z.string().optional(),
     });
 
     const location = useLocation();
     const resp = location.state?.responsavelFilterForm as ResponsavelFilterForm;
-    const { control, handleSubmit, reset, formState: { errors } } = useForm<ResponsavelFilterForm>({
+    const { control, handleSubmit, reset, formState: { errors },setValue } = useForm<ResponsavelFilterForm>({
         resolver: zodResolver(ResponsavelSchema),
         defaultValues: {
             ...ResponsavelDefaultFilters,
@@ -58,10 +58,23 @@ export function SignatarioForm() {
         useDispatchRouteChangeEvent({ data: { title: 'Cadastrar Signatários de Propostas de Licitação' } });
     }
 
+    useEffect(() => {
+    if (resp && typeof resp.ativo === "boolean") {
+        setValue("ativo", String(resp.ativo));
+    }
+    }, [resp]);
 
     const onSubmit = (data: ResponsavelFormData) => {
+        const payload = {               
+            ativo: data.ativo === "true",
+            cargo: data.cargo,
+            cpf: data.cpf,
+            nome: data.nome,
+            rg: data.rg,
+            usuario: "alessandro.ext"
+        };
         if (!isEdit) {
-            signatarioService.create(data)
+            signatarioService.create(payload)
                 .then((response) => {
                     toast.success('Salvo com sucesso!');
                     navigate(`/signatarioproposta`);
@@ -92,7 +105,7 @@ export function SignatarioForm() {
         }
 
         else {
-            signatarioService.update(data)
+            signatarioService.update(payload)
                 .then((response) => {
                     toast.success('Salvo com sucesso!');
 

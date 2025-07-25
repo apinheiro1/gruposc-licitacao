@@ -3,28 +3,23 @@ import {
     useDialogConfirm,
     Button,
     CardFilter,
-    InputControl,
-    AutocompleteControl,
-    SelectOptionType,
+    InputControl,    
     AgTable,
     AgColDef,
     DialogConfirm
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, useMemo } from "react";
 import { ConcorrenteApiList, ConcorrenteDefaultFilters,ConcorrenteFilterForm } from "../../types/ConcorrenteTypes";
 import importacaoService from "../../services/ImportacaoService";
 import AutoSizer from "react-virtualized-auto-sizer";
-import dayjs from 'dayjs'
 import { Link,useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 import { MdDelete } from 'react-icons/md';
-import { FaCircle } from 'react-icons/fa';
+
 
 
 function getApiFilters(filters: ConcorrenteFilterForm) {
@@ -34,7 +29,7 @@ function getApiFilters(filters: ConcorrenteFilterForm) {
 
 export function ConcorrenteList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Importação - Produtos Concorrentes" } });    
+    useDispatchRouteChangeEvent({ data: { title: "Importação - Concorrentes" } });    
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
@@ -99,6 +94,8 @@ export function ConcorrenteList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await importacaoService.listConcorrentes({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 
@@ -173,12 +170,12 @@ export function ConcorrenteList() {
 
     function getTableColumns() {
         const columns: AgColDef<ConcorrenteApiList>[] = [
-            { field: "id", headerName: "id", minWidth: 150 },
-            { field: "descricao", headerName: "Descrição", minWidth: 220 },
+            { field: "id", headerName: "Código", minWidth: 120, maxWidth: 120 },
+            { field: "descricao", headerName: "Descrição"},
             {
               field: 'id',
               headerName: 'Actions',
-              minWidth: 100,
+               minWidth: 140, maxWidth: 140,
               cellRenderer: ({ data: row }): React.JSX.Element => (
                                  <Stack direction='row' gap='4px'>                                
                                     <IconButton onClick={() => handleEdit(row)}>

@@ -128,6 +128,8 @@ export function LicitacaoList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await RelatorioService.listRelLicitacoes({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 

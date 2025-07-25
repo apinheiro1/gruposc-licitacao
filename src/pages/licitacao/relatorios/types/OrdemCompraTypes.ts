@@ -22,6 +22,8 @@ export interface OrdemCompraFilterForm {
     clienteId: string;
     estabelecimento: { label: string; value: string } | null;
     estabelecimentoId: string;
+    pageNumber?:number;
+    pageSize?:number;
 
 }
 

@@ -11,14 +11,16 @@ export interface ResponsavelFilterForm {
     rg?: string;
     nome?: string;
     cargo?: string;
-    ativo?: boolean;
+    ativo?: string;
+    pageNumber?:number;
+    pageSize?:number;
 }
 
 export const ResponsavelDefaultFilters: ResponsavelFilterForm = {    
     cpf: "",
     nome: "",
     cargo: "",
-    ativo: false,
+    ativo: "",
     rg: "",
 };
 

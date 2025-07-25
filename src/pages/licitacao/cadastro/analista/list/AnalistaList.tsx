@@ -88,6 +88,8 @@ export function AnalistaList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await analistaService.list({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 
