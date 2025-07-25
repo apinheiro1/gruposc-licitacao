@@ -688,6 +688,7 @@ export function ChecklistList() {
               page={currentPage}
               autoFireFirstTime={false}
               height={height}
+              minHeight={height}
               width={width}
             />
           )}
