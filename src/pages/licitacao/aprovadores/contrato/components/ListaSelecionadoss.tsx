@@ -1,5 +1,5 @@
 
-import { AgColDef, AgTable, Button, CardFilter, InputControl, Modal, SelectControl } from "gruposc-ui";
+import { AgColDef, AgTable, Button, CardFilter, InputControl, Modal, SelectAllHeader, SelectCheckboxRenderer, SelectControl } from "gruposc-ui";
 import { useEffect, useState } from "react";
 import { IconButton, Stack } from "@mui/material";
 import AutoSizer from 'react-virtualized-auto-sizer'
@@ -18,6 +18,8 @@ export function ListaSelecionados() {
   const [data, setData] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
   const [count, setCount] = useState(0);
+  const [selectAll, setSelectAll] = useState<boolean>(false);
+  const [selecteds, setSelecteds] = useState<(string | number)[]>([]);
 
   const [filters, setFilters] = useState(
       defaultFilters
@@ -74,17 +76,14 @@ export function ListaSelecionados() {
   function getTableColumns() {
     const columns: AgColDef<any>[] = [
         {
-          checkboxSelection: true,
-          headerCheckboxSelection: true,
-          field: "id",
-          headerName: "",
-          maxWidth: 50,
-          minWidth: 50,
+          width: 60,
+          maxWidth: 60,
+          cellRenderer: SelectCheckboxRenderer,
+          headerComponent: SelectAllHeader,
         },
         {
             field: "codigo",
             headerName: "Código",
-            cellRenderer: ({ data: row }) => dayjs(row.empenhoDoctoDataInclusao).format("DD/MM/YYYY"),
         },
         {
             field: "nome",
@@ -97,6 +96,18 @@ export function ListaSelecionados() {
     ];
 
     return columns;
+  }
+
+   function handleSelectionChange(params: any) {
+    setSelecteds(params);
+  }
+
+  function handleSelectAllChange(value: boolean) {
+    setSelectAll(value);
+  }
+
+  function getRowId(item) {
+    return item?.codigo;
   }
 
   function renderSingleFilter() {
@@ -207,6 +218,14 @@ export function ListaSelecionados() {
                 minHeight={height}
                 width={width}
                 loading={loadingData}
+                gridOptions={{
+                  suppressRowClickSelection: true,
+                }}
+                selectedAll={selectAll}
+                selectedItems={selecteds}
+                getRowId={getRowId}
+                onSelectedItemsChange={handleSelectionChange}
+                onSelectAllChanged={handleSelectAllChange}
               />
             )}
           </AutoSizer>

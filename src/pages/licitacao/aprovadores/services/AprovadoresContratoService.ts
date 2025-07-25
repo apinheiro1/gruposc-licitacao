@@ -13,19 +13,19 @@ class AprovadoresContratoService {
       data: [
         {
           selecionado: false,
-          codigo: 1235,
+          codigo: 77,
           nome: "nome",
           tipoUsuario: "tipoUsuario",
         },
         {
-          selecionado: false,
-          codigo: 1235,
+          selecionado: 88,
+          codigo: 265,
           nome: "nome",
           tipoUsuario: "tipoUsuario",
         },
         {
-          selecionado: false,
-          codigo: 1235,
+          selecionado: 99,
+          codigo: 56,
           nome: "nome",
           tipoUsuario: "tipoUsuario",
         },
@@ -46,13 +46,13 @@ class AprovadoresContratoService {
       data: [
         {
           selecionado: false,
-          codigo: 1235,
+          codigo: 12,
           nome: "nome",
           tipoUsuario: "tipoUsuario",
         },
         {
           selecionado: false,
-          codigo: 1235,
+          codigo: 13,
           nome: "nome",
           tipoUsuario: "tipoUsuario",
         },

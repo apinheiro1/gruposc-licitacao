@@ -13,19 +13,19 @@ class AprovadoresEmpenhoService {
       data: [
         {
           selecionado: false,
-          codigo: 1235,
+          codigo: 12,
           nome: "nome",
           tipoUsuario: "tipoUsuario",
         },
         {
           selecionado: false,
-          codigo: 1235,
+          codigo: 13,
           nome: "nome",
           tipoUsuario: "tipoUsuario",
         },
         {
           selecionado: false,
-          codigo: 1235,
+          codigo: 14,
           nome: "nome",
           tipoUsuario: "tipoUsuario",
         },
@@ -46,18 +46,18 @@ class AprovadoresEmpenhoService {
       data: [
         {
           selecionado: false,
-          codigo: 1235,
+          codigo: 33,
           nome: "nome",
           tipoUsuario: "tipoUsuario",
         },
         {
           selecionado: false,
-          codigo: 1235,
+          codigo: 44,
           nome: "nome",
           tipoUsuario: "tipoUsuario",
         },
       ],
-      hasNextPage: false,
+      hasNextPage: 55,
       pageNumber: 1,
       pageSize: 2,
     });
