@@ -1,8 +1,8 @@
 import { Stack } from "@mui/system";
-import {    
-    Button, 
+import {
+    Button,
     AgTable,
-    AgColDef,    
+    AgColDef,
     Card
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
@@ -31,7 +31,7 @@ export function AnalistaList() {
     const [count, setCount] = useState(0);
     const pageSize = 50;
 
-  
+
 
     const [filters, setFilters] = useState<ResponsavelFilterForm>(ResponsavelDefaultFilters);
     const handleEdit = (responsavelFilterForm: ResponsavelFilterForm) => {
@@ -43,7 +43,6 @@ export function AnalistaList() {
 
 
     useEffect(() => {
-        handleGetData(1);
         setData([]);
         setCount(0);
     }, [filters]);
