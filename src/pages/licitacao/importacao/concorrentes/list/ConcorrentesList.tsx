@@ -6,20 +6,23 @@ import {
     InputControl,    
     AgTable,
     AgColDef,
+    Card,
     DialogConfirm
 } from "gruposc-ui";
-import { Controller, useForm } from "react-hook-form";
-import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
-import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useEffect, useState, useMemo } from "react";
 import { ConcorrenteApiList, ConcorrenteDefaultFilters,ConcorrenteFilterForm } from "../../types/ConcorrenteTypes";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import importacaoService from "../../services/ImportacaoService";
+import { UploadArquivoItens } from '../../componente/UploadArquivoItens';
+import {Grid2 as Grid, IconButton } from "@mui/material";
+import { useEffect, useState, useMemo } from "react";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { Link,useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 import { MdDelete } from 'react-icons/md';
-
+import {useForm } from "react-hook-form";
+const VIEW_FILTRO = 0;
+const VIEW_UPLOAD = 1;
 
 
 function getApiFilters(filters: ConcorrenteFilterForm) {
@@ -29,12 +32,13 @@ function getApiFilters(filters: ConcorrenteFilterForm) {
 
 export function ConcorrenteList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Importação - Concorrentes" } });    
+    useDispatchRouteChangeEvent({ data: { title: "Importação - Concorrentes" } });        
+    const pageSize = 50;
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
-    const [count, setCount] = useState(0);
-    const pageSize = 50;
+    const [count, setCount] = useState(0);    
+    const [view, setView] = useState<number>(VIEW_FILTRO);
 
     const { control, handleSubmit, reset } =
         useForm<ConcorrenteFilterForm>({
@@ -46,8 +50,7 @@ export function ConcorrenteList() {
         navigate(`/importacao-Concorrentes/edit`, {
             state: { concorrenteFilterForm },
         });
-    };
-
+    };    
 
     useEffect(() => {
         handleGetData(1);
@@ -250,6 +253,41 @@ export function ConcorrenteList() {
             gap={"14px"}
             height="100%"
         >
+
+
+            <Card>
+                <Stack
+                    direction='row'
+                    justifyContent='end'
+                    alignItems='center'
+                    flexWrap='wrap'
+                    gap={1}
+                    width='100%'
+                >
+                    <Button
+                        variant='outlined'
+                        color='primary'
+                        onClick={() => setView(VIEW_UPLOAD)}
+                    >
+                        Envio de Arquivo
+                    </Button>
+                    <Button
+                        variant='outlined'
+                        color='primary'
+                        onClick={() => setView(VIEW_FILTRO)}
+                    >
+                        Visualizar Dados
+                    </Button>
+                </Stack>
+            </Card>
+
+             {view === VIEW_FILTRO && (
+                            <Stack
+                                direction="column"
+                                flexGrow={1}
+                                minHeight={0}
+                                gap={'14px'}
+                            >
             <CardFilter
                 title="Filtros"
                 onClear={handleClear}
@@ -278,8 +316,9 @@ export function ConcorrenteList() {
                 </AutoSizer>
                 {renderedDialogConfirmDelete}
             </Stack>
-
-
+            </Stack>
+                    )}
+                                {view === VIEW_UPLOAD && <UploadArquivoItens />}        
         </Stack>
     );
 }
