@@ -13,13 +13,11 @@ import {
   InputControl,
   Select,
   SelectOptionType,
-  SubHeader,
   formatCurrency,
   useDialogConfirm,
   DialogConfirm,
   InputNumberControl,
   InputNumber,
-  SelectControl
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -28,7 +26,7 @@ import { useNavigate, useParams } from 'react-router';
 import { RouterLink } from '@/components';
 import { Checkbox, Grid2 as Grid, IconButton } from '@mui/material';
 import { RiAddFill } from 'react-icons/ri';
-import { Box, height } from '@mui/system';
+import { Box } from '@mui/system';
 import { MdCheck, MdDelete } from 'react-icons/md';
 
 import { ClienteApiList } from '../types/ClienteTypes';
@@ -269,7 +267,7 @@ export default function ContratoForm() {
           productItems,
           total
         );
-        ChecklistService.create(payload)
+        ChecklistService.save(payload)
           .then((response) => {
             if (response.success) {
               toast.success('Salvo com sucesso!');
