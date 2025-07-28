@@ -40,7 +40,6 @@ export function SignatarioList() {
 
     useEffect(() => {
         handleGetData(1);
-        setData([]);
         setCount(0);
     }, [filters]);
 
@@ -95,6 +94,7 @@ export function SignatarioList() {
             );
 
             setCurrentPage(page);
+            console.log("newData", newData);
             setData(newData);
             setCount(newCount);
         } catch (e) {
