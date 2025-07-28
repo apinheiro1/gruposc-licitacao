@@ -19,6 +19,8 @@ import {
   DialogConfirm,
   InputNumberControl,
   InputNumber,
+  useCellInputWithDebounce,
+  ICellRendererParams,
 } from "gruposc-ui";
 import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -27,7 +29,7 @@ import { useNavigate, useParams } from "react-router";
 import { RouterLink } from "@/components";
 import { Checkbox, Grid2 as Grid, IconButton } from "@mui/material";
 import { RiAddFill } from "react-icons/ri";
-import { Box, height, margin } from "@mui/system";
+import { Box } from "@mui/system";
 import { MdCheck, MdDelete } from "react-icons/md";
 
 import {
@@ -56,13 +58,11 @@ import { ChecklistNewItemForm } from "./ChecklistNewItemForm";
 import { ProdutoApiList } from "../types/ProdutoTypes";
 import ProdutoService from "../services/ProdutoService";
 import { toast } from "react-toastify";
-import { useCellInputOnBlur } from "./useCellInputOnBlur";
 import { useCellCheckboxOnChange } from "./useCellCheckboxOnChange";
 import { ChecklistTypesUtils } from "../types/ChecklistTypes";
 import ChecklistService from "../services/ChecklistService";
 import { useCellSelectOnChange } from "./useCellSelectOnChange";
 import EstabelecimentosService from "../services/EstabelecimentosService";
-import { useCellInputNumberOnBlur } from "./useCellInputNumberOnBlur";
 import AliquotaService from "../services/AliquotaService";
 
 const OPTIONS_PORTAL_PAGO = Object.values(PortalPago);
@@ -160,7 +160,7 @@ export default function ChecklistForm() {
     resolver: zodResolver(ChecklistSchema),
   });
 
-  console.log('errors', errors)
+  console.log("errors", errors);
 
   const clienteCNPJ = watch("clienteCNPJ");
   const capitacao = watch("cap");
@@ -528,14 +528,17 @@ export default function ChecklistForm() {
       {
         field: "sequencia",
         headerName: "Seq.",
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            "sequencia",
-            rowIndex,
+        cellRenderer: (params: ICellRendererParams) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
             setProductItems
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.["sequencia"]);
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field]);
 
           return (
             <Box
@@ -555,14 +558,17 @@ export default function ChecklistForm() {
       {
         field: "licitLab",
         headerName: "Licit. Lab",
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            "licitLab",
-            rowIndex,
+        cellRenderer: (params: ICellRendererParams) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
             setProductItems
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.["licitLab"]);
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field]);
           return (
             <Box
               height="100%"
@@ -609,15 +615,21 @@ export default function ChecklistForm() {
       {
         field: "descontAcaoJurid",
         headerName: "Desc. Ação Judic.",
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputNumberOnBlur<ChecklistItemFormData>(
-            row!,
-            "descontAcaoJurid",
-            rowIndex,
-            setProductItems,
-            processLineBeforeUpdating
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.["descontAcaoJurid"]);
+        cellRenderer: (params: ICellRendererParams) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+            data: row,
+          } = params;
+          const { value, ...inputProps } =
+            useCellInputWithDebounce<ChecklistItemFormData>(
+              "number",
+              params,
+              setProductItems,
+              processLineBeforeUpdating
+            );
+
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field]);
           return (
             <Box
               height="100%"
@@ -627,6 +639,7 @@ export default function ChecklistForm() {
             >
               <InputNumber
                 error={hasError}
+                value={value as number}
                 disabled={
                   capitacao?.value === DescontoCap.s.value || !row.acaoJuridica
                 }
@@ -643,15 +656,20 @@ export default function ChecklistForm() {
       {
         field: "qtdUNDCXA",
         headerName: "Qtd Unit Cx",
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputNumberOnBlur<ChecklistItemFormData>(
-            row!,
-            "qtdUNDCXA",
-            rowIndex,
-            setProductItems,
-            processLineBeforeUpdating
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.["qtdUNDCXA"]);
+        cellRenderer: (params: ICellRendererParams) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const { value, ...inputProps } =
+            useCellInputWithDebounce<ChecklistItemFormData>(
+              "number",
+              params,
+              setProductItems,
+              processLineBeforeUpdating
+            );
+
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field]);
           return (
             <Box
               height="100%"
@@ -664,6 +682,7 @@ export default function ChecklistForm() {
                 min={0}
                 max={9999999}
                 decimalScale={0}
+                value={value as number}
                 {...inputProps}
               />
             </Box>
@@ -673,15 +692,20 @@ export default function ChecklistForm() {
       {
         field: "qtdEdital",
         headerName: "Qtd Edital",
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputNumberOnBlur<ChecklistItemFormData>(
-            row!,
-            "qtdEdital",
-            rowIndex,
-            setProductItems,
-            processLineBeforeUpdating
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.["qtdEdital"]);
+        cellRenderer: (params: ICellRendererParams) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const { value, ...inputProps } =
+            useCellInputWithDebounce<ChecklistItemFormData>(
+              "number",
+              params,
+              setProductItems,
+              processLineBeforeUpdating
+            );
+
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field]);
           return (
             <Box
               height="100%"
@@ -694,6 +718,7 @@ export default function ChecklistForm() {
                 min={0}
                 max={9999999}
                 decimalScale={0}
+                value={value as number}
                 {...inputProps}
               />
             </Box>
@@ -755,14 +780,19 @@ export default function ChecklistForm() {
         field: "dataSolicitacao",
         headerName: "Data Solicit.",
         minWidth: 200,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            "dataSolicitacao",
-            rowIndex,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.["dataSolicitacao"]);
+        cellRenderer: (params: ICellRendererParams) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps =
+            useCellInputWithDebounce<ChecklistItemFormData>(
+              "string",
+              params,
+              setProductItems
+            );
+
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field]);
           return (
             <Box
               height="100%"
@@ -833,15 +863,19 @@ export default function ChecklistForm() {
         field: "dataRetornoLab",
         headerName: "Data Retorno Lab",
         minWidth: 200,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            "dataRetornoLab",
-            rowIndex,
-            setProductItems
+        cellRenderer: (params: ICellRendererParams) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
+            setProductItems,
+            processLineBeforeUpdating
           );
 
-          const hasError = Boolean(errosNaGrid[rowIndex]?.["dataRetornoLab"]);
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field]);
           return (
             <Box
               height="100%"
@@ -1066,7 +1100,7 @@ export default function ChecklistForm() {
                             reset({
                               status: undefined,
                               clienteCNPJ: {
-                                clienteCNPJ: '',
+                                clienteCNPJ: "",
                                 clienteId: undefined,
                                 clienteIdERP: undefined,
                                 clienteIdSap: undefined,
