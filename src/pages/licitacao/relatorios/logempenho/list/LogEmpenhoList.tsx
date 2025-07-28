@@ -71,6 +71,7 @@ export function LogEmpenhoList() {
 
     useEffect(() => {
         handleGetData(1);
+        handleGetGradeData(1);
         setData([]);
         setCount(0);
     }, [filters]);

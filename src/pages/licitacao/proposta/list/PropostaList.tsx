@@ -16,7 +16,7 @@ import { RiAddFill } from 'react-icons/ri';
 
 import {
   ChecklistApiList,
-  ChecklistFilterForm,
+  ChecklistFilterForm,                        
   ChecklistTypesUtils,
 } from '../types/PropostaTypes';
 import { ChecklistStatus } from '../constants/PropostaConstants';
