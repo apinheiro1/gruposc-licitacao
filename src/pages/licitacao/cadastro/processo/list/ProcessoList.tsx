@@ -1,14 +1,13 @@
 import { Stack } from "@mui/system";
-import {    
-    Button, 
+import {
+    Button,
     AgTable,
-    AgColDef,    
+    AgColDef,
     Card
 } from "gruposc-ui";
-import { useForm } from "react-hook-form";
-import { Grid2 as Grid, IconButton } from "@mui/material";
+import { Grid2 as Grid, IconButton,Checkbox,Box } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import { ResponsavelApiList, ResponsavelDefaultFilters, ResponsavelFilterForm } from "../../types/ResponsaveisTypes";
 import analistaService from "../services/ProcessoService";
 import AutoSizer from "react-virtualized-auto-sizer";
@@ -29,7 +28,7 @@ export function ProcessoList() {
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const [count, setCount] = useState(0);
-    const pageSize = 50;    
+    const pageSize = 50;
 
     const [filters, setFilters] = useState<ResponsavelFilterForm>(ResponsavelDefaultFilters);
     const handleEdit = (responsavelFilterForm: ResponsavelFilterForm) => {
@@ -116,18 +115,26 @@ export function ProcessoList() {
             { field: "nome", headerName: "Nome", minWidth: 220 },
             { field: "rg", headerName: "Rg", minWidth: 220 },
             { field: "cargo", headerName: "Cargo", minWidth: 220 },
-            { field: "ativo", headerName: "Ativo", minWidth: 220 },
+            {
+                field: "ativo", headerName: "Status", maxWidth:80,
+                cellRenderer: (params) => (
+                    <Box alignItems={"center"} justifyContent={"end"}>
+                    <Checkbox checked={!!params.data.ativo} disabled />
+                    </Box>
+                )
+            },
             {
                 field: 'cpf',
                 headerName: 'Actions',
                 minWidth: 140,
-                maxWidth:140,
+                maxWidth: 140,
                 cellRenderer: ({ data: row }): React.JSX.Element => (
                     <Stack direction='row' gap='4px'>
                         <IconButton onClick={() => handleEdit(row)}>
                             <PiPencilSimple />
                         </IconButton>
                     </Stack>
+
                 ),
             },
 
