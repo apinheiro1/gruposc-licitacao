@@ -90,7 +90,7 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
 
   async function handleDelete() {
     try {
-      const response = await ImportacaoDadosAdicionaisItensService.updateItem(String(item.itemId), item);
+      const response = await ImportacaoDadosAdicionaisItensService.deleteItem(String(item?.itemId));
       console.log('response handleDelete:', response)
       toast.success("Item deletado com sucesso!");
     } catch (err) {

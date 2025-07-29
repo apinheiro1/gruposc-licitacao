@@ -27,11 +27,10 @@ class ImportacaoDadosAdicionaisItensService {
     });
   };
 
-  deleteItem = (itemId: string, data: ImportacaoDadosAdicionaisItensApiList) => {
+  deleteItem = (itemId: string) => {
     return apiBaseImportacaoDadosAdicionaisItensQuery({
       url: `/importacao-informacoes-adicionais-itens/${itemId}` ,
       method: "DELETE",
-      data,
     });
   };
 }
