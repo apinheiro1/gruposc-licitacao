@@ -429,6 +429,7 @@ export function LogEmpenhoList() {
                                 autoFireFirstTime={false}
                                 height={height}
                                 width={width}
+                                minHeight={height}
                             />
                         )}
                     </AutoSizer>
@@ -448,6 +449,7 @@ export function LogEmpenhoList() {
                                 autoFireFirstTime={false}
                                 height={height}
                                 width={width}
+                                minHeight={height}
                             />
                         )}
                     </AutoSizer>
