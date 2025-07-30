@@ -4,27 +4,25 @@ import {
     Button,
     CardFilter,
     InputControl,
-    AutocompleteControl,
-    SelectOptionType,
     AgTable,
     AgColDef,
+    Card,
     DialogConfirm
 } from "gruposc-ui";
-import { Controller, useForm } from "react-hook-form";
-import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
+import { ConcorrenteApiList, ConcorrenteDefaultFilters, ConcorrenteFilterForm } from "../../types/ConcorrenteTypes";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, useMemo } from "react";
-import { ConcorrenteApiList, ConcorrenteDefaultFilters,ConcorrenteFilterForm } from "../../types/ConcorrenteTypes";
 import importacaoService from "../../services/ImportacaoService";
+import { UploadArquivoItens } from '../../componente/UploadArquivoItens';
+import { Grid2 as Grid, IconButton } from "@mui/material";
+import { useEffect, useState, useMemo } from "react";
 import AutoSizer from "react-virtualized-auto-sizer";
-import dayjs from 'dayjs'
-import { Link,useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 import { MdDelete } from 'react-icons/md';
-import { FaCircle } from 'react-icons/fa';
+import { useForm } from "react-hook-form";
+const VIEW_FILTRO = 0;
+const VIEW_UPLOAD = 1;
 
 
 function getApiFilters(filters: ConcorrenteFilterForm) {
@@ -34,25 +32,25 @@ function getApiFilters(filters: ConcorrenteFilterForm) {
 
 export function ConcorrenteList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Importação - Produtos Concorrentes" } });    
+    useDispatchRouteChangeEvent({ data: { title: "Importação - Concorrentes" } });
+    const pageSize = 50;
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const [count, setCount] = useState(0);
-    const pageSize = 50;
+    const [view, setView] = useState<number>(VIEW_FILTRO);
 
     const { control, handleSubmit, reset } =
         useForm<ConcorrenteFilterForm>({
             defaultValues: ConcorrenteDefaultFilters,
         });
-    const [productItems, setProductItems] = useState<ConcorrenteFilterForm[]>([]);  
+    const [productItems, setProductItems] = useState<ConcorrenteFilterForm[]>([]);
     const [filters, setFilters] = useState<ConcorrenteFilterForm>(ConcorrenteDefaultFilters);
     const handleEdit = (concorrenteFilterForm: ConcorrenteFilterForm) => {
         navigate(`/importacao-Concorrentes/edit`, {
             state: { concorrenteFilterForm },
         });
     };
-
 
     useEffect(() => {
         handleGetData(1);
@@ -99,6 +97,8 @@ export function ConcorrenteList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await importacaoService.listConcorrentes({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 
@@ -130,22 +130,22 @@ export function ConcorrenteList() {
     }
 
     function handleSearch(data: ConcorrenteFilterForm) {
-        
-        setFilters(data);        
+
+        setFilters(data);
     }
 
     const dialog = useDialogConfirm<{ index: number }>();
 
-    async function handleOnConfirmDelete(id) {       
+    async function handleOnConfirmDelete(id) {
         setProductItems((prev) =>
-            prev.filter((item) => item.id !== id)            
+            prev.filter((item) => item.id !== id)
         );
         const response = await importacaoService.deleteConcorrentes(id);
         dialog.handleClose();
         const apiFilters = getApiFilters(filters);
         handleSearch(apiFilters);
     }
-    
+
 
     const renderedDialogConfirmDelete = useMemo(() => {
         const description = 'Você tem certeza de que deseja excluir o item?';
@@ -169,28 +169,28 @@ export function ConcorrenteList() {
             index,
         });
     }
-   
+
 
     function getTableColumns() {
         const columns: AgColDef<ConcorrenteApiList>[] = [
-            { field: "id", headerName: "id", minWidth: 150 },
-            { field: "descricao", headerName: "Descrição", minWidth: 220 },
+            { field: "id", headerName: "Código", minWidth: 120, maxWidth: 120 },
+            { field: "descricao", headerName: "Descrição" },
             {
-              field: 'id',
-              headerName: 'Actions',
-              minWidth: 100,
-              cellRenderer: ({ data: row }): React.JSX.Element => (
-                                 <Stack direction='row' gap='4px'>                                
-                                    <IconButton onClick={() => handleEdit(row)}>
-                                        <PiPencilSimple />
-                                    </IconButton>                                
-                      <IconButton onClick={() => handleRemoveItem(row.id)}>
-                          <MdDelete />
-                      </IconButton>
-                                </Stack>
-        ),
-      },
-      
+                field: 'id',
+                headerName: 'Actions',
+                minWidth: 140, maxWidth: 140,
+                cellRenderer: ({ data: row }): React.JSX.Element => (
+                    <Stack direction='row' gap='4px'>
+                        <IconButton onClick={() => handleEdit(row)}>
+                            <PiPencilSimple />
+                        </IconButton>
+                        <IconButton onClick={() => handleRemoveItem(row.id)}>
+                            <MdDelete />
+                        </IconButton>
+                    </Stack>
+                ),
+            },
+
 
         ];
 
@@ -199,7 +199,7 @@ export function ConcorrenteList() {
 
     function renderHeaderButtons() {
         return (
-            <>           
+            <>
                 <Link to='/importacao-Concorrentes/novo'>
                     <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
                         Novo
@@ -221,11 +221,11 @@ export function ConcorrenteList() {
                     }}
                 >
 
-                </Grid>            
+                </Grid>
 
 
-               
-                 <Grid
+
+                <Grid
                     size={{
                         lg: 4,
                         md: 4,
@@ -238,7 +238,7 @@ export function ConcorrenteList() {
                         name="descricao"
                     />
                 </Grid>
-               
+
             </Grid>
         );
     }
@@ -253,36 +253,72 @@ export function ConcorrenteList() {
             gap={"14px"}
             height="100%"
         >
-            <CardFilter
-                title="Filtros"
-                onClear={handleClear}
-                onSearch={handleSubmit(handleSearch)}                                
-                singleFilter={renderAllFilters()}
-                headerButtons={renderHeaderButtons()}
-            />
-
-            <Stack flexGrow={1}>
-                <AutoSizer>
-                    {({ height, width }) => (
-                        <AgTable<ConcorrenteApiList>
-                            columnDefs={getTableColumns()}
-                            rowData={data}
-                            totalCount={count}
-                            paginationType="infinite"
-                            onGetData={handleGetData}
-                            pageSize={pageSize}
-                            loading={loadingData}
-                            page={currentPage}
-                            autoFireFirstTime={false}
-                            height={height}
-                            width={width}
-                        />
-                    )}
-                </AutoSizer>
-                {renderedDialogConfirmDelete}
-            </Stack>
 
 
+            <Card>
+                <Stack
+                    direction='row'
+                    justifyContent='end'
+                    alignItems='center'
+                    flexWrap='wrap'
+                    gap={1}
+                    width='100%'
+                >
+                    <Button
+                        variant='outlined'
+                        color='primary'
+                        onClick={() => setView(VIEW_UPLOAD)}
+                    >
+                        Envio de Arquivo
+                    </Button>
+                    <Button
+                        variant='outlined'
+                        color='primary'
+                        onClick={() => setView(VIEW_FILTRO)}
+                    >
+                        Visualizar Dados
+                    </Button>
+                </Stack>
+            </Card>
+
+            {view === VIEW_FILTRO && (
+                <Stack
+                    direction="column"
+                    flexGrow={1}
+                    minHeight={0}
+                    gap={'14px'}
+                >
+                    <CardFilter
+                        title="Filtros"
+                        onClear={handleClear}
+                        onSearch={handleSubmit(handleSearch)}
+                        singleFilter={renderAllFilters()}
+                        headerButtons={renderHeaderButtons()}
+                    />
+
+                    <Stack flexGrow={1}>
+                        <AutoSizer>
+                            {({ height, width }) => (
+                                <AgTable<ConcorrenteApiList>
+                                    columnDefs={getTableColumns()}
+                                    rowData={data}
+                                    totalCount={count}
+                                    paginationType="infinite"
+                                    onGetData={handleGetData}
+                                    pageSize={pageSize}
+                                    loading={loadingData}
+                                    page={currentPage}
+                                    autoFireFirstTime={false}
+                                    height={height}
+                                    width={width}
+                                />
+                            )}
+                        </AutoSizer>
+                        {renderedDialogConfirmDelete}
+                    </Stack>
+                </Stack>
+            )}
+            {view === VIEW_UPLOAD && <UploadArquivoItens />}
         </Stack>
     );
 }

@@ -66,7 +66,7 @@ export const importacaoProdutosConcorrentesApi = axios.create({
 });
 
 export const importacaoConcorrentesApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-concorrentes/api/v1`,
+    baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-concorrentes/api/`,
     headers: {
         "Content-Type": "application/json",
     },

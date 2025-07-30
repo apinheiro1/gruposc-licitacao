@@ -2,26 +2,28 @@ import { Stack } from "@mui/system";
 import {
     useDialogConfirm,
     Button,
+    Card,
     CardFilter,
     InputControl,
     AgTable,
     AgColDef,
     DialogConfirm
 } from "gruposc-ui";
-import { Controller, useForm } from "react-hook-form";
-import { Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
-import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, useMemo } from "react";
 import { ProdutoConcorrenteApiList, ProdutoConcorrenteDefaultFilters, ProdutoConcorrenteFilterForm } from "../../types/ProdutosConcorrenteTypes";
+import {Grid2 as Grid, IconButton } from "@mui/material";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import importacaoService from "../../services/ImportacaoService";
+import { UploadArquivoItens } from '../../componente/UploadArquivoItens';
+import { useForm } from "react-hook-form";
+import { useEffect, useState, useMemo } from "react";
 import AutoSizer from "react-virtualized-auto-sizer";
-import dayjs from 'dayjs'
-import { Link,useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 import { MdDelete } from 'react-icons/md';
 
+const VIEW_FILTRO = 0;
+const VIEW_UPLOAD = 1;
 
 
 function getApiFilters(filters: ProdutoConcorrenteFilterForm) {
@@ -43,7 +45,8 @@ export function ProdutosConcorrenteList() {
             defaultValues: ProdutoConcorrenteDefaultFilters,
         });
     const [productItems, setProductItems] = useState<ProdutoConcorrenteFilterForm[]>([]);
-    const [filters, setFilters] =  useState<ProdutoConcorrenteFilterForm>(ProdutoConcorrenteDefaultFilters);
+    const [view, setView] = useState<number>(VIEW_FILTRO);
+    const [filters, setFilters] = useState<ProdutoConcorrenteFilterForm>(ProdutoConcorrenteDefaultFilters);
     const handleEdit = (produtosConcorrenteFilterForm: ProdutoConcorrenteFilterForm) => {
         navigate(`/importacao-Produtos-Concorrentes/edit`, {
             state: { produtosConcorrenteFilterForm },
@@ -95,6 +98,8 @@ export function ProdutosConcorrenteList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await importacaoService.listConcorrentesProdutos({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 
@@ -169,23 +174,23 @@ export function ProdutosConcorrenteList() {
 
     function getTableColumns() {
         const columns: AgColDef<ProdutoConcorrenteApiList>[] = [
-            { field: "id", headerName: "id", minWidth: 120, maxWidth: 120 },
+            { field: "id", headerName: "Código", minWidth: 120, maxWidth: 120 },
             { field: "descricao", headerName: "Descrição" },
             {
-              field: 'id',
-              headerName: 'Actions',
-              minWidth: 140, maxWidth: 140,
-              cellRenderer: ({ data: row }): React.JSX.Element => (
-                <Stack direction='row' gap='4px'>
-                    <IconButton onClick={() => handleEdit(row)}>
-                        <PiPencilSimple />
-                    </IconButton>
-                    <IconButton onClick={() => handleRemoveItem(row.id)}>
-                        <MdDelete />
-                    </IconButton>
-               </Stack>
-        ),
-      },
+                field: 'id',
+                headerName: 'Actions',
+                minWidth: 140, maxWidth: 140,
+                cellRenderer: ({ data: row }): React.JSX.Element => (
+                    <Stack direction='row' gap='4px'>
+                        <IconButton onClick={() => handleEdit(row)}>
+                            <PiPencilSimple />
+                        </IconButton>
+                        <IconButton onClick={() => handleRemoveItem(row.id)}>
+                            <MdDelete />
+                        </IconButton>
+                    </Stack>
+                ),
+            },
 
 
         ];
@@ -221,7 +226,7 @@ export function ProdutosConcorrenteList() {
 
 
 
-                 <Grid
+                <Grid
                     size={{
                         lg: 4,
                         md: 4,
@@ -249,36 +254,72 @@ export function ProdutosConcorrenteList() {
             gap={"14px"}
             height="100%"
         >
-            <CardFilter
-                title="Filtros"
-                onClear={handleClear}
-                onSearch={handleSubmit(handleSearch)}
-                singleFilter={renderAllFilters()}
-                headerButtons={renderHeaderButtons()}
-            />
 
-            <Stack flexGrow={1}>
-                <AutoSizer>
-                    {({ height, width }) => (
-                        <AgTable<ProdutoConcorrenteApiList>
-                            columnDefs={getTableColumns()}
-                            rowData={data}
-                            totalCount={count}
-                            paginationType="infinite"
-                            onGetData={handleGetData}
-                            pageSize={pageSize}
-                            loading={loadingData}
-                            page={currentPage}
-                            autoFireFirstTime={false}
-                            height={height}
-                            width={width}
-                        />
-                    )}
-                </AutoSizer>
-                {renderedDialogConfirmDelete}
-            </Stack>
+            <Card>
+                <Stack
+                    direction='row'
+                    justifyContent='end'
+                    alignItems='center'
+                    flexWrap='wrap'
+                    gap={1}
+                    width='100%'
+                >
+                    <Button
+                        variant='outlined'
+                        color='primary'
+                        onClick={() => setView(VIEW_UPLOAD)}
+                    >
+                        Envio de Arquivo
+                    </Button>
+                    <Button
+                        variant='outlined'
+                        color='primary'
+                        onClick={() => setView(VIEW_FILTRO)}
+                    >
+                        Visualizar Dados
+                    </Button>
+                </Stack>
+            </Card>
+            {view === VIEW_FILTRO && (
+                <Stack
+                    direction="column"
+                    flexGrow={1}
+                    minHeight={0}
+                    gap={'14px'}
+                >
+                    <CardFilter
+                        title="Filtros"
+                        onClear={handleClear}
+                        onSearch={handleSubmit(handleSearch)}
+                        singleFilter={renderAllFilters()}
+                        headerButtons={renderHeaderButtons()}
+                    />
+
+                    <Stack flexGrow={1}>
+                        <AutoSizer>
+                            {({ height, width }) => (
+                                <AgTable<ProdutoConcorrenteApiList>
+                                    columnDefs={getTableColumns()}
+                                    rowData={data}
+                                    totalCount={count}
+                                    paginationType="infinite"
+                                    onGetData={handleGetData}
+                                    pageSize={pageSize}
+                                    loading={loadingData}
+                                    page={currentPage}
+                                    autoFireFirstTime={false}
+                                    height={height}
+                                    width={width}
+                                />
+                            )}
+                        </AutoSizer>
+                        {renderedDialogConfirmDelete}
+                    </Stack>
+                    </Stack>
+        )}
+                    {view === VIEW_UPLOAD && <UploadArquivoItens />}
+                </Stack>
 
 
-        </Stack>
-    );
+            );
 }

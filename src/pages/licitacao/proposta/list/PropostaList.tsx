@@ -16,7 +16,7 @@ import { RiAddFill } from 'react-icons/ri';
 
 import {
   ChecklistApiList,
-  ChecklistFilterForm,
+  ChecklistFilterForm,                        
   ChecklistTypesUtils,
 } from '../types/PropostaTypes';
 import { ChecklistStatus } from '../constants/PropostaConstants';
@@ -201,7 +201,7 @@ export function PropostaList() {
         width: 120,
          cellRenderer: ({ data: row }): React.JSX.Element => (
           <Stack direction='row' gap='4px'>
-            <Link to={`/propostaedit/${row.propostaId}/edit`}>
+            <Link to={`/proposta/${row.propostaId}/edit`}>
               <IconButton>
                 <PiPencilSimple />
               </IconButton>

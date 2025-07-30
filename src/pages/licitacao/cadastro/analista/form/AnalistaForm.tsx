@@ -11,7 +11,7 @@ import {
 import { useForm } from "react-hook-form";
 import { Grid2 as Grid, IconButton, Checkbox } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo,useEffect } from "react";
 import { ResponsavelDefaultFilters, ResponsavelFilterForm} from "../../types/ResponsaveisTypes";
 import analistaService from "../services/AnalistaService";
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -40,12 +40,12 @@ export function AnalistaForm() {
         id: z.string().optional(),
         usuario: z.string().optional(),
         rg: z.string().min(1, "Descrição é obrigatória").max(50),
-        ativo: z.coerce.boolean().optional()
+        ativo:  z.string().optional(),
     });
 
     const location = useLocation();
     const resp = location.state?.responsavelFilterForm as ResponsavelFilterForm;   
-    const { control, handleSubmit, reset, formState: { errors } } = useForm<ResponsavelFilterForm>({
+    const { control, handleSubmit, reset, formState: { errors },setValue } = useForm<ResponsavelFilterForm>({
         resolver: zodResolver(ResponsavelSchema),
         defaultValues: {
             ...ResponsavelDefaultFilters,
@@ -61,11 +61,26 @@ export function AnalistaForm() {
         useDispatchRouteChangeEvent({ data: { title: 'Cadastrar Analistas de Propostas de Licitação' } });
     }
 
+    useEffect(() => {
+    if (resp && typeof resp.ativo === "boolean") {
+        setValue("ativo", String(resp.ativo));
+    }
+    }, [resp]);
 
     const onSubmit = (data: ResponsavelFormData) => {        
         
+        const payload = {               
+            ativo: data.ativo === "true",
+            cargo: data.cargo,
+            cpf: data.cpf,
+            nome: data.nome,
+            rg: data.rg,
+            usuario: "alessandro.ext"
+        };
+
         if (!isEdit) {
-            analistaService.create(data)
+      
+            analistaService.create(payload)
                 .then((response) => {
                     toast.success('Salvo com sucesso!');                    
                         navigate(`/analistaresponsavel`);
@@ -96,7 +111,7 @@ export function AnalistaForm() {
         }
 
         else {
-            analistaService.update(data)
+            analistaService.update(payload)
                 .then((response) => {
                     toast.success('Salvo com sucesso!');              
                 

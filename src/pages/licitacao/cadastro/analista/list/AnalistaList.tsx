@@ -1,12 +1,11 @@
 import { Stack } from "@mui/system";
-import {    
-    Button, 
+import {
+    Button,
     AgTable,
-    AgColDef,    
+    AgColDef,
     Card
 } from "gruposc-ui";
-import { useForm } from "react-hook-form";
-import { Grid2 as Grid, IconButton } from "@mui/material";
+import { Grid2 as Grid, IconButton, Checkbox,Box } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import React, { useEffect, useState, useMemo } from "react";
 import { ResponsavelApiList, ResponsavelDefaultFilters, ResponsavelFilterForm } from "../../types/ResponsaveisTypes";
@@ -31,7 +30,7 @@ export function AnalistaList() {
     const [count, setCount] = useState(0);
     const pageSize = 50;
 
-  
+
 
     const [filters, setFilters] = useState<ResponsavelFilterForm>(ResponsavelDefaultFilters);
     const handleEdit = (responsavelFilterForm: ResponsavelFilterForm) => {
@@ -88,6 +87,8 @@ export function AnalistaList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await analistaService.list({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 
@@ -116,7 +117,14 @@ export function AnalistaList() {
             { field: "nome", headerName: "Nome", minWidth: 220 },
             { field: "rg", headerName: "Rg", minWidth: 220 },
             { field: "cargo", headerName: "Cargo", minWidth: 220 },
-            { field: "ativo", headerName: "Status", minWidth: 220 },
+            {
+                field: "ativo", headerName: "Status", maxWidth:80,
+                cellRenderer: (params) => (
+                    <Box alignItems={"center"} justifyContent={"end"}>
+                    <Checkbox checked={!!params.data.ativo} disabled />
+                    </Box>
+                )
+            },
             {
                 field: 'cpf',
                 headerName: 'Actions',

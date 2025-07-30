@@ -40,7 +40,7 @@ export interface AprovarEmpenhoFilterForm {
   filtroPeriodoInicio: string;
   filtroPeriodoFim: string;
   clienteIdERP: string;
-  empenhoSituacao: string[];
+  empenhoSituacao: string;
   clienteRazaoSocial: string;
   filiais: { label: string; value: string } | null;
   fabricanteNome: { label: string; value: number } | null;
@@ -51,14 +51,31 @@ export interface AprovarEmpenhoFilterForm {
 
 export const aprovarEmepnhoDefaultFilters: AprovarEmpenhoFilterForm = {
   mostrarHistoricoAprovacao: false,
-  filtroPeriodoInicio: '',
-  filtroPeriodoFim: '',
-  clienteIdERP: '',
-  empenhoSituacao: [],
-  clienteRazaoSocial: '',
+  filtroPeriodoInicio: "",
+  filtroPeriodoFim: "",
+  clienteIdERP: "",
+  empenhoSituacao: null,
+  clienteRazaoSocial: "",
   filiais: null,
   fabricanteNome: null,
-  contratoLicitacaoId: '',
+  contratoLicitacaoId: "",
   representante: null,
-  empenhoCodigoId: '',
+  empenhoCodigoId: "",
 };
+
+export function prepareAprovarEmpenhoApiFilters(
+  filters: AprovarEmpenhoFilterForm
+) {
+  return {
+    contratoLicitacaoId: filters.contratoLicitacaoId,
+    empenhoCodigoId: filters.empenhoCodigoId,
+    clienteRazaoSocial: filters.clienteRazaoSocial,
+    clienteIdERP: filters.clienteIdERP,
+    estabelecimentoId: filters.filiais?.value,
+    empenhoSituacao: filters.empenhoSituacao,
+    fabricanteNome: filters.fabricanteNome?.label,
+    representante: filters.representante?.label,
+    filtroPeriodoInicio: filters.filtroPeriodoInicio,
+    filtroPeriodoFim: filters.filtroPeriodoFim,
+  };
+}
