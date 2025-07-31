@@ -70,7 +70,7 @@ export function LicitacaoList() {
       ),
   });
 
- 
+
   const { data: modalidades } = useQuery<SelectOptionType[]>({
     queryKey: ['modalidades'],
     queryFn: () =>
@@ -80,7 +80,7 @@ export function LicitacaoList() {
           value: item.modalidadeLicitacaoId,
         }))
       ),
-  });     
+  });
 
 
     useEffect(() => {
@@ -165,17 +165,17 @@ export function LicitacaoList() {
         if (data.estabelecimento && data.estabelecimento.value !== null && data.estabelecimento.value !== undefined) {
             data.estabelecimentoId = data.estabelecimento.value.toString();
         }
-        
+
         if (data.fabricante && data.fabricante.value !== null && data.fabricante.value !== undefined) {
             data.fabricanteId = data.fabricante.value.toString();
         }
 
-                
+
         if (data.modalidade && data.modalidade.value !== null && data.modalidade.value !== undefined) {
             data.modalidadeId = data.modalidade.value.toString();
         }
 
-        setFilters(data);        
+        setFilters(data);
     }
 
     async function handleDownloadExcelFilter() {
@@ -212,24 +212,24 @@ export function LicitacaoList() {
             cellRenderer: ({ data: row }) => dayjs(row.contratoLicitacaoVigencia).format("DD/MM/YYYY")
         },
         { field: "itemId", headerName: "Item", minWidth: 150 },
-        { field: "itemDescricao", headerName: "Descrição", minWidth: 220 },                                    
+        { field: "itemDescricao", headerName: "Descrição", minWidth: 220 },
         { field: "fabricanteNome", headerName: "Fabricante", minWidth: 150 },
         { field: "itemQuantidade", headerName: "QTD", minWidth: 120 },
         { field: "itemValorNegociado", headerName: "Valor", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
-        { field: "valorTotal", headerName: "Total", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },        
-        { field: "itemPrecoFabrica", headerName: "Preço de Fábrica", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },                        
+        { field: "valorTotal", headerName: "Total", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
+        { field: "itemPrecoFabrica", headerName: "Preço de Fábrica", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
         { field: "itemValorDesconto", headerName: "Desconto do Item", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
-        { field: "itemValorDescontoCAP", headerName: "Desconto CAP", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },        
+        { field: "itemValorDescontoCAP", headerName: "Desconto CAP", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
         { field: "precoCompra", headerName: "Preço de Compra", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
-        { field: "qtdFaturada", headerName: "Faturados", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },        
-        { field: "saldo", headerName: "Saldo", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },                  
+        { field: "qtdFaturada", headerName: "Faturados", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
+        { field: "saldo", headerName: "Saldo", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
         { field: "contratoLicitacaoPrazo", headerName: "Prazo de Entrega", minWidth: 150 },
-        { field: "contratoLicitacaoValidade", headerName: "Validade", minWidth: 150 },        
-        { field: "itemControlado", headerName: "Controlado", minWidth: 150, cellRenderer: ({ value }) => value ? 'Sim' : 'Não' },        
-        { field: "tipoProdutoDescricao", headerName: "Tipo", minWidth: 180 },      
+        { field: "contratoLicitacaoValidade", headerName: "Validade", minWidth: 150 },
+        { field: "itemControlado", headerName: "Controlado", minWidth: 150, cellRenderer: ({ value }) => value ? 'Sim' : 'Não' },
+        { field: "tipoProdutoDescricao", headerName: "Tipo", minWidth: 180 },
         { field: "representanteNome", headerName: "Representante", minWidth: 150 },
-        { field: "contratoLicitacaoObservacoes", headerName: "Observações", minWidth: 200 }, 
-        { field: "acaoJudicial", headerName: "Ação Judicial", minWidth: 150, cellRenderer: ({ value }) => value ? 'Sim' : 'Não' },        
+        { field: "contratoLicitacaoObservacoes", headerName: "Observações", minWidth: 200 },
+        { field: "acaoJudicial", headerName: "Ação Judicial", minWidth: 150, cellRenderer: ({ value }) => value ? 'Sim' : 'Não' },
         { field: "contratoStatusId", headerName: "Status do Contrato", minWidth: 150 },
 
         ];
@@ -247,11 +247,11 @@ export function LicitacaoList() {
                         xs: 12,
                     }}
                 >
-                </Grid>                
+                </Grid>
                 <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -265,8 +265,8 @@ export function LicitacaoList() {
 
                 <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -275,8 +275,8 @@ export function LicitacaoList() {
                         label="até"
                         name="clienteIdAte"
                     />
-                </Grid>   
-                
+                </Grid>
+
                  <Grid
                     size={{
                         lg: 4,
@@ -300,35 +300,23 @@ export function LicitacaoList() {
     function renderAllFilters() {
         return (
             <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
-                <Grid
-                    size={{
-                        lg: 12,
-                        md: 12,
-                        xs: 12,
-                    }}
-                >
-
-                </Grid>                
-               
                  <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
-
                     <InputControl
                         control={control}
                         label="Cliente de"
                         name="clienteIdDe"
                     />
                 </Grid>
-
                 <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -337,7 +325,7 @@ export function LicitacaoList() {
                         label="até"
                         name="clienteIdAte"
                     />
-                </Grid>                
+                </Grid>
                  <Grid
                     size={{
                         lg: 4,
@@ -351,12 +339,11 @@ export function LicitacaoList() {
                         name="modalidade"
                         options={modalidades}
                     />
-                </Grid>    
-
+                </Grid>
                 <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -367,11 +354,10 @@ export function LicitacaoList() {
                         name="itemIdDe"
                     />
                 </Grid>
-
                 <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -380,8 +366,7 @@ export function LicitacaoList() {
                         label="até"
                         name="itemIdAte"
                     />
-                </Grid>   
-                
+                </Grid>
                  <Grid
                     size={{
                         lg: 4,
@@ -395,12 +380,11 @@ export function LicitacaoList() {
                         name="estabelecimento"
                         options={filiais}
                     />
-                </Grid>               
-
+                </Grid>
                  <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -413,8 +397,8 @@ export function LicitacaoList() {
                 </Grid>
                 <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -425,7 +409,6 @@ export function LicitacaoList() {
                         type="date"
                     />
                 </Grid>
-
                 <Grid
                     size={{
                         lg: 4,
@@ -439,12 +422,11 @@ export function LicitacaoList() {
                         name="fabricante"
                         options={fabricantes}
                     />
-                </Grid>                
-                
+                </Grid>
                  <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -454,8 +436,6 @@ export function LicitacaoList() {
                         name="representanteNome"
                     />
                 </Grid>
-
-
             </Grid>
         );
     }
@@ -491,7 +471,6 @@ export function LicitacaoList() {
                 allFilters={renderAllFilters()}
                 singleFilter={renderSingleFilter()}
             />
-
             <Stack flexGrow={1}>
                 <AutoSizer>
                     {({ height, width }) => (
@@ -507,13 +486,11 @@ export function LicitacaoList() {
                             autoFireFirstTime={false}
                             height={height}
                             width={width}
+                            minHeight={height}
                         />
                     )}
                 </AutoSizer>
-
             </Stack>
-
-
         </Stack>
     );
 }

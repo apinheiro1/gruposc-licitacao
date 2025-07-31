@@ -601,6 +601,7 @@ export function EmpenhoDeLicitacaoList() {
               autoFireFirstTime={false}
               height={height}
               width={width}
+              minHeight={height}
             />
           )}
         </AutoSizer>

@@ -24,7 +24,7 @@ import { z } from "zod";
 export function SignatarioForm() {
     useDispatchRouteChangeEvent({ data: { title: "Signatários de Propostas de Licitação" } });
     const { pathname } = useLocation();
-    const isEdit = Boolean(pathname.includes('/edit'));  
+    const isEdit = Boolean(pathname.includes('/edit'));
     const navigate = useNavigate();
     const ResponsavelSchema = z.object({
         nome: z.string().min(1, "Descrição é obrigatória").max(50),
@@ -65,7 +65,7 @@ export function SignatarioForm() {
     }, [resp]);
 
     const onSubmit = (data: ResponsavelFormData) => {
-        const payload = {               
+        const payload = {
             ativo: data.ativo === "true",
             cargo: data.cargo,
             cpf: data.cpf,
