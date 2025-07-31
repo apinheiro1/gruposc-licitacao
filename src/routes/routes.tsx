@@ -24,6 +24,8 @@ import { ContratoList } from '../pages/licitacao/contrato/list/ContratoList';
 import { PropostaList } from '../pages/licitacao/proposta/list/PropostaList';
 import PropostaForm from '@/pages/licitacao/proposta/form/PropostaForm';
 import ContratoForm from '@/pages/licitacao/contrato/form/ContratoForm';
+import ImportacaoDadosAdicionaisItensImport from '@/pages/licitacao/importacaoDadosAdicionaisItens/import/ImportacaoDadosAdicionaisItensImport';
+import ConcorrentesImport from '@/pages/licitacao/importacao/concorrentes/import/ConcorrentesImport';
 
 
 const appRouter = createBrowserRouter(
@@ -90,8 +92,8 @@ const appRouter = createBrowserRouter(
             element: <ConcorrentesForm />,
         },
         {
-            path: "/importacao-Concorrentes/novo",
-            element: <ConcorrentesForm />,
+            path: "/importacao-Concorrentes/import",
+            element: <ConcorrentesImport />,
         },
         {
             path: "/analistaresponsavel",
@@ -160,7 +162,10 @@ const appRouter = createBrowserRouter(
             path: "/importacao-dados-adicionais-itens",
             element: <ImportacaoDadosAdicionaisItensList />,
         },
-
+        {
+            path: "/importacao-dados-adicionais-itens/import",
+            element: <ImportacaoDadosAdicionaisItensImport />,
+        },
         {
             path: "/dadosloja",
             element: <DadosLojaList />,
