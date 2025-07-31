@@ -7,7 +7,7 @@ class ChecklistService {
   listTimeline = (params?: ChecklistGetParams) => {
     const cleanedParams = removeUndefined(params ?? {});
     return apiBaseLicitacoesQuery<ResponseHasNextType<ChecklistApiList>>({
-      url: "/registros-timeline",
+      url: "/registros",
       method: "GET",
       params: cleanedParams,
     })
