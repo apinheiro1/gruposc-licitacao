@@ -29,7 +29,7 @@ function getApiFilters(filters: DadosLojaFilterForm) {
 
 export function DadosLojaList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Estabelecimentos CNPJ" } });    
+    useDispatchRouteChangeEvent({ data: { title: "Estabelecimentos CNPJ" } });
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
@@ -41,8 +41,8 @@ export function DadosLojaList() {
             defaultValues: DadosLojaDefaultFilters,
         });
     const [productItems, setProductItems] = useState<DadosLojaFilterForm[]>([]);
-    const [filters, setFilters] = useState<DadosLojaFilterForm>(DadosLojaDefaultFilters);        
-    const handleEdit = (dadosLojaFilterForm: DadosLojaFilterForm) => {        
+    const [filters, setFilters] = useState<DadosLojaFilterForm>(DadosLojaDefaultFilters);
+    const handleEdit = (dadosLojaFilterForm: DadosLojaFilterForm) => {
         navigate(`/dadosloja/edit`, {
             state: { dadosLojaFilterForm },
         });
@@ -114,7 +114,7 @@ export function DadosLojaList() {
         }
     }
 
-    
+
     function handleClear() {
         reset({ ...DadosLojaDefaultFilters });
         setFilters(DadosLojaDefaultFilters);
@@ -124,7 +124,7 @@ export function DadosLojaList() {
     }
 
     function handleSearch(data: DadosLojaFilterForm) {
-        
+
         if (data.estabelecimento && data.estabelecimento.value !== null && data.estabelecimento.value !== undefined) {
             data.estabelecimentoId = data.estabelecimento.value.toString();
         }
@@ -132,15 +132,15 @@ export function DadosLojaList() {
         if (data.ufIdFilter && data.ufIdFilter.value !== null && data.ufIdFilter.value !== undefined) {
             data.uf = data.ufIdFilter.value.toString();
         }
-        setFilters(data);        
-    }    
+        setFilters(data);
+    }
 
     const { data: ufs } = useQuery<SelectOptionType[]>({
         queryKey: ["ufs"],
         queryFn: () =>
             dadosLojaService.listUf().then((response) =>
                 response.data.map((item) => ({
-                    label: item.ufId,      
+                    label: item.ufId,
                     value: item.ufId
                 }))
             ),
@@ -170,14 +170,14 @@ export function DadosLojaList() {
               minWidth: 140,
               maxWidth:140,
               cellRenderer: ({ data: row }): React.JSX.Element => (
-                                 <Stack direction='row' gap='4px'>                                
+                                 <Stack direction='row' gap='4px'>
                                     <IconButton onClick={() => handleEdit(row)}>
                                         <PiPencilSimple />
                                     </IconButton>
                                 </Stack>
         ),
       },
-      
+
 
         ];
 
@@ -194,7 +194,7 @@ export function DadosLojaList() {
                     }}
                 >
 
-                </Grid>            
+                </Grid>
                 <Grid
                     size={{
                         lg: 4,
@@ -208,7 +208,7 @@ export function DadosLojaList() {
                         name="estabelecimento"
                         options={lojas}
                     />
-                </Grid>  
+                </Grid>
 
                 <Grid
                     size={{
@@ -223,9 +223,9 @@ export function DadosLojaList() {
                         name="ufIdFilter"
                         options={ufs}
                     />
-                </Grid>  
+                </Grid>
 
-               
+
                  <Grid
                     size={{
                         lg: 4,
@@ -239,7 +239,7 @@ export function DadosLojaList() {
                         name="cnpj"
                     />
                 </Grid>
-               
+
             </Grid>
         );
     }
@@ -257,9 +257,9 @@ export function DadosLojaList() {
             <CardFilter
                 title="Filtros"
                 onClear={handleClear}
-                onSearch={handleSubmit(handleSearch)}                                
+                onSearch={handleSubmit(handleSearch)}
                 singleFilter={renderAllFilters()}
-                
+
             />
 
             <Stack flexGrow={1}>
@@ -277,9 +277,10 @@ export function DadosLojaList() {
                             autoFireFirstTime={false}
                             height={height}
                             width={width}
+                            minHeight={height}
                         />
                     )}
-                </AutoSizer>                
+                </AutoSizer>
             </Stack>
         </Stack>
     );

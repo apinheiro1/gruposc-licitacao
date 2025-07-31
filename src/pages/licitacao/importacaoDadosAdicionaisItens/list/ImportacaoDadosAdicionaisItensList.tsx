@@ -244,6 +244,7 @@ export function ImportacaoDadosAdicionaisItensList() {
                   page={currentPage}
                   height={height}
                   width={width}
+                  minHeight={height}
                 />
               )}
             </AutoSizer>

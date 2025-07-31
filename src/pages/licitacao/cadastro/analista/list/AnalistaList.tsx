@@ -42,7 +42,6 @@ export function AnalistaList() {
 
 
     useEffect(() => {
-        handleGetData(1);
         setData([]);
         setCount(0);
     }, [filters]);
@@ -144,74 +143,48 @@ export function AnalistaList() {
         return columns;
     }
 
-
-
-
     return (
-        <React.Fragment>
-            <Stack direction="column" flexGrow={1} gap={"14px"}>
-                <Stack>
-                    <Stack>
-                        <Card>
-                            <Stack
-                                direction='row'
-                                justifyContent='end'
-                                alignItems='center'
-                                flexWrap='wrap'
-                                gap={1}
-                                width='100%'
-                            >
-                                <Button
-                                    component={RouterLink}
-                                    href="/analistaresponsavel/novo"
-                                    variant="outlined"
-                                    color="primary"
-                                >
-                                    Novo
-                                </Button>
-                            </Stack>
-                        </Card>
-                    </Stack>
+        <Stack flexGrow={1} height="100%" gap={2} >
+            <Card>
+                <Stack
+                    direction='row'
+                    justifyContent='end'
+                    alignItems='center'
+                    flexWrap='wrap'
+                    gap={1}
+                    width='100%'
+                >
+                    <Button
+                        component={RouterLink}
+                        href="/analistaresponsavel/novo"
+                        variant="outlined"
+                        color="primary"
+                    >
+                        Novo
+                    </Button>
                 </Stack>
+            </Card>
+            <Stack flexGrow={1}>
+                <AutoSizer>
+                    {({ height, width }) => (
+                        <AgTable<ResponsavelApiList>
+                            columnDefs={getTableColumns()}
+                            rowData={data}
+                            totalCount={count}
+                            paginationType="infinite"
+                            onGetData={handleGetData}
+                            pageSize={pageSize}
+                            loading={loadingData}
+                            page={currentPage}
+                            autoFireFirstTime={false}
+                            height={height}
+                            width={width}
+                            minHeight={height}
+                        />
+                    )}
+                </AutoSizer>
             </Stack>
-
-
-            <Stack
-                direction="column"
-                flexGrow={1}
-                flexBasis={0}
-                gap={"14px"}
-                height="100%"
-            >
-                <Stack />
-
-                <Stack flexGrow={1}>
-                    <AutoSizer>
-                        {({ height, width }) => (
-                            <AgTable<ResponsavelApiList>
-                                columnDefs={getTableColumns()}
-                                rowData={data}
-                                totalCount={count}
-                                paginationType="infinite"
-                                onGetData={handleGetData}
-                                pageSize={pageSize}
-                                loading={loadingData}
-                                page={currentPage}
-                                autoFireFirstTime={false}
-                                height={height}
-                                width={width}
-                            />
-                        )}
-                    </AutoSizer>
-                </Stack>
-
-
-            </Stack>
-
-        </React.Fragment>
-
-
-
+        </Stack>
     );
 
 }

@@ -191,7 +191,7 @@ export function ContratoList() {
 
   function getTableColumns() {
     const columns: AgColDef<ChecklistApiList, any>[] = [
-      { field: 'checkListId', headerName: 'Contrato Licitacao' },            
+      { field: 'checkListId', headerName: 'Contrato Licitacao' },
       { field: 'clienteId', headerName: 'CD' },
       { field: 'razao', headerName: 'CPNJ', minWidth: 150 },
       { field: 'uf', headerName: 'Razao Social' },
@@ -199,7 +199,7 @@ export function ContratoList() {
       { field: 'totalTitulo', headerName: 'Data Contrato' },
       { field: 'responsCaptacao', headerName: 'Data Lancamento', minWidth: 100 },
       { field: 'valorTotal', headerName: 'Usuario' },
-     
+
       {
         field: 'checkListId',
         headerName: 'Actions',
@@ -528,7 +528,7 @@ export function ContratoList() {
 
   function renderHeaderButtons() {
     return (
-      <>      
+      <>
         <Link to='/contrato/novo'>
           <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
             Novo
@@ -569,6 +569,7 @@ export function ContratoList() {
               autoFireFirstTime={false}
               height={height}
               width={width}
+              minHeight={height}
             />
           )}
         </AutoSizer>
