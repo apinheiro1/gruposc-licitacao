@@ -17,7 +17,6 @@ export default function ConcorrentesImport() {
     data: { title: "Importação - Concorrentes" },
   });
 
-  
   async function onUpload(files: FileWithPath[]) {
     toast.dismiss();
 
@@ -83,7 +82,7 @@ export default function ConcorrentesImport() {
           variant="outlined"
           color="primary"
           onClick={() => {
-            navigate("/importacao-Concorrentes");
+            navigate("/importacao-concorrentes");
           }}
         >
           Voltar

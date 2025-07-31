@@ -52,7 +52,7 @@ export function ConcorrenteList() {
     ConcorrenteDefaultFilters
   );
   const handleEdit = (concorrenteFilterForm: ConcorrenteFilterForm) => {
-    navigate(`/importacao-Concorrentes/edit`, {
+    navigate(`/importacao-concorrentes/edit`, {
       state: { concorrenteFilterForm },
     });
   };
@@ -208,12 +208,12 @@ export function ConcorrenteList() {
   function renderHeaderButtons() {
     return (
       <>
-        <Link to="/importacao-Concorrentes/import">
+        <Link to="/importacao-concorrentes/import">
           <Button variant="contained" color="primary" startIcon={<LuFileUp />}>
             Importar
           </Button>
         </Link>
-        <Link to="/importacao-Concorrentes/novo">
+        <Link to="/importacao-concorrentes/novo">
           <Button variant="contained" color="primary" startIcon={<RiAddFill />}>
             Novo
           </Button>
@@ -257,7 +257,7 @@ export function ConcorrenteList() {
           onSearch={handleSubmit(handleSearch)}
           singleFilter={renderAllFilters()}
           headerButtons={renderHeaderButtons()}
-        />s
+        />
 
         <Stack flexGrow={1}>
           <AutoSizer>

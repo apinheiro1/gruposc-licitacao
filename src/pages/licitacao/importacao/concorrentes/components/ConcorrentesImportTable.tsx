@@ -1,56 +1,32 @@
 import { AgColDef, ICellRendererParams } from "gruposc-ui";
 
 export type ConcorrentesImportTableType = {
-  id: number;
-  produto: number;
-  rms: number;
-  grem: number;
-  validade: string;
-  procedencia: string;
-  excluir: string;
+  linha: number;
+  descricao: string;
+  validação: string;
+  resultado: string;
 };
 
 const fieldMap = {
-  ID: "id",
-  PRODUTO: "produto",
-  RMS: "rms",
-  GREM: "grem",
-  VALIDADE: "validade",
-  PROCEDENCIA: "procedencia",
-  EXCLUIR: "excluir",
+  Descricao: "descricao",
 };
 
 const fileColumns: AgColDef<ConcorrentesImportTableType>[] = [
   {
-    headerName: "ID",
-    field: "id",
+    headerName: "Linha",
+    field: "linha",
   },
   {
-    headerName: "Produto",
-    field: "produto",
+    headerName: "Nome Concorrente",
+    field: "descricao",
   },
   {
-    headerName: "RMS",
-    field: "rms",
+    headerName: "Validação",
+    field: "validação",
   },
   {
-    headerName: "GREM",
-    field: "grem",
-  },
-  {
-    headerName: "Validade",
-    field: "validade",
-  },
-  {
-    headerName: "Procedência",
-    field: "procedencia",
-  },
-  {
-    headerName: "Excluir",
-    field: "excluir",
-    cellRenderer: (params: ICellRendererParams) => {
-      return params.data?.excluir == "S" ? "Sim" : "Não";
-    },
+    headerName: "Resultado",
+    field: "resultado",
   },
 ];
 

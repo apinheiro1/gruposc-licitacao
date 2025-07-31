@@ -56,7 +56,7 @@ const onSubmit = (data:ConcorrenteFormData) => {
             .then((response) => {
                 toast.success('Salvo com sucesso!');
                 if (!isEdit) {
-                    navigate(`/importacao-Concorrentes`);
+                    navigate(`/importacao-concorrentes`);
                 }
             })
             .catch((error) => {
@@ -123,7 +123,7 @@ const onSubmit = (data:ConcorrenteFormData) => {
       <>
         <Button
           component={RouterLink}
-          href="/importacao-Concorrentes"
+          href="/importacao-concorrentes"
           variant="outlined"
           color="primary"
         >
@@ -148,7 +148,7 @@ const onSubmit = (data:ConcorrenteFormData) => {
             <SubHeader
               actions={renderActions}
               goToBackLabel="Voltar"
-              goToBackHref="/importacao-Concorrentes"
+              goToBackHref="/importacao-concorrentes"
               routerLink={RouterLink}
             />
           </Stack>
