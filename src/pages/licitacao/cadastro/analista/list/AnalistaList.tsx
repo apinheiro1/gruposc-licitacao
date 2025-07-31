@@ -42,7 +42,6 @@ export function AnalistaList() {
 
 
     useEffect(() => {
-        handleGetData(1);
         setData([]);
         setCount(0);
     }, [filters]);
