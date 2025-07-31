@@ -71,6 +71,7 @@ export function LogEmpenhoList() {
 
     useEffect(() => {
         handleGetData(1);
+        handleGetGradeData(1);
         setData([]);
         setCount(0);
     }, [filters]);
@@ -114,6 +115,8 @@ export function LogEmpenhoList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await LogEmpennhoService.listLog({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 

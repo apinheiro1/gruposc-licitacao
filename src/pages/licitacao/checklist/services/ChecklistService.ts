@@ -13,7 +13,7 @@ class ChecklistService {
     })
   };
 
-  create = (data?: any) => {
+  save = (data?: any) => {
     return apiBaseLicitacoesMutation<any>({
       url: "/checklists",
       method: "POST",

@@ -25,6 +25,8 @@ import { PropostaList } from '../pages/licitacao/proposta/list/PropostaList';
 import PropostaForm from '@/pages/licitacao/proposta/form/PropostaForm';
 import { AprovadoresContrato } from '@/pages/licitacao/aprovadores/contrato/AprovadoresContrato'
 import { AprovadoresEmpenho } from '@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho'
+import ContratoForm from '@/pages/licitacao/contrato/form/ContratoForm';
+
 
 const appRouter = createBrowserRouter(
     [
@@ -107,8 +109,6 @@ const appRouter = createBrowserRouter(
             path: "/analistaresponsavel/edit",
             element: <AnalistaForm />,
         },
-
-
 
         {
             path: "/responsavelprocesso",
@@ -195,6 +195,18 @@ const appRouter = createBrowserRouter(
             path: "/aprovadores/empenho",
             element: <AprovadoresEmpenho/>,
         },
+
+
+                 {
+            path: "/contrato/novo",
+            element: <ContratoForm />,
+        },
+
+        {
+            path: "/contrato/:id/edit",
+            element: <ContratoForm/>,
+        }
+
 
     ],
     {

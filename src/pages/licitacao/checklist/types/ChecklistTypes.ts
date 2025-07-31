@@ -216,7 +216,7 @@ function toSaveApi(
     DtAbertura: data.dtAbertura,
     DtLimite: data.dtLimite,
     DtCredenc: data.dtCredenc,
-    FormaEnvioId: String(data.formaEnvioId.value),
+    FormaEnvioId: data.formaEnvioId?.value != null ? String(data.formaEnvioId?.value) : undefined,
     CAP: data.cap.value,
     Processo: data.processo,
     Edital: data.edital,
@@ -314,27 +314,27 @@ function loadDataForm(
   const formData = {
     ...checklistData,
     cap: DescontoCap[checklistData.cap] ?? null,
-    capPorcent: String(checklistData.capPorcent),
+    capPorcent: Number(checklistData.capPorcent),
     clienteCNPJ: clieCnpj,
     clienteIdSap: clieCnpj.clienteIdSap,
     formaEnvioId:
       formasEnvio.find(
         (item) => String(item.value) === String(checklistData.formaEnvioId)
-      ) ?? null,
+      ) ?? undefined,
     icms: checklistData.icms,
     modalidadeId:
       modalidades.find(
         (item) => String(item.value) === String(checklistData.modalidadeId)
-      ) ?? null,
+      ) ?? undefined,
     nivelImportanciaId:
-      NivelImportancia[checklistData.nivelImportanciaId] ?? null,
-    portalPago: PortalPago[checklistData.portalPago] ?? null,
+      NivelImportancia[checklistData.nivelImportanciaId] ?? undefined,
+    portalPago: PortalPago[checklistData.portalPago] ?? undefined,
     prazoEntregaDias: String(checklistData.prazoEntregaDias),
     responsAutoriz:
       responsaveis.find(
         (item) => String(item.value) === String(checklistData.responsAutoriz)
-      ) ?? null,
-    status: ChecklistStatus[checklistData.status] ?? null,
+      ) ?? undefined,
+    status: ChecklistStatus[checklistData.status] ?? undefined,
     totalTitulo: String(checklistData.totalTitulo),
     titulosAcima: Number(checklistData.titulosAcima),
 

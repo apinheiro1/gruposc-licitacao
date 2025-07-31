@@ -1,4 +1,5 @@
 import { convertToNumber, zod as z } from "gruposc-ui";
+import { DescontoCap, NivelImportancia } from "../constants/ChecklistConstants";
 
 const OptionSchema = z.object({
   label: z.union([z.string(), z.number()]),
@@ -7,8 +8,8 @@ const OptionSchema = z.object({
 });
 
 export const ChecklistGridItemSchema = z.object({
-  sequencia: z.string(),
-  licitLab: z.string(),
+  sequencia: z.string().min(1, "Campo obrigatório"),
+  licitLab: z.string().min(1, "Campo obrigatório"),
   descontAcaoJurid: z.union([z.string(), z.number()]),
   qtdUNDCXA: z.union([z.string(), z.number()]),
   qtdEdital: z.union([z.string(), z.number()]),
@@ -20,7 +21,6 @@ export const ChecklistGridItemSchema = z.object({
 });
 
 export const ListChecklistGridItemSchema = z.array(ChecklistGridItemSchema);
-
 
 export const ChecklistNewItemSchema = z.object({
   itemNome: z.string(),
@@ -69,51 +69,97 @@ export const ChecklistProductItemSchema = z.object({
   }),
 });
 
-export const ChecklistSchema = z.object({
-  checkListId: z.number().optional(),
-  cnpj: z.string(),
-  clienteCNPJ: z.object({
-    clienteCNPJ: z.string(),
+export const ChecklistSchema = z
+  .object({
+    checkListId: z.number().optional(),
+    cnpj: z.string(),
+    clienteCNPJ: z.object({
+      clienteCNPJ: z.string(),
+      clienteId: z.string(),
+      clienteIdERP: z.string(),
+      clienteIdSap: z.string(),
+      clienteRazaoSocial: z.string(),
+      ufId: z.string(),
+    }),
     clienteId: z.string(),
-    clienteIdERP: z.string(),
+    razao: z.string(),
+    icms: z.preprocess(
+      convertToNumber,
+      z.number().min(0.01).positive()
+    ) as unknown as z.ZodOptional<z.ZodNullable<z.ZodNumber>>,
+    totalTitulo: z.string(),
+    titulosAcima: z.number().optional(),
+    uf: z.string(),
+    vigencia: z.string(),
+    cod: z.string(),
+    dtAbertura: z.string(),
+    dtLimite: z.string(),
+    prazoEntregaDias: z.number(),
+    dtCredenc: z.string(),
+    formaEnvioId: OptionSchema.optional(),
+    nivelImportanciaId: OptionSchema,
+    modalidadeId: OptionSchema,
+    cap: OptionSchema,
+    processo: z.string(),
+    edital: z.string(),
+    dtEnvioDoc: z.string(),
+    observacao: z.string().optional(),
+    responsCaptacao: z.string(),
+    responsAutoriz: OptionSchema,
+    responsConferenc1: z.string().optional(),
+    responsConferenc2: z.string().optional(),
+    status: OptionSchema,
+    capPorcent: z.number().optional(),
+    validadeExigida: z.string(),
+    portalPago: OptionSchema,
     clienteIdSap: z.string(),
-    clienteRazaoSocial: z.string(),
-    ufId: z.string(),
-  }),
-  clienteId: z.string(),
-  razao: z.string(),
-  icms: z.preprocess(
-    convertToNumber,
-    z.number().min(0.01).positive()
-  ) as unknown as z.ZodOptional<z.ZodNullable<z.ZodNumber>>,
-  totalTitulo: z.string(),
-  titulosAcima: z.number().optional(), // é numerico
-  uf: z.string(),
-  vigencia: z.string(),
-  cod: z.string(),
-  dtAbertura: z.string(),
-  dtLimite: z.string(),
-  prazoEntregaDias: z.number(), // é numerico
-  dtCredenc: z.string(),
-  formaEnvioId: OptionSchema.optional(),
-  nivelImportanciaId: OptionSchema,
-  modalidadeId: OptionSchema,
-  cap: OptionSchema,
-  processo: z.string(),
-  edital: z.string(),
-  dtEnvioDoc: z.string(),
-  observacao: z.string().optional(),
-  responsCaptacao: z.string(),
-  responsAutoriz: OptionSchema,
-  responsConferenc1: z.string().optional(),
-  responsConferenc2: z.string().optional(),
-  status: OptionSchema,
-  capPorcent: z.string().optional(), // é numerico
-  validadeExigida: z.string(),
-  portalPago: OptionSchema,
-  clienteIdSap: z.string(),
-  pathArquivos: z.string().optional(),
-});
+    pathArquivos: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    const nivel = data.nivelImportanciaId?.value;
+
+    if (
+      (nivel === NivelImportancia.Alto.value ||
+        nivel === NivelImportancia.MuitoAlto.value) &&
+      !data.responsConferenc1
+    ) {
+      ctx.addIssue({
+        path: ["responsConferenc1"],
+        code: z.ZodIssueCode.custom,
+        message: "Campo obrigatório",
+      });
+    }
+
+    if (nivel === NivelImportancia.MuitoAlto.value && !data.responsConferenc2) {
+      ctx.addIssue({
+        path: ["responsConferenc2"],
+        code: z.ZodIssueCode.custom,
+        message: "Campo obrigatório",
+      });
+    }
+
+    if (data.cap?.value === DescontoCap.s.value) {
+      if (data.capPorcent != null && data.capPorcent <= 0) {
+        ctx.addIssue({
+          path: ["capPorcent"],
+          code: z.ZodIssueCode.custom,
+          message: "Valor deve ser maior que 0",
+        });
+      } else if (data.capPorcent != null && data.capPorcent > 100) {
+        ctx.addIssue({
+          path: ["capPorcent"],
+          code: z.ZodIssueCode.custom,
+          message: "Valor deve ser até 100",
+        });
+      } else if (data.capPorcent == null) {
+        ctx.addIssue({
+          path: ["capPorcent"],
+          code: z.ZodIssueCode.custom,
+          message: "Campo obrigatório",
+        });
+      }
+    }
+  });
 
 export type ChecklistNewItemFormData = z.infer<typeof ChecklistNewItemSchema>;
 export type ChecklistItemFormData = z.infer<typeof ChecklistItemSchema>;

@@ -103,6 +103,8 @@ export function OrdemCompraList() {
         setLoadingData(true);
 
         try {
+            apiFilters.pageNumber = page;
+            apiFilters.pageSize = pageSize;
             const response = await OrdemCompraService.list({ ...apiFilters });
             const { data: rows, hasNextPage } = response;
 
@@ -138,7 +140,7 @@ export function OrdemCompraList() {
         if (data.estabelecimento && data.estabelecimento.value !== null && data.estabelecimento.value !== undefined) {
             data.estabelecimentoId = data.estabelecimento.value.toString();
         }
-        setFilters(data);        
+        setFilters(data);
     }
 
     async function handleDownloadExcelFilter() {
@@ -146,7 +148,7 @@ export function OrdemCompraList() {
         setLoadingData(true);
 
         try {
-            await OrdemCompraService.downloadExcel({ exportarComo: "Excel", ...apiFilters });
+            await OrdemCompraService.downloadExcelOC({ exportarComo: "Excel", ...apiFilters });
         } catch (e) {
             console.log("erro handleGetData", e);
         }
@@ -159,9 +161,14 @@ export function OrdemCompraList() {
             { field: "empenhoId", headerName: "Empenho Documento", minWidth: 220 },
             { field: "contratoId", headerName: "Contrato", minWidth: 220 },
             { field: "estabelecimentoId", headerName: "Cd", minWidth: 220 },
-            { field: "tipoPedido", headerName: "tipo Pedido", minWidth: 150 },
+            { field: "tipoPedido", headerName: "Tipo Pedido", minWidth: 150 },
             { field: "clienteCNPJ", headerName: "CNPJ", minWidth: 150 },
-            { field: "clienteRazaoSocial", headerName: "Razão Social", minWidth: 150 },
+            { field: "clienteRazaoSocial", headerName: "Razão Social", minWidth: 220 },
+            { field: "clienteCNPJFAT", headerName: "Cliente Id Fat.", minWidth: 150 },
+            { field: "clienteCNPJFAT", headerName: "CNPJ Fat.", minWidth: 150 },
+            { field: "clienteRazaoSocialFAT", headerName: "Razão Social Fat.", minWidth: 350 },
+            { field: "usuarioIdLog", headerName: "Usuário Alteração.", minWidth: 220 },
+            { field: "tipoTransacao", headerName: "Tipo" },
             {
                 field: "dataLog", headerName: "Data", minWidth: 150,
                 cellRenderer: ({ data: row }) =>
@@ -178,16 +185,8 @@ export function OrdemCompraList() {
             <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
                 <Grid
                     size={{
-                        lg: 12,
-                        md: 12,
-                        xs: 12,
-                    }}
-                >
-                </Grid>
-                <Grid
-                    size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -200,22 +199,22 @@ export function OrdemCompraList() {
                 </Grid>
                 <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
                     <InputControl
                         control={control}
-                        label="até"
+                        label="Até"
                         name="dataLogAte"
                         type="date"
                     />
                 </Grid>
                 <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -243,8 +242,8 @@ export function OrdemCompraList() {
                 </Grid>
                 <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
@@ -257,14 +256,14 @@ export function OrdemCompraList() {
                 </Grid>
                 <Grid
                     size={{
-                        lg: 3,
-                        md: 3,
+                        lg: 4,
+                        md: 4,
                         xs: 12,
                     }}
                 >
                     <InputControl
                         control={control}
-                        label="até"
+                        label="Até"
                         name="dataLogAte"
                         type="date"
                     />
@@ -279,7 +278,7 @@ export function OrdemCompraList() {
                 >
                     <InputControl
                         control={control}
-                        label="contrato"
+                        label="Contrato"
                         name="contratoId"
                     />
                 </Grid>
@@ -293,7 +292,7 @@ export function OrdemCompraList() {
                 >
                     <InputControl
                         control={control}
-                        label="empenho/documento"
+                        label="Empenho/documento"
                         name="empenhoId"
                     />
                 </Grid>

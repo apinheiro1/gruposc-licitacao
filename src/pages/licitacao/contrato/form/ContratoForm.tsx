@@ -13,7 +13,6 @@ import {
   InputControl,
   Select,
   SelectOptionType,
-  SubHeader,
   formatCurrency,
   useDialogConfirm,
   DialogConfirm,
@@ -27,7 +26,7 @@ import { useNavigate, useParams } from 'react-router';
 import { RouterLink } from '@/components';
 import { Checkbox, Grid2 as Grid, IconButton } from '@mui/material';
 import { RiAddFill } from 'react-icons/ri';
-import { Box, height } from '@mui/system';
+import { Box } from '@mui/system';
 import { MdCheck, MdDelete } from 'react-icons/md';
 
 import { ClienteApiList } from '../types/ClienteTypes';
@@ -66,7 +65,7 @@ const OPTIONS_NIVEL_IMPORTANCIA = Object.values(NivelImportancia);
 const OPTIONS_ME_EPP = Object.values(MeEPP);
 const OPTIONS_AUTORIZADO_GRID = Object.values(AutorizadoGrid);
 
-export default function ChecklistForm() {
+export default function ContratoForm() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
@@ -163,6 +162,8 @@ export default function ChecklistForm() {
       item: null,
     },
   });
+
+
 
   useEffect(() => {
     if (
@@ -266,7 +267,7 @@ export default function ChecklistForm() {
           productItems,
           total
         );
-        ChecklistService.create(payload)
+        ChecklistService.save(payload)
           .then((response) => {
             if (response.success) {
               toast.success('Salvo com sucesso!');
@@ -912,7 +913,10 @@ export default function ChecklistForm() {
                 <strong>TIPO DE CRÉDITO:</strong>{' '}
                 {option.clienteTipoCredito ?? ''}
               </Typography>
-            </Grid>
+            </Grid>           
+                                              
+
+
           </Grid>
         </Stack>
       </li>
