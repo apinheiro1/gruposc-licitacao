@@ -28,7 +28,7 @@ import { RouterLink } from '@/components';
 import { Checkbox, Grid2 as Grid, IconButton } from '@mui/material';
 import { RiAddFill } from 'react-icons/ri';
 import { Box, height } from '@mui/system';
-import { MdCheck, MdDelete } from 'react-icons/md';
+import { MdCheck, MdDelete, MdEdit } from 'react-icons/md';
 
 import {
   ChecklistFormData,
@@ -86,11 +86,7 @@ export default function PropostaForm() {
     }[]
   >([]);
 
-  if (isEdit) {
-    useDispatchRouteChangeEvent({ data: { title: 'Edição de Proposta' } });
-  } else {
-    useDispatchRouteChangeEvent({ data: { title: 'Cadastrar Proposta' } });
-  }
+useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
 
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({
     queryKey: ['checklist', id],
@@ -546,8 +542,8 @@ export default function PropostaForm() {
           );
         },
       },
-      { field: 'itemId', headerName: 'Código' },
-      { field: 'codigoSap', headerName: 'Cód. Sap' },
+      { field: 'itemId', headerName: 'item Id' },
+      { field: 'codigoSap', headerName: 'Produto' },
       { field: 'itemNome', headerName: 'Item', minWidth: 260 },
       {
         field: 'licitLab',
@@ -572,296 +568,19 @@ export default function PropostaForm() {
           );
         },
       },
-      {
-        field: 'capAplicado',
-        headerName: 'Cap',
-        cellRenderer: ({ data: row }) => {
-          return row['capAplicado'] ? 'SIM' : 'NÃO';
-        },
-      },
-      {
-        field: 'acaoJuridica',
-        headerName: 'Ação Judicial',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellCheckboxOnChange<ChecklistItemFormData>(
-            row!,
-            'acaoJuridica',
-            rowIndex,
-            true,
-            setProductItems,
-            processLineBeforeUpdating
-          );
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <Checkbox {...inputProps} />
-            </Box>
-          );
-        },
-      },
-      {
-        field: 'descontAcaoJurid',
-        headerName: 'Desc. Ação Judic.',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputNumberOnBlur<ChecklistItemFormData>(
-            row!,
-            'descontAcaoJurid',
-            rowIndex,
-            setProductItems,
-            processLineBeforeUpdating
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['descontAcaoJurid']);
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <InputNumber
-                error={hasError}
-                disabled={
-                  capitacao?.value === DescontoCap.s.value || !row.acaoJuridica
-                }
-                min={0}
-                max={100}
-                suffix='%'
-                {...inputProps}
-              />
-            </Box>
-          );
-        },
-      },
-      { field: 'laboratorio', headerName: 'Laboratório', minWidth: 200 },
-      {
-        field: 'qtdUNDCXA',
-        headerName: 'Qtd Unit Cx',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputNumberOnBlur<ChecklistItemFormData>(
-            row!,
-            'qtdUNDCXA',
-            rowIndex,
-            setProductItems,
-            processLineBeforeUpdating
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['qtdUNDCXA']);
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <InputNumber
-                error={hasError}
-                min={0}
-                max={9999999}
-                decimalScale={0}
-                {...inputProps}
-              />
-            </Box>
-          );
-        },
-      },
-      {
-        field: 'qtdEdital',
-        headerName: 'Qtd Edital',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputNumberOnBlur<ChecklistItemFormData>(
-            row!,
-            'qtdEdital',
-            rowIndex,
-            setProductItems,
-            processLineBeforeUpdating
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['qtdEdital']);
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <InputNumber
-                error={hasError}
-                min={0}
-                max={9999999}
-                decimalScale={0}
-                {...inputProps}
-              />
-            </Box>
-          );
-        },
-      },
-      {
-        field: 'valorCompraCx',
-        headerName: 'Preço Fabrica',
-        minWidth: 160,
-        cellRenderer: ({ data: row }) => formatCurrency(row.valorCompraCx),
-      },
-      {
-        field: 'valorUnitDesc',
-        headerName: 'Vl Unit Desc.',
-        minWidth: 160,
-        cellRenderer: ({ data: row }) => formatCurrency(row.valorUnitDesc),
-      },
-      {
-        field: 'valorTotal',
-        headerName: 'Vl Total',
-        minWidth: 160,
-        cellRenderer: ({ data: row }) => formatCurrency(row.valorTotal),
-      },
-      {
-        field: 'meEpp',
-        minWidth: 160,
-        headerName: 'ME EPP',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellSelectOnChange<ChecklistItemFormData>(
-            row!,
-            'meEpp',
-            rowIndex,
-            OPTIONS_ME_EPP,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['meEpp']);
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-              width='100%'
-            >
-              <Select error={hasError} {...inputProps} fullWidth />
-            </Box>
-          );
-        },
-      },
-      {
-        field: 'regime',
-        headerName: 'Regime',
-        cellRenderer: ({ data: row }) => {
-          return Regime[row['regime']]?.label ?? '';
-        },
-      },
-      {
-        field: 'dataSolicitacao',
-        headerName: 'Data Solicit.',
-        minWidth: 200,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'dataSolicitacao',
-            rowIndex,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['dataSolicitacao']);
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <Input error={hasError} type='date' {...inputProps} />
-            </Box>
-          );
-        },
-      },
-      {
-        field: 'estabelecimentoId',
-        headerName: 'Loja',
-        minWidth: 120,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellSelectOnChange<ChecklistItemFormData>(
-            row!,
-            'estabelecimentoId',
-            rowIndex,
-            estabelecimentos,
-            setProductItems
-          );
-          const hasError = Boolean(
-            errosNaGrid[rowIndex]?.['estabelecimentoId']
-          );
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-              width='100%'
-            >
-              <Select error={hasError} {...inputProps} fullWidth />
-            </Box>
-          );
-        },
-      },
-      {
-        field: 'autorizado',
-        headerName: 'Autorizado',
-        minWidth: 160,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellSelectOnChange<ChecklistItemFormData>(
-            row!,
-            'autorizado',
-            rowIndex,
-            OPTIONS_AUTORIZADO_GRID,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['autorizado']);
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-              width='100%'
-            >
-              <Select error={hasError} {...inputProps} fullWidth />
-            </Box>
-          );
-        },
-      },
-      {
-        field: 'dataRetornoLab',
-        headerName: 'Data Retorno Lab',
-        minWidth: 200,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'dataRetornoLab',
-            rowIndex,
-            setProductItems
-          );
-
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['dataRetornoLab']);
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <Input error={hasError} type='date' {...inputProps} />
-            </Box>
-          );
-        },
-      },
+  
+      
       {
         field: 'itemId',
-        headerName: 'Actions',
+        headerName: 'Concorrentes',
         minWidth: 100,
         cellRenderer: ({
           data: row,
           node: { rowIndex },
         }): React.JSX.Element => (
           <Stack direction='row' gap='4px'>
-            <IconButton onClick={() => handleRemoveItem(rowIndex)}>
-              <MdDelete />
+            <IconButton>
+              <MdEdit />
             </IconButton>
           </Stack>
         ),
@@ -1011,7 +730,7 @@ export default function PropostaForm() {
                       }}
                     >
                       <strong>
-                        {id ? `CheckList ID: ${id}` : 'Novo CheckList'}
+                        {id ? `Proposta Id: ${id}` : 'Novo CheckList'}
                       </strong>
                     </Grid>
                     <Grid
@@ -1023,9 +742,10 @@ export default function PropostaForm() {
                     >
                       <AutocompleteControl
                         control={control}
-                        label='Status do Checklist'
+                        label='Status do Processo:'
                         name='status'
                         options={OPTIONS_STATUS}
+                        disabled
                       />
                     </Grid>
 
@@ -1042,72 +762,23 @@ export default function PropostaForm() {
                         alignItems={'center'}
                         gap={'5px'}
                       >
+
                         {id && (
                           <Button variant='contained' color='primary'>
-                            Imprimir
+                            Mostrar historico
                           </Button>
                         )}
 
+                        
                         <Button
                           component={RouterLink}
-                          href='/checklist'
+                          href='/proposta'
                           variant='outlined'
                           color='primary'
                         >
                           Voltar
                         </Button>
-                        <Button
-                          variant='outlined'
-                          color='primary'
-                          onClick={() => {
-                            reset({
-                              status: null,
-                              clienteCNPJ: {
-                                clienteCNPJ: '',
-                                clienteId: '',
-                                clienteIdERP: '',
-                                clienteIdSap: '',
-                                clienteRazaoSocial: '',
-                              },
-                              razao: '',
-                              cod: '',
-                              clienteIdSap: '',
-                              clienteId: '',
-                              uf: '',
-                              cnpj: '',
-                              icms: 0,
-                              modalidadeId: null,
-                              observacao: '',
-                              pathArquivos: '',
-                              edital: '',
-                              processo: '',
-                              totalTitulo: '',
-                              titulosAcima: 0,
-                              dtAbertura: '',
-                              dtLimite: '',
-                              dtCredenc: '',
-                              dtEnvioDoc: '',
-                              prazoEntregaDias: 0,
-                              formaEnvioId: null,
-                              vigencia: '',
-                              cap: null,
-                              capPorcent: '',
-                              nivelImportanciaId: null,
-                              responsConferenc1: '',
-                              responsConferenc2: '',
-                              responsCaptacao: '',
-                              responsAutoriz: null,
-                              validadeExigida: '',
-                              portalPago: null,
-                            });
-                            setProductItems([]);
-                            setValueItem('item', null);
-                            setTotal(0);
-                            setErrosNaGrid([]);
-                          }}
-                        >
-                          Limpar
-                        </Button>
+                       
                         <Button
                           variant='contained'
                           color='primary'
@@ -1176,20 +847,7 @@ export default function PropostaForm() {
                           disabled
                         />
                       </Grid>
-                      <Grid
-                        size={{
-                          lg: 4,
-                          md: 4,
-                          xs: 12,
-                        }}
-                      >
-                        <InputControl
-                          control={control}
-                          label='Codigo ERP'
-                          name='cod'
-                          disabled
-                        />
-                      </Grid>
+      
                       <Grid
                         size={{
                           lg: 4,
@@ -1218,20 +876,7 @@ export default function PropostaForm() {
                           disabled
                         />
                       </Grid>
-                      <Grid
-                        size={{
-                          lg: 4,
-                          md: 4,
-                          xs: 12,
-                        }}
-                      >
-                        <InputControl
-                          control={control}
-                          label='Código SAP'
-                          name='clienteIdSap'
-                          disabled
-                        />
-                      </Grid>
+
                       <Grid
                         size={{
                           lg: 4,
@@ -1306,411 +951,10 @@ export default function PropostaForm() {
                     sx={{ fontSize: 18 }}
                     color='var(--mui-palette-primary-main)'
                   >
-                    <strong>Dados do edital</strong>
-                  </Typography>
-                </Stack>
-                <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Código edital'
-                      name='edital'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Código do processo'
-                      name='processo'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Total em títulos'
-                      name='totalTitulo'
-                      // disabled
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputNumberControl
-                      control={control}
-                      label='Títulos acima 90d'
-                      name='titulosAcima'
-                      min={0}
-                      max={999999999999999999}
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Data de abertura'
-                      name='dtAbertura'
-                      type='datetime-local'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Data limite'
-                      name='dtLimite'
-                      type='datetime-local'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Data do credenciamento'
-                      name='dtCredenc'
-                      type='date'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Data envio documentos'
-                      name='dtEnvioDoc'
-                      type='date'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputNumberControl
-                      control={control}
-                      label='Prazo entrega (dias)'
-                      name='prazoEntregaDias'
-                      decimalScale={0}
-                      max={9999999999}
-                      min={0}
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <AutocompleteControl
-                      control={control}
-                      label='Forma de envio'
-                      name='formaEnvioId'
-                      options={formasEnvio}
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Vigência do contrato'
-                      name='vigencia'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <AutocompleteControl
-                      control={control}
-                      label='Desconto CAP'
-                      name='cap'
-                      options={OPTIONS_DESCONTO_CAP}
-                    />
-                  </Grid>
-
-                  {capitacao?.value === DescontoCap.s.value && (
-                    <Grid
-                      size={{
-                        lg: 3,
-                        md: 3,
-                        xs: 12,
-                      }}
-                    >
-                      <InputNumberControl
-                        control={control}
-                        label='Percent. desconto CAP'
-                        name='capPorcent'
-                        min={0}
-                        max={100}
-                        suffix='%'
-                      />
-                    </Grid>
-                  )}
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <AutocompleteControl
-                      control={control}
-                      label='Importância'
-                      name='nivelImportanciaId'
-                      options={OPTIONS_NIVEL_IMPORTANCIA}
-                    />
-                  </Grid>
-                  {(nivelImportancia?.value == NivelImportancia.Alto.value ||
-                    nivelImportancia?.value ==
-                      NivelImportancia.MuitoAlto.value) && (
-                    <Grid
-                      size={{
-                        lg: 3,
-                        md: 3,
-                        xs: 12,
-                      }}
-                    >
-                      <InputControl
-                        control={control}
-                        label='Responsável conferência (1)'
-                        name='responsConferenc1'
-                      />
-                    </Grid>
-                  )}
-
-                  {nivelImportancia?.value ==
-                    NivelImportancia.MuitoAlto.value && (
-                    <Grid
-                      size={{
-                        lg: 3,
-                        md: 3,
-                        xs: 12,
-                      }}
-                    >
-                      <InputControl
-                        control={control}
-                        label='Responsável conferência (2)'
-                        name='responsConferenc2'
-                      />
-                    </Grid>
-                  )}
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Responsável captação'
-                      name='responsCaptacao'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <AutocompleteControl
-                      control={control}
-                      label='Responsável processo'
-                      name='responsAutoriz'
-                      options={responsaveis}
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <InputControl
-                      control={control}
-                      label='Validade exigida'
-                      name='validadeExigida'
-                    />
-                  </Grid>
-                  <Grid
-                    size={{
-                      lg: 3,
-                      md: 3,
-                      xs: 12,
-                    }}
-                  >
-                    <AutocompleteControl
-                      control={control}
-                      label='Portal pago'
-                      name='portalPago'
-                      options={OPTIONS_PORTAL_PAGO}
-                    />
-                  </Grid>
-                </Grid>
-              </Card>
-              <Card>
-                <Stack>
-                  <Typography
-                    sx={{ fontSize: 18 }}
-                    color='var(--mui-palette-primary-main)'
-                  >
                     <strong>Dados dos itens</strong>
                   </Typography>
                 </Stack>
-                <Stack>
-                  <Stack>
-                    <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
-                      <Grid
-                        size={{
-                          lg: 6,
-                          md: 6,
-                          xs: 12,
-                        }}
-                      >
-                        <AsyncAutocompleteControl<ProdutoApiList>
-                          key={productItems.length}
-                          control={controlItem}
-                          label='Item'
-                          name='item'
-                          fetchOptions={fetchProdutoItens}
-                          getOptionLabel={(opt) => `${opt.itemDescricao}`}
-                          getOptionKey={(opt) => opt.itemId}
-                          helperText='Digite no mínimo 3 letras para buscar'
-                          paginated={false}
-                          renderOption={renderProdutoItemOption}
-                        />
-                      </Grid>
-                      <Grid
-                        size={{
-                          lg: 6,
-                          md: 6,
-                          xs: 12,
-                        }}
-                      >
-                        <Stack
-                          flexBasis={0}
-                          flexGrow={1}
-                          direction='row'
-                          sx={{ height: '100%', paddingTop: '2px' }}
-                          gap={2}
-                        >
-                          <Stack
-                            sx={{ height: '100%' }}
-                            justifyContent='center'
-                          >
-                            <Button
-                              variant='outlined'
-                              startIcon={<MdCheck />}
-                              onClick={handleSubmitItem(handleAddItem)}
-                            >
-                              Adicionar
-                            </Button>
-                          </Stack>
-                          <Stack
-                            sx={{ height: '100%' }}
-                            justifyContent='center'
-                          >
-                            <Button
-                              variant='outlined'
-                              startIcon={<RiAddFill />}
-                              onClick={handleNewItem}
-                            >
-                              Novo
-                            </Button>
-                          </Stack>
-
-                          <Stack justifyContent='center'>
-                            <Stack
-                              sx={{
-                                height: '34px',
-                                background: 'var(--mui-palette-primary-main)',
-                                borderRadius: '8px',
-                                padding: '0 4px 0 10px',
-                              }}
-                              alignItems='center'
-                              direction='row'
-                            >
-                              <Stack
-                                sx={{
-                                  color: '#fff',
-                                  padding: '0 10px 0 0',
-                                  textWrap: 'nowrap',
-                                }}
-                                flexWrap='nowrap'
-                              >
-                                Valor total
-                              </Stack>
-                              <Stack
-                                sx={{
-                                  background: '#fff',
-                                  color: 'var(--mui-palette-primary-main)',
-                                  padding: '0px 10px',
-                                  borderRadius: '0px 6px 6px 0px',
-                                  height: '26px',
-                                  textWrap: 'nowrap',
-                                }}
-                              >
-                                {formatCurrency(total)}
-                              </Stack>
-                            </Stack>
-                          </Stack>
-                        </Stack>
-                      </Grid>
-                    </Grid>
-                  </Stack>
+                <Stack>                 
                   <Stack sx={{ marginTop: 2 }}>
                     <AgTable<ChecklistItemFormData>
                       columnDefs={getTableColumns()}

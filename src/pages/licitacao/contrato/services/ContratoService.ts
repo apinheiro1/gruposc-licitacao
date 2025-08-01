@@ -1,4 +1,4 @@
-import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, licitacaoApi } from "@/utils/Api";
+import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBaseContratoQuery } from "@/utils/Api";
 import { ChecklistApiList, ChecklistGetApi, ChecklistGetParams } from "../types/ContratoTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
@@ -6,8 +6,8 @@ import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 class ChecklistService {
   listTimeline = (params?: ChecklistGetParams) => {
     const cleanedParams = removeUndefined(params ?? {});
-    return apiBaseLicitacoesQuery<ResponseHasNextType<ChecklistApiList>>({
-      url: "/registros-timeline",
+    return apiBaseContratoQuery<ResponseHasNextType<ChecklistApiList>>({
+      url: "/contrato",
       method: "GET",
       params: cleanedParams,
     })

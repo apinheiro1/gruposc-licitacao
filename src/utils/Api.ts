@@ -107,6 +107,13 @@ export const dadosLojaApi = axios.create({
     },
 });
 
+export const contratoApi = axios.create({
+    baseURL: `${appConfig.gatewayUrl}/licitacao-contrato/api/v1`,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
+
 
 /**
  * Generic API base function for useQuery in TanStack
@@ -189,6 +196,12 @@ export const apiBasePropostaQuery = async <TResponse>(
   return response?.data;
 };
 
+export const apiBaseContratoQuery = async <TResponse>(
+  requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+  const response = await contratoApi.request<TResponse>(requestConfig);
+  return response?.data;
+};
 
 /**
  * Generic API base function for useMutation in TanStack

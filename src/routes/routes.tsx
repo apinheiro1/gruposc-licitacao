@@ -22,6 +22,7 @@ import { DadosLojaList } from '../pages/licitacao/cadastro/dadosLoja/list/DadosL
 import { DadosLojaForm } from '../pages/licitacao/cadastro/dadosLoja/form/DadosLojaForm';
 import { ContratoList } from '../pages/licitacao/contrato/list/ContratoList';
 import { PropostaList } from '../pages/licitacao/proposta/list/PropostaList';
+import { PropostaNovoList } from '../pages/licitacao/proposta/list/PropostaNovoList';
 import PropostaForm from '@/pages/licitacao/proposta/form/PropostaForm';
 import { AprovadoresContrato } from '@/pages/licitacao/aprovadores/contrato/AprovadoresContrato'
 import { AprovadoresEmpenho } from '@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho'
@@ -178,14 +179,14 @@ const appRouter = createBrowserRouter(
             element: <PropostaList />,
         },
 
-         {
+        {
             path: "/proposta/edit",
             element: <PropostaForm />,
         },
 
         {
             path: "/proposta/:id/edit",
-            element: <PropostaForm/>,
+            element: <PropostaForm />,
         },
         {
             path: "/aprovadores/contrato",
@@ -196,15 +197,19 @@ const appRouter = createBrowserRouter(
             element: <AprovadoresEmpenho/>,
         },
 
+        {
+            path: "/proposta/novo",
+            element: <PropostaNovoList />,
+        },
 
-                 {
+        {
             path: "/contrato/novo",
             element: <ContratoForm />,
         },
 
         {
             path: "/contrato/:id/edit",
-            element: <ContratoForm/>,
+            element: <ContratoForm />,
         }
 
 

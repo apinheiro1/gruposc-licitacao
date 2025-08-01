@@ -1,31 +1,63 @@
 export const ChecklistStatus = {
-  ini: {
-    value: "ini",
-    label: "Inicial",
+  pen: {
+    value: "pen",
+    label: "A Cadastrar",
   },
-  sol: {
-    value: "sol",
-    label: "Solicitado",
+  npa: {
+    value: "npa",
+    label: "Não Participado",
   },
-  lib: {
-    value: "lib",
-    label: "Liberado",
+  cad: {
+    value: "cad",
+    label: "Em Sessão - Perdido",
   },
-  pro: {
-    value: "pro",
-    label: "Proposta",
+  ses: {
+    value: "ses",
+    label: "Em Sessão",
+  },
+  pre: {
+    value: "pre",
+    label: "Pendente de Resultado",
   },
   sus: {
     value: "sus",
     label: "Suspenso",
   },
-  neg: {
-    value: "neg",
-    label: "Negado",
+  aad: {
+    value: "aad",
+    label: "Aguardando Adjudicação",
   },
-  npa: {
-    value: "npa",
-    label: "Não Participamos",
+  adp: {
+    value: "adp",
+    label: "Adjudicado Parcial",
+  },
+  adj: {
+    value: "adj",
+    label: "Adjudicado",
+  },
+  aho: {
+    value: "aho",
+    label: "Aguardando Homologação",
+  },
+  hop: {
+    value: "hop",
+    label: "Homologado Parcial",
+  },
+  hom: {
+    value: "hom",
+    label: "Homologado",
+  },
+  pco: {
+    value: "pco",
+    label: "Pendente de Contrato",
+  },
+  rev: {
+    value: "rev",
+    label: "Revogado",
+  },
+  per: {
+    value: "per",
+    label: "Perdido",
   },
 } as const;
 
