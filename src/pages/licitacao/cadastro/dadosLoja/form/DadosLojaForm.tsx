@@ -11,8 +11,7 @@ import {
     SubHeader,
     formatCurrency,
     useDialogConfirm,
-    DialogConfirm,
-    Modal
+    DialogConfirm
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import { Container, Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
@@ -39,14 +38,12 @@ function getApiFilters(filters: DadosLojaFilterForm) {
 export function DadosLojaForm() {
 
     const [data, setData] = useState([]);
-    const [open, setOpen] = useState(false);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const [count, setCount] = useState(0);
     const pageSize = 50;
     const [productItems, setProductItems] = useState<DadosLojaFilterForm[]>([]);
     const [filters, setFilters] = useState<DadosLojaFilterForm>(DadosLojaDefaultFilters);
-    const [editItem, setEditItem] = useState<DadosLojaFormData | null>(null);
 
     useDispatchRouteChangeEvent({ data: { title: "Estabelecimentos CNPJ" } });
 
@@ -330,30 +327,27 @@ export function DadosLojaForm() {
         });
     }
 
-    function editConta(row) {
-        if (row) {
-            setEditItem(row?.dadosBancarios);
-            setOpen(true);
-        }
-    }
-
     function getTableColumns() {
         const columns: AgColDef<DadosLojaApiList>[] = [
-            { field: "dadosBancarios", headerName: "Dados Bancários", minWidth:500,editable:true },
+            { field: "dadosBancarios", headerName: "Dados Bancários", minWidth:500,editable:true,
+                 cellRenderer: (params) => {
+                    return (
+                        <Stack justifyContent={'space-between'} alignItems={'center'} direction="row" gap="4px">
+                            {params?.value}
+                            <PiPencilSimple size={24} color="#C6AB86"  />
+                        </Stack>
+                    );
+                },
+            },
             {
                 field: 'estabelecimentoId',
                 headerName: 'Actions',
-                maxWidth: 150,
-                cellRenderer: ({
-                        data: row,
-                        node: { rowIndex },
-                        }) => {
+                maxWidth: 100,
+                cellRenderer: (params) => {
+                    const {data } = params;
                     return (
-                        <Stack justifyContent={'space-around'} direction="row" gap="4px">
-                            <IconButton onClick={() => editConta(row)}>
-                                <PiPencilSimple />
-                            </IconButton>
-                            <IconButton onClick={() => handleRemoveItem(row)}>
+                        <Stack direction="row" gap="4px">
+                            <IconButton onClick={() => handleRemoveItem(data)}>
                                 <MdDelete />
                             </IconButton>
                         </Stack>
@@ -382,7 +376,8 @@ export function DadosLojaForm() {
     }, []);
 
     return (
-        <>
+        <React.Fragment>
+
             <Stack direction="column" flexGrow={1} gap={"14px"}>
                 <Stack>
                     <Stack>
@@ -470,6 +465,7 @@ export function DadosLojaForm() {
                                     autoFireFirstTime={false}
                                     height={height}
                                     width={width}
+                                    singleClickEdit={true}
                                     suppressClickEdit={false}
                                     stopEditingWhenCellsLoseFocus={true}
                                     onCellEditingStopped={handleCellEditStop}
@@ -480,66 +476,12 @@ export function DadosLojaForm() {
                     {renderedDialogConfirmEdit}
                     </Stack>
                 </Stack>
-                <Modal
-                    maxWidth="md"
-                    fullWidth
-                    title={"Dados da Conta"}
-                    open={open}
-                    onClose={() => setOpen(false)}
-                    actions={
-                    <Stack
-                    direction="row"
-                    spacing={1}
-                    justifyContent="flex-end"
-                    sx={{ p: 2, pt: 0 }}
-                    >
 
-                    <Box display="inline-flex">
-                        <Button key="cancelar" variant="outlined" onClick={() => setOpen(false)}>
-                            Fechar
-                        </Button>
-                    </Box>
+        </React.Fragment>
 
-                    <Box display="inline-flex">
-                        <Button
-                        variant="contained"
-                        onClick={handleSubmit((formData) => {
-                            if (!editItem) return;
 
-                            const payload = {
-                                ...formData,
-                                id: editItem.id,
-                                usuario: '9467',
-                                estabelecimentoId: editItem.estabelecimentoId,
-                            };
 
-                            onSubmit(payload); // já cuida do insert/update
-                            setOpen(false); // fecha o modal
-                        })}
-                    >
-                        Gravar
-                    </Button>
-                    </Box>
-                    </Stack>
-                        }
-                    >
-                    <Grid container columnSpacing={2} flexGrow={1} wrap='wrap' gap={2}>
-                        <Grid
-                            size={{
-                                lg: 8,
-                                md: 8,
-                                xs: 12,
-                            }}
-                        >
-                            <InputControl
-                                control={control}
-                                name='dadosBancarios'
-                                value={editItem}
-                            />
-                        </Grid>
-                    </Grid>
-                </Modal>
-        </>
+
     );
 
 }
