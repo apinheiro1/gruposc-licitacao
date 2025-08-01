@@ -46,14 +46,14 @@ export function DadosLojaForm() {
     const [filters, setFilters] = useState<DadosLojaFilterForm>(DadosLojaDefaultFilters);
 
     useDispatchRouteChangeEvent({ data: { title: "Estabelecimentos CNPJ" } });
-    
+
     const navigate = useNavigate();
     const DadosLojaSchema = z.object({
         id: z.number().optional(),
         ufId: z.string().optional(),
         usuario: z.string().optional(),
         cnpj: z.string().optional(),
-        estabelecimentoId: z.string().optional(),        
+        estabelecimentoId: z.string().optional(),
         estabelecimentoRazaoSocial: z.string().optional(),
         dadosBancarios: z.string().min(1, "Descrição é obrigatória").max(120),
     });
@@ -70,20 +70,20 @@ export function DadosLojaForm() {
         }
     });
     type DadosLojaFormData = z.infer<typeof DadosLojaSchema>;
-    
-    useDispatchRouteChangeEvent({ data: { title: 'Dados Bancário ' } });    
 
-    const onSubmit = (data: any) => {        
+    useDispatchRouteChangeEvent({ data: { title: `Editando Estabelecimento ${dadosLojaFilterForm?.estabelecimentoId ?? ''}` } });
+
+    const onSubmit = (data: any) => {
         data.usuario = '9467';
-        if (!data?.id) {            
-            const payload = {               
+        if (!data?.id) {
+            const payload = {
                 dadosBancarios: data.dadosBancarios,
                 usuario: data.usuario,
                 estabelecimentoId: data.estabelecimentoId
             };
             dadosLojaService.createDadosBancario(payload)
                 .then((response) => {
-                    toast.success('Salvo com sucesso!'); 
+                    toast.success(`${data.dadosBancarios} foi inserido`);
                     const apiFilters = getApiFilters(filters);
                     handleSearch(apiFilters);
                 })
@@ -141,8 +141,8 @@ export function DadosLojaForm() {
                         toast.error("Erro inesperado ao salvar o registro.");
                     }
                 });
-
         }
+        reset();
     };
 
     useEffect(() => {
@@ -183,8 +183,6 @@ export function DadosLojaForm() {
         return { newData, newCount };
     }
 
-
-
     async function handleGetData(page: number) {
         const apiFilters = getApiFilters(filters);
         setLoadingData(true);
@@ -211,10 +209,7 @@ export function DadosLojaForm() {
         }
     }
 
-
-
     function handleSearch(data: DadosLojaFilterForm) {
-
         setFilters(data);
     }
 
@@ -230,7 +225,7 @@ export function DadosLojaForm() {
         const payload = {
             id: obj.data.id,
             usuario: obj.data.usuario
-        };        
+        };
 
         const response = await dadosLojaService.delete(payload);
         dialog1.handleClose();
@@ -265,7 +260,7 @@ export function DadosLojaForm() {
 
     async function handleOnConfirmEdit(obj: any) {
         const edit = editPendingRef.current;
-        if (!edit) return;      
+        if (!edit) return;
 
         obj.data.usuario = '9467';
         const payload = {
@@ -332,16 +327,13 @@ export function DadosLojaForm() {
         });
     }
 
-    
     function getTableColumns() {
         const columns: AgColDef<DadosLojaApiList>[] = [
-            { field: "id", headerName: "Codigo", minWidth: 140 },
-            { field: "estabelecimentoId", headerName: "Estabelecimento", minWidth: 140 },
-            { field: "dadosBancarios", headerName: "Conta", minWidth:200,editable:true,},
+            { field: "dadosBancarios", headerName: "Dados Bancários", minWidth:500,editable:true,},
             {
                 field: 'estabelecimentoId',
                 headerName: 'Actions',
-                minWidth: 100,
+                maxWidth: 100,
                 cellRenderer: (params) => {
                     const {data } = params;
                     return (
@@ -359,9 +351,6 @@ export function DadosLojaForm() {
         return columns;
     }
 
-
-
-
     const renderActions = useMemo(() => {
         return (
             <>
@@ -373,20 +362,13 @@ export function DadosLojaForm() {
                 >
                     Cancelar
                 </Button>
-                <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={handleSubmit(onSubmit)}
-                >
-                    Salvar
-                </Button>
             </>
         );
     }, []);
 
     return (
         <React.Fragment>
-            
+
             <Stack direction="column" flexGrow={1} gap={"14px"}>
                 <Stack>
                     <Stack>
@@ -400,76 +382,52 @@ export function DadosLojaForm() {
                 </Stack>
                 <Stack>
                     <Card>
-                        <Grid >
-                            <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
-
-                                <Grid
-                                    size={{
-                                        lg: 4,
-                                        md: 4,
-                                        xs: 12,
-                                    }}
+                        <Grid container columnSpacing={2} flexGrow={1} wrap='wrap' gap={2}>
+                            <Grid
+                                size={{
+                                    lg: 12,
+                                    md: 12,
+                                    xs: 12,
+                                }}
+                            >
+                                <Stack direction="column" spacing={1}>
+                                    <Typography variant="body2" fontWeight="bold">
+                                        Loja: {dadosLojaFilterForm?.estabelecimentoId}, Uf: {dadosLojaFilterForm?.ufId}
+                                    </Typography>
+                                    <Stack direction="column" spacing={1}>
+                                </Stack>
+                                </Stack>
+                            </Grid>
+                            <Grid
+                                size={{
+                                    lg: 4,
+                                    md: 4,
+                                    xs: 12,
+                                }}
+                            >
+                                <InputControl
+                                    control={control}
+                                    label='Incluir Conta'
+                                    name='dadosBancarios'
+                                    inputProps={{ maxLength: 120 }}
+                                />
+                            </Grid>
+                             <Grid
+                                size={{
+                                    lg: 4,
+                                    md: 4,
+                                    xs: 12,
+                                }}
+                                display="flex"
+                                alignItems="center"
                                 >
-                                    <InputControl
-                                        control={control}
-                                        label='Loja'
-                                        name='estabelecimentoId'
-                                        inputProps={{ maxLength: 50 }}
-                                        disabled
-                                    />
-                                </Grid>
-
-                                <Grid
-                                    size={{
-                                        lg: 4,
-                                        md: 4,
-                                        xs: 12,
-                                    }}
-                                >
-                                    <InputControl
-                                        control={control}
-                                        label='uf'
-                                        name='ufId'
-                                        inputProps={{ maxLength: 50 }}
-                                        disabled
-                                    />
-                                </Grid>
-
-                                <Grid
-                                    size={{
-                                        lg: 4,
-                                        md: 4,
-                                        xs: 12,
-                                    }}
-                                >
-                                    <InputControl
-                                        control={control}
-                                        label='Razao Social'
-                                        name='estabelecimentoRazaoSocial'
-                                        inputProps={{ maxLength: 50 }}
-                                        disabled
-                                    />
-                                </Grid>
-
-
-                                <Grid
-                                    size={{
-                                        lg: 4,
-                                        md: 4,
-                                        xs: 12,
-                                    }}
-                                >
-                                    <InputControl
-                                        control={control}
-                                        label='Conta'
-                                        name='dadosBancarios'
-                                        inputProps={{ maxLength: 120 }}                                        
-                                    />
-                                </Grid>
-
-
-
-
+                                    <Button
+                                        variant="contained"
+                                        color="primary"
+                                        onClick={handleSubmit(onSubmit)}
+                                    >
+                                        Salvar
+                                    </Button>
                             </Grid>
                         </Grid>
                     </Card>
@@ -481,9 +439,8 @@ export function DadosLojaForm() {
                     flexGrow={1}
                     flexBasis={0}
                     gap={"14px"}
-                    height="75%"                   
+                    height="75%"
                 >
-                
                     <Stack flexGrow={1}>
                         <AutoSizer>
                             {({ height, width }) => (
@@ -508,9 +465,9 @@ export function DadosLojaForm() {
                         </AutoSizer>
                     {renderedDialogConfirmDelete}
                     {renderedDialogConfirmEdit}
-                    </Stack>                
+                    </Stack>
                 </Stack>
-           
+
         </React.Fragment>
 
 
