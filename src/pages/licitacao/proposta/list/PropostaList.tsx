@@ -468,8 +468,8 @@ export function PropostaList() {
       downloadBlobFile(
         response.data,
         tipo === 'resumido'
-          ? 'relatorio-resumido.xlsx'
-          : 'relatorio-detalhado.xlsx',
+          ? 'relatorio-proposta.xlsx'
+          : 'relatorio-proposta.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {
