@@ -15,7 +15,7 @@ import {
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import { Container, Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
+import { PiDownloadSimple, PiPencilSimple } from "react-icons/pi";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
 import React, { useEffect, useState, useMemo, useRef } from "react";
@@ -329,7 +329,16 @@ export function DadosLojaForm() {
 
     function getTableColumns() {
         const columns: AgColDef<DadosLojaApiList>[] = [
-            { field: "dadosBancarios", headerName: "Dados Bancários", minWidth:500,editable:true,},
+            { field: "dadosBancarios", headerName: "Dados Bancários", minWidth:500,editable:true,
+                 cellRenderer: (params) => {
+                    return (
+                        <Stack justifyContent={'space-between'} alignItems={'center'} direction="row" gap="4px">
+                            {params?.value}
+                            <PiPencilSimple size={24} color="#C6AB86"  />
+                        </Stack>
+                    );
+                },
+            },
             {
                 field: 'estabelecimentoId',
                 headerName: 'Actions',
