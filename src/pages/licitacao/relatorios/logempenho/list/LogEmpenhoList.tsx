@@ -59,7 +59,7 @@ export function LogEmpenhoList() {
         queryKey: ["status"],
         queryFn: () =>
             LogEmpennhoService.listStatusEmpenho().then((data) =>
-                data.map((item) => {                    
+                data.map((item) => {
                     return {
                         label: item.empenhoStatusId,
                         value: item.empenhoStatusId,
@@ -180,7 +180,7 @@ export function LogEmpenhoList() {
         if (data.estabelecimento && data.estabelecimento.value !== null && data.estabelecimento.value !== undefined) {
             data.estabelecimentoEmpenho = data.estabelecimento.value.toString();
         }
-        setFilters(data);        
+        setFilters(data);
     }
 
     async function handleDownloadExcelFilter() {
@@ -202,13 +202,13 @@ export function LogEmpenhoList() {
             { field: "clienteRazaoSocialFaturamento", headerName: "Razão Social", minWidth: 220 },
             { field: "empenhoStatusId", headerName: "Status", minWidth: 220 },
             { field: "empenhoDataAlteracao", headerName: "Data da Alteração", minWidth: 150 },
-            { field: "usuarioIdAlteracao", headerName: "Usuário de Alteração", minWidth: 150 }         
+            { field: "usuarioIdAlteracao", headerName: "Usuário de Alteração", minWidth: 150 }
 
         ];
 
         return columns;
     }
- 
+
     function getTableColumnsGrade() {
         const columns: AgColDef<LogEmpenhoApiListGrade>[] = [
             { field: "empenhoCodigoId", headerName: "Código do Empenho", minWidth: 150 },
@@ -293,7 +293,7 @@ export function LogEmpenhoList() {
                 >
 
                 </Grid>
-              
+
                 <Grid
                     size={{
                         lg: 4,
@@ -402,7 +402,7 @@ export function LogEmpenhoList() {
             direction="column"
             flexGrow={1}
             flexBasis={0}
-            gap={"14px"}
+            gap={2}
             height="100%"
         >
             <CardFilter
@@ -413,51 +413,48 @@ export function LogEmpenhoList() {
                 allFilters={renderAllFilters()}
                 singleFilter={renderSingleFilter()}
             />
-
-            <Stack flexGrow={1}>
-                <AutoSizer>
-                    {({ height, width }) => (
-                        <AgTable<LogEmpenhoApiList>
-                            columnDefs={getTableColumns()}
-                            rowData={data}
-                            totalCount={count}
-                            paginationType="infinite"
-                            onGetData={handleGetData}
-                            pageSize={pageSize}
-                            loading={loadingData}
-                            page={currentPage}
-                            autoFireFirstTime={false}
-                            height={height}
-                            width={width}
-                        />
-                    )}
-                </AutoSizer>
-
+            <Stack height="100%"gap={2} flexGrow={1}  flexBasis={0}>
+                <Stack flexGrow={1}>
+                    <AutoSizer>
+                        {({ height, width }) => (
+                            <AgTable<LogEmpenhoApiList>
+                                columnDefs={getTableColumns()}
+                                rowData={data}
+                                totalCount={count}
+                                paginationType="infinite"
+                                onGetData={handleGetData}
+                                pageSize={pageSize}
+                                loading={loadingData}
+                                page={currentPage}
+                                autoFireFirstTime={false}
+                                height={height}
+                                width={width}
+                                minHeight={height}
+                            />
+                        )}
+                    </AutoSizer>
+                </Stack>
+                <Stack flexGrow={1}>
+                    <AutoSizer>
+                        {({ height, width }) => (
+                            <AgTable<LogEmpenhoApiListGrade>
+                                columnDefs={getTableColumnsGrade()}
+                                rowData={data}
+                                totalCount={count}
+                                paginationType="infinite"
+                                onGetData={handleGetGradeData}
+                                pageSize={pageSize}
+                                loading={loadingData}
+                                page={currentPage}
+                                autoFireFirstTime={false}
+                                height={height}
+                                width={width}
+                                minHeight={height}
+                            />
+                        )}
+                    </AutoSizer>
+                </Stack>
             </Stack>
-
-            <Stack flexGrow={1}>
-                <AutoSizer>
-                    {({ height, width }) => (
-                        <AgTable<LogEmpenhoApiListGrade>
-                            columnDefs={getTableColumnsGrade()}
-                            rowData={data}
-                            totalCount={count}
-                            paginationType="infinite"
-                            onGetData={handleGetGradeData}
-                            pageSize={pageSize}
-                            loading={loadingData}
-                            page={currentPage}
-                            autoFireFirstTime={false}
-                            height={height}
-                            width={width}
-                        />
-                    )}
-                </AutoSizer>
-
-            </Stack>
-
-
-
         </Stack>
     );
 }

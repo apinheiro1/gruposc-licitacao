@@ -24,6 +24,8 @@ import { ContratoList } from '../pages/licitacao/contrato/list/ContratoList';
 import { PropostaList } from '../pages/licitacao/proposta/list/PropostaList';
 import { PropostaNovoList } from '../pages/licitacao/proposta/list/PropostaNovoList';
 import PropostaForm from '@/pages/licitacao/proposta/form/PropostaForm';
+import { AprovadoresContrato } from '@/pages/licitacao/aprovadores/contrato/AprovadoresContrato'
+import { AprovadoresEmpenho } from '@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho'
 import ContratoForm from '@/pages/licitacao/contrato/form/ContratoForm';
 
 
@@ -185,6 +187,14 @@ const appRouter = createBrowserRouter(
         {
             path: "/proposta/:id/edit",
             element: <PropostaForm />,
+        },
+        {
+            path: "/aprovadores/contrato",
+            element: <AprovadoresContrato/>,
+        },
+        {
+            path: "/aprovadores/empenho",
+            element: <AprovadoresEmpenho/>,
         },
 
         {

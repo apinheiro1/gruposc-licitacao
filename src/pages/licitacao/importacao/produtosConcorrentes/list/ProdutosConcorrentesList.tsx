@@ -310,6 +310,7 @@ export function ProdutosConcorrenteList() {
                                     autoFireFirstTime={false}
                                     height={height}
                                     width={width}
+                                    minHeight={height}
                                 />
                             )}
                         </AutoSizer>
