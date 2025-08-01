@@ -1,39 +1,59 @@
-import { apiBaseAprovarEmpenhoQuery } from "@/utils/Api";
-//import { AprovadoresContratoApiList } from "../types/AprovadoresContratoTypes";
-//import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
+import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
+import { apiBaseAprovadoresContratoQuery, apiBaseAprovarEmpenhoQuery } from "@/utils/Api";
 
+export type AprovadoresContratoApiList = {
+  usuarioId: string;
+  usuarioNome: string;
+  usuarioLogin: string;
+  usuarioTipoDescricao: string;
+};
 class AprovadoresContratoService {
-  listNaoSelecionados = () => {
-    /*return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<AprovadoresContratoApiList[]>>({
-      url: "/get-all-historico",
+  listarTipoUsuario = () => {
+    return apiBaseAprovadoresContratoQuery<ResponseHasNextType<AprovadoresContratoApiList[]>>({
+      url: "/contrato/licitacoes/listar-tipo-usuario",
       method: "GET",
-    })*/
+    })
+  }
 
-    return Promise.resolve({
-      data: [
-        {
-          selecionado: false,
-          codigo: 77,
-          nome: "nome",
-          tipoUsuario: "tipoUsuario",
-        },
-        {
-          selecionado: 88,
-          codigo: 265,
-          nome: "nome",
-          tipoUsuario: "tipoUsuario",
-        },
-        {
-          selecionado: 99,
-          codigo: 56,
-          nome: "nome",
-          tipoUsuario: "tipoUsuario",
-        },
-      ],
-      hasNextPage: false,
-      pageNumber: 1,
-      pageSize: 2,
-    });
+  listarAprovadores = (params: any) => {
+    return apiBaseAprovadoresContratoQuery<ResponseHasNextType<AprovadoresContratoApiList[]>>({
+      url: '/contrato/licitacoes/listar-aprovadores',
+      method: "GET",
+      params
+    })
+  }
+
+  listNaoSelecionados = () => {
+    return apiBaseAprovadoresContratoQuery<ResponseHasNextType<AprovadoresContratoApiList[]>>({
+      url: "/listar-aprovadores",
+      method: "GET",
+    })
+
+    // return Promise.resolve({
+    //   data: [
+    //     {
+    //       selecionado: false,
+    //       codigo: 77,
+    //       nome: "nome",
+    //       tipoUsuario: "tipoUsuario",
+    //     },
+    //     {
+    //       selecionado: 88,
+    //       codigo: 265,
+    //       nome: "nome",
+    //       tipoUsuario: "tipoUsuario",
+    //     },
+    //     {
+    //       selecionado: 99,
+    //       codigo: 56,
+    //       nome: "nome",
+    //       tipoUsuario: "tipoUsuario",
+    //     },
+    //   ],
+    //   hasNextPage: false,
+    //   pageNumber: 1,
+    //   pageSize: 2,
+    // });
   };
 
   listSelecionados = () => {

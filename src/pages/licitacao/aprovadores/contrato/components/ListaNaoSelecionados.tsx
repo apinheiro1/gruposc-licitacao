@@ -1,18 +1,32 @@
-
-import { AgColDef, AgTable, Button, CardFilter, InputControl, Modal, SelectAllHeader, SelectCheckboxRenderer, SelectControl } from "gruposc-ui";
-import { useEffect, useState } from "react";
+import {
+  AgColDef,
+  AgTable,
+  CardFilter,
+  InputControl,
+  SelectAllHeader,
+  SelectCheckboxRenderer,
+  SelectControl,
+} from "gruposc-ui";
+import { useEffect, useMemo, useState } from "react";
 import { IconButton, Stack } from "@mui/material";
-import AutoSizer from 'react-virtualized-auto-sizer'
-import dayjs from 'dayjs'
-import { useForm } from 'react-hook-form'
-import { Grid } from '@mui/system'
-import { RiAddFill } from 'react-icons/ri'
-import AprovadoresContratoService from '../../../aprovadores/services/AprovadoresContratoService'
+import AutoSizer from "react-virtualized-auto-sizer";
+import { useForm } from "react-hook-form";
+import { Grid } from "@mui/system";
+import { RiAddFill } from "react-icons/ri";
+import AprovadoresContratoService from "../../../aprovadores/services/AprovadoresContratoService";
+import { toast } from "react-toastify";
 
-const defaultFilters = {}
+const defaultFilters = {
+  usuarioId: "",
+  usuarioNome: "",
+  usuarioTipoDescricao: "",
+};
 
-export function ListaNaoSelecionados() {
-
+export function ListaNaoSelecionados({
+  tipoUsuario,
+}: {
+  tipoUsuario: { label: string; value: string }[];
+}) {
   const pageSize = 50;
   const [currentPage, setCurrentPage] = useState(1);
   const [data, setData] = useState([]);
@@ -20,33 +34,34 @@ export function ListaNaoSelecionados() {
   const [count, setCount] = useState(0);
   const [selectAll, setSelectAll] = useState<boolean>(false);
   const [selecteds, setSelecteds] = useState<(string | number)[]>([]);
-
-  const [filters, setFilters] = useState(
-      defaultFilters
-    );
+  const [filters, setFilters] = useState(defaultFilters);
 
   useEffect(() => {
-      handleGetData(1);
-      setCount(0);
+    handleGetData(1);
+    setCount(0);
   }, [filters]);
 
-  const { control, handleSubmit, reset, watch } =
-      useForm<any>({
-        defaultValues: defaultFilters,
-      });
+  const { control, handleSubmit, reset } = useForm<any>({
+    defaultValues: defaultFilters,
+  });
 
   async function handleGetData(page: number) {
-      setLoadingData(true);
+    setLoadingData(true);
 
-      try {
-        const response = await AprovadoresContratoService.listNaoSelecionados();
-
-        const { data: rows, hasNextPage } = response;
+    await AprovadoresContratoService.listarAprovadores({
+      ...filters,
+      situacao: 0,
+    })
+      .then((res) => {
+        const { data: rows, hasNextPage } = res;
 
         let newData = [...rows];
 
         if (page > currentPage) {
-          newData = [...data, ...newData];
+          newData = [...data, ...newData].map((item) => ({
+            ...item,
+            selecionado: item.usuarioId,
+          }));
         }
 
         let newCount = 0;
@@ -67,32 +82,37 @@ export function ListaNaoSelecionados() {
         setCurrentPage(page);
         setData(newData);
         setCount(newCount);
+        return res;
+      })
+      .catch((err) => {
+        toast.error("Erro ao buscar aprovadores");
+        return err;
+      })
+      .finally(() => {
         setLoadingData(false);
-      } catch (e) {
-        console.log("erro handleGetData", e);
-      }
-    }
+      });
+  }
 
   function getTableColumns() {
     const columns: AgColDef<any>[] = [
-        {
-          width: 60,
-          maxWidth: 60,
-          cellRenderer: SelectCheckboxRenderer,
-          headerComponent: SelectAllHeader,
-        },
-        {
-            field: "codigo",
-            headerName: "Código",
-        },
-        {
-            field: "nome",
-            headerName: "Nome",
-        },
-        {
-            field: "tipoUsuario",
-            headerName: "Tipo de usuário",
-        },
+      {
+        width: 60,
+        maxWidth: 60,
+        cellRenderer: SelectCheckboxRenderer,
+        headerComponent: SelectAllHeader,
+      },
+      {
+        field: "usuarioId",
+        headerName: "Código",
+      },
+      {
+        field: "usuarioNome",
+        headerName: "Nome",
+      },
+      {
+        field: "usuarioTipoDescricao",
+        headerName: "Tipo de usuário",
+      },
     ];
 
     return columns;
@@ -107,12 +127,12 @@ export function ListaNaoSelecionados() {
   }
 
   function getRowId(item) {
-    return item?.codigo;
+    return item?.usuarioId;
   }
 
   function renderSingleFilter() {
     return (
-      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
+      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
         <Grid
           size={{
             lg: 4,
@@ -120,11 +140,7 @@ export function ListaNaoSelecionados() {
             xs: 12,
           }}
         >
-          <InputControl
-            control={control}
-            label='Código:'
-            name='MUDAR'
-          />
+          <InputControl control={control} label="Código:" name="usuarioId" />
         </Grid>
         <Grid
           size={{
@@ -133,11 +149,7 @@ export function ListaNaoSelecionados() {
             xs: 12,
           }}
         >
-          <InputControl
-            control={control}
-            label='Nome:'
-            name='MUDAR'
-          />
+          <InputControl control={control} label="Nome:" name="usuarioNome" />
         </Grid>
         <Grid
           size={{
@@ -146,18 +158,11 @@ export function ListaNaoSelecionados() {
             xs: 12,
           }}
         >
-        <SelectControl
+          <SelectControl
             control={control}
-            label="Status"
-            name="MUDAR"
-             options={[
-              { value: '', label: 'Selecione...' },
-              { value: 'ADM', label: 'Administrador' },
-              { value: 'ATD', label: 'Atendente' },
-              { value: 'GER', label: 'Gerente' },
-              { value: 'REP', label: 'Representante' },
-              { value: 'SUP', label: 'Supervisor' },
-            ]}
+            label="Tipo de usuário"
+            name="usuarioTipoId"
+            options={tipoUsuario}
           />
         </Grid>
       </Grid>
@@ -165,71 +170,67 @@ export function ListaNaoSelecionados() {
   }
 
   function renderHeaderButtons() {
-      return (
-        <>
-          <IconButton
-              color="primary"
-              sx={{
-                bgcolor: 'primary.main',
-                '&:hover': {
-                  bgcolor: 'primary.dark',
-                },
-              }}
-            >
-              <RiAddFill color="white" />
-            </IconButton>
-        </>
-      );
-    }
+    return (
+      <>
+        <IconButton
+          color="primary"
+          sx={{
+            bgcolor: "primary.main",
+            "&:hover": {
+              bgcolor: "primary.dark",
+            },
+          }}
+        >
+          <RiAddFill color="white" />
+        </IconButton>
+      </>
+    );
+  }
 
   function handleClear() {
-      reset({ ...defaultFilters });
-      setFilters(defaultFilters);
-      setCount(0);
-      setCurrentPage(1);
-    }
+    reset({ ...defaultFilters });
+    setFilters(defaultFilters);
+    setCount(0);
+    setCurrentPage(1);
+  }
 
   function handleSearch(data) {
-      setFilters(data);
-    }
+    setFilters(data);
+  }
 
   return (
-      <Stack gap={'14px'} flex={1} minWidth={0}>
-        <CardFilter
-            title='Aprovadores de contrato Não Selecionados'
-            onClear={handleClear}
-            onSearch={handleSubmit(handleSearch)}
-            singleFilter={renderSingleFilter()}
-            headerButtons={renderHeaderButtons()}
-          />
-        <Stack direction="column" spacing={2} height={400}>
-          <AutoSizer>
-            {({ width, height }) => (
-              <AgTable<any>
-                columnDefs={getTableColumns()}
-                rowData={data ?? []}
-                totalCount={count}
-                paginationType="infinite"
-                onGetData={handleGetData}
-                pageSize={pageSize}
-                page={currentPage}
-                autoFireFirstTime={true}
-                height={height}
-                minHeight={height}
-                width={width}
-                loading={loadingData}
-               gridOptions={{
-                  suppressRowClickSelection: true,
-                }}
-                selectedAll={selectAll}
-                selectedItems={selecteds}
-                getRowId={getRowId}
-                onSelectedItemsChange={handleSelectionChange}
-                onSelectAllChanged={handleSelectAllChange}
-              />
-            )}
-          </AutoSizer>
-        </Stack>
+    <Stack gap={"14px"} flex={1} minWidth={0}>
+      <CardFilter
+        title="Aprovadores de contrato Não Selecionados"
+        onClear={handleClear}
+        onSearch={handleSubmit(handleSearch)}
+        singleFilter={renderSingleFilter()}
+        headerButtons={renderHeaderButtons()}
+      />
+      <Stack direction="column" spacing={2} height={400}>
+        <AutoSizer>
+          {({ width, height }) => (
+            <AgTable<any>
+              columnDefs={getTableColumns()}
+              rowData={data ?? []}
+              totalCount={count}
+              paginationType="infinite"
+              onGetData={handleGetData}
+              pageSize={pageSize}
+              page={currentPage}
+              height={height}
+              minHeight={height}
+              width={width}
+              loading={loadingData}
+              selectedAll={selectAll}
+              selectedItems={selecteds}
+              getRowId={getRowId}
+              onSelectedItemsChange={handleSelectionChange}
+              onSelectAllChanged={handleSelectAllChange}
+            />
+          )}
+        </AutoSizer>
       </Stack>
+    </Stack>
   );
 }
