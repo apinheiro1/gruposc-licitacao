@@ -2,13 +2,15 @@ import {
   AgColDef,
   AgTable,
   CardFilter,
+  DialogConfirm,
   InputControl,
+  Modal,
   SelectAllHeader,
   SelectCheckboxRenderer,
   SelectControl,
 } from "gruposc-ui";
 import { useEffect, useMemo, useState } from "react";
-import { IconButton, Stack } from "@mui/material";
+import { IconButton, Stack, Tooltip } from "@mui/material";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { useForm } from "react-hook-form";
 import { Grid } from "@mui/system";
@@ -35,6 +37,8 @@ export function ListaNaoSelecionados({
   const [selectAll, setSelectAll] = useState<boolean>(false);
   const [selecteds, setSelecteds] = useState<(string | number)[]>([]);
   const [filters, setFilters] = useState(defaultFilters);
+
+  const [openDialogConfirm, setOpenDialogConfirm] = useState(false);
 
   useEffect(() => {
     handleGetData(1);
@@ -118,6 +122,13 @@ export function ListaNaoSelecionados({
     return columns;
   }
 
+  function handleAddAprovadores() {
+    if (selecteds.length) {
+
+      // AprovadoresContratoService.adicionarAprovadores()
+    }
+  }
+
   function handleSelectionChange(params: any) {
     setSelecteds(params);
   }
@@ -172,17 +183,28 @@ export function ListaNaoSelecionados({
   function renderHeaderButtons() {
     return (
       <>
-        <IconButton
-          color="primary"
-          sx={{
-            bgcolor: "primary.main",
-            "&:hover": {
-              bgcolor: "primary.dark",
-            },
-          }}
+        <Tooltip
+          title={
+            selecteds.length
+              ? `Adicionar aprovadores`
+              : "Selecione ao menos um aprovador"
+          }
         >
-          <RiAddFill color="white" />
-        </IconButton>
+          <IconButton
+            color="primary"
+            sx={{
+              bgcolor: "primary.main",
+              "&:hover": {
+                bgcolor: "primary.dark",
+              },
+            }}
+            onClick={() =>
+              selecteds.length ? setOpenDialogConfirm(true) : null
+            }
+          >
+            <RiAddFill color="white" />
+          </IconButton>
+        </Tooltip>
       </>
     );
   }
@@ -196,6 +218,20 @@ export function ListaNaoSelecionados({
 
   function handleSearch(data) {
     setFilters(data);
+  }
+
+  function renderModalConfirm() {
+    return (
+      <DialogConfirm
+        open={openDialogConfirm}
+        title="Confirmar adição de aprovadores"
+        description="Deseja adicionar os aprovadores selecionados?"
+        buttonCancelText="Cancelar"
+        buttonConfirmText="Confirmar"
+        onCancel={() => setOpenDialogConfirm(false)}
+        onConfirm={() => {}}
+      />
+    );
   }
 
   return (
@@ -231,6 +267,8 @@ export function ListaNaoSelecionados({
           )}
         </AutoSizer>
       </Stack>
+
+      {openDialogConfirm && renderModalConfirm()}
     </Stack>
   );
 }
