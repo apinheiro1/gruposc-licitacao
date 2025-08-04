@@ -39,8 +39,8 @@ export interface ChecklistGetApi {
   observacao: string;
   responsCaptacao: string;
   responsAutoriz: string;
-  responsConferenc1: string;
-  responsConferenc2: string;
+  responsConferenc1: string | null;
+  responsConferenc2: string | null;
   status: string;
   capPorcent: number;
   obsSupervisor: string;
@@ -106,8 +106,8 @@ export interface ChecklistApiList {
   observacao: string;
   responsCaptacao: string;
   responsAutoriz: string;
-  responsConferenc1: string;
-  responsConferenc2: string;
+  responsConferenc1: string | null;
+  responsConferenc2: string | null;
   status: string;
   capPorcent: number;
   validadeExigida: string;
@@ -184,9 +184,9 @@ function toApiFilter(
 
   return {
     ...cleaned,
-    modalidade: cleaned.modalidade?.map?.((item) => item.value).join(','),
-    status: cleaned.status?.map?.((item) => item.value).join(','),
-    uf: cleaned.uf?.map?.((item) => item.value).join(','),
+    modalidade: cleaned.modalidade?.map?.((item) => item.value).join(","),
+    status: cleaned.status?.map?.((item) => item.value).join(","),
+    uf: cleaned.uf?.map?.((item) => item.value).join(","),
     produto: cleaned.produto?.value,
     fabricante: cleaned.fabricante?.value,
     ...pagntion,
@@ -216,7 +216,10 @@ function toSaveApi(
     DtAbertura: data.dtAbertura,
     DtLimite: data.dtLimite,
     DtCredenc: data.dtCredenc,
-    FormaEnvioId: data.formaEnvioId?.value != null ? String(data.formaEnvioId?.value) : undefined,
+    FormaEnvioId:
+      data.formaEnvioId?.value != null
+        ? String(data.formaEnvioId?.value)
+        : undefined,
     CAP: data.cap.value,
     Processo: data.processo,
     Edital: data.edital,
@@ -335,27 +338,22 @@ function loadDataForm(
         (item) => String(item.value) === String(checklistData.responsAutoriz)
       ) ?? undefined,
     status: ChecklistStatus[checklistData.status] ?? undefined,
-    totalTitulo: String(checklistData.totalTitulo),
+    totalTitulo: Number(checklistData.totalTitulo),
     titulosAcima: Number(checklistData.titulosAcima),
 
-    // checkListId: checklistData.checkListId,
     clienteId: clieCnpj.clienteId,
-    // cod: checklistData.cod,
-    // dtAbertura: checklistData.dtAbertura,
-    // dtCredenc: checklistData.dtCredenc,
-    // dtEnvioDoc: checklistData.dtEnvioDoc,
-    // dtLimite: checklistData.dtLimite,
-    // edital: checklistData.edital,
+    dtEnvioDoc:
+      checklistData.dtEnvioDoc != null && checklistData.dtEnvioDoc != ""
+        ? dayjs(checklistData.dtEnvioDoc).format("YYYY-MM-DD")
+        : "",
+    dtCredenc:
+      checklistData.dtCredenc != null && checklistData.dtCredenc != ""
+        ? dayjs(checklistData.dtCredenc).format("YYYY-MM-DD")
+        : "",
     observacao: checklistData.observacao ?? "",
     pathArquivos: checklistData.pathArquivos ?? "",
-    // processo: checklistData.processo,
     razao: clieCnpj.clienteRazaoSocial,
-    // responsCaptacao: checklistData.responsCaptacao,
-    // responsConferenc1: checklistData.responsConferenc1,
-    // responsConferenc2: checklistData.responsConferenc2,
     uf: clieCnpj.ufId,
-    // validadeExigida: checklistData.validadeExigida,
-    // vigencia: checklistData.vigencia,
   };
 
   const prdItens: ChecklistItemFormData[] = checklistData.itens.map((item) => ({
