@@ -191,7 +191,7 @@ export function AprovarEmpenhoList() {
         pageSize,
         data
       );
-
+      console.log(response);
       setCurrentPage(page);
       setData(newData);
       setCount(newCount);

@@ -1,5 +1,5 @@
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
-import { apiBaseAprovadoresContratoQuery, apiBaseAprovarEmpenhoQuery } from "@/utils/Api";
+import { apiBaseAprovadoresContratoQuery } from "@/utils/Api";
 
 export type AprovadoresContratoApiList = {
   usuarioId: string;
@@ -9,35 +9,43 @@ export type AprovadoresContratoApiList = {
 };
 class AprovadoresContratoService {
   listarTipoUsuario = () => {
-    return apiBaseAprovadoresContratoQuery<ResponseHasNextType<AprovadoresContratoApiList[]>>({
+    return apiBaseAprovadoresContratoQuery<
+      ResponseHasNextType<AprovadoresContratoApiList[]>
+    >({
       url: "/contrato/licitacoes/listar-tipo-usuario",
       method: "GET",
-    })
-  }
+    });
+  };
 
   listarAprovadores = (params: any) => {
-    return apiBaseAprovadoresContratoQuery<ResponseHasNextType<AprovadoresContratoApiList[]>>({
-      url: '/contrato/licitacoes/listar-aprovadores',
+    return apiBaseAprovadoresContratoQuery<
+      ResponseHasNextType<AprovadoresContratoApiList[]>
+    >({
+      url: "/contrato/licitacoes/listar-aprovadores",
       method: "GET",
-      params
-    })
-  }
+      params,
+    });
+  };
 
-  adicionarAprovadores = (params: any) => {
-    return apiBaseAprovadoresContratoQuery<ResponseHasNextType<AprovadoresContratoApiList[]>>({
-      url: '/contrato/licitacoes/adicionar-registro',
+  adicionarAprovadores = (params: { usuarioId: number }) => {
+    return apiBaseAprovadoresContratoQuery<
+      ResponseHasNextType<AprovadoresContratoApiList[]>
+    >({
+      url: "/contrato/licitacoes/adicionar-registro",
       method: "POST",
-      data: params
-    })
-  }
-  
-  removerAprovadores = (params: any) => {
-    return apiBaseAprovadoresContratoQuery<ResponseHasNextType<AprovadoresContratoApiList[]>>({
-      url: '/contrato/licitacoes/remover-registro',
+      data: params,
+    });
+  };
+
+  removerAprovadores = (params: { usuarioId: number }) => {
+    return apiBaseAprovadoresContratoQuery<
+      ResponseHasNextType<AprovadoresContratoApiList[]>
+    >({
+      url: "/contrato/licitacoes/remover-registro",
       method: "POST",
-      data: params
-    })
-  }
+      data: params,
+    });
+  };
 }
 
 export default new AprovadoresContratoService();

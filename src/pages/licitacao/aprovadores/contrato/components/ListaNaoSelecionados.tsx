@@ -125,7 +125,15 @@ export function ListaNaoSelecionados({
   function handleAddAprovadores() {
     if (selecteds.length) {
 
-      // AprovadoresContratoService.adicionarAprovadores()
+      console.log(selecteds);
+
+      // AprovadoresContratoService.adicionarAprovadores({
+      //   usuarioId: selecteds[0],
+      // })
+      //   .then((res) => {
+      //     toast.success("Aprovador adicionado com sucesso");
+      //   })
+      //   .catch((err) => {
     }
   }
 
@@ -229,7 +237,9 @@ export function ListaNaoSelecionados({
         buttonCancelText="Cancelar"
         buttonConfirmText="Confirmar"
         onCancel={() => setOpenDialogConfirm(false)}
-        onConfirm={() => {}}
+        onConfirm={() => {
+          handleAddAprovadores();
+        }}
       />
     );
   }
