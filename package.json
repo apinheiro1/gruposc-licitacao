@@ -44,6 +44,7 @@
     "react-virtualized-auto-sizer": "^1.0.26",
     "single-spa": "^6.0.3",
     "single-spa-react": "^6.0.2",
+    "xlsx": "^0.18.5",
     "zod": "^3.24.3"
   },
   "devDependencies": {

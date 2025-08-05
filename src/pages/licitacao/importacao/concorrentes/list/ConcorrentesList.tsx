@@ -90,8 +90,6 @@ export function ConcorrenteList() {
         return { newData, newCount };
     }
 
-
-
     async function handleGetData(page: number) {
         const apiFilters = getApiFilters(filters);
         setLoadingData(true);
@@ -146,7 +144,6 @@ export function ConcorrenteList() {
         handleSearch(apiFilters);
     }
 
-
     const renderedDialogConfirmDelete = useMemo(() => {
         const description = 'Você tem certeza de que deseja excluir o item?';
         return (
@@ -169,7 +166,6 @@ export function ConcorrenteList() {
             index,
         });
     }
-
 
     function getTableColumns() {
         const columns: AgColDef<ConcorrenteApiList>[] = [
@@ -209,7 +205,6 @@ export function ConcorrenteList() {
         );
     }
 
-
     function renderAllFilters() {
         return (
             <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
@@ -242,8 +237,6 @@ export function ConcorrenteList() {
             </Grid>
         );
     }
-
-
 
     return (
         <Stack
