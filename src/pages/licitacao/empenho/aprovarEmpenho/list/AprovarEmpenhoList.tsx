@@ -115,7 +115,6 @@ export function AprovarEmpenhoList() {
 
   useEffect(() => {
     handleGetData(1);
-    setData([]);
     setCount(0);
   }, [filters]);
 
@@ -128,7 +127,6 @@ export function AprovarEmpenhoList() {
       setCount(0);
       setCurrentPage(1);
     }
-    setData([]);
   }, [mostrarHistorico]);
 
   function calcularPaginacao<T>(
@@ -207,7 +205,6 @@ export function AprovarEmpenhoList() {
   function handleClear() {
     reset({ ...aprovarEmepnhoDefaultFilters });
     setFilters(aprovarEmepnhoDefaultFilters);
-    setData([]);
     setCount(0);
     setCurrentPage(1);
   }

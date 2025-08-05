@@ -189,11 +189,11 @@ export default function ChecklistForm() {
       responsaveis.length > 0
     ) {
       ClienteService.list({
-        cnpj: checklistData.clienteCNPJ,
+        cliente: checklistData.clienteCNPJ,
       }).then((data) => {
         const { formData, prdItens } = ChecklistTypesUtils.loadDataForm(
           checklistData,
-          data,
+          data.data,
           formasEnvio,
           modalidades,
           responsaveis
@@ -289,24 +289,26 @@ export default function ChecklistForm() {
             return response;
           })
           .catch(({ response }) => {
-            if (
-              Array.isArray(response?.data?.errors) &&
-              response.data.errors.length > 0
-            ) {
-              const messages = [];
+            if (response?.data?.retornoValidacao?.errosGerais != null) {
+              const { errosGerais } = response.data.retornoValidacao;
 
-              response.data.errors.forEach((item) => {
-                messages.push(...item.split(";"));
-              });
+              if (Array.isArray(errosGerais) && errosGerais.length > 0) {
+                const messages = [];
 
-              if (messages.length > 0) {
-                toast.error(() => (
-                  <Stack>
-                    {messages.map((msg) => (
-                      <Typography fontSize="0.8rem">- {msg}</Typography>
-                    ))}
-                  </Stack>
-                ));
+                errosGerais.forEach((item) => {
+                  messages.push(...item.split(";"));
+                });
+
+                if (messages.length > 0) {
+                  toast.error(() => (
+                    <Stack>
+                      <Typography fontSize="1rem">Ocorreram alguns erros ao salvar:</Typography>
+                      {messages.map((msg) => (
+                        <Typography fontSize="0.8rem">- {msg}</Typography>
+                      ))}
+                    </Stack>
+                  ));
+                }
               }
             }
           });
@@ -393,11 +395,11 @@ export default function ChecklistForm() {
   ): Promise<ClienteApiList[]> {
     if (query?.length >= 3) {
       return ClienteService.list({
-        cnpj: query,
-        idIERP: query,
-        razaoSocial: query,
+        cliente: query,
+        pageNumber: page,
+        pageSize: 50,
       })
-        .then((data) => data ?? [])
+        .then((data) => data.data ?? [])
         .catch(() => []);
     }
 
@@ -412,8 +414,10 @@ export default function ChecklistForm() {
       return ProdutoService.listItems({
         // id: query,
         descricao: query,
+        pageSize: 50,
+        pageNumber: page,
       })
-        .then((data) => data ?? [])
+        .then((data) => data.data ?? [])
         .catch(() => []);
     }
 
@@ -785,12 +789,11 @@ export default function ChecklistForm() {
             node: { rowIndex },
             colDef: { field },
           } = params;
-          const inputProps =
-            useCellInputWithDebounce<ChecklistItemFormData>(
-              "string",
-              params,
-              setProductItems
-            );
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
+            setProductItems
+          );
 
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field]);
           return (
@@ -1195,7 +1198,7 @@ export default function ChecklistForm() {
                               ? ""
                               : "Digite no mínimo 3 letras para buscar"
                           }
-                          paginated={false}
+                          paginated
                           renderOption={renderClientOption}
                         />
                       </Grid>
@@ -1378,11 +1381,12 @@ export default function ChecklistForm() {
                     marginTop={"1rem"}
                   >
                     <Card>
-                      <InputControl
+                      <InputNumberControl
                         control={control}
                         label="Total em títulos"
                         name="totalTitulo"
-                        // disabled
+                        min={0}
+                        max={999999999999999999}
                       />
                       <InputNumberControl
                         control={control}
@@ -1616,7 +1620,7 @@ export default function ChecklistForm() {
                           getOptionLabel={(opt) => `${opt.itemDescricao}`}
                           getOptionKey={(opt) => opt.itemId}
                           helperText="Digite no mínimo 3 letras para buscar"
-                          paginated={false}
+                          paginated
                           renderOption={renderProdutoItemOption}
                         />
                       </Grid>

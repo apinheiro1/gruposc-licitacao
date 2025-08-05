@@ -155,39 +155,7 @@ export function ContratoList() {
       ),
   });
 
-  function handleRemoveItem(index: number) {
-    dialog.handleOpen({
-      index,
-    });
-  }
 
-  const dialog = useDialogConfirm<{ index: number }>();
-
-    const renderedDialogConfirmDelete = useMemo(() => {
-      const description = 'Você tem certeza de que deseja excluir o item?';
-      return (
-        <DialogConfirm
-          open={dialog.open}
-          title='Excluir'
-          description={description}
-          buttonCancelText='Não'
-          buttonConfirmText='Sim'
-          buttonConfirmVariant='contained'
-          onCancel={dialog.handleClose}
-          onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
-          maxWidth='xs'
-        />
-      );
-    }, [dialog.open, handleOnConfirmDelete]);
-
-  async function handleOnConfirmDelete(checkListId) {
-    //const response = await ChecklistService.delete(checkListId);
-    //console.log('response handleDelete:', response)
-    setDataChecklist((prev) =>
-      prev.filter((item) => item.checkListId !== checkListId)
-    );
-    dialog.handleClose();
-  }
 
   function getTableColumns() {
     const columns: AgColDef<ChecklistApiList, any>[] = [
@@ -206,14 +174,11 @@ export function ContratoList() {
         width: 120,
          cellRenderer: ({ data: row }): React.JSX.Element => (
           <Stack direction='row' gap='4px'>
-            <Link to={`/checklist/${row.checkListId}/edit`}>
+            <Link to={`/contrato/${row.checkListId}/edit`}>
               <IconButton>
                 <PiPencilSimple />
               </IconButton>
             </Link>
-            <IconButton onClick={() => handleRemoveItem(row.checkListId)}>
-              <MdDelete />
-            </IconButton>
           </Stack>
         ),
       },
@@ -574,7 +539,7 @@ export function ContratoList() {
           )}
         </AutoSizer>
       </Stack>
-      {renderedDialogConfirmDelete}
+      
     </Stack>
   );
 }

@@ -9,9 +9,7 @@ export interface ClienteApiList {
 }
 
 export interface ClienteGetParams {
-  cnpj?: string;
-  razaoSocial?: string;
-  ufId?: string;
-  id?: string;
-  idIERP?: string;
+  cliente?: string;
+  pageNumber?: number;
+  pageSize?: number;
 }
