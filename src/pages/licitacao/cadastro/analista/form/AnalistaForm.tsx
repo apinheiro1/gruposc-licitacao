@@ -68,7 +68,6 @@ export function AnalistaForm() {
     }, [resp]);
 
     const onSubmit = (data: ResponsavelFormData) => {        
-        console.log("Dados do formulário antes de criar o payload:", data);
         const payload = {               
             ativo: data.ativo === "true",
             cargo: data.cargo,
@@ -77,8 +76,6 @@ export function AnalistaForm() {
             rg: data.rg,
             usuario: "alessandro.ext"
         };
-
-        console.log("Payload a ser enviado:", payload);
 
         if (!isEdit) {
       
