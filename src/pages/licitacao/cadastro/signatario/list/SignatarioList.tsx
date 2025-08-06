@@ -5,7 +5,7 @@ import {
     AgColDef,
     Card
 } from "gruposc-ui";
-import { Grid2 as Grid, IconButton } from "@mui/material";
+import { Grid2 as Grid, IconButton, Typography } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import React, { useEffect, useState, useMemo } from "react";
 import { ResponsavelApiList, ResponsavelDefaultFilters, ResponsavelFilterForm } from "../../types/ResponsaveisTypes";
@@ -141,12 +141,17 @@ export function SignatarioList() {
             <Card>
                 <Stack
                     direction='row'
-                    justifyContent='end'
+                    justifyContent='space-between'
                     alignItems='center'
                     flexWrap='wrap'
                     gap={1}
                     width='100%'
                 >
+                    <Stack>
+                        <Typography fontWeight="bold">
+                            {`${data.length} registros selecionados.`}
+                        </Typography>
+                    </Stack>
                     <Button
                         component={RouterLink}
                         href="/signatarioproposta/novo"
