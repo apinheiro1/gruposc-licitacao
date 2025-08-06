@@ -108,7 +108,7 @@ export function SignatarioForm() {
             signatarioService.update(payload)
                 .then((response) => {
                     toast.success('Salvo com sucesso!');
-
+                    navigate(`/signatarioproposta`);
                 })
                 .catch((error) => {
                     const response = error?.response;
