@@ -110,7 +110,12 @@ export function SignatarioList() {
             { field: "nome", headerName: "Nome", minWidth: 220 },
             { field: "rg", headerName: "Rg", minWidth: 220 },
             { field: "cargo", headerName: "Cargo", minWidth: 220 },
-            { field: "ativo", headerName: "Status", minWidth: 220 },
+            {
+                field: "ativo",
+                headerName: "Status",
+                minWidth: 220,
+                cellRenderer: ({ value }) => value === true ? "true" : "false",
+            },
             {
                 field: 'cpf',
                 headerName: 'Actions',
