@@ -169,37 +169,40 @@ export function AprovarEmpenhoList() {
     };
     setLoadingData(true);
 
-    try {
-      let response;
+    let request: Promise<any>;
 
-      if (mostrarHistorico) {
-        response = await AprovarEmpenhoFiltroHistoricoService.list(apiFilters);
-      } else {
-        response = await AprovarEmpenhoService.list({
-          usuarioId: USUARIO_AUTHENTICADO,
-          ...apiFilters,
-        });
-      }
-
-      const { data: rows, hasNextPage } = response;
-
-      const { newData, newCount } = calcularPaginacao(
-        rows,
-        hasNextPage,
-        page,
-        currentPage,
-        pageSize,
-        data
-      );
-
-      setCurrentPage(page);
-      setData(newData);
-      setCount(newCount);
-    } catch (e) {
-      console.log("erro handleGetData", e);
-    } finally {
-      setLoadingData(false);
+    if (mostrarHistorico) {
+      request = AprovarEmpenhoFiltroHistoricoService.list(apiFilters);
+    } else {
+      request = AprovarEmpenhoService.list({
+        usuarioId: USUARIO_AUTHENTICADO,
+        ...apiFilters,
+      });
     }
+
+    request
+      .then((res) => {
+        const { data: rows, hasNextPage } = res;
+
+        const { newData, newCount } = calcularPaginacao(
+          rows ?? [],
+          hasNextPage ?? false,
+          page,
+          currentPage,
+          pageSize,
+          data
+        );
+
+        setCurrentPage(page);
+        setData(newData);
+        setCount(newCount);
+      })
+      .catch((err) => {
+        console.log("erro handleGetData", err);
+      })
+      .finally(() => {
+        setLoadingData(false);
+      });
   }
 
   function handleClear() {
