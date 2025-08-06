@@ -194,7 +194,7 @@ export function ListaSelecionados() {
     }
 
   return (
-      <Stack gap={'14px'} flex={1} minWidth={0}>
+        <Stack style={{ flexGrow: 1, height: "100%" }} gap="16px">
         <CardFilter
             title='Aprovadores de contrato Selecionados'
             onClear={handleClear}
@@ -202,7 +202,7 @@ export function ListaSelecionados() {
             singleFilter={renderSingleFilter()}
             headerButtons={renderHeaderButtons()}
           />
-        <Stack direction="column" spacing={2} height={400}>
+        <Stack style={{ flexGrow: 1}}>
           <AutoSizer>
             {({ width, height }) => (
               <AgTable<any>

@@ -1,13 +1,11 @@
-import { AgColDef, AgTable, Button, Modal } from "gruposc-ui";
+import { AgColDef, AgTable, Modal } from "gruposc-ui";
 import { EmpenhoHistoricoItem } from "../../../types/EmpenhoHistoricoItemTypes";
-import { useEffect, useRef, useState } from "react";
-import { IconButton, Stack, TextField, Tooltip } from "@mui/material";
-import UploadFileIcon from '@mui/icons-material/UploadFile';
+import { useRef, useState } from "react";
+import { IconButton, Stack, Tooltip } from "@mui/material";
 import AutoSizer from 'react-virtualized-auto-sizer'
 import dayjs from 'dayjs'
 import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
-import { toast } from 'react-toastify'
 import LogAprovarEmpenhoService from '../../../services/LogAprovarEmpenhoService'
 
 interface ProcessoAnexoProps {
@@ -133,13 +131,14 @@ export function ProcessoAnexo({ item, onClose }: ProcessoAnexoProps) {
     <Modal
       maxWidth="xl"
       fullWidth
+      fullHeight
       title="Contrato X Documentos"
       open={item !== null}
       onClose={handleClose}
     >
-        <Stack sx={{ height: 150 }}>
+        <Stack style={{ flexGrow: 1, height: "100%" }}>
           <AutoSizer>
-            {({ width }) => (
+            {({ width, height }) => (
               <AgTable
                 columnDefs={getTableColumns()}
                 rowData={data}
@@ -149,7 +148,8 @@ export function ProcessoAnexo({ item, onClose }: ProcessoAnexoProps) {
                 pageSize={pageSize}
                 page={currentPage}
                 autoFireFirstTime={false}
-                height={150}
+                height={height}
+                minHeight={height}
                 width={width}
               />
             )}
