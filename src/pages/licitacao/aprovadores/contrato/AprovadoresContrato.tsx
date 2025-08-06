@@ -8,7 +8,7 @@ export function AprovadoresContrato() {
   useDispatchRouteChangeEvent({ data: { title: "Aprovadores Contrato" } });
 
   return (
-    <Stack direction="row" spacing={2} width="100%">
+    <Stack direction="row" spacing={2} height="100%" style={{flexGrow: 1}}>
       <ListaNaoSelecionados />
       <ListaSelecionados />
     </Stack>

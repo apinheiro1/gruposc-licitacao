@@ -1,21 +1,31 @@
 import { AgColDef, AgTable, Button, Modal } from "gruposc-ui";
 import { EmpenhoHistoricoItem } from "../../../types/EmpenhoHistoricoItemTypes";
 import { useEffect, useRef, useState } from "react";
-import { IconButton, Stack, TextField, Tooltip } from "@mui/material";
-import UploadFileIcon from '@mui/icons-material/UploadFile';
-import AutoSizer from 'react-virtualized-auto-sizer'
-import dayjs from 'dayjs'
-import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
-import { downloadBlobFile } from '@/utils/downloadBlobFile'
-import { toast } from 'react-toastify'
-import LogAprovarEmpenhoService from '../../../services/LogAprovarEmpenhoService'
+import {
+  IconButton,
+  InputLabel,
+  Stack,
+  TextField,
+  Tooltip,
+} from "@mui/material";
+import UploadFileIcon from "@mui/icons-material/UploadFile";
+import AutoSizer from "react-virtualized-auto-sizer";
+import dayjs from "dayjs";
+import { BsFillCloudDownloadFill, BsTrashFill } from "react-icons/bs";
+import { downloadBlobFile } from "@/utils/downloadBlobFile";
+import { toast } from "react-toastify";
+import LogAprovarEmpenhoService from "../../../services/LogAprovarEmpenhoService";
+import { Box, Grid } from "@mui/system";
 
 interface EmpenhoDocumentoAnexoProps {
   item: EmpenhoHistoricoItem | null;
   onClose: () => void;
 }
 
-export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoProps) {
+export function EmpenhoDocumentoAnexo({
+  item,
+  onClose,
+}: EmpenhoDocumentoAnexoProps) {
   const pageSize = 50;
   const [fileName, setFileName] = useState("");
   const [observations, setObservations] = useState("");
@@ -37,10 +47,10 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
   function handleAttach() {
     if (!file) {
       toast.error("Informe o arquivo a ser anexado!");
-      return
+      return;
     }
 
-     const newItem = {
+    const newItem = {
       id: Date.now(),
       dataCriacao: new Date(),
       nome: fileName,
@@ -67,7 +77,6 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
   }
 
   async function handleGetData(page: number) {
-
     try {
       /*const response = await LogAprovarEmpenhoService.listDataFiles({
         contratoLicitacaoId: item.contratoLicitacaoId,
@@ -100,13 +109,13 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
 
   function handleDownloadFile(id: number) {
     const item = data.find((d) => d.id === id);
-    downloadBlobFile(item.file, item.nome, item.file.type)
+    downloadBlobFile(item.file, item.nome, item.file.type);
   }
 
   function handleSave() {
-    if (observations === '') {
+    if (observations === "") {
       toast.error("Informe o motivo de aprovação!");
-      return
+      return;
     }
     handleClose();
   }
@@ -124,7 +133,8 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
       {
         field: "empenhoDoctoDataInclusao",
         headerName: "DATA",
-        cellRenderer: ({ data: row }) => dayjs(row.empenhoDoctoDataInclusao).format("DD/MM/YYYY"),
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.empenhoDoctoDataInclusao).format("DD/MM/YYYY"),
       },
       {
         field: "nome",
@@ -137,24 +147,28 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
         minWidth: 200,
         cellRenderer: ({ data: row }) => row.observacoes || "-",
       },
-      { field: "", headerName: "", maxWidth: 150, minWidth: 150,
+      {
+        field: "",
+        headerName: "",
+        maxWidth: 150,
+        minWidth: 150,
         cellRenderer: ({ data: row }) => (
           <Tooltip title="Baixar arquivo">
-          <IconButton
-            onClick={() => handleDownloadFile(row.id)}
-            sx={{
-              transition: "transform 0.2s ease-in-out",
-              color: "text.secondary",
-              "&:hover": {
-                transform: "scale(1.2)",
-                color: "primary.main",
-              },
-            }}
-          >
-            <BsFillCloudDownloadFill size={25} />
-          </IconButton>
-        </Tooltip>
-        )
+            <IconButton
+              onClick={() => handleDownloadFile(row.id)}
+              sx={{
+                transition: "transform 0.2s ease-in-out",
+                color: "text.secondary",
+                "&:hover": {
+                  transform: "scale(1.2)",
+                  color: "primary.main",
+                },
+              }}
+            >
+              <BsFillCloudDownloadFill size={25} />
+            </IconButton>
+          </Tooltip>
+        ),
       },
       {
         field: "id",
@@ -162,22 +176,22 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
         maxWidth: 80,
         cellRenderer: ({ data: row }) => (
           <Tooltip title="Excluir">
-          <IconButton
-            onClick={() => handleDeleteFile(row.id)}
-            sx={{
-              transition: "transform 0.2s ease-in-out",
-              color: "text.secondary",
-              "&:hover": {
-                transform: "scale(1.2)",
-                color: "primary.main",
-              },
-            }}
-          >
-            <BsTrashFill size={25} />
-          </IconButton>
-        </Tooltip>
-        )
-      }
+            <IconButton
+              onClick={() => handleDeleteFile(row.id)}
+              sx={{
+                transition: "transform 0.2s ease-in-out",
+                color: "text.secondary",
+                "&:hover": {
+                  transform: "scale(1.2)",
+                  color: "primary.main",
+                },
+              }}
+            >
+              <BsTrashFill size={25} />
+            </IconButton>
+          </Tooltip>
+        ),
+      },
     ];
   }
 
@@ -191,63 +205,105 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
     if (f) setFileName(f.name);
   }
 
+  function renderInputFile() {
+    return (
+      <Stack gap="2px">
+        <InputLabel required>Arquivo</InputLabel>
+        <input
+          ref={fileInputRef}
+          type="file"
+          style={{ display: "none" }}
+          onChange={handleFileChange}
+          id="upload-button-file"
+        />
+
+        <label htmlFor="upload-button-file">
+          <Button
+            variant="outlined"
+            component="span"
+            startIcon={<UploadFileIcon />}
+          >
+            Selecionar Arquivo
+          </Button>
+        </label>
+      </Stack>
+    );
+  }
+
   return (
     <Modal
       maxWidth="xl"
       fullWidth
+      fullHeight
       title="Item divergente x Motivo aprovação"
       open={item !== null}
       onClose={handleClose}
-    >
-      <Stack direction="column" spacing={2}>
-        <TextField
-          label="Nome Arquivo"
-          value={fileName}
-          onChange={(e) => setFileName(e.target.value)}
-        />
-
-        <Stack spacing={1}>
-          <label><strong>Arquivo:</strong></label>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            style={{ display: "none" }}
-            onChange={handleFileChange}
-            id="upload-button-file"
-          />
-
-          <label htmlFor="upload-button-file">
-            <Button
-              variant="outlined"
-              component="span"
-              startIcon={<UploadFileIcon />}
-            >
-              Selecionar Arquivo
+      actions={
+        <Stack
+          direction="row"
+          spacing={1}
+          justifyContent="flex-end"
+          sx={{ p: 2, pt: 0 }}
+        >
+          <Box display="inline-flex">
+            <Button variant="outlined" onClick={handleClose}>
+              Cancelar
             </Button>
-          </label>
-
-          <TextField
-            label="Observações"
-            value={observations}
-            onChange={(e) => setObservations(e.target.value)}
-            multiline
-            rows={3}
-          />
-
-          <Stack direction="row" spacing={1} justifyContent="center">
-            <Button variant="outlined" onClick={handleAttach}>Anexar</Button>
-            <Button variant="outlined" onClick={handleClear}>Limpar</Button>
-          </Stack>
+          </Box>
+          <Box display="inline-flex">
+            <Button variant="contained" onClick={handleSave}>
+              Salvar
+            </Button>
+          </Box>
         </Stack>
+      }
+    >
+      <Stack style={{ flexGrow: 1, height: "100%" }} gap="16px">
+        <Grid container columnSpacing={2} wrap="wrap">
+          <Grid
+            size={{
+              lg: 6,
+              md: 6,
+              xs: 6,
+            }}
+          >
+            <TextField
+              label="Nome Arquivo"
+              value={fileName}
+              onChange={(e) => setFileName(e.target.value)}
+              fullWidth
+            />
+          </Grid>
+          <Grid
+            size={{
+              lg: 6,
+              md: 6,
+              xs: 6,
+            }}
+          >
+            <Stack direction="row" spacing={1}>
+              {renderInputFile()}
 
-        <Stack direction="row" spacing={1} justifyContent="flex-end">
-          <Button variant="contained" onClick={handleSave}>Salvar</Button>
-          <Button variant="outlined" onClick={handleClose}>Cancelar</Button>
-        </Stack>
-        <Stack sx={{ height: 150 }}>
+              <Stack
+                direction="row"
+                spacing={1}
+                marginTop="21px"
+                justifyContent="center"
+              >
+                <Button variant="outlined" onClick={handleClear}>
+                  Limpar
+                </Button>
+                <Button variant="contained" onClick={handleAttach}>
+                  Anexar
+                </Button>
+              </Stack>
+            </Stack>
+          </Grid>
+        </Grid>
+
+        <Stack sx={{ flexGrow: 1 }}>
           <AutoSizer>
-            {({ height, width }) => (
+            {({ width, height }) => (
               <AgTable
                 columnDefs={getTableColumns()}
                 rowData={data}
@@ -257,13 +313,22 @@ export function EmpenhoDocumentoAnexo({ item, onClose }: EmpenhoDocumentoAnexoPr
                 pageSize={pageSize}
                 page={currentPage}
                 autoFireFirstTime={false}
+                height={height}
+                minHeight={height}
                 width={width}
               />
             )}
           </AutoSizer>
-          </Stack>
         </Stack>
 
+        <TextField
+          label="Observações"
+          value={observations}
+          onChange={(e) => setObservations(e.target.value)}
+          multiline
+          rows={3}
+        />
+      </Stack>
     </Modal>
   );
 }
