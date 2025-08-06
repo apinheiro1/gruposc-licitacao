@@ -8,6 +8,7 @@ import {
   AgTable,
   AgColDef,
   SelectControl,
+  AsyncAutocompleteControl,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
@@ -30,6 +31,8 @@ import ModalidadesService from '../../services/ModalidadesService'
 import UfsFaturamentoService from '../../services/UfsFaturamentoService'
 import dayjs from 'dayjs'
 import { OcEmpenho } from './OcEmpenho'
+import { RepresentanteApiList } from "../../types/RepresentanteTypes";
+import { FabricanteApiList } from "../../types/FabricanteTypes";
 
 const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
@@ -47,13 +50,18 @@ const defaultFilters: EmpenhoFilterForm = {
   clienteIdsERP: "",
   clienteRazaoSocial: "",
   clienteCNPJ: "",
-  fabricanteId: "",
+  fabricanteId: {
+    fabricanteId: "",
+    fabricanteNome: "",
+  },
   itemId: "",
-  representanteId: "",
+  representanteId: {
+    representanteId: "",
+    representanteNome: "",
+  },
   modalidadeId: "",
   usuarioId: "",
 };
-
 
 export function EmpenhoDeLicitacaoList() {
   useDispatchRouteChangeEvent({ data: { title: "Empenhos" } });
@@ -107,27 +115,30 @@ export function EmpenhoDeLicitacaoList() {
         ),
     });
 
-  const { data: fabricantes } = useQuery<SelectOptionType[]>({
-    queryKey: ["fabricantes"],
-    queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item, index) => ({
-          label: item.fabricanteNome,
-          value: index,
-        }))
-      ),
-  });
+  function fetchRepresentantes(query: string, page: number) {
+    return RepresentanteService.list({
+      nome: query,
+      pageNumber: page,
+      pageSize: 50,
+    })
+      .then((response: any) => {
+        return response.data ?? [];
+      })
+      .catch(() => []);
+  }
 
-  const { data: representantes } = useQuery<SelectOptionType[]>({
-    queryKey: ["representante"],
-    queryFn: () =>
-      RepresentanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.representanteNome,
-          value: item.representanteId,
-        }))
-      ),
-  });
+  function fetchLaboratorios(query: string, page: number) {
+    return FabricanteService.list({
+      nome: query,
+      pageNumber: page,
+      pageSize: 50,
+    })
+      .then((response: any) => {
+        return response.data ?? [];
+      })
+      .catch(() => []);
+  }
+
 
 
   useEffect(() => {
@@ -498,11 +509,14 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
+          <AsyncAutocompleteControl
             control={control}
             label="Laboratório"
             name="fabricanteId"
-            options={fabricantes}
+            fetchOptions={fetchLaboratorios}
+            getOptionLabel={(opt: FabricanteApiList) => opt.fabricanteNome}
+            getOptionKey={(opt: FabricanteApiList) => opt.fabricanteId}
+            paginated
           />
         </Grid>
         <Grid
@@ -525,11 +539,14 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
+          <AsyncAutocompleteControl
             control={control}
             label="Representante"
             name="representanteId"
-            options={representantes}
+            fetchOptions={fetchRepresentantes}
+            getOptionLabel={(opt: RepresentanteApiList) => opt.representanteNome}
+            getOptionKey={(opt: RepresentanteApiList) => opt.representanteId}
+            paginated
           />
         </Grid>
         <Grid
