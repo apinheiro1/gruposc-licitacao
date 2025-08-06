@@ -43,9 +43,9 @@ export interface AprovarEmpenhoFilterForm {
   empenhoSituacao: string;
   clienteRazaoSocial: string;
   filiais: { label: string; value: string } | null;
-  fabricanteNome: { label: string; value: number } | null;
+  fabricanteNome: { fabricanteId: string; fabricanteNome: string } | null;
   contratoLicitacaoId: string;
-  representante: { label: string; value: number } | null;
+  representante: { representanteId: string; representanteNome: string } | null;
   empenhoCodigoId: string;
 }
 
@@ -73,8 +73,8 @@ export function prepareAprovarEmpenhoApiFilters(
     clienteIdERP: filters.clienteIdERP,
     estabelecimentoId: filters.filiais?.value,
     empenhoSituacao: filters.empenhoSituacao,
-    fabricanteNome: filters.fabricanteNome?.label,
-    representante: filters.representante?.label,
+    fabricanteNome: filters.fabricanteNome?.fabricanteNome,
+    representante: filters.representante?.representanteNome,
     filtroPeriodoInicio: filters.filtroPeriodoInicio,
     filtroPeriodoFim: filters.filtroPeriodoFim,
   };
