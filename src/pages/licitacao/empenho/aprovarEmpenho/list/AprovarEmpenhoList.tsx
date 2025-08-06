@@ -8,6 +8,9 @@ import {
   AgTable,
   AgColDef,
   SelectControl,
+  AsyncAutocompleteControl,
+  AsyncAutocompleteControlProps,
+  AsyncAutocompleteOdataRef,
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -23,7 +26,7 @@ import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
 
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { AprovarEmpenhoStatus } from "../../constants/AprovarEmpenhoConstants";
 import FabricanteService from "../../services/FabricanteService";
@@ -42,6 +45,8 @@ import {
   prepareAprovarEmpenhoApiFilters,
 } from "./types/AprovarEmpenhoTypes";
 import { MotivoAprovarEmpenho } from "./MotivoAprovarEmpenho";
+import { RepresentanteApiList } from "../../types/RepresentanteTypes";
+import { FabricanteApiList } from "../../types/FabricanteTypes";
 
 const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT";
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
@@ -91,27 +96,8 @@ export function AprovarEmpenhoList() {
       ),
   });
 
-  const { data: fabricantes } = useQuery<SelectOptionType[]>({
-    queryKey: ["fabricantes"],
-    queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.fabricanteNome,
-          value: item.fabricanteId,
-        }))
-      ),
-  });
-
-  const { data: representantes } = useQuery<SelectOptionType[]>({
-    queryKey: ["representante"],
-    queryFn: () =>
-      RepresentanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.representanteNome,
-          value: item.representanteId,
-        }))
-      ),
-  });
+  const representanteRef = useRef<AsyncAutocompleteOdataRef>(null);
+  const laboratorioRef = useRef<AsyncAutocompleteOdataRef>(null);
 
   useEffect(() => {
     handleGetData(1);
@@ -128,6 +114,30 @@ export function AprovarEmpenhoList() {
       setCurrentPage(1);
     }
   }, [mostrarHistorico]);
+
+  function fetchRepresentantes(query: string, page: number) {
+    return RepresentanteService.list({
+      nome: query,
+      pageNumber: page,
+      pageSize: 50,
+    })
+      .then((response: any) => {
+        return response.data ?? [];
+      })
+      .catch(() => []);
+  }
+
+  function fetchLaboratorios(query: string, page: number) {
+    return FabricanteService.list({
+      nome: query,
+      pageNumber: page,
+      pageSize: 50,
+    })
+      .then((response: any) => {
+        return response.data ?? [];
+      })
+      .catch(() => []);
+  }
 
   function calcularPaginacao<T>(
     rows: T[],
@@ -169,41 +179,46 @@ export function AprovarEmpenhoList() {
     };
     setLoadingData(true);
 
-    try {
-      let response;
+    let request: Promise<any>;
 
-      if (mostrarHistorico) {
-        response = await AprovarEmpenhoFiltroHistoricoService.list(apiFilters);
-      } else {
-        response = await AprovarEmpenhoService.list({
-          usuarioId: USUARIO_AUTHENTICADO,
-          ...apiFilters,
-        });
-      }
-
-      const { data: rows, hasNextPage } = response;
-
-      const { newData, newCount } = calcularPaginacao(
-        rows,
-        hasNextPage,
-        page,
-        currentPage,
-        pageSize,
-        data
-      );
-
-      setCurrentPage(page);
-      setData(newData);
-      setCount(newCount);
-    } catch (e) {
-      console.log("erro handleGetData", e);
-    } finally {
-      setLoadingData(false);
+    if (mostrarHistorico) {
+      request = AprovarEmpenhoFiltroHistoricoService.list(apiFilters);
+    } else {
+      request = AprovarEmpenhoService.list({
+        usuarioId: USUARIO_AUTHENTICADO,
+        ...apiFilters,
+      });
     }
+
+    request
+      .then((res) => {
+        const { data: rows, hasNextPage } = res;
+
+        const { newData, newCount } = calcularPaginacao(
+          rows ?? [],
+          hasNextPage ?? false,
+          page,
+          currentPage,
+          pageSize,
+          data
+        );
+
+        setCurrentPage(page);
+        setData(newData);
+        setCount(newCount);
+      })
+      .catch((err) => {
+        console.log("erro handleGetData", err);
+      })
+      .finally(() => {
+        setLoadingData(false);
+      });
   }
 
   function handleClear() {
     reset({ ...aprovarEmepnhoDefaultFilters });
+    representanteRef.current?.cleanInput();
+    laboratorioRef.current?.cleanInput();
     setFilters(aprovarEmepnhoDefaultFilters);
     setCount(0);
     setCurrentPage(1);
@@ -656,11 +671,15 @@ export function AprovarEmpenhoList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
+          <AsyncAutocompleteControl
             control={control}
             label="Laboratório"
             name="fabricanteNome"
-            options={fabricantes}
+            fetchOptions={fetchLaboratorios}
+            getOptionLabel={(opt: FabricanteApiList) => opt.fabricanteNome}
+            getOptionKey={(opt: FabricanteApiList) => opt.fabricanteId}
+            paginated
+            ref={laboratorioRef}
           />
         </Grid>
         <Grid
@@ -683,11 +702,17 @@ export function AprovarEmpenhoList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
+          <AsyncAutocompleteControl
             control={control}
             label="Representante"
             name="representante"
-            options={representantes}
+            fetchOptions={fetchRepresentantes}
+            getOptionLabel={(opt: RepresentanteApiList) =>
+              opt.representanteNome
+            }
+            getOptionKey={(opt: RepresentanteApiList) => opt.representanteId}
+            paginated
+            ref={representanteRef}
           />
         </Grid>
         <Grid

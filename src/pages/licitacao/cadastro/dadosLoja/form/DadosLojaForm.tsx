@@ -4,28 +4,23 @@ import {
     AgTable,
     Button,
     Card,
-    Input,
     InputControl,
-    Select,
-    SelectOptionType,
     SubHeader,
-    formatCurrency,
     useDialogConfirm,
     DialogConfirm
 } from "gruposc-ui";
-import { Controller, useForm } from "react-hook-form";
-import { Container, Chip, FormControlLabel, Grid2 as Grid, IconButton } from "@mui/material";
-import { PiDownloadSimple, PiPencilSimple } from "react-icons/pi";
+import { useForm } from "react-hook-form";
+import { Grid2 as Grid, IconButton } from "@mui/material";
+import { PiPencilSimple } from "react-icons/pi";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useQuery } from "@tanstack/react-query";
-import React, { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { DadosLojaApiList, DadosLojaDefaultFilters, DadosLojaFilterForm } from "../types/DadosLojaTypes";
 import dadosLojaService from "../services/DadosLojaService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate, useParams, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
 import { RouterLink } from '@/components';
-import { Box, height } from '@mui/system';
+import { Box } from '@mui/system';
 import { MdDelete } from 'react-icons/md';
 import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
@@ -42,7 +37,6 @@ export function DadosLojaForm() {
     const [currentPage, setCurrentPage] = useState(1);
     const [count, setCount] = useState(0);
     const pageSize = 50;
-    const [productItems, setProductItems] = useState<DadosLojaFilterForm[]>([]);
     const [filters, setFilters] = useState<DadosLojaFilterForm>(DadosLojaDefaultFilters);
 
     useDispatchRouteChangeEvent({ data: { title: "Estabelecimentos CNPJ" } });
@@ -215,10 +209,6 @@ export function DadosLojaForm() {
     const dialog2 = useDialogConfirm<{ data: any }>();
 
     async function handleOnConfirmDelete(obj) {
-        setProductItems((prev) =>
-            prev.filter((item) => item.id !== obj.data.id)
-        );
-
         obj.data.usuario = '9467';
         const payload = {
             id: obj.data.id,
@@ -358,36 +348,14 @@ export function DadosLojaForm() {
         return columns;
     }
 
-    const renderActions = useMemo(() => {
-        return (
-            <>
-                <Button
-                    component={RouterLink}
-                    href="/dadosloja"
-                    variant="outlined"
-                    color="primary"
-                >
-                    Cancelar
-                </Button>
-            </>
-        );
-    }, []);
-
     return (
-        <React.Fragment>
-
-            <Stack direction="column" flexGrow={1} gap={"14px"}>
-                <Stack>
-                    <Stack>
+        <Stack flexGrow={1} height="100%">
+            <Stack direction="column" gap={"14px"}>
                         <SubHeader
-                            actions={renderActions}
                             goToBackLabel="Voltar"
                             goToBackHref="/dadosloja"
                             routerLink={RouterLink}
                         />
-                    </Stack>
-                </Stack>
-                <Stack>
                     <Card>
                         <Grid container columnSpacing={2} flexGrow={1} wrap='wrap' gap={2}>
                             <Grid
@@ -401,8 +369,6 @@ export function DadosLojaForm() {
                                     <Typography variant="body2" fontWeight="bold">
                                         Loja: {dadosLojaFilterForm?.estabelecimentoId}, Uf: {dadosLojaFilterForm?.ufId}
                                     </Typography>
-                                    <Stack direction="column" spacing={1}>
-                                </Stack>
                                 </Stack>
                             </Grid>
                             <Grid
@@ -438,7 +404,6 @@ export function DadosLojaForm() {
                             </Grid>
                         </Grid>
                     </Card>
-                </Stack>
             </Stack>
             <Box height={20} />
                 <Stack
@@ -446,7 +411,6 @@ export function DadosLojaForm() {
                     flexGrow={1}
                     flexBasis={0}
                     gap={"14px"}
-                    height="75%"
                 >
                     <Stack flexGrow={1}>
                         <AutoSizer>
@@ -462,6 +426,7 @@ export function DadosLojaForm() {
                                     page={currentPage}
                                     autoFireFirstTime={false}
                                     height={height}
+                                    minHeight={height}
                                     width={width}
                                     singleClickEdit={true}
                                     suppressClickEdit={false}
@@ -474,12 +439,7 @@ export function DadosLojaForm() {
                     {renderedDialogConfirmEdit}
                     </Stack>
                 </Stack>
-
-        </React.Fragment>
-
-
-
-
+        </Stack>
     );
 
 }

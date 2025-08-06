@@ -4,3 +4,9 @@ export interface FabricanteApiList {
   fabricanteNomeAbreviado: string;
   codSAPFornec: string
 }
+
+export interface FabricanteGetParams {
+  nome?: string;
+  pageNumber?: number;
+  pageSize?: number;
+}

@@ -1,17 +1,29 @@
-import { Button, Card, InputControl, InputNumberControl, Modal } from "gruposc-ui";
-import { Grid, Stack } from '@mui/system'
-import { useForm } from 'react-hook-form'
-import { toast } from 'react-toastify'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { ImportacaoDadosAdicionaisItensFormDataSchema, importacaoDadosAdicionaisItensFormSchema } from './ImportacaoDadosAdicionaisItensForm.Schema'
-import ImportacaoDadosAdicionaisItensService from '../services/ImportacaoDadosAdicionaisItensService'
-import { ImportacaoDadosAdicionaisItensApiList, ImportacaoDadosAdicionaisItensFormData } from '../types/ImportacaoDadosAdicionaisItensTypes'
-import { useEffect } from 'react'
+import {
+  Button,
+  Card,
+  InputControl,
+  InputNumberControl,
+  Modal,
+} from "gruposc-ui";
+import { Box, Grid, Stack } from "@mui/system";
+import { useForm } from "react-hook-form";
+import { toast } from "react-toastify";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  ImportacaoDadosAdicionaisItensFormDataSchema,
+  importacaoDadosAdicionaisItensFormSchema,
+} from "./ImportacaoDadosAdicionaisItensForm.Schema";
+import ImportacaoDadosAdicionaisItensService from "../services/ImportacaoDadosAdicionaisItensService";
+import {
+  ImportacaoDadosAdicionaisItensApiList,
+  ImportacaoDadosAdicionaisItensFormData,
+} from "../types/ImportacaoDadosAdicionaisItensTypes";
+import { useEffect } from "react";
 
 interface ImportacaoDadosAdicionaisItensFormProps {
-    open: boolean;
-    onClose: () => void;
-    item: ImportacaoDadosAdicionaisItensApiList
+  open: boolean;
+  onClose: () => void;
+  item: ImportacaoDadosAdicionaisItensApiList;
 }
 
 const defaultFilters: ImportacaoDadosAdicionaisItensFormDataSchema = {
@@ -19,97 +31,140 @@ const defaultFilters: ImportacaoDadosAdicionaisItensFormDataSchema = {
   rms: undefined,
   codGGREM: undefined,
   validade: undefined,
-  procedencia: '',
-  fabricante: '',
+  procedencia: "",
+  fabricante: "",
 };
 
-export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: ImportacaoDadosAdicionaisItensFormProps) {
-  const { control, reset, handleSubmit } = useForm<ImportacaoDadosAdicionaisItensFormDataSchema>({
-    defaultValues: defaultFilters,
-    resolver: zodResolver(importacaoDadosAdicionaisItensFormSchema),
-  });
+export function ImportacaoDadosAdicionaisItensForm({
+  open,
+  onClose,
+  item,
+}: ImportacaoDadosAdicionaisItensFormProps) {
+  const { control, reset, handleSubmit } =
+    useForm<ImportacaoDadosAdicionaisItensFormDataSchema>({
+      defaultValues: defaultFilters,
+      resolver: zodResolver(importacaoDadosAdicionaisItensFormSchema),
+    });
 
   useEffect(() => {
-   if (item) {
-    reset({
-      itemId: Number(item.itemId),
-      rms: Number(item.rms),
-      codGGREM: Number(item.codGGREM),
-      validade: Number(item.validade),
-      procedencia: item.procedencia || '',
-      fabricante: item.fabricante || '',
-    });
-  } else {
-    reset(defaultFilters);
-  }
-}, [item, reset]);
-
+    if (item) {
+      reset({
+        itemId: Number(item.itemId),
+        rms: Number(item.rms),
+        codGGREM: Number(item.codGGREM),
+        validade: Number(item.validade),
+        procedencia: item.procedencia || "",
+        fabricante: item.fabricante || "",
+      });
+    } else {
+      reset(defaultFilters);
+    }
+  }, [item, reset]);
 
   function handleClose() {
     reset(defaultFilters);
     onClose?.();
   }
 
-   async function handleSave(newItem: ImportacaoDadosAdicionaisItensFormData) {
+  async function handleSave(newItem: ImportacaoDadosAdicionaisItensFormData) {
     try {
+      if (item) {
+        const payload = {
+          itemId: String(item.itemId),
+          rms: String(newItem.rms),
+          codGGREM: String(newItem.codGGREM),
+          validade: String(newItem.validade),
+          procedencia: newItem.procedencia,
+          fabricante: newItem.fabricante,
+          usuario: item.usuario,
+        };
 
-     if (item) {
-      const payload = {
-        itemId: String(item.itemId),
-        rms: String(newItem.rms),
-        codGGREM: String(newItem.codGGREM),
-        validade: String(newItem.validade),
-        procedencia: newItem.procedencia,
-        fabricante: newItem.fabricante,
-        usuario: item.usuario,
-      };
+        await ImportacaoDadosAdicionaisItensService.updateItem(
+          String(item.itemId),
+          payload
+        );
+        toast.success("Item atualizado com sucesso!");
+      } else {
+        const payload = {
+          itemId: String(newItem.itemId),
+          rms: String(newItem.rms),
+          codGGREM: String(newItem.codGGREM),
+          validade: String(newItem.validade),
+          procedencia: newItem.procedencia,
+          fabricante: newItem.fabricante,
+        };
 
-      await ImportacaoDadosAdicionaisItensService.updateItem(String(item.itemId), payload);
-      toast.success("Item atualizado com sucesso!");
-    } else {
+        await ImportacaoDadosAdicionaisItensService.addItem(payload);
+        toast.success("Item adicionado com sucesso!");
+      }
 
-      const payload = {
-        itemId: String(newItem.itemId),
-        rms: String(newItem.rms),
-        codGGREM: String(newItem.codGGREM),
-        validade: String(newItem.validade),
-        procedencia: newItem.procedencia,
-        fabricante: newItem.fabricante,
-      };
-
-      await ImportacaoDadosAdicionaisItensService.addItem(payload);
-      toast.success("Item adicionado com sucesso!");
+      handleClose();
+    } catch (err) {
+      console.error("erro handleSave", err.response.data);
+      toast.error(err.response.data);
     }
-
-    handleClose()
-  } catch (err) {
-    console.error("erro handleSave", err.response.data);
-    toast.error(err.response.data);
   }
-}
 
   async function handleDelete() {
     try {
-      const response = await ImportacaoDadosAdicionaisItensService.deleteItem(String(item?.itemId));
-      console.log('response handleDelete:', response)
+      const response = await ImportacaoDadosAdicionaisItensService.deleteItem(
+        String(item?.itemId)
+      );
+      console.log("response handleDelete:", response);
       toast.success("Item deletado com sucesso!");
     } catch (err) {
       console.error("erro handleDelete", err);
       toast.error(err.response.data);
     }
-     handleClose()
+    handleClose();
   }
 
   return (
     <Modal
-        maxWidth="xl"
-        fullWidth
-        title="Novo Item"
-        open={open}
-        onClose={handleClose}
+      maxWidth="xl"
+      fullWidth
+      fullHeight
+      title="Novo Item"
+      open={open}
+      onClose={handleClose}
+      actions={
+        <Stack
+          direction="row"
+          spacing={1}
+          justifyContent="flex-end"
+          sx={{ p: 2, pt: 0 }}
+        >
+          {item && (
+            <Box display="inline-flex">
+              <Button variant="contained" color="error" onClick={handleDelete}>
+                Excluir
+              </Button>
+            </Box>
+          )}
+
+          <Box display="inline-flex">
+            <Button
+              variant="outlined"
+              color="primary"
+              onClick={() => handleClose()}
+            >
+              Fechar
+            </Button>
+          </Box>
+
+          <Box display="inline-flex">
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSubmit(handleSave)}
+            >
+              Salvar
+            </Button>
+          </Box>
+        </Stack>
+      }
     >
-    <Stack sx={{ height: "75vh" }}>
-      <Stack flex={1} gap={'14px'}>
+      <Stack style={{ flexGrow: 1, height: "100%" }} gap="16px">
         <Card>
           <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
             <Grid
@@ -123,7 +178,7 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
                 control={control}
                 label="Item ID:"
                 name="itemId"
-                disabled={item?true:false}
+                disabled={item ? true : false}
                 decimalScale={0}
                 thousandSeparator={false}
                 allowNegative={false}
@@ -215,49 +270,9 @@ export function ImportacaoDadosAdicionaisItensForm({ open, onClose, item }: Impo
                 name="fabricante"
               />
             </Grid>
-            <Grid
-              size={{
-                lg: 12,
-                md: 12,
-                xs: 12,
-              }}
-            >
-              <Stack
-                direction={'row'}
-                justifyContent={'end'}
-                gap={'5px'}
-              >
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={handleSubmit(handleSave)}
-                  >
-                    Gravar
-                </Button>
-                {item && (
-                  <Button
-                    variant="contained"
-                    color="error"
-                    onClick={handleDelete}
-                    >
-                      Excluir
-                  </Button>
-                )}
-                <Button
-                    variant="outlined"
-                    color="primary"
-                    onClick={() => handleClose()}
-                    >
-                    Fechar
-                </Button>
-              </Stack>
-            </Grid>
           </Grid>
         </Card>
       </Stack>
-    </Stack>
-  </Modal>
-
+    </Modal>
   );
 }
-
