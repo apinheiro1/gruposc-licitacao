@@ -50,7 +50,6 @@ export function DadosLojaList() {
 
     useEffect(() => {
         handleGetData(1);
-        setData([]);
         setCount(0);
     }, [filters]);
 
@@ -118,7 +117,6 @@ export function DadosLojaList() {
     function handleClear() {
         reset({ ...DadosLojaDefaultFilters });
         setFilters(DadosLojaDefaultFilters);
-        setData([]);
         setCount(0);
         setCurrentPage(1);
     }

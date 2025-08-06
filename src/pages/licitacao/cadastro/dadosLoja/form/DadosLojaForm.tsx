@@ -47,7 +47,6 @@ export function DadosLojaForm() {
 
     useDispatchRouteChangeEvent({ data: { title: "Estabelecimentos CNPJ" } });
 
-    const navigate = useNavigate();
     const DadosLojaSchema = z.object({
         id: z.number().optional(),
         ufId: z.string().optional(),
@@ -69,7 +68,6 @@ export function DadosLojaForm() {
 
         }
     });
-    type DadosLojaFormData = z.infer<typeof DadosLojaSchema>;
 
     useDispatchRouteChangeEvent({ data: { title: `Editando Estabelecimento ${dadosLojaFilterForm?.estabelecimentoId ?? ''}` } });
 

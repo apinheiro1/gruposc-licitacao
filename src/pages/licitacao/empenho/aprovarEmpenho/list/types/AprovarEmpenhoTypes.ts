@@ -42,10 +42,10 @@ export interface AprovarEmpenhoFilterForm {
   clienteIdERP: string;
   empenhoSituacao: string;
   clienteRazaoSocial: string;
-  filiais: { label: string; value: string } | null;
-  fabricanteNome: { label: string; value: number } | null;
+  filiais: { label: string; value: string } | null 
+  fabricanteNome: { label: string; value: string } | null;
   contratoLicitacaoId: string;
-  representante: { label: string; value: number } | null;
+  representante: { label: string; value: string } | null;
   empenhoCodigoId: string;
 }
 
@@ -56,10 +56,19 @@ export const aprovarEmepnhoDefaultFilters: AprovarEmpenhoFilterForm = {
   clienteIdERP: "",
   empenhoSituacao: null,
   clienteRazaoSocial: "",
-  filiais: null,
-  fabricanteNome: null,
+  filiais: {
+    label: "",
+    value: "",
+  },
+  fabricanteNome: {
+    label: "",
+    value: "",
+  },
   contratoLicitacaoId: "",
-  representante: null,
+  representante: {
+    label: "",
+    value: "",
+  },
   empenhoCodigoId: "",
 };
 
