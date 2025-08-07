@@ -4,7 +4,7 @@ import { FabricanteApiList, FabricanteGetParams } from "../types/FabricanteTypes
 class FabricanteService {
   list = (params?: FabricanteGetParams) => {
     return apiBaseAprovarEmpenhoQuery<FabricanteApiList[]>({
-      url: "/fabricantes",
+      url: "/aprovar-empenhos/fabricante",
       method: "GET",
       params,
     })
