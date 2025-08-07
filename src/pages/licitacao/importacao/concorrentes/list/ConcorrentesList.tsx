@@ -12,7 +12,7 @@ import {
 import { ConcorrenteApiList, ConcorrenteDefaultFilters, ConcorrenteFilterForm } from "../../types/ConcorrenteTypes";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import importacaoService from "../../services/ImportacaoService";
-import { UploadArquivoItens } from '../../componente/UploadArquivoItens';
+import { UploadArquivoItensConcorrentes } from '../../componente/UploadArquivoItensConcorrentes';
 import { Grid2 as Grid, IconButton } from "@mui/material";
 import { useEffect, useState, useMemo } from "react";
 import AutoSizer from "react-virtualized-auto-sizer";
@@ -90,8 +90,6 @@ export function ConcorrenteList() {
         return { newData, newCount };
     }
 
-
-
     async function handleGetData(page: number) {
         const apiFilters = getApiFilters(filters);
         setLoadingData(true);
@@ -146,7 +144,6 @@ export function ConcorrenteList() {
         handleSearch(apiFilters);
     }
 
-
     const renderedDialogConfirmDelete = useMemo(() => {
         const description = 'Você tem certeza de que deseja excluir o item?';
         return (
@@ -169,7 +166,6 @@ export function ConcorrenteList() {
             index,
         });
     }
-
 
     function getTableColumns() {
         const columns: AgColDef<ConcorrenteApiList>[] = [
@@ -209,7 +205,6 @@ export function ConcorrenteList() {
         );
     }
 
-
     function renderAllFilters() {
         return (
             <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
@@ -243,8 +238,6 @@ export function ConcorrenteList() {
         );
     }
 
-
-
     return (
         <Stack
             direction="column"
@@ -253,8 +246,6 @@ export function ConcorrenteList() {
             gap={"14px"}
             height="100%"
         >
-
-
             <Card>
                 <Stack
                     direction='row'
@@ -319,7 +310,7 @@ export function ConcorrenteList() {
                     </Stack>
                 </Stack>
             )}
-            {view === VIEW_UPLOAD && <UploadArquivoItens />}
+            {view === VIEW_UPLOAD && <UploadArquivoItensConcorrentes />}
         </Stack>
     );
 }

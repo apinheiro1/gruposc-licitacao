@@ -13,7 +13,7 @@ import { ProdutoConcorrenteApiList, ProdutoConcorrenteDefaultFilters, ProdutoCon
 import {Grid2 as Grid, IconButton } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import importacaoService from "../../services/ImportacaoService";
-import { UploadArquivoItens } from '../../componente/UploadArquivoItens';
+import { UploadArquivoItensProdutosConcorrentes } from '../../componente/UploadArquivoItensProdutosConcorrentes';
 import { useForm } from "react-hook-form";
 import { useEffect, useState, useMemo } from "react";
 import AutoSizer from "react-virtualized-auto-sizer";
@@ -318,7 +318,7 @@ export function ProdutosConcorrenteList() {
                     </Stack>
                     </Stack>
         )}
-                    {view === VIEW_UPLOAD && <UploadArquivoItens />}
+                    {view === VIEW_UPLOAD && <UploadArquivoItensProdutosConcorrentes />}
                 </Stack>
 
 
