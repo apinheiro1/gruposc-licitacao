@@ -19,7 +19,7 @@ import {
   ChecklistFilterForm,
   ChecklistTypesUtils,
 } from '../types/PropostaTypes';
-import { ChecklistStatus } from '../constants/PropostaConstants';
+import { PropostaStatus } from '../constants/PropostaConstants';
 import ProdutoService from '../services/ProdutoService';
 import ModalidadeService from '../services/ModalidadeService';
 import FabricanteService from '../services/FabricanteService';
@@ -34,7 +34,7 @@ import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
 import { toast } from 'react-toastify'
 
-const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
+const STATUS_CHECKLIST = Object.values(PropostaStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
