@@ -157,8 +157,6 @@ export function PropostaList() {
         }))
       ),
   });
-
-
   const { data: fabricantes } = useQuery<SelectOptionType[]>({
     queryKey: ['fabricantes'],
     queryFn: () =>
@@ -169,7 +167,6 @@ export function PropostaList() {
         }))
       ),
   });
-
   function getTableColumns() {
     const columns: AgColDef<ChecklistApiList>[] = [
       { field: 'propostaId', headerName: 'Cód. Proposta' },
@@ -307,7 +304,6 @@ export function PropostaList() {
             xs: 12,
           }}
         >
-
           <AutocompleteControl
             control={control}
             label='Status Processo'
@@ -322,7 +318,6 @@ export function PropostaList() {
             multiple
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -346,7 +341,6 @@ export function PropostaList() {
         >
           <InputControl control={control} label='Cliente/CNPJ' name='orgaoCnpj' />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -362,7 +356,6 @@ export function PropostaList() {
             options={Object.values(EstadosBrasil)}
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -376,8 +369,6 @@ export function PropostaList() {
             name='edital'
           />
         </Grid>
-
-
         <Grid
           size={{
             lg: 4,
@@ -391,10 +382,6 @@ export function PropostaList() {
             name='processo'
           />
         </Grid>
-
-
-
-
         <Grid
           size={{
             lg: 4,
@@ -410,7 +397,6 @@ export function PropostaList() {
             options={modalidades}
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -426,7 +412,6 @@ export function PropostaList() {
             options={analistas}
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -455,7 +440,6 @@ export function PropostaList() {
             options={fabricantes}
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -471,7 +455,6 @@ export function PropostaList() {
             options={Object.values(PropostaStatusItem)}
           />
         </Grid>
-
       </Grid>
     );
   }
@@ -507,7 +490,6 @@ export function PropostaList() {
             type='date'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
