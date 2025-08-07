@@ -319,7 +319,7 @@ export function PropostaList() {
             }}
             isOptionEqualToValue={(option, value) => option.value === value.value}
             options={Object.values(PropostaStatus)}
-
+            multiple
           />
         </Grid>
 
