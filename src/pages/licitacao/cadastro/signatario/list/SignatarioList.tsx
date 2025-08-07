@@ -141,17 +141,12 @@ export function SignatarioList() {
             <Card>
                 <Stack
                     direction='row'
-                    justifyContent='space-between'
+                    justifyContent='end'
                     alignItems='center'
                     flexWrap='wrap'
                     gap={1}
                     width='100%'
                 >
-                    <Stack>
-                        <Typography fontWeight="bold">
-                            {`${data.length} registros selecionados.`}
-                        </Typography>
-                    </Stack>
                     <Button
                         component={RouterLink}
                         href="/signatarioproposta/novo"
