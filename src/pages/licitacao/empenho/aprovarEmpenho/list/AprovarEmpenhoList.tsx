@@ -126,7 +126,6 @@ export function AprovarEmpenhoList() {
       .then((response: any) => {
         return response.data ?? [];
       })
-      .catch(() => []);
   }
 
   function fetchLaboratorios(query: string, page: number) {
@@ -138,7 +137,6 @@ export function AprovarEmpenhoList() {
       .then((response: any) => {
         return response.data ?? [];
       })
-      .catch(() => []);
   }
 
   function calcularPaginacao<T>(

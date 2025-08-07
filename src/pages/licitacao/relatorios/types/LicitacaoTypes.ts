@@ -47,11 +47,11 @@ export interface  LicitacaoFilterForm {
     itemIdAte: string;
     estabelecimento: { label: string; value: string } | null;
     estabelecimentoId: string;
-    fabricante:{ label: string; value: string } | null;
+    fabricante:{ fabricanteId: string; fabricanteNome: string } | null;
     fabricanteId:string;
     modalidade: { label: string; value: string } | null;
     modalidadeId:string;
-    representanteNome:string;
+    representanteNome:{ representanteId: string; representanteNome: string } | null;
     pageNumber?:number;
     pageSize?:number;
 }
@@ -65,10 +65,16 @@ export const  LicitacaoDefaultFilters:  LicitacaoFilterForm = {
     itemIdAte: "",
     estabelecimento:  null,
     estabelecimentoId: "",
-    fabricante: null,
+    fabricante: {
+      fabricanteId: "",
+      fabricanteNome: "",
+    },
     fabricanteId:"",
     modalidade:  null,
     modalidadeId:"",
-    representanteNome:""
+    representanteNome: {
+      representanteId: "",
+      representanteNome: "",
+    }
 };
 
