@@ -400,7 +400,6 @@ export default function ChecklistForm() {
         pageSize: 50,
       })
         .then((data) => data.data ?? [])
-        .catch(() => []);
     }
 
     return Promise.resolve([]);
@@ -418,7 +417,6 @@ export default function ChecklistForm() {
         pageNumber: page,
       })
         .then((data) => data.data ?? [])
-        .catch(() => []);
     }
 
     return Promise.resolve([]);

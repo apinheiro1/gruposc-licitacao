@@ -99,7 +99,6 @@ export function LicitacaoList() {
       .then((response: any) => {
         return response.data ?? [];
       })
-      .catch(() => []);
   }
 
   function fetchRepresentantes(query: string, page: number) {
@@ -111,7 +110,6 @@ export function LicitacaoList() {
       .then((response: any) => {
         return response.data ?? [];
       })
-      .catch(() => []);
   }
 
   function calcularPaginacao<T>(
@@ -559,9 +557,7 @@ export function LicitacaoList() {
     return (
       <>
         <Button
-          onClick={() => {
-            handleDownloadExcelFilter();
-          }}
+          onClick={() => { handleDownloadExcelFilter() }}
           variant="contained"
           color="secondary"
           startIcon={<PiDownloadSimple />}

@@ -390,7 +390,6 @@ export default function ContratoForm() {
         razaoSocial: query,
       })
         .then((data) => data ?? [])
-        .catch(() => []);
     }
 
     return Promise.resolve([]);
@@ -406,7 +405,6 @@ export default function ContratoForm() {
         descricao: query,
       })
         .then((data) => data ?? [])
-        .catch(() => []);
     }
 
     return Promise.resolve([]);
