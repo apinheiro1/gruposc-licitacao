@@ -24,7 +24,7 @@ import { z } from "zod";
 export function SignatarioForm() {
     useDispatchRouteChangeEvent({ data: { title: "Signatários de Propostas de Licitação" } });
     const { pathname } = useLocation();
-    const isEdit = Boolean(pathname.includes('/edit'));  
+    const isEdit = Boolean(pathname.includes('/edit'));
     const navigate = useNavigate();
     const ResponsavelSchema = z.object({
         nome: z.string().min(1, "Descrição é obrigatória").max(50),
@@ -32,7 +32,7 @@ export function SignatarioForm() {
         cpf: z.string()
             .min(11, "CPF deve ter 11 dígitos")
             .max(11, "CPF deve ter 11 dígitos")
-            .regex(/^\d{11}$/, "CPF deve conter apenas números")
+            .regex(/^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/, "CPF deve conter apenas números")
             .refine(validarCPF, { message: "CPF inválido" }),
         id: z.string().optional(),
         usuario: z.string().optional(),
@@ -65,7 +65,7 @@ export function SignatarioForm() {
     }, [resp]);
 
     const onSubmit = (data: ResponsavelFormData) => {
-        const payload = {               
+        const payload = {
             ativo: data.ativo === "true",
             cargo: data.cargo,
             cpf: data.cpf,
@@ -108,7 +108,7 @@ export function SignatarioForm() {
             signatarioService.update(payload)
                 .then((response) => {
                     toast.success('Salvo com sucesso!');
-
+                    navigate(`/signatarioproposta`);
                 })
                 .catch((error) => {
                     const response = error?.response;
@@ -189,7 +189,7 @@ export function SignatarioForm() {
                                 >
                                     <InputControl
                                         control={control}
-                                        label='Cpf'
+                                        label='CPF'
                                         name='cpf'
                                         inputProps={{ maxLength: 50 }}
                                         disabled={isEdit}
@@ -220,7 +220,7 @@ export function SignatarioForm() {
                                 >
                                     <InputControl
                                         control={control}
-                                        label='Rg'
+                                        label='RG'
                                         name='rg'
                                         inputProps={{ maxLength: 50 }}
                                     />

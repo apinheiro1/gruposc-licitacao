@@ -362,7 +362,6 @@ export function OrdemCompraList() {
                 allFilters={renderAllFilters()}
                 singleFilter={renderSingleFilter()}
             />
-
             <Stack flexGrow={1}>
                 <AutoSizer>
                     {({ height, width }) => (
@@ -378,13 +377,11 @@ export function OrdemCompraList() {
                             autoFireFirstTime={false}
                             height={height}
                             width={width}
+                            minHeight={height}
                         />
                     )}
                 </AutoSizer>
-
             </Stack>
-
-
         </Stack>
     );
 }

@@ -9,13 +9,13 @@ import {
     
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
-import { Grid2 as Grid, IconButton, Checkbox } from "@mui/material";
+import { Grid2 as Grid, Checkbox } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import React, { useState, useMemo,useEffect } from "react";
+import React, { useMemo,useEffect } from "react";
 import { ResponsavelDefaultFilters, ResponsavelFilterForm} from "../../types/ResponsaveisTypes";
 import analistaService from "../services/AnalistaService";
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate, useParams, useLocation } from 'react-router';
+import { useNavigate, useLocation } from 'react-router';
 import { RouterLink } from '@/components';
 import Typography from '@mui/material/Typography';
 import { toast } from 'react-toastify';
@@ -39,7 +39,7 @@ export function AnalistaForm() {
             .refine(validarCPF, { message: "CPF inválido" }),
         id: z.string().optional(),
         usuario: z.string().optional(),
-        rg: z.string().min(1, "Descrição é obrigatória").max(50),
+        rg: z.string().max(20).optional(),
         ativo:  z.string().optional(),
     });
 
@@ -68,7 +68,6 @@ export function AnalistaForm() {
     }, [resp]);
 
     const onSubmit = (data: ResponsavelFormData) => {        
-        
         const payload = {               
             ativo: data.ativo === "true",
             cargo: data.cargo,
@@ -88,7 +87,6 @@ export function AnalistaForm() {
                 })
                 .catch((error) => {
                     const response = error?.response;
-                    // Erro com array de mensagens
                     if (Array.isArray(response?.data?.errors)) {
                         const messages = response.data.errors.flatMap((item) => item.split(';'));
 
@@ -103,7 +101,6 @@ export function AnalistaForm() {
                     else if (response?.data?.error) {
                         toast.error(response.data.error);
                     }
-                    // Erro genérico
                     else {
                         toast.error("Erro inesperado ao salvar o registro.");
                     }
@@ -119,7 +116,6 @@ export function AnalistaForm() {
                 .catch((error) => {
                     const response = error?.response;
 
-                    // Erro com array de mensagens
                     if (Array.isArray(response?.data?.errors)) {
                         const messages = response.data.errors.flatMap((item) => item.split(';'));
 
@@ -131,11 +127,9 @@ export function AnalistaForm() {
                             </Stack>
                         ));
                     }
-                    // Erro com mensagem única (ex: { error: "Descrição já cadastrada." })
                     else if (response?.data?.error) {
                         toast.error(response.data.error);
                     }
-                    // Erro genérico
                     else {
                         toast.error("Erro inesperado ao salvar o registro.");
                     }

@@ -16,7 +16,7 @@ import { RiAddFill } from 'react-icons/ri';
 
 import {
   ChecklistApiList,
-  ChecklistFilterForm,                        
+  ChecklistFilterForm,
   ChecklistTypesUtils,
 } from '../types/PropostaTypes';
 import { ChecklistStatus } from '../constants/PropostaConstants';
@@ -45,14 +45,14 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   modalidade: [],
   dataSessaoInicio: dayjs().subtract(3, 'month').format('YYYY-MM-DD'),
   dataSessaoFim: dayjs().format('YYYY-MM-DD'),
-  orgaoRazaoSocial: '',  
-  processo: '',  
+  orgaoRazaoSocial: '',
+  processo: '',
   status: [],
-  orgaoCnpj: '',  
+  orgaoCnpj: '',
   uf: [],
   produto: null,
   fabricante: null,
-  
+
 };
 
 export function PropostaList() {
@@ -155,9 +155,9 @@ export function PropostaList() {
       { field: 'propostaId', headerName: 'Cód. Proposta' },
       {
         field: 'statusProcesso',
-        headerName: 'statusProcesso'      
+        headerName: 'statusProcesso'
       },
-      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 150 },      
+      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 150 },
       {
         field: 'dataSessao',
         headerName: 'Data Sessão',
@@ -187,8 +187,8 @@ export function PropostaList() {
 
       {
         field: 'checkListOrigem',
-        headerName: 'Cod. Checklist', 
-        minWidth: 100        
+        headerName: 'Cod. Checklist',
+        minWidth: 100
       },
       { field: 'orgaoUf', headerName: 'UF' },
       { field: 'edital', headerName: 'Edital' },
@@ -296,8 +296,8 @@ export function PropostaList() {
             multiple
             options={modalidades}
           />
-        </Grid>       
-       
+        </Grid>
+
         <Grid
           size={{
             lg: 4,
@@ -468,8 +468,8 @@ export function PropostaList() {
       downloadBlobFile(
         response.data,
         tipo === 'resumido'
-          ? 'relatorio-resumido.xlsx'
-          : 'relatorio-detalhado.xlsx',
+          ? 'relatorio-proposta.xlsx'
+          : 'relatorio-proposta.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {
@@ -528,10 +528,11 @@ export function PropostaList() {
               autoFireFirstTime={false}
               height={height}
               width={width}
+              minHeight={height}
             />
           )}
         </AutoSizer>
-      </Stack>      
+      </Stack>
     </Stack>
   );
 }

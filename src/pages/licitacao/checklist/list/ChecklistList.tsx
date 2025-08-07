@@ -597,25 +597,26 @@ export function ChecklistList() {
 
     try {
       let response;
+      let fileName;
 
       if (tipo === 'detalhado') {
-        response = await RelatorioSimplificadoService.excelSimplificado({
+        response = await ChecklistService.excelDetalhado({
           ...filtros,
           exportarComo: 'Excel',
         });
+        fileName = "relatorio-detalhado";
       } else {
-        response = await ChecklistService.list({
+        response = await ChecklistService.exportResumido({
           ...filtros,
           exportarComo: 'Excel',
         });
+        fileName = "relatorio-resumido";
       }
 
       downloadBlobFile(
-        response.data,
-        tipo === 'resumido'
-          ? 'relatorio-resumido.xlsx'
-          : 'relatorio-detalhado.xlsx',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        response as BlobPart,
+        fileName,
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       );
     } catch (e) {
       console.error('Erro ao exportar:', e);

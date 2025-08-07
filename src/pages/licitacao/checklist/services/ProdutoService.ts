@@ -5,6 +5,7 @@ import {
   ProdutoItemApiDetails,
   ProdutoItemsGetParams,
 } from "../types/ProdutoTypes";
+import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 
 class ProdutoService {
   list = () => {
@@ -15,7 +16,7 @@ class ProdutoService {
   };
 
   listItems = (params?: ProdutoItemsGetParams) => {
-    return apiBaseLicitacoesQuery<ProdutoApiList[]>({
+    return apiBaseLicitacoesQuery<ResponseHasNextType<ProdutoApiList>>({
       url: "/produtos/itens",
       method: "GET",
       params,

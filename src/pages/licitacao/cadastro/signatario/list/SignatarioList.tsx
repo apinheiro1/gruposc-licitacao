@@ -1,11 +1,11 @@
 import { Stack } from "@mui/system";
-import {    
-    Button, 
+import {
+    Button,
     AgTable,
     AgColDef,
     Card
 } from "gruposc-ui";
-import { Grid2 as Grid, IconButton } from "@mui/material";
+import { Grid2 as Grid, IconButton, Typography } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import React, { useEffect, useState, useMemo } from "react";
 import { ResponsavelApiList, ResponsavelDefaultFilters, ResponsavelFilterForm } from "../../types/ResponsaveisTypes";
@@ -110,7 +110,12 @@ export function SignatarioList() {
             { field: "nome", headerName: "Nome", minWidth: 220 },
             { field: "rg", headerName: "Rg", minWidth: 220 },
             { field: "cargo", headerName: "Cargo", minWidth: 220 },
-            { field: "ativo", headerName: "Status", minWidth: 220 },
+            {
+                field: "ativo",
+                headerName: "Status",
+                minWidth: 220,
+                cellRenderer: ({ value }) => value === true ? "true" : "false",
+            },
             {
                 field: 'cpf',
                 headerName: 'Actions',
@@ -132,69 +137,52 @@ export function SignatarioList() {
 
 
     return (
-        <React.Fragment>
-            <Stack direction="column" flexGrow={1} gap={"14px"}>
-                <Stack>
+        <Stack height="100%" flexGrow={1} gap={2}>
+            <Card>
+                <Stack
+                    direction='row'
+                    justifyContent='space-between'
+                    alignItems='center'
+                    flexWrap='wrap'
+                    gap={1}
+                    width='100%'
+                >
                     <Stack>
-                        <Card>
-                            <Stack
-                                direction='row'
-                                justifyContent='end'
-                                alignItems='center'
-                                flexWrap='wrap'
-                                gap={1}
-                                width='100%'
-                            >
-                                <Button
-                                    component={RouterLink}
-                                    href="/signatarioproposta/novo"
-                                    variant="outlined"
-                                    color="primary"
-                                >
-                                    Novo
-                                </Button>
-                            </Stack>
-                        </Card>
-                </Stack> 
+                        <Typography fontWeight="bold">
+                            {`${data.length} registros selecionados.`}
+                        </Typography>
+                    </Stack>
+                    <Button
+                        component={RouterLink}
+                        href="/signatarioproposta/novo"
+                        variant="outlined"
+                        color="primary"
+                    >
+                        Novo
+                    </Button>
                 </Stack>
+            </Card>
+            <Stack flexGrow={1}>
+                <AutoSizer>
+                    {({ height, width }) => (
+                        <AgTable<ResponsavelApiList>
+                            columnDefs={getTableColumns()}
+                            rowData={data}
+                            totalCount={count}
+                            paginationType="infinite"
+                            onGetData={handleGetData}
+                            pageSize={pageSize}
+                            loading={loadingData}
+                            page={currentPage}
+                            autoFireFirstTime={false}
+                            height={height}
+                            width={width}
+                            minHeight={height}
+                        />
+                    )}
+                </AutoSizer>
             </Stack>
-
-            <Stack
-                direction="column"
-                flexGrow={1}
-                flexBasis={0}
-                gap={"14px"}
-                height="100%"
-            >
-                <Stack />
-
-                <Stack flexGrow={1}>
-                    <AutoSizer>
-                        {({ height, width }) => (
-                            <AgTable<ResponsavelApiList>
-                                columnDefs={getTableColumns()}
-                                rowData={data}
-                                totalCount={count}
-                                paginationType="infinite"
-                                onGetData={handleGetData}
-                                pageSize={pageSize}
-                                loading={loadingData}
-                                page={currentPage}
-                                autoFireFirstTime={false}
-                                height={height}
-                                width={width}
-                            />
-                        )}
-                    </AutoSizer>
-                </Stack>
-
-
-            </Stack>
-
-        </React.Fragment>
-
-
-
+        </Stack>
     );
 
 }
