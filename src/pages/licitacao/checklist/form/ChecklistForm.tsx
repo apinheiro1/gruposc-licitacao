@@ -37,7 +37,7 @@ import {
   ChecklistItemFormData,
   ChecklistProductItemData,
   ChecklistSchema,
-  ListChecklistGridItemSchema,
+  getListChecklistGridItemSchema,
 } from "./ChecklistForm.Schema";
 import { ClienteApiList } from "../types/ClienteTypes";
 import { useQuery } from "@tanstack/react-query";
@@ -87,9 +87,9 @@ export default function ChecklistForm() {
   >([]);
 
   if (isEdit) {
-    useDispatchRouteChangeEvent({ data: { title: "Edição de Checklist" } });
+    useDispatchRouteChangeEvent({ data: { title: "Cadastro Checklist Licitação" } });
   } else {
-    useDispatchRouteChangeEvent({ data: { title: "Cadastrar Checklist" } });
+    useDispatchRouteChangeEvent({ data: { title: "Cadastro Checklist Licitação" } });
   }
 
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({
@@ -166,6 +166,7 @@ export default function ChecklistForm() {
   const capitacao = watch("cap");
   const capPorcent = watch("capPorcent");
   const nivelImportancia = watch("nivelImportanciaId");
+  const statusChecklist = watch("status");
 
   const {
     control: controlItem,
@@ -216,6 +217,7 @@ export default function ChecklistForm() {
     setValue("clienteId", clienteCNPJ?.clienteId ?? "");
     setValue("uf", clienteCNPJ?.ufId ?? "");
     setValue("cnpj", clienteCNPJ?.clienteCNPJ ?? "");
+    setValue("totalTitulo", clienteCNPJ?.totalTitulo ?? 0);
 
     if (clienteCNPJ?.ufId) {
       AliquotaService.list(clienteCNPJ?.ufId).then((icms) => {
@@ -400,7 +402,6 @@ export default function ChecklistForm() {
         pageSize: 50,
       })
         .then((data) => data.data ?? [])
-        .catch(() => []);
     }
 
     return Promise.resolve([]);
@@ -418,14 +419,13 @@ export default function ChecklistForm() {
         pageNumber: page,
       })
         .then((data) => data.data ?? [])
-        .catch(() => []);
     }
 
     return Promise.resolve([]);
   }
 
   function checkErrosOnGrid() {
-    const resultado = ListChecklistGridItemSchema.safeParse(productItems);
+    const resultado = getListChecklistGridItemSchema(statusChecklist).safeParse(productItems);
 
     if (!resultado.success) {
       const gridErrors = resultado.error.issues.reduce<
@@ -893,7 +893,7 @@ export default function ChecklistForm() {
       },
       {
         field: "itemId",
-        headerName: "Actions",
+        headerName: "Excluir",
         minWidth: 100,
         cellRenderer: ({
           data: row,
@@ -1108,6 +1108,7 @@ export default function ChecklistForm() {
                                 clienteIdERP: undefined,
                                 clienteIdSap: undefined,
                                 clienteRazaoSocial: undefined,
+                                totalTitulo: undefined,
                               },
                               razao: undefined,
                               cod: undefined,
@@ -1318,7 +1319,6 @@ export default function ChecklistForm() {
                           multiline
                           maxRows={5}
                           control={control}
-                          label="Observação"
                           name="observacao"
                         />
                       </Grid>
@@ -1387,6 +1387,7 @@ export default function ChecklistForm() {
                         name="totalTitulo"
                         min={0}
                         max={999999999999999999}
+                        disabled
                       />
                       <InputNumberControl
                         control={control}

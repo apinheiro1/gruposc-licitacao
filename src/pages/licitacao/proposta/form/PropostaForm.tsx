@@ -391,7 +391,6 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
         razaoSocial: query,
       })
         .then((data) => data ?? [])
-        .catch(() => []);
     }
 
     return Promise.resolve([]);
@@ -407,7 +406,6 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
         descricao: query,
       })
         .then((data) => data ?? [])
-        .catch(() => []);
     }
 
     return Promise.resolve([]);

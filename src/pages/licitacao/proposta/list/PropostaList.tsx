@@ -56,7 +56,7 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
 };
 
 export function PropostaList() {
-  useDispatchRouteChangeEvent({ data: { title: 'Propostas' } });
+  useDispatchRouteChangeEvent({ data: { title: 'PropostasPropostas' } });
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,

@@ -8,7 +8,7 @@ class ClienteService {
       url: "/clientes",
       method: "GET",
       params,
-    })
+    });
   };
 }
 
