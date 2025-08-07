@@ -12,7 +12,7 @@ import {
 import { ConcorrenteApiList, ConcorrenteDefaultFilters, ConcorrenteFilterForm } from "../../types/ConcorrenteTypes";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import importacaoService from "../../services/ImportacaoService";
-import { UploadArquivoItens } from '../../componente/UploadArquivoItens';
+import { UploadArquivoItensConcorrentes } from '../../componente/UploadArquivoItensConcorrentes';
 import { Grid2 as Grid, IconButton } from "@mui/material";
 import { useEffect, useState, useMemo } from "react";
 import AutoSizer from "react-virtualized-auto-sizer";
@@ -310,7 +310,7 @@ export function ConcorrenteList() {
                     </Stack>
                 </Stack>
             )}
-            {view === VIEW_UPLOAD && <UploadArquivoItens />}
+            {view === VIEW_UPLOAD && <UploadArquivoItensConcorrentes />}
         </Stack>
     );
 }

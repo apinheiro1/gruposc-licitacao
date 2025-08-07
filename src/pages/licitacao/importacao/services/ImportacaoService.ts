@@ -49,8 +49,6 @@ class ImportacaoService {
         })
     };
 
-
-
     deleteConcorrentes = (id: string) => {
         return apiBaseimportacaoConcorrenteMutation<ConcorrenteApiList>({
             url: `/concorrente/${id}/1`,
@@ -74,7 +72,7 @@ class ImportacaoService {
         })
     };
 
-    validarLote = (data: ValidarLote[]) => {
+    validarLoteConcorrentes = (data: ValidarLote[]) => {
         return apiBaseimportacaoConcorrenteMutation<any>({
             url: `/concorrente/validarLote/${USUARIO_AUTHENTICADO}`,
             method: "POST",
@@ -82,8 +80,24 @@ class ImportacaoService {
         })
     };
 
-    confirmarImportacao = (data: ValidarLote[]) => {
+    confirmarImportacaoConcorrentes = (data: ValidarLote[]) => {
         return apiBaseimportacaoConcorrenteMutation<any>({
+            url: `/concorrente/lote/${USUARIO_AUTHENTICADO}`,
+            method: "POST",
+            data,
+        })
+    };
+
+    validarLoteProdutosConcorrentes = (data: ValidarLote[]) => {
+        return apiBaseimportacaoProdutosConcorrenteMutation<any>({
+            url: `/concorrente/validarLote/${USUARIO_AUTHENTICADO}`,
+            method: "POST",
+            data,
+        })
+    };
+
+    confirmarImportacaoProdutosConcorrentes = (data: ValidarLote[]) => {
+        return apiBaseimportacaoProdutosConcorrenteMutation<any>({
             url: `/concorrente/lote/${USUARIO_AUTHENTICADO}`,
             method: "POST",
             data,

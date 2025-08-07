@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { AgTable} from "gruposc-ui";
 import importacaoService from "../services/ImportacaoService";
 
-export function UploadArquivoItens({ onUploadSuccess }: any) {
+export function UploadArquivoItensProdutosConcorrentes({ onUploadSuccess }: any) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState('');
@@ -84,13 +84,11 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
     });
 
       if(formattedData) {
-        importacaoService.validarLote(formattedData)
+        importacaoService.validarLoteProdutosConcorrentes(formattedData)
             .then((response) => {
 
               if (formattedData.length == 0)
                 return toast.error('Nenhum arquivo selecionado para envio!');
-
-              //if (response.length > 0) return toast.error('Erro tentando importar arquivo: itens já inseridos no banco.');
 
               toast.success('Arquivo processado com sucesso!');
               setDataJson(response);
@@ -116,7 +114,7 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
   }
 
   async function handleConfirmarImportacao() {
-    importacaoService.confirmarImportacao(dataJson)
+    importacaoService.confirmarImportacaoProdutosConcorrentes(dataJson)
             .then((response) => {
               if (response.length > 0) {
                 toast.success(
