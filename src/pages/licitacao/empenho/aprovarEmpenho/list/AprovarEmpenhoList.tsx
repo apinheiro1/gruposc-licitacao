@@ -374,10 +374,10 @@ export function AprovarEmpenhoList() {
       {
         field: "empenhoDataAprovacao",
         headerName: "Data Aprov/Repro",
-        minWidth: 150,
+        minWidth: 175,
         cellRenderer: ({ data: row }) =>
           row.empenhoDataAprovacao
-            ? dayjs(row.empenhoDataAprovacao).format("DD/MM/YYYY")
+            ? dayjs(row.empenhoDataAprovacao).format("DD/MM/YYYY HH:mm:ss")
             : "",
       },
       {
@@ -399,13 +399,14 @@ export function AprovarEmpenhoList() {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton disabled={!row.usuarioPodeAprovarReprovar}>
-              <BsHandThumbsUpFill
-                onClick={() => {
-                  setMotivoAprovarIndex(rowIndex);
-                  setApproveAction("APROVAR");
-                }}
-              />
+            <IconButton
+              disabled={!row.usuarioPodeAprovarReprovar}
+              onClick={() => {
+                setMotivoAprovarIndex(rowIndex);
+                setApproveAction("APROVAR");
+              }}
+            >
+              <BsHandThumbsUpFill />
             </IconButton>
           </Stack>
         ),
@@ -423,13 +424,14 @@ export function AprovarEmpenhoList() {
             justifyContent="center"
             alignItems="center"
           >
-            <IconButton disabled={!row.usuarioPodeAprovarReprovar}>
-              <BsHandThumbsDownFill
-                onClick={() => {
-                  setMotivoAprovarIndex(rowIndex);
-                  setApproveAction("REPROVAR");
-                }}
-              />
+            <IconButton
+              disabled={!row.usuarioPodeAprovarReprovar}
+              onClick={() => {
+                setMotivoAprovarIndex(rowIndex);
+                setApproveAction("REPROVAR");
+              }}
+            >
+              <BsHandThumbsDownFill />
             </IconButton>
           </Stack>
         ),
