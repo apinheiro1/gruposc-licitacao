@@ -37,11 +37,11 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
   }
 
   useEffect(() => {
-    const temInvalido = dataJson.some(
+    const todosInvalidos = dataJson.every(
       (item) => item.isValid === false || item.isValid === "false"
     );
 
-    setConfirmarImportacao(!temInvalido);
+    setConfirmarImportacao(!todosInvalidos);
   }, [dataJson]);
 
   function getTableColumns() {
@@ -122,13 +122,11 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
                 toast.success(
                   <div>
                     <div>Resultado da Importação:</div>
-                    <div>Linhas no arquivo: {response.length}</div>
-                    <div>Linhas importadas: {response.length}</div>
+                    <div>Total: {dataJson.length}</div>
                     <div>Importação Ok: {response.length}</div>
-                    <div>Erros de importação: 0</div>
-                    <div>Inseridos: {response.length}</div>
+                    <div>Erros de importação: {dataJson.length - response.length}</div>
                   </div>
-                );
+                )
               }
             })
             .catch((error) => {
