@@ -204,36 +204,34 @@ function toSaveApi(
     razao: data.clienteCNPJ.clienteRazaoSocial,
     UF: data.clienteCNPJ.ufId,
     PrazoEntregaDias: Number(data.prazoEntregaDias),
-    NivelImportanciaId: data.nivelImportanciaId.value,
-    ModalidadeId: String(data.modalidadeId.value),
+    NivelImportanciaId: data.nivelImportanciaId?.value ?? null,
+    ModalidadeId: data.modalidadeId?.value != null ? String(data.modalidadeId.value) : null,
     ValorTotal: Number(valorTotal.toFixed(2)),
     ICMS: data.icms,
     TotalTitulo: Number(data.totalTitulo),
     TitulosAcima: Number(data.titulosAcima),
     Vigencia: data.vigencia,
-    // TipoCliente: "",
     COD: data.cod,
-    DtAbertura: data.dtAbertura,
-    DtLimite: data.dtLimite,
-    DtCredenc: data.dtCredenc,
+    DtAbertura: dayjs(data.dtAbertura).isValid() ? data.dtAbertura : null,
+    DtLimite: dayjs(data.dtLimite).isValid() ? data.dtLimite : null,
+    DtCredenc: dayjs(data.dtCredenc).isValid() ? data.dtCredenc : null,
     FormaEnvioId:
       data.formaEnvioId?.value != null
         ? String(data.formaEnvioId?.value)
-        : undefined,
-    CAP: data.cap.value,
+        : null,
+    CAP: data.cap?.value ?? null,
     Processo: data.processo,
     Edital: data.edital,
-    DtEnvioDoc: data.dtEnvioDoc,
+    DtEnvioDoc: dayjs(data.dtEnvioDoc).isValid() ? data.dtEnvioDoc : null,
     Observacao: data.observacao,
     ResponsCaptacao: data.responsCaptacao,
-    ResponsAutoriz: data.responsAutoriz.value,
+    ResponsAutoriz: data.responsAutoriz?.value ?? null,
     ResponsConferenc1: data.responsConferenc1,
     ResponsConferenc2: data.responsConferenc2,
-    Status: data.status.value,
+    Status: data.status?.value ?? null,
     CAPPorcent: Number(data.capPorcent) ?? 0,
-    // "ObsSupervisor": null,
     ValidadeExigida: data.validadeExigida,
-    PortalPago: data.portalPago.value,
+    PortalPago: data.portalPago?.value ?? null,
     PathArquivos: data.pathArquivos,
     Itens: itens.map((item) => {
       let payloadItem: any = {
@@ -242,26 +240,29 @@ function toSaveApi(
         Laboratorio: item.laboratorio,
         ValorUnitario: item.valorUnitario,
         ValorTotal: Number(Number(item.valorTotal).toFixed(2)),
-        // estabelecimentoId: item.estabelecimentoId,
         EstabelecimentoId: item.estabelecimentoId,
         ItemRegistrado: item.itemRegistrado ?? "n",
         Sequencia: item.sequencia,
         QtdUNDCXA: Number(item.qtdUNDCXA),
         QtdEdital: Number(item.qtdEdital),
-        Desconto: item.desconto,
+        Desconto: Number(item.desconto) ? item.desconto : null,
         Regime: item.regime,
         ValorMinLance: item.valorMinLance,
         Autorizado: item.autorizado,
         AcaoJuridica: item.acaoJuridica ? "s" : "n",
         DescontAcaoJurid: Number(item.descontAcaoJurid),
-        DataRetornoLab: item.dataRetornoLab,
+        DataRetornoLab: dayjs(item.dataRetornoLab).isValid()
+          ? item.dataRetornoLab
+          : null,
         CapAplicado: item.capAplicado ? "s" : "n",
         ValorUnitDesc: item.valorUnitDesc,
-        LicitLab: item.licitLab,
+        LicitLab: item.licitLab.length > 0 ? item.licitLab : null,
         FabricanteId: item.fabricanteId,
         ValorCompraCx: item.valorCompraCx,
         MeEpp: item.meEpp,
-        DataSolicitacao: item.dataSolicitacao,
+        DataSolicitacao: dayjs(item.dataSolicitacao).isValid()
+          ? item.dataSolicitacao
+          : null,
         CodigoSap: item.codigoSap ?? null,
       };
 
@@ -294,25 +295,16 @@ function loadDataForm(
   modalidades: SelectOptionType[],
   responsaveis: SelectOptionType[]
 ) {
-  let clieCnpj: {
-    clienteCNPJ: string;
-    clienteId: string;
-    clienteIdERP: string;
-    clienteIdSap: string;
-    clienteRazaoSocial: string;
-    ufId: string;
-  } | null = dataCnpj?.[0] ?? null;
-
-  if (clieCnpj == null) {
-    clieCnpj = {
-      clienteCNPJ: checklistData.clienteCNPJ,
-      clienteId: String(checklistData.clienteId),
-      clienteIdERP: "",
-      clienteIdSap: "",
-      clienteRazaoSocial: checklistData.razao,
-      ufId: checklistData.uf,
-    };
-  }
+  let clieCnpj: Partial<ClienteApiList> = {
+    clienteCNPJ: dataCnpj?.[0]?.clienteCNPJ ?? checklistData.clienteCNPJ,
+    clienteId: dataCnpj?.[0]?.clienteId ?? String(checklistData.clienteId),
+    clienteIdERP: dataCnpj?.[0]?.clienteIdERP ?? "",
+    clienteIdSap: dataCnpj?.[0]?.clienteIdSap ?? "",
+    clienteRazaoSocial:
+      dataCnpj?.[0]?.clienteRazaoSocial ?? checklistData.razao,
+    ufId: dataCnpj?.[0]?.ufId ?? checklistData.uf,
+    totalTitulo: dataCnpj?.[0]?.totalTitulo ?? checklistData.totalTitulo ?? 0,
+  };
 
   const formData = {
     ...checklistData,
@@ -357,10 +349,10 @@ function loadDataForm(
   };
 
   const prdItens: ChecklistItemFormData[] = checklistData.itens.map((item) => ({
-    desconto: String(item.desconto),
+    desconto: item.desconto != null ? String(item.desconto) : null,
     itemId: item.itemId,
     itemNome: item.itemNome,
-    capAplicado: item.capAplicado === "s", // boolean ou s n
+    capAplicado: item.capAplicado === "s",
     codigoSap: item.codigoSap,
     fabricanteId: item.fabricanteId,
     laboratorio: item.laboratorio,
