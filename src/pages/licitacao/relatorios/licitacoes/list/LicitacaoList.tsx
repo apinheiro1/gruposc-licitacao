@@ -191,35 +191,40 @@ export function LicitacaoList() {
 
     function getTableColumns() {
         const columns: AgColDef<LicitacaoApiList>[] = [
-        { field: "contratoLicitacaoId", headerName: "ID do Contrato", minWidth: 150 },
-        { field: "clienteCNPJ", headerName: "CNPJ", minWidth: 150 },
-        { field: "clienteIdERP", headerName: "ID ERP Cliente", minWidth: 150 },
+        { field: "contratoLicitacaoId", headerName: "Contrato", minWidth: 150 },
+        { field: "clienteCNPJ", headerName: "CNPJ", minWidth: 160 },
+        { field: "clienteIdERP", headerName: "Cliente ID ERP", minWidth: 150 },
         { field: "clienteRazaoSocial", headerName: "Cliente", minWidth: 220 },
-        { field: "estabelecimentoId", headerName: "CD", minWidth: 150 },
+        { field: "estabelecimentoId", headerName: "CD", minWidth: 100 },
         { field: "ufId", headerName: "UF", minWidth: 100 },
         { field: "contratoLicitacaoProcesso", headerName: "Processo", minWidth: 180 },
         { field: "modalidadeLicitacaoDescricao", headerName: "Modalidade", minWidth: 200 },
         {
-            field: "contratoLicitacaoData", headerName: "Data Lanc. Contrato", minWidth: 150,
-            cellRenderer: ({ data: row }) => dayjs(row.contratoLicitacaoData).format("DD/MM/YYYY")
+            field: "contratoLicitacaoData", headerName: "Data de Lançamento do Contrato",
+            minWidth: 150,
+            cellRenderer: ({ data: row }) => dayjs(row.contratoLicitacaoData).format("DD/MM/YYYY"),
+            wrapHeaderText: true,
+            autoHeaderHeight: true,
         },
         {
             field: "contratoLicitacaoDataEmissao", headerName: "Data do Contrato", minWidth: 150,
             cellRenderer: ({ data: row }) => dayjs(row.contratoLicitacaoDataEmissao).format("DD/MM/YYYY")
         },
         {
-            field: "contratoLicitacaoVigencia", headerName: "Vigência do Contrato", minWidth: 150,
-            cellRenderer: ({ data: row }) => dayjs(row.contratoLicitacaoVigencia).format("DD/MM/YYYY")
+            field: "contratoLicitacaoVigencia", headerName: "Data Término do Contrato", minWidth: 150,
+            cellRenderer: ({ data: row }) => dayjs(row.contratoLicitacaoVigencia).format("DD/MM/YYYY"),
+            wrapHeaderText: true,
+            autoHeaderHeight: true,
         },
-        { field: "itemId", headerName: "Item", minWidth: 150 },
+        { field: "itemId", headerName: "Item", minWidth: 150,},
         { field: "itemDescricao", headerName: "Descrição", minWidth: 220 },
-        { field: "fabricanteNome", headerName: "Fabricante", minWidth: 150 },
-        { field: "itemQuantidade", headerName: "QTD", minWidth: 120 },
+        { field: "fabricanteNome", headerName: "Fabricante", minWidth: 180 },
+        { field: "itemQuantidade", headerName: "QTD", minWidth: 120,},
         { field: "itemValorNegociado", headerName: "Valor", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
         { field: "valorTotal", headerName: "Total", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
-        { field: "itemPrecoFabrica", headerName: "Preço de Fábrica", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
-        { field: "itemValorDesconto", headerName: "Desconto do Item", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
-        { field: "itemValorDescontoCAP", headerName: "Desconto CAP", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
+        { field: "itemPrecoFabrica", headerName: "Preço Fábrica", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
+        { field: "itemValorDesconto", headerName: "Valor Desconto", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
+        { field: "itemValorDescontoCAP", headerName: "Desconto CAP (%)", minWidth: 150, maxWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
         { field: "precoCompra", headerName: "Preço de Compra", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
         { field: "qtdFaturada", headerName: "Faturados", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
         { field: "saldo", headerName: "Saldo", minWidth: 150, valueFormatter: ({ value }) => value?.toFixed(2) },
@@ -230,7 +235,7 @@ export function LicitacaoList() {
         { field: "representanteNome", headerName: "Representante", minWidth: 150 },
         { field: "contratoLicitacaoObservacoes", headerName: "Observações", minWidth: 200 },
         { field: "acaoJudicial", headerName: "Ação Judicial", minWidth: 150, cellRenderer: ({ value }) => value ? 'Sim' : 'Não' },
-        { field: "contratoStatusId", headerName: "Status do Contrato", minWidth: 150 },
+        { field: "contratoStatusId", headerName: "Status", minWidth: 150 },
 
         ];
 
