@@ -78,7 +78,7 @@ export function UploadArquivoItens({ onUploadSuccess, endpoint = '/api/upload-it
   //   );
   // }
 
-  
+
   return (
     <Stack alignItems="center">
             {/* <FileUploader
@@ -94,7 +94,7 @@ export function UploadArquivoItens({ onUploadSuccess, endpoint = '/api/upload-it
         showSecondaryContent={false}
       />
        */}
-      
+
       {/* <input
         ref={fileInputRef}
         type="file"
