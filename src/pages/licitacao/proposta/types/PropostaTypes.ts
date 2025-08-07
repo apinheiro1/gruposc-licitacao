@@ -95,12 +95,12 @@ export interface ChecklistApiList {
   lojaDescr?: string;
 }
 
-export interface ChecklistGetParams {  
-  
+export interface ChecklistGetParams {
+
   propostaId?: string;
   checkListOrigem?: string;
   dataSessaoInicio?: string;
-  dataSessaoFim?: string;  
+  dataSessaoFim?: string;
   modalidadeId?: string[];
   orgaoRazaoSocial?: string;
   orgaoCnpj?: string;
@@ -114,7 +114,7 @@ export interface ChecklistGetParams {
   modalidade?: string;
   status?: string;
   statusProcesso?: string;
-  uf?: string;  
+  uf?: string;
   produto?: string;
   fabricante?: string;
   aplicarPaginacao?: boolean;
@@ -128,21 +128,20 @@ export interface ChecklistFilterForm
     ChecklistGetParams,
     | "modalidade"
     | "status"
-    |"statusItens"
-    |"statusProcesso"
+    | "statusItens"
+    | "statusProcesso"
     | "uf"
     | "produto"
     | "fabricante"
-    |"analistasResponsaveis"
+    | "analistasResponsaveis"
     | "aplicarPaginacao"
     | "pageSize"
     | "pageNumber"
   > {
-
   modalidade: { label: string; value: number }[];
-  status: { label: string; value: string }[];  
-  statusItens: { label: string; value: string }[];  
-  statusProcesso: { label: string; value: string }[];  
+  status: { label: string; value: string }[];
+  statusItens: { label: string; value: string }[];
+  statusProcesso: { label: string; value: string }[];
   uf: { label: string; value: string }[];
   produto: { label: string; value: string } | null;
   fabricante: { label: string; value: string } | null;
@@ -333,11 +332,11 @@ function loadDataForm(
     totalTitulo: String(checklistData.totalTitulo),
     titulosAcima: Number(checklistData.titulosAcima),
 
-    
-    clienteId: clieCnpj.clienteId, 
+
+    clienteId: clieCnpj.clienteId,
     observacao: checklistData.observacao ?? "",
     pathArquivos: checklistData.pathArquivos ?? "",
-  
+
     razao: clieCnpj.clienteRazaoSocial,
     uf: clieCnpj.ufId,
   };
