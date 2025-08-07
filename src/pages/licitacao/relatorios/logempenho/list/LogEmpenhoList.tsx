@@ -28,7 +28,8 @@ function getApiFilters(filters: LogEmpenhoFilterForm) {
 export function LogEmpenhoList() {
     useDispatchRouteChangeEvent({ data: { title: "Log Empenho" } });
 
-    const [data, setData] = useState([]);
+    const [dataPesquisaGrade, setDataPesquisaGrade] = useState([]);
+    const [dataPesquisa, setDataPesquisa] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const [count, setCount] = useState(0);
@@ -68,11 +69,9 @@ export function LogEmpenhoList() {
             ),
     });
 
-
     useEffect(() => {
         handleGetData(1);
         handleGetGradeData(1);
-        setData([]);
         setCount(0);
     }, [filters]);
 
@@ -126,11 +125,11 @@ export function LogEmpenhoList() {
                 page,
                 currentPage,
                 pageSize,
-                data
+                dataPesquisa
             );
 
             setCurrentPage(page);
-            setData(newData);
+            setDataPesquisa(newData);
             setCount(newCount);
         } catch (e) {
             console.log("erro handleGetData", e);
@@ -154,11 +153,11 @@ export function LogEmpenhoList() {
                 page,
                 currentPage,
                 pageSize,
-                data
+                dataPesquisaGrade
             );
 
             setCurrentPage(page);
-            setData(newData);
+            setDataPesquisaGrade(newData);
             setCount(newCount);
         } catch (e) {
             console.log("erro handleGetData", e);
@@ -170,7 +169,6 @@ export function LogEmpenhoList() {
     function handleClear() {
         reset({ ...LogEmpenhoDefaultFilters });
         setFilters(LogEmpenhoDefaultFilters);
-        setData([]);
         setCount(0);
         setCurrentPage(1);
     }
@@ -211,15 +209,15 @@ export function LogEmpenhoList() {
 
     function getTableColumnsGrade() {
         const columns: AgColDef<LogEmpenhoApiListGrade>[] = [
-            { field: "empenhoCodigoId", headerName: "Código do Empenho", minWidth: 150 },
-            { field: "itemId", headerName: "Id Item", minWidth: 150 },
-            { field: "itemDescricao", headerName: "Descrição", minWidth: 220 },
-            { field: "empenhoStatusId", headerName: "Empenho Status", minWidth: 220 },
-            { field: "dataAlteracao", headerName: "Data", minWidth: 220 },
-            { field: "empenhoItemQtd", headerName: "Qtd de Itens", minWidth: 220 },
-            { field: "empenhoItemQtdeValor", headerName: "Valor do Item", minWidth: 150 },
+            { field: "empenhoCodigoId", headerName: "Código do Empenho", minWidth: 170, maxWidth: 170 },
+            { field: "itemId", headerName: "Id Item", minWidth: 130, maxWidth: 130 },
+            { field: "itemDescricao", headerName: "Descrição", minWidth: 250 },
+            { field: "empenhoStatusId", headerName: "Empenho Status", minWidth: 170, maxWidth: 170 },
+            { field: "dataAlteracao", headerName: "Data", minWidth: 170, maxWidth: 170 },
+            { field: "empenhoItemQtd", headerName: "Qtd de Itens", minWidth: 170, maxWidth: 170 },
+            { field: "empenhoItemQtdeValor", headerName: "Valor do Item", minWidth: 160, maxWidth: 160 },
             { field: "clienteEndereco", headerName: "Endereço", minWidth: 150 },
-            { field: "usuarioIdAlteracao", headerName: "Usuário de Alteração", minWidth: 150 }
+            { field: "usuarioIdAlteracao", headerName: "Usuário de Alteração", minWidth: 180, maxWidth: 180}
 
         ];
 
@@ -246,7 +244,7 @@ export function LogEmpenhoList() {
                 >
                     <InputControl
                         control={control}
-                        label="contrato"
+                        label="Contrato"
                         name="contratoEmpenhoId"
                     />
                 </Grid>
@@ -260,7 +258,7 @@ export function LogEmpenhoList() {
                 >
                     <InputControl
                         control={control}
-                        label="empenho"
+                        label="Empenho"
                         name="empenhoId"
                     />
                 </Grid>
@@ -303,7 +301,7 @@ export function LogEmpenhoList() {
                 >
                     <InputControl
                         control={control}
-                        label="contrato"
+                        label="Contrato"
                         name="contratoEmpenhoId"
                     />
                 </Grid>
@@ -317,7 +315,7 @@ export function LogEmpenhoList() {
                 >
                     <InputControl
                         control={control}
-                        label="empenho"
+                        label="Empenho"
                         name="empenhoId"
                     />
                 </Grid>
@@ -419,7 +417,7 @@ export function LogEmpenhoList() {
                         {({ height, width }) => (
                             <AgTable<LogEmpenhoApiList>
                                 columnDefs={getTableColumns()}
-                                rowData={data}
+                                rowData={dataPesquisa}
                                 totalCount={count}
                                 paginationType="infinite"
                                 onGetData={handleGetData}
@@ -439,7 +437,7 @@ export function LogEmpenhoList() {
                         {({ height, width }) => (
                             <AgTable<LogEmpenhoApiListGrade>
                                 columnDefs={getTableColumnsGrade()}
-                                rowData={data}
+                                rowData={dataPesquisaGrade}
                                 totalCount={count}
                                 paginationType="infinite"
                                 onGetData={handleGetGradeData}
