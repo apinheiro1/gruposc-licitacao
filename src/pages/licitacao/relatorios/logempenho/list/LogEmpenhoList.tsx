@@ -7,6 +7,7 @@ import {
   SelectOptionType,
   AgTable,
   AgColDef,
+  AsyncAutocompleteRef,
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -18,7 +19,7 @@ import {
 import { PiDownloadSimple } from "react-icons/pi";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   LogEmpenhoApiList,
   LogEmpenhoApiListGrade,
@@ -78,6 +79,9 @@ export function LogEmpenhoList() {
         })
       ),
   });
+
+  const statusRef = useRef<AsyncAutocompleteRef>(null);
+  const cdRef = useRef<AsyncAutocompleteRef>(null);
 
   useEffect(() => {
     handleGetData(1);
@@ -178,6 +182,8 @@ export function LogEmpenhoList() {
     setFilters(LogEmpenhoDefaultFilters);
     setCount(0);
     setCurrentPage(1);
+    statusRef.current?.cleanInput();
+    cdRef.current?.cleanInput();
   }
 
   function handleSearch(data: LogEmpenhoFilterForm) {
@@ -390,6 +396,7 @@ export function LogEmpenhoList() {
             label="Status"
             name="statusEmpenho"
             options={status}
+            ref={statusRef}
           />
         </Grid>
 
@@ -405,6 +412,7 @@ export function LogEmpenhoList() {
             label="CD"
             name="estabelecimento"
             options={filiais}
+            ref={cdRef}
           />
         </Grid>
       </Grid>

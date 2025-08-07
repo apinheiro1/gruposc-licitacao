@@ -9,6 +9,7 @@ import {
   AgColDef,
   SelectControl,
   AsyncAutocompleteControl,
+  AsyncAutocompleteRef,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
@@ -17,7 +18,7 @@ import { RiAddFill } from "react-icons/ri";
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { AprovarEmpenhoStatus } from "../../constants/AprovarEmpenhoConstants";
 import FabricanteService from "../../services/FabricanteService";
@@ -78,6 +79,9 @@ export function EmpenhoDeLicitacaoList() {
   });
 
   const [filters, setFilters] = useState<EmpenhoFilterForm>(defaultFilters);
+
+  const filialRef = useRef<AsyncAutocompleteRef>(null);
+  const modalidadeRef = useRef<AsyncAutocompleteRef>(null);
 
   const { data: ufsFaturamento } = useQuery({
     queryKey: ["ufsFaturamento"],
@@ -268,6 +272,8 @@ export function EmpenhoDeLicitacaoList() {
   function handleClear() {
     reset({ ...defaultFilters });
     setFilters(defaultFilters);
+    filialRef.current?.cleanInput();
+    modalidadeRef.current?.cleanInput();
   }
 
   function handleSearch(data: EmpenhoFilterForm) {
@@ -433,6 +439,7 @@ export function EmpenhoDeLicitacaoList() {
             label="Filial"
             name="estabelecimentoId"
             options={filiais}
+            ref={filialRef}
           />
         </Grid>
 
@@ -561,6 +568,7 @@ export function EmpenhoDeLicitacaoList() {
             label="Modalidade"
             name="modalidadeId"
             options={modalidades ?? []}
+            ref={modalidadeRef}
           />
         </Grid>
       </Grid>

@@ -8,6 +8,7 @@ import {
   AgTable,
   AgColDef,
   AsyncAutocompleteControl,
+  AsyncAutocompleteRef,
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -19,7 +20,7 @@ import {
 import { PiDownloadSimple } from "react-icons/pi";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   LicitacaoApiList,
   LicitacaoDefaultFilters,
@@ -82,7 +83,7 @@ export function LicitacaoList() {
       ),
   });
 
-  
+  const cdRef = useRef<AsyncAutocompleteRef>(null); 
 
   useEffect(() => {
     handleGetData(1);
@@ -181,6 +182,7 @@ export function LicitacaoList() {
     setFilters(LicitacaoDefaultFilters);
     setCount(0);
     setCurrentPage(1);
+    cdRef.current?.cleanInput();
   }
 
   function handleSearch(data: LicitacaoFilterForm) {
@@ -484,6 +486,7 @@ export function LicitacaoList() {
             label="CD"
             name="estabelecimento"
             options={filiais}
+            ref={cdRef}
           />
         </Grid>
         <Grid

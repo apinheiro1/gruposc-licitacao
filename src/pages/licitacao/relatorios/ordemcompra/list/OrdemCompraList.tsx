@@ -7,6 +7,7 @@ import {
   SelectOptionType,
   AgTable,
   AgColDef,
+  AsyncAutocompleteRef,
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -18,7 +19,7 @@ import {
 import { PiDownloadSimple } from "react-icons/pi";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   OrdemCompraApiList,
   OrdemCompraDefaultFilters,
@@ -50,6 +51,8 @@ export function OrdemCompraList() {
   const [filters, setFilters] = useState<OrdemCompraFilterForm>(
     OrdemCompraDefaultFilters
   );
+
+  const clienteRef = useRef<AsyncAutocompleteRef>(null);
 
   const { data: filiais } = useQuery<SelectOptionType[]>({
     queryKey: ["filiais"],
@@ -140,6 +143,7 @@ export function OrdemCompraList() {
     setFilters(OrdemCompraDefaultFilters);
     setCount(0);
     setCurrentPage(1);
+    clienteRef.current?.cleanInput();
   }
 
   function handleSearch(data: OrdemCompraFilterForm) {
@@ -334,6 +338,7 @@ export function OrdemCompraList() {
             label="CD"
             name="estabelecimento"
             options={filiais}
+            ref={clienteRef}
           />
         </Grid>
       </Grid>
