@@ -19,7 +19,7 @@ import {
   ChecklistFilterForm,
   ChecklistTypesUtils,
 } from '../types/PropostaTypes';
-import { PropostaStatus,PropostaStatusItem } from '../constants/PropostaConstants';
+import { PropostaStatus, PropostaStatusItem } from '../constants/PropostaConstants';
 import ProdutoService from '../services/ProdutoService';
 import ModalidadeService from '../services/ModalidadeService';
 import AnalistaService from '../services/AnalistaService';
@@ -53,7 +53,7 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   dataSessaoInicio: dayjs().subtract(1, 'month').format('YYYY-MM-DD'),
   dataSessaoFim: dayjs().format('YYYY-MM-DD'),
   orgaoRazaoSocial: '',
-  processo: '',  
+  processo: '',
   statusItens: [],
   statusProcesso: [],
   orgaoCnpj: '',
@@ -307,13 +307,19 @@ export function PropostaList() {
             xs: 12,
           }}
         >
-          
+
           <AutocompleteControl
             control={control}
             label='Status Processo'
             name='statusProcesso'
-            multiple
-            options={Object.values(STATUS_PPOPOSTA)}
+            getOptionLabel={(option) => {
+              if (option == null) return '';
+              if (typeof option === 'string') return option;
+              return option.label || '';
+            }}
+            isOptionEqualToValue={(option, value) => option.value === value.value}
+            options={Object.values(PropostaStatus)}
+
           />
         </Grid>
 
@@ -330,7 +336,7 @@ export function PropostaList() {
             name='orgaoRazaoSocial'
           />
         </Grid>
-        
+
         <Grid
           size={{
             lg: 4,
@@ -340,7 +346,7 @@ export function PropostaList() {
         >
           <InputControl control={control} label='Cliente/CNPJ' name='orgaoCnpj' />
         </Grid>
-          
+
         <Grid
           size={{
             lg: 4,
