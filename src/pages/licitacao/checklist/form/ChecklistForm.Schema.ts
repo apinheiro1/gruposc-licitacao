@@ -1,5 +1,11 @@
 import { convertToNumber, zod as z } from "gruposc-ui";
-import { DescontoCap, NivelImportancia } from "../constants/ChecklistConstants";
+import {
+  ChecklistStatus,
+  DescontoCap,
+  NivelImportancia,
+} from "../constants/ChecklistConstants";
+
+const requiredFieldMessage = "Campo obrigatório"
 
 const OptionSchema = z.object({
   label: z.union([z.string(), z.number()]),
@@ -8,19 +14,29 @@ const OptionSchema = z.object({
 });
 
 export const ChecklistGridItemSchema = z.object({
-  sequencia: z.string().min(1, "Campo obrigatório"),
-  licitLab: z.string().min(1, "Campo obrigatório"),
+  sequencia: z.string().min(1, requiredFieldMessage),
+  licitLab: z.string().optional(),
   descontAcaoJurid: z.union([z.string(), z.number()]),
   qtdUNDCXA: z.union([z.string(), z.number()]),
   qtdEdital: z.union([z.string(), z.number()]),
   meEpp: z.string(),
-  dataSolicitacao: z.string().length(10),
+  dataSolicitacao: z.string().nullable().optional(),
   estabelecimentoId: z.string(),
   autorizado: z.string(),
   dataRetornoLab: z.string().length(10),
 });
 
-export const ListChecklistGridItemSchema = z.array(ChecklistGridItemSchema);
+export function getListChecklistGridItemSchema(
+  statusChecklist: z.infer<typeof OptionSchema>
+) {
+  return statusChecklist?.value === ChecklistStatus.sol.value
+    ? z.array(
+        ChecklistGridItemSchema.extend({
+          licitLab: z.string().min(1, requiredFieldMessage),
+        })
+      )
+    : z.array(ChecklistGridItemSchema);
+}
 
 export const ChecklistNewItemSchema = z.object({
   itemNome: z.string(),
@@ -72,47 +88,58 @@ export const ChecklistProductItemSchema = z.object({
 export const ChecklistSchema = z
   .object({
     checkListId: z.number().optional(),
-    cnpj: z.string(),
+    cnpj: z.string().min(1, requiredFieldMessage),
     clienteCNPJ: z.object({
-      clienteCNPJ: z.string(),
-      clienteId: z.string(),
-      clienteIdERP: z.string(),
-      clienteIdSap: z.string(),
-      clienteRazaoSocial: z.string(),
+      clienteCNPJ: z.string().min(1, requiredFieldMessage),
+      clienteId: z.string().min(1, requiredFieldMessage),
+      clienteIdERP: z.string().min(1, requiredFieldMessage),
+      clienteIdSap: z.string().min(1, requiredFieldMessage),
+      clienteRazaoSocial: z.string().min(1, requiredFieldMessage),
       ufId: z.string(),
+      totalTitulo: z.number(),
     }),
     clienteId: z.string(),
-    razao: z.string(),
+    razao: z.string().min(1, requiredFieldMessage),
     icms: z.preprocess(
       convertToNumber,
       z.number().min(0.01).positive()
     ) as unknown as z.ZodOptional<z.ZodNullable<z.ZodNumber>>,
-    totalTitulo: z.number(),
+    totalTitulo: z.number().optional(),
     titulosAcima: z.number().optional(),
-    uf: z.string(),
-    vigencia: z.string(),
-    cod: z.string(),
-    dtAbertura: z.string(),
-    dtLimite: z.string(),
-    prazoEntregaDias: z.number(),
-    dtCredenc: z.string(),
-    formaEnvioId: OptionSchema.optional(),
-    nivelImportanciaId: OptionSchema,
-    modalidadeId: OptionSchema,
-    cap: OptionSchema,
-    processo: z.string(),
-    edital: z.string(),
-    dtEnvioDoc: z.string(),
+    uf: z.string().min(1, requiredFieldMessage),
+    vigencia: z.string().min(1, requiredFieldMessage),
+    cod: z.string().min(1, requiredFieldMessage),
+    dtAbertura: z.string().min(1, requiredFieldMessage),
+    dtLimite: z.string().min(1, requiredFieldMessage),
+    prazoEntregaDias: z.number().min(1, requiredFieldMessage),
+    dtCredenc: z.string().min(1, requiredFieldMessage),
+    formaEnvioId: OptionSchema.nullable().optional(),
+    nivelImportanciaId: OptionSchema.nullable().refine((value) => value !== null, {
+      message: requiredFieldMessage,
+    }),
+    modalidadeId: OptionSchema.nullable().refine((value) => value !== null, {
+      message: requiredFieldMessage,
+    }),
+    cap: OptionSchema.nullable().refine((value) => value !== null, {
+      message: requiredFieldMessage,
+    }),
+    processo: z.string().min(1, requiredFieldMessage),
+    edital: z.string().min(1, requiredFieldMessage),
+    dtEnvioDoc: z.string().optional(),
     observacao: z.string().optional(),
-    responsCaptacao: z.string(),
-    responsAutoriz: OptionSchema,
+    responsCaptacao: z.string().min(1, requiredFieldMessage),
+    responsAutoriz: OptionSchema.nullable().optional(),
     responsConferenc1: z.union([z.string(), z.null()]).optional(),
     responsConferenc2: z.union([z.string(), z.null()]).optional(),
-    status: OptionSchema,
+    status: OptionSchema.nullable().refine((value) => value !== null, {
+      message: requiredFieldMessage,
+    }),
     capPorcent: z.number().optional(),
-    validadeExigida: z.string(),
-    portalPago: OptionSchema,
-    clienteIdSap: z.string(),
+    validadeExigida: z.string().min(1, requiredFieldMessage),
+    portalPago: OptionSchema.nullable().refine((value) => value !== null, {
+      message: requiredFieldMessage,
+    }),
+    clienteIdSap: z.string().min(1, requiredFieldMessage),
     pathArquivos: z.string().optional(),
   })
   .superRefine((data, ctx) => {
@@ -126,7 +153,7 @@ export const ChecklistSchema = z
       ctx.addIssue({
         path: ["responsConferenc1"],
         code: z.ZodIssueCode.custom,
-        message: "Campo obrigatório",
+        message: requiredFieldMessage,
       });
     }
 
@@ -134,7 +161,7 @@ export const ChecklistSchema = z
       ctx.addIssue({
         path: ["responsConferenc2"],
         code: z.ZodIssueCode.custom,
-        message: "Campo obrigatório",
+        message: requiredFieldMessage,
       });
     }
 
@@ -155,7 +182,7 @@ export const ChecklistSchema = z
         ctx.addIssue({
           path: ["capPorcent"],
           code: z.ZodIssueCode.custom,
-          message: "Campo obrigatório",
+          message: requiredFieldMessage,
         });
       }
     }
@@ -164,6 +191,4 @@ export const ChecklistSchema = z
 export type ChecklistNewItemFormData = z.infer<typeof ChecklistNewItemSchema>;
 export type ChecklistItemFormData = z.infer<typeof ChecklistItemSchema>;
 export type ChecklistFormData = z.infer<typeof ChecklistSchema>;
-export type ChecklistProductItemData = z.infer<
-  typeof ChecklistProductItemSchema
->;
+export type ChecklistProductItemData = z.infer<typeof ChecklistProductItemSchema>;
