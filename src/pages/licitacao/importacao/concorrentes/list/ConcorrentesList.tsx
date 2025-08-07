@@ -246,8 +246,6 @@ export function ConcorrenteList() {
             gap={"14px"}
             height="100%"
         >
-
-
             <Card>
                 <Stack
                     direction='row'

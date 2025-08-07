@@ -1,23 +1,10 @@
 import { useRef, useState } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
-import { Button } from 'gruposc-ui';
+import { Button, Card } from 'gruposc-ui';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import { toast } from 'react-toastify';
-import AutoSizer from 'react-virtualized-auto-sizer'
-import {
-    AgTable,
-} from "gruposc-ui";
-
-type LinhaArquivo = {
-  id: number;
-  nomeConcorrente: string;
-  validacao: string;
-  resultado: string;
-};
-
-interface UploadArquivoItensProps {
-  onUploadSuccess?: (data: LinhaArquivo[]) => void;
-}
+import { AgTable} from "gruposc-ui";
+import importacaoService from "../services/ImportacaoService";
 
 export function UploadArquivoItens({ onUploadSuccess }: any) {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -25,7 +12,6 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
   const [fileName, setFileName] = useState('');
   const pageSize = 50;
   const [count, setCount] = useState(0);
-  const [loadingData, setLoadingData] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [dataJson, setDataJson] = useState([]);
 
@@ -52,8 +38,8 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
   function getTableColumns() {
         const columns = [
             { field: "id", headerName: "Linha" },
-            { field: "nomeConcorrente", headerName: "Nome Concorrente" },
-            { field: "validacao", headerName: "Validação" },
+            { field: "descricao", headerName: "Nome Concorrente" },
+            { field: "isValid", headerName: "Validação", cellRenderer: () => "Ok", },
             { field: "resultado", headerName: "Resultado" },
         ];
 
@@ -74,22 +60,34 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
         .filter((line) => line.length > 0);
 
       const formattedData = lines.map((line, index) => {
-      const [nomeConcorrente, validacao, resultado] = line.split(';');
+      const [descricao, isValid, resultado] = line.split(';');
       return {
         id: index + 1,
-        nomeConcorrente,
-        validacao,
+        descricao,
+        isValid,
         resultado,
       };
     });
 
-      console.log('Dados formatados:', formattedData);
-      setDataJson(formattedData);
-      setCount(formattedData.length);
-      setLoadingData(false);
-      toast.success('Arquivo processado com sucesso!');
-      onUploadSuccess?.(formattedData);
+      if(formattedData) {
+        importacaoService.validarLote(formattedData)
+            .then((response) => {
 
+              if (formattedData.length == 0)
+                return toast.error('Nenhum arquivo selecionado para envio!');
+
+              if (response.length > 0)
+                return toast.error('Erro tentando importar arquivo: itens já inseridos no banco.');
+
+              toast.success('Arquivo processado com sucesso!');
+              setDataJson(formattedData);
+              setCount(formattedData.length);
+              onUploadSuccess?.(formattedData);
+            })
+            .catch((error) => {
+              toast.error('Erro tentando importar arquivo.');
+            });
+      }
       setFile(null);
       setFileName('');
     } catch (error) {
@@ -98,18 +96,76 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
     }
   }
 
+  function clearList() {
+    setDataJson([]);
+    setFile(null);
+    setFileName('');
+  }
+
+  async function handleConfirmarImportacao() {
+    importacaoService.confirmarImportacao(dataJson)
+            .then((response) => {
+              if (response.length > 0) {
+                toast.success(
+                  <div>
+                    <div>Resultado da Importação:</div>
+                    <div>Linhas no arquivo: {response.length}</div>
+                    <div>Linhas importadas: {response.length}</div>
+                    <div>Importação Ok: {response.length}</div>
+                    <div>Erros de importação: 0</div>
+                    <div>Inseridos: {response.length}</div>
+                  </div>
+                );
+              }
+            })
+            .catch((error) => {
+              toast.error('Erro confirmar importação.');
+            });
+
+    setDataJson([]);
+    setFile(null);
+    setFileName('');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }
+
+
   return (
     <Stack>
       {dataJson.length > 0 ? (
-        <AgTable<any>
-          columnDefs={getTableColumns()}
-          rowData={dataJson}
-          totalCount={dataJson.length}
-          paginationType="infinite"
-          pageSize={pageSize}
-          loading={false}
-          page={currentPage}
-        />
+        <Stack>
+          <Card>
+              <Stack
+                  direction='row'
+                  justifyContent='end'
+                  alignItems='center'
+                  flexWrap='wrap'
+                  gap={1}
+                  width='100%'
+              >
+                  <Button variant='contained' color='primary' onClick={handleConfirmarImportacao}>
+                      Confirmar Importação
+                  </Button>
+                  <Button
+                      variant='outlined'
+                      color='primary'
+                      onClick={() => clearList()}
+                  >
+                      Voltar
+                  </Button>
+              </Stack>
+          </Card>
+          <AgTable
+            columnDefs={getTableColumns()}
+            rowData={dataJson}
+            totalCount={dataJson.length}
+            paginationType="infinite"
+            pageSize={pageSize}
+            loading={false}
+            page={currentPage}
+            />
+        </Stack>
       ) : (
         <Stack alignItems="center">
           <input
