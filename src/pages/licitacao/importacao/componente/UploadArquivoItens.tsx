@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { Button, Card } from 'gruposc-ui';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
@@ -14,6 +14,7 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
   const [count, setCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [dataJson, setDataJson] = useState([]);
+  const [confirmarImportacao, setConfirmarImportacao] = useState(false);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const selectedFile = e.target.files?.[0] || null;
@@ -35,11 +36,24 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
     }
   }
 
+  useEffect(() => {
+    const temInvalido = dataJson.some(
+      (item) => item.isValid === false || item.isValid === "false"
+    );
+
+    setConfirmarImportacao(!temInvalido);
+  }, [dataJson]);
+
   function getTableColumns() {
         const columns = [
-            { field: "id", headerName: "Linha" },
+            { field: "id", headerName: "Linha",
+              cellRenderer: (params) => {
+                const { node: { rowIndex } } = params;
+                return rowIndex + 1
+              }
+             },
             { field: "descricao", headerName: "Nome Concorrente" },
-            { field: "isValid", headerName: "Validação", cellRenderer: () => "Ok", },
+            { field: "isValid", headerName: "Validação", cellRenderer: ({data: row}) => row.isValid?  "Ok": "Não OK" },
             { field: "resultado", headerName: "Resultado" },
         ];
 
@@ -76,11 +90,10 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
               if (formattedData.length == 0)
                 return toast.error('Nenhum arquivo selecionado para envio!');
 
-              if (response.length > 0)
-                return toast.error('Erro tentando importar arquivo: itens já inseridos no banco.');
+              //if (response.length > 0) return toast.error('Erro tentando importar arquivo: itens já inseridos no banco.');
 
               toast.success('Arquivo processado com sucesso!');
-              setDataJson(formattedData);
+              setDataJson(response);
               setCount(formattedData.length);
               onUploadSuccess?.(formattedData);
             })
@@ -144,7 +157,7 @@ export function UploadArquivoItens({ onUploadSuccess }: any) {
                   gap={1}
                   width='100%'
               >
-                  <Button variant='contained' color='primary' onClick={handleConfirmarImportacao}>
+                  <Button disabled={!confirmarImportacao} variant='contained' color='primary' onClick={handleConfirmarImportacao}>
                       Confirmar Importação
                   </Button>
                   <Button
