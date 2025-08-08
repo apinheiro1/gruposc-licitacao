@@ -4,6 +4,7 @@ import {
   DescontoCap,
   NivelImportancia,
 } from "../constants/ChecklistConstants";
+import dayjs from "dayjs";
 
 const requiredFieldMessage = "Campo obrigatório";
 
@@ -153,6 +154,8 @@ export const ChecklistSchema = z
   })
   .superRefine((data, ctx) => {
     const nivel = data.nivelImportanciaId?.value;
+    const dtLimite = dayjs(data.dtLimite);
+    const dtAbertura = dayjs(data.dtAbertura);
 
     if (
       (nivel === NivelImportancia.Alto.value ||
@@ -194,6 +197,14 @@ export const ChecklistSchema = z
           message: requiredFieldMessage,
         });
       }
+    }
+
+    if (dayjs(dtLimite).diff(dtAbertura) > 0) {
+      ctx.addIssue({
+        path: ["dtLimite"],
+        code: z.ZodIssueCode.custom,
+        message: "Valor deve ser anterior ou igual à Data de Abertura",
+      });
     }
   });
 
