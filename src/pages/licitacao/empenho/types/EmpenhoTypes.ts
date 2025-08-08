@@ -27,9 +27,15 @@ export interface EmpenhoFilterForm {
   clienteIdsERP?: string;
   clienteRazaoSocial?: string;
   clienteCNPJ?: string;
-  fabricanteId?: string;
+  fabricanteId?: {
+    fabricanteId: string;
+    fabricanteNome: string;
+  };
   itemId?: string;
-  representanteId?: string;
+  representanteId?: {
+    representanteId: string;
+    representanteNome: string;
+  };
   modalidadeId?: string;
   usuarioId?: string;
 }

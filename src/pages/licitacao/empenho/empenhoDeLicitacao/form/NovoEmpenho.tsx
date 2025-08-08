@@ -266,7 +266,6 @@ export function NovoEmpenhoDeLicitacao() {
           razaoSocial: query,
         })
           .then((data) => data ?? [])
-          .catch(() => []);
       }
 
       return Promise.resolve([]);

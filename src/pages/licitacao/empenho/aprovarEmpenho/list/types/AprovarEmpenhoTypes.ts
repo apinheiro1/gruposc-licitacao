@@ -56,10 +56,19 @@ export const aprovarEmepnhoDefaultFilters: AprovarEmpenhoFilterForm = {
   clienteIdERP: "",
   empenhoSituacao: null,
   clienteRazaoSocial: "",
-  filiais: null,
-  fabricanteNome: null,
+  filiais: {
+    label: "",
+    value: "",
+  },
+  fabricanteNome: {
+    fabricanteId: "",
+    fabricanteNome: "",
+  },
   contratoLicitacaoId: "",
-  representante: null,
+  representante: {
+    representanteId: "",
+    representanteNome: "",
+  },
   empenhoCodigoId: "",
 };
 

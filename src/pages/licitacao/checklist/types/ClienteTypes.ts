@@ -6,6 +6,7 @@ export interface ClienteApiList {
   clienteRazaoSocial: string;
   ufId: string;
   clienteTipoCredito: string;
+  totalTitulo: number;
 }
 
 export interface ClienteGetParams {

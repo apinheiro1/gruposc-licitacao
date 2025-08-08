@@ -62,7 +62,6 @@ export function DadosLojaForm() {
 
         }
     });
-    type DadosLojaFormData = z.infer<typeof DadosLojaSchema>;
 
     useDispatchRouteChangeEvent({ data: { title: `Editando Estabelecimento ${dadosLojaFilterForm?.estabelecimentoId ?? ''}` } });
 

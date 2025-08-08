@@ -11,6 +11,7 @@ import {
   AsyncAutocompleteControl,
   AsyncAutocompleteControlProps,
   AsyncAutocompleteOdataRef,
+  AsyncAutocompleteRef,
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -98,6 +99,7 @@ export function AprovarEmpenhoList() {
 
   const representanteRef = useRef<AsyncAutocompleteOdataRef>(null);
   const laboratorioRef = useRef<AsyncAutocompleteOdataRef>(null);
+  const filialRef = useRef<AsyncAutocompleteRef>(null);
 
   useEffect(() => {
     handleGetData(1);
@@ -124,7 +126,6 @@ export function AprovarEmpenhoList() {
       .then((response: any) => {
         return response.data ?? [];
       })
-      .catch(() => []);
   }
 
   function fetchLaboratorios(query: string, page: number) {
@@ -136,7 +137,6 @@ export function AprovarEmpenhoList() {
       .then((response: any) => {
         return response.data ?? [];
       })
-      .catch(() => []);
   }
 
   function calcularPaginacao<T>(
@@ -219,6 +219,7 @@ export function AprovarEmpenhoList() {
     reset({ ...aprovarEmepnhoDefaultFilters });
     representanteRef.current?.cleanInput();
     laboratorioRef.current?.cleanInput();
+    filialRef.current?.cleanInput();
     setFilters(aprovarEmepnhoDefaultFilters);
     setCount(0);
     setCurrentPage(1);
@@ -664,6 +665,7 @@ export function AprovarEmpenhoList() {
             label="CD"
             name="filiais"
             options={filiais}
+            ref={filialRef}
           />
         </Grid>
         <Grid
