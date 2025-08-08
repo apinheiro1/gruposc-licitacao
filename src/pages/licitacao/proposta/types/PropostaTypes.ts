@@ -17,7 +17,7 @@ type Option<T = string> = {
 };
 type NullableOption<T = string> = Option<T> | null;
 
-export interface ChecklistGetApi {
+export interface PropostaGetApi {
   checkListId: number;
   clienteCNPJ: string;
   clienteId: number;
@@ -84,7 +84,7 @@ export interface ChecklistGetApi {
   }[];
 }
 
-export interface ChecklistApiList {
+export interface PropostaApiList {
   propostaId?: number;
   dataSessao?: string;
   dataProposta?: string;
@@ -100,7 +100,7 @@ export interface ChecklistApiList {
   lojaDescr?: string;
 }
 
-export interface ChecklistGetParams {  
+export interface PropostaGetParams {  
   
   propostaId?: string;
   checkListOrigem?: string;
@@ -130,7 +130,7 @@ export interface ChecklistGetParams {
 
 export interface ChecklistFilterForm
   extends Omit<
-    ChecklistGetParams,
+    PropostaGetParams,
     | "modalidade"
     | "status"
     |"statusItens"
@@ -171,7 +171,7 @@ function cleanFilter<T extends object>(obj: T): Partial<T> {
 function toApiFilter(
   filter: Partial<ChecklistFilterForm>,
   pagination?: { pageNumber: number; pageSize: number }
-): ChecklistGetParams {
+): PropostaGetParams {
   const cleaned = cleanFilter(filter);
   let pagntion = {};
 
@@ -285,7 +285,7 @@ function toSaveApi(
 }
 
 function loadDataForm(
-  checklistData: ChecklistGetApi,
+  checklistData: PropostaGetApi,
   dataCnpj: ClienteApiList[],
   formasEnvio: SelectOptionType[],
   modalidades: SelectOptionType[],

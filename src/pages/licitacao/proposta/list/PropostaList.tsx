@@ -15,7 +15,7 @@ import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 
 import {
-  ChecklistApiList,
+  PropostaApiList,
   ChecklistFilterForm,
   ChecklistTypesUtils,
 } from '../types/PropostaTypes';
@@ -170,7 +170,7 @@ export function PropostaList() {
   });
 
   function getTableColumns() {
-    const columns: AgColDef<ChecklistApiList>[] = [
+    const columns: AgColDef<PropostaApiList>[] = [
       { field: 'propostaId', headerName: 'Cód. Proposta' },
       {
         field: 'statusProcesso',
@@ -578,7 +578,7 @@ export function PropostaList() {
       <Stack flexGrow={1}>
         <AutoSizer>
           {({ height, width }) => (
-            <AgTable<ChecklistApiList>
+            <AgTable<PropostaApiList>
               columnDefs={getTableColumns()}
               rowData={dataChecklist}
               totalCount={count}
