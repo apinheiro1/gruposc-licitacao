@@ -5,7 +5,7 @@ import {
   NivelImportancia,
 } from "../constants/ChecklistConstants";
 
-const requiredFieldMessage = "Campo obrigatório"
+const requiredFieldMessage = "Campo obrigatório";
 
 const OptionSchema = z.object({
   label: z.union([z.string(), z.number()]),
@@ -15,7 +15,7 @@ const OptionSchema = z.object({
 
 export const ChecklistGridItemSchema = z.object({
   sequencia: z.string().min(1, requiredFieldMessage),
-  licitLab: z.string().optional(),
+  licitLab: z.string().nullable().optional(),
   descontAcaoJurid: z.union([z.string(), z.number()]),
   qtdUNDCXA: z.union([z.string(), z.number()]),
   qtdEdital: z.union([z.string(), z.number()]),
@@ -32,7 +32,13 @@ export function getListChecklistGridItemSchema(
   return statusChecklist?.value === ChecklistStatus.sol.value
     ? z.array(
         ChecklistGridItemSchema.extend({
-          licitLab: z.string().min(1, requiredFieldMessage),
+          licitLab: z
+            .string()
+            .nullable()
+            .transform((val) => val ?? "")
+            .refine((val) => val.trim().length > 0, {
+              message: requiredFieldMessage,
+            }),
         })
       )
     : z.array(ChecklistGridItemSchema);
@@ -114,9 +120,12 @@ export const ChecklistSchema = z
     prazoEntregaDias: z.number().min(1, requiredFieldMessage),
     dtCredenc: z.string().min(1, requiredFieldMessage),
     formaEnvioId: OptionSchema.nullable().optional(),
-    nivelImportanciaId: OptionSchema.nullable().refine((value) => value !== null, {
-      message: requiredFieldMessage,
-    }),
+    nivelImportanciaId: OptionSchema.nullable().refine(
+      (value) => value !== null,
+      {
+        message: requiredFieldMessage,
+      }
+    ),
     modalidadeId: OptionSchema.nullable().refine((value) => value !== null, {
       message: requiredFieldMessage,
     }),
@@ -191,4 +200,6 @@ export const ChecklistSchema = z
 export type ChecklistNewItemFormData = z.infer<typeof ChecklistNewItemSchema>;
 export type ChecklistItemFormData = z.infer<typeof ChecklistItemSchema>;
 export type ChecklistFormData = z.infer<typeof ChecklistSchema>;
-export type ChecklistProductItemData = z.infer<typeof ChecklistProductItemSchema>;
+export type ChecklistProductItemData = z.infer<
+  typeof ChecklistProductItemSchema
+>;

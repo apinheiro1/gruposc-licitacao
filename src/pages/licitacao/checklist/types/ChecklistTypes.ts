@@ -256,7 +256,7 @@ function toSaveApi(
           : null,
         CapAplicado: item.capAplicado ? "s" : "n",
         ValorUnitDesc: item.valorUnitDesc,
-        LicitLab: item.licitLab.length > 0 ? item.licitLab : null,
+        LicitLab: item.licitLab?.length > 0 ? item.licitLab : null,
         FabricanteId: item.fabricanteId,
         ValorCompraCx: item.valorCompraCx,
         MeEpp: item.meEpp,
