@@ -12,6 +12,12 @@ import {
 } from "../constants/ChecklistConstants";
 import { SelectOptionType } from "gruposc-ui";
 
+type Option<T = string> = {
+  label: string;
+  value: T;
+};
+
+type NullableOption<T = string> = Option<T> | null;
 export interface ChecklistGetApi {
   checkListId: number;
   clienteCNPJ: string;
@@ -150,11 +156,11 @@ export interface ChecklistFilterForm
     | "pageSize"
     | "pageNumber"
   > {
-  modalidade: { label: string; value: number }[];
-  status: { label: string; value: string }[];
-  uf: { label: string; value: string }[];
-  produto: { label: string; value: string } | null;
-  fabricante: { label: string; value: string } | null;
+  modalidade: Option<number>[];
+  status: Option[];              
+  uf: Option[];
+  produto: NullableOption;
+  fabricante: NullableOption;
 }
 
 function cleanFilter<T extends object>(obj: T): Partial<T> {
