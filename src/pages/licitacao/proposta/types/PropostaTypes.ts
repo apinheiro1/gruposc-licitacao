@@ -11,35 +11,11 @@ import {
   PortalPago,
 } from "../constants/PropostaConstants";
 import { SelectOptionType } from "gruposc-ui";
-
-import { z } from "zod";
-
-// Tipos genéricos
-const OptionStringSchema = z.object({
-  label: z.string(),
-  value: z.string(),
-});
-
-const OptionNumberSchema = z.object({
-  label: z.string(),
-  value: z.number(),
-});
-
-// Reutilizáveis
-const OptionStringArray = z.array(OptionStringSchema);
-const OptionNumberArray = z.array(OptionNumberSchema);
-const NullableOptionString = OptionStringSchema.nullable();
-
-export const ChecklistFilterFormSchema = z.object({
-  modalidade: OptionNumberArray,
-  status: OptionStringArray,
-  statusItens: OptionStringArray,
-  statusProcesso: OptionStringArray,
-  uf: OptionStringArray,
-  produto: NullableOptionString,
-  fabricante: NullableOptionString,
-  analistasResponsaveis: OptionStringArray,
-});
+type Option<T = string> = {
+  label: string;
+  value: T;
+};
+type NullableOption<T = string> = Option<T> | null;
 
 export interface ChecklistGetApi {
   checkListId: number;
@@ -168,14 +144,14 @@ export interface ChecklistFilterForm
     | "pageNumber"
   > {
 
-  modalidade: { label: string; value: number }[];
-  status: { label: string; value: string }[];  
-  statusItens: { label: string; value: string }[];  
-  statusProcesso: { label: string; value: string }[];  
-  uf: { label: string; value: string }[];
-  produto: { label: string; value: string } | null;
-  fabricante: { label: string; value: string } | null;
-  analistasResponsaveis: { label: string; value: string }[];
+  modalidade: Option<number>[];          
+  status: Option[];                      
+  statusItens: Option[];
+  statusProcesso: Option[];
+  uf: Option[];
+  produto: NullableOption;
+  fabricante: NullableOption;
+  analistasResponsaveis: Option[];
 }
 
 function cleanFilter<T extends object>(obj: T): Partial<T> {
