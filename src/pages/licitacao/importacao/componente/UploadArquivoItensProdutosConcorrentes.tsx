@@ -78,6 +78,7 @@ export function UploadArquivoItensProdutosConcorrentes({ onUploadSuccess }: any)
       return {
         id: index + 1,
         descricao,
+        usuario: 'string',
         isValid,
         resultado,
       };
