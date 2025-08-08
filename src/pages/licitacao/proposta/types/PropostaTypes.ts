@@ -11,6 +11,7 @@ import {
   PortalPago,
 } from "../constants/PropostaConstants";
 import { SelectOptionType } from "gruposc-ui";
+
 type Option<T = string> = {
   label: string;
   value: T;
