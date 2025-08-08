@@ -51,8 +51,7 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   orgaoCnpj: '',
   uf: [],
   produto: null,
-  fabricante: null,
-
+  fabricante: null
 };
 
 export function PropostaNovoList() {
@@ -227,7 +226,6 @@ export function PropostaNovoList() {
             type='date'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -241,7 +239,6 @@ export function PropostaNovoList() {
             name='checkListOrigem'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -255,7 +252,6 @@ export function PropostaNovoList() {
             name='orgaoRazaoSocial'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -367,7 +363,6 @@ export function PropostaNovoList() {
         >
           Voltar
         </Button>
-
       </>
     );
   }

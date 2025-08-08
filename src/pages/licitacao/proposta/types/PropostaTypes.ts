@@ -12,6 +12,35 @@ import {
 } from "../constants/PropostaConstants";
 import { SelectOptionType } from "gruposc-ui";
 
+import { z } from "zod";
+
+// Tipos genéricos
+const OptionStringSchema = z.object({
+  label: z.string(),
+  value: z.string(),
+});
+
+const OptionNumberSchema = z.object({
+  label: z.string(),
+  value: z.number(),
+});
+
+// Reutilizáveis
+const OptionStringArray = z.array(OptionStringSchema);
+const OptionNumberArray = z.array(OptionNumberSchema);
+const NullableOptionString = OptionStringSchema.nullable();
+
+export const ChecklistFilterFormSchema = z.object({
+  modalidade: OptionNumberArray,
+  status: OptionStringArray,
+  statusItens: OptionStringArray,
+  statusProcesso: OptionStringArray,
+  uf: OptionStringArray,
+  produto: NullableOptionString,
+  fabricante: NullableOptionString,
+  analistasResponsaveis: OptionStringArray,
+});
+
 export interface ChecklistGetApi {
   checkListId: number;
   clienteCNPJ: string;
@@ -95,12 +124,12 @@ export interface ChecklistApiList {
   lojaDescr?: string;
 }
 
-export interface ChecklistGetParams {
-
+export interface ChecklistGetParams {  
+  
   propostaId?: string;
   checkListOrigem?: string;
   dataSessaoInicio?: string;
-  dataSessaoFim?: string;
+  dataSessaoFim?: string;  
   modalidadeId?: string[];
   orgaoRazaoSocial?: string;
   orgaoCnpj?: string;
@@ -114,7 +143,7 @@ export interface ChecklistGetParams {
   modalidade?: string;
   status?: string;
   statusProcesso?: string;
-  uf?: string;
+  uf?: string;  
   produto?: string;
   fabricante?: string;
   aplicarPaginacao?: boolean;
@@ -128,20 +157,21 @@ export interface ChecklistFilterForm
     ChecklistGetParams,
     | "modalidade"
     | "status"
-    | "statusItens"
-    | "statusProcesso"
+    |"statusItens"
+    |"statusProcesso"
     | "uf"
     | "produto"
     | "fabricante"
-    | "analistasResponsaveis"
+    |"analistasResponsaveis"
     | "aplicarPaginacao"
     | "pageSize"
     | "pageNumber"
   > {
+
   modalidade: { label: string; value: number }[];
-  status: { label: string; value: string }[];
-  statusItens: { label: string; value: string }[];
-  statusProcesso: { label: string; value: string }[];
+  status: { label: string; value: string }[];  
+  statusItens: { label: string; value: string }[];  
+  statusProcesso: { label: string; value: string }[];  
   uf: { label: string; value: string }[];
   produto: { label: string; value: string } | null;
   fabricante: { label: string; value: string } | null;
@@ -332,11 +362,11 @@ function loadDataForm(
     totalTitulo: String(checklistData.totalTitulo),
     titulosAcima: Number(checklistData.titulosAcima),
 
-
-    clienteId: clieCnpj.clienteId,
+    
+    clienteId: clieCnpj.clienteId, 
     observacao: checklistData.observacao ?? "",
     pathArquivos: checklistData.pathArquivos ?? "",
-
+  
     razao: clieCnpj.clienteRazaoSocial,
     uf: clieCnpj.ufId,
   };

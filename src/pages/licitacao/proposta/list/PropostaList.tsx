@@ -157,6 +157,7 @@ export function PropostaList() {
         }))
       ),
   });
+
   const { data: fabricantes } = useQuery<SelectOptionType[]>({
     queryKey: ['fabricantes'],
     queryFn: () =>
@@ -167,6 +168,7 @@ export function PropostaList() {
         }))
       ),
   });
+
   function getTableColumns() {
     const columns: AgColDef<ChecklistApiList>[] = [
       { field: 'propostaId', headerName: 'Cód. Proposta' },
@@ -194,24 +196,20 @@ export function PropostaList() {
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataHomologacao).format('DD/MM/YYYY'),
       },
-
       {
         field: 'dataLiberacaoContrato',
         headerName: 'Data Liber. Contrato',
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataHomologacao).format('DD/MM/YYYY'),
       },
-
       {
         field: 'checkListOrigem',
         headerName: 'Cod. Checklist',
         minWidth: 100
-      },
+      },      
       { field: 'orgaoUf', headerName: 'UF' },
       { field: 'edital', headerName: 'Edital' },
       { field: 'lojaDescr', headerName: 'Loja' },
-
-
       {
         field: 'propostaId',
         headerName: 'Actions',
@@ -227,7 +225,6 @@ export function PropostaList() {
         ),
       },
     ];
-
     return columns;
   }
 
@@ -331,7 +328,6 @@ export function PropostaList() {
             name='orgaoRazaoSocial'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -509,7 +505,6 @@ export function PropostaList() {
 
   async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
     const filtros = ChecklistTypesUtils.toApiFilter(filters);
-
     try {
       let response;
 
