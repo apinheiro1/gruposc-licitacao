@@ -16,6 +16,7 @@ type Option<T = string> = {
   label: string;
   value: T;
 };
+
 type NullableOption<T = string> = Option<T> | null;
 
 export interface PropostaGetApi {
