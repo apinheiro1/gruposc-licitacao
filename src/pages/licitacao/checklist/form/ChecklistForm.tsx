@@ -87,9 +87,9 @@ export default function ChecklistForm() {
   >([]);
 
   if (isEdit) {
-    useDispatchRouteChangeEvent({ data: { title: "Cadastro Checklist Licitação" } });
+    useDispatchRouteChangeEvent({ data: { title: "Cadastro de Check List Licitatório" } });
   } else {
-    useDispatchRouteChangeEvent({ data: { title: "Cadastro Checklist Licitação" } });
+    useDispatchRouteChangeEvent({ data: { title: "Cadastro de Check List Licitatório" } });
   }
 
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({

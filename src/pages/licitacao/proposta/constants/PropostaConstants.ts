@@ -1,4 +1,55 @@
-export const ChecklistStatus = {
+export const PropostaStatusItem = {
+  cad: {
+    value: "cad",
+    label: "Cadastro Proposta",
+  },
+  ses: {
+    value: "ses",
+    label: "Em Sessão",
+  },
+  sus: {
+    value: "sus",
+    label: "Suspenso",
+  },
+  rev: {
+    value: "rev",
+    label: "Revogado",
+  },
+  fra: {
+    value: "fra",
+    label: "Fracassado",
+  },
+  gan: {
+    value: "gan",
+    label: "Ganho",
+  },
+  per: {
+    value: "per",
+    label: "Perdido",
+  },
+  dst: {
+    value: "dst",
+    label: "Deserto",
+  },
+  rec: {
+    value: "rec",
+    label: "Recurso",
+  },
+  npa: {
+    value: "npa",
+    label: "Não Participado",
+  },
+  npm: {
+    value: "npm",
+    label: "Não Participado - ME/EPP",
+  },
+  des: {
+    value: "des",
+    label: "Desclassificado",
+  },
+} as const;
+
+export const PropostaStatus = {
   pen: {
     value: "pen",
     label: "A Cadastrar",
@@ -60,6 +111,7 @@ export const ChecklistStatus = {
     label: "Perdido",
   },
 } as const;
+
 
 export const PortalPago = {
   'Não Aplicável': { label: "Não aplicável", value: 'Não Aplicável'},

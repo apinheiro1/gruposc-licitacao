@@ -39,7 +39,8 @@ function getApiFilters(filters: LogEmpenhoFilterForm) {
 export function LogEmpenhoList() {
   useDispatchRouteChangeEvent({ data: { title: "Log Empenho" } });
 
-  const [data, setData] = useState([]);
+  const [dataPesquisaGrade, setDataPesquisaGrade] = useState([]);
+  const [dataPesquisa, setDataPesquisa] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [count, setCount] = useState(0);
@@ -137,11 +138,11 @@ export function LogEmpenhoList() {
         page,
         currentPage,
         pageSize,
-        data
+        dataPesquisa
       );
 
       setCurrentPage(page);
-      setData(newData);
+      setDataPesquisa(newData);
       setCount(newCount);
     } catch (e) {
       console.log("erro handleGetData", e);
@@ -164,11 +165,11 @@ export function LogEmpenhoList() {
         page,
         currentPage,
         pageSize,
-        data
+        dataPesquisaGrade
       );
 
       setCurrentPage(page);
-      setData(newData);
+      setDataPesquisaGrade(newData);
       setCount(newCount);
     } catch (e) {
       console.log("erro handleGetData", e);
@@ -216,29 +217,43 @@ export function LogEmpenhoList() {
       {
         field: "contratoLicitacaoId",
         headerName: "Contrato/Licitação",
-        minWidth: 150,
+        maxWidth: 170,
+        minWidth: 170,
       },
       {
         field: "empenhoCodigoId",
         headerName: "Empenho/Documento",
-        minWidth: 220,
+        maxWidth: 180,
+        minWidth: 180,
       },
-      { field: "clienteCNPJFaturamento", headerName: "CNPJ", minWidth: 220 },
+      {
+        field: "clienteCNPJFaturamento",
+        headerName: "CNPJ",
+        maxWidth: 190,
+        minWidth: 190,
+      },
       {
         field: "clienteRazaoSocialFaturamento",
         headerName: "Razão Social",
-        minWidth: 220,
+        minWidth: 250,
       },
-      { field: "empenhoStatusId", headerName: "Status", minWidth: 220 },
+      {
+        field: "empenhoStatusId",
+        headerName: "Status",
+        maxWidth: 190,
+        minWidth: 190,
+      },
       {
         field: "empenhoDataAlteracao",
         headerName: "Data da Alteração",
-        minWidth: 150,
+        maxWidth: 190,
+        minWidth: 190,
       },
       {
         field: "usuarioIdAlteracao",
         headerName: "Usuário de Alteração",
-        minWidth: 150,
+        minWidth: 180,
+        maxWidth: 180,
       },
     ];
 
@@ -250,23 +265,26 @@ export function LogEmpenhoList() {
       {
         field: "empenhoCodigoId",
         headerName: "Código do Empenho",
-        minWidth: 150,
+        minWidth: 180,
+        maxWidth: 180,
       },
-      { field: "itemId", headerName: "Id Item", minWidth: 150 },
+      { field: "itemId", headerName: "Id Item", minWidth: 130, maxWidth: 130 },
       { field: "itemDescricao", headerName: "Descrição", minWidth: 220 },
-      { field: "empenhoStatusId", headerName: "Empenho Status", minWidth: 220 },
-      { field: "dataAlteracao", headerName: "Data", minWidth: 220 },
-      { field: "empenhoItemQtd", headerName: "Qtd de Itens", minWidth: 220 },
+      { field: "empenhoStatusId", headerName: "Empenho Status", minWidth: 180, maxWidth: 180 },
+      { field: "dataAlteracao", headerName: "Data", minWidth: 180, maxWidth: 180 },
+      { field: "empenhoItemQtd", headerName: "Qtd de Itens", minWidth: 150, maxWidth: 150 },
       {
         field: "empenhoItemQtdeValor",
         headerName: "Valor do Item",
-        minWidth: 150,
+        minWidth: 180,
+        maxWidth: 180,
       },
-      { field: "clienteEndereco", headerName: "Endereço", minWidth: 150 },
+      { field: "clienteEndereco", headerName: "Endereço", minWidth: 180},
       {
         field: "usuarioIdAlteracao",
         headerName: "Usuário de Alteração",
-        minWidth: 150,
+        minWidth: 200,
+        maxWidth: 200,
       },
     ];
 
@@ -452,7 +470,7 @@ export function LogEmpenhoList() {
             {({ height, width }) => (
               <AgTable<LogEmpenhoApiList>
                 columnDefs={getTableColumns()}
-                rowData={data}
+                rowData={dataPesquisa}
                 totalCount={count}
                 paginationType="infinite"
                 onGetData={handleGetData}
@@ -472,7 +490,7 @@ export function LogEmpenhoList() {
             {({ height, width }) => (
               <AgTable<LogEmpenhoApiListGrade>
                 columnDefs={getTableColumnsGrade()}
-                rowData={data}
+                rowData={dataPesquisaGrade}
                 totalCount={count}
                 paginationType="infinite"
                 onGetData={handleGetGradeData}
