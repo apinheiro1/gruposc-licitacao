@@ -3,6 +3,7 @@ import { Box, Dialog, DialogContent, DialogTitle, IconButton, Stack, Typography 
 import { AgTable, Button, Card } from 'gruposc-ui'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
+import AutoSizer from 'react-virtualized-auto-sizer'
 import importacaoService from "../services/ImportacaoService"
 
 export function UploadArquivoItensProdutosConcorrentes({ onUploadSuccess }: any) {
@@ -226,17 +227,21 @@ export function UploadArquivoItensProdutosConcorrentes({ onUploadSuccess }: any)
               </Stack>
             </Stack>
           </Card>
-          <Stack>
-            <AgTable
-              columnDefs={getTableColumns()}
-              rowData={dataJson}
-              totalCount={dataJson.length}
-              paginationType="infinite"
-              pageSize={pageSize}
-              loading={false}
-              page={currentPage}
-              />
-          </Stack>
+          <AutoSizer>
+            {({ width, height }) => (
+              <AgTable
+                columnDefs={getTableColumns()}
+                rowData={dataJson}
+                totalCount={dataJson.length}
+                paginationType="infinite"
+                pageSize={pageSize}
+                loading={false}
+                page={currentPage}
+                minHeight={height}
+                width={width}
+                />
+              )}
+            </AutoSizer>
         </Stack>
       ) : (
         <Stack alignItems="center">
