@@ -252,9 +252,7 @@ export function ProdutosConcorrenteList() {
             flexGrow={1}
             flexBasis={0}
             gap={"14px"}
-            height="100%"
         >
-
             <Card>
                 <Stack
                     direction='row'
@@ -320,7 +318,5 @@ export function ProdutosConcorrenteList() {
         )}
                     {view === VIEW_UPLOAD && <UploadArquivoItensProdutosConcorrentes />}
                 </Stack>
-
-
             );
 }

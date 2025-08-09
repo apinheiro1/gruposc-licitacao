@@ -1,26 +1,26 @@
-import { Stack } from "@mui/system";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent"
+import { Grid2 as Grid, IconButton } from "@mui/material"
+import { Stack } from "@mui/system"
 import {
-    useDialogConfirm,
-    Button,
-    CardFilter,
-    InputControl,
-    AgTable,
     AgColDef,
+    AgTable,
+    Button,
     Card,
-    DialogConfirm
-} from "gruposc-ui";
-import { ConcorrenteApiList, ConcorrenteDefaultFilters, ConcorrenteFilterForm } from "../../types/ConcorrenteTypes";
-import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import importacaoService from "../../services/ImportacaoService";
-import { UploadArquivoItensConcorrentes } from '../../componente/UploadArquivoItensConcorrentes';
-import { Grid2 as Grid, IconButton } from "@mui/material";
-import { useEffect, useState, useMemo } from "react";
-import AutoSizer from "react-virtualized-auto-sizer";
-import { Link, useNavigate } from 'react-router';
-import { PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { MdDelete } from 'react-icons/md';
-import { useForm } from "react-hook-form";
+    CardFilter,
+    DialogConfirm,
+    InputControl,
+    useDialogConfirm
+} from "gruposc-ui"
+import { useEffect, useMemo, useState } from "react"
+import { useForm } from "react-hook-form"
+import { MdDelete } from 'react-icons/md'
+import { PiPencilSimple } from 'react-icons/pi'
+import { RiAddFill } from 'react-icons/ri'
+import { Link, useNavigate } from 'react-router'
+import AutoSizer from "react-virtualized-auto-sizer"
+import { UploadArquivoItensConcorrentes } from '../../componente/UploadArquivoItensConcorrentes'
+import importacaoService from "../../services/ImportacaoService"
+import { ConcorrenteApiList, ConcorrenteDefaultFilters, ConcorrenteFilterForm } from "../../types/ConcorrenteTypes"
 const VIEW_FILTRO = 0;
 const VIEW_UPLOAD = 1;
 
