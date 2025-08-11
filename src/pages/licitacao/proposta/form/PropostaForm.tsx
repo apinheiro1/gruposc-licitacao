@@ -44,7 +44,7 @@ import ModalidadeService from '../services/ModalidadeService';
 import ResponsavelProcessoService from '../services/ResponsavelProcessoService';
 import {
   AutorizadoGrid,
-  ChecklistStatus,
+  PropostaStatus,
   DescontoCap,
   MeEPP,
   NivelImportancia,
@@ -67,7 +67,7 @@ import AliquotaService from '../services/AliquotaService';
 
 const OPTIONS_PORTAL_PAGO = Object.values(PortalPago);
 const OPTIONS_DESCONTO_CAP = Object.values(DescontoCap);
-const OPTIONS_STATUS = Object.values(ChecklistStatus);
+const OPTIONS_STATUS = Object.values(PropostaStatus);
 const OPTIONS_NIVEL_IMPORTANCIA = Object.values(NivelImportancia);
 const OPTIONS_ME_EPP = Object.values(MeEPP);
 const OPTIONS_AUTORIZADO_GRID = Object.values(AutorizadoGrid);
@@ -391,7 +391,6 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
         razaoSocial: query,
       })
         .then((data) => data ?? [])
-        .catch(() => []);
     }
 
     return Promise.resolve([]);
@@ -407,7 +406,6 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
         descricao: query,
       })
         .then((data) => data ?? [])
-        .catch(() => []);
     }
 
     return Promise.resolve([]);

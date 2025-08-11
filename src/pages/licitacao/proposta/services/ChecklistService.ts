@@ -1,12 +1,12 @@
 import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBasePropostaQuery } from "@/utils/Api";
-import { ChecklistApiList, ChecklistGetApi, ChecklistGetParams } from "../types/PropostaTypes";
+import { PropostaApiList, PropostaGetApi, PropostaGetParams } from "../types/PropostaTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
 class ChecklistService {
-  list = (params?: ChecklistGetParams) => {
+  list = (params?: PropostaGetParams) => {
     const cleanedParams = removeUndefined(params ?? {});
-    return apiBasePropostaQuery<ResponseHasNextType<ChecklistApiList>>({
+    return apiBasePropostaQuery<ResponseHasNextType<PropostaApiList>>({
       url: "/proposta",
       method: "GET",
       params: cleanedParams,
@@ -22,14 +22,14 @@ class ChecklistService {
   };
 
   delete = (id: number) => {
-    return apiBaseLicitacoesQuery<ChecklistGetApi>({
+    return apiBaseLicitacoesQuery<PropostaGetApi>({
       url: `/registros/${id}`,
       method: "DELETE",
     })
   };
 
   getChecklist = (id: string) => {
-    return apiBaseLicitacoesQuery<ChecklistGetApi>({
+    return apiBaseLicitacoesQuery<PropostaGetApi>({
       url: `/registros/${id}`,
       method: "GET",
     })

@@ -1,26 +1,27 @@
-import { Stack } from "@mui/system";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent"
+import { Grid2 as Grid, IconButton } from "@mui/material"
+import { Stack } from "@mui/system"
 import {
-    useDialogConfirm,
-    Button,
-    CardFilter,
-    InputControl,
-    AgTable,
     AgColDef,
+    AgTable,
+    Button,
     Card,
-    DialogConfirm
-} from "gruposc-ui";
-import { ConcorrenteApiList, ConcorrenteDefaultFilters, ConcorrenteFilterForm } from "../../types/ConcorrenteTypes";
-import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import importacaoService from "../../services/ImportacaoService";
-import { UploadArquivoItens } from '../../componente/UploadArquivoItens';
-import { Grid2 as Grid, IconButton } from "@mui/material";
-import { useEffect, useState, useMemo } from "react";
-import AutoSizer from "react-virtualized-auto-sizer";
-import { Link, useNavigate } from 'react-router';
-import { PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { MdDelete } from 'react-icons/md';
-import { useForm } from "react-hook-form";
+    CardFilter,
+    DialogConfirm,
+    InputControl,
+    useDialogConfirm
+} from "gruposc-ui"
+import { useEffect, useMemo, useState } from "react"
+import { useForm } from "react-hook-form"
+import { MdDelete } from 'react-icons/md'
+import { PiPencilSimple } from 'react-icons/pi'
+import { RiAddFill } from 'react-icons/ri'
+import { Link, useNavigate } from 'react-router'
+import AutoSizer from "react-virtualized-auto-sizer"
+import { UploadArquivoItensConcorrentes } from '../../componente/UploadArquivoItensConcorrentes'
+import importacaoService from "../../services/ImportacaoService"
+import { ConcorrenteApiList, ConcorrenteDefaultFilters, ConcorrenteFilterForm } from "../../types/ConcorrenteTypes"
+
 const VIEW_FILTRO = 0;
 const VIEW_UPLOAD = 1;
 
@@ -90,8 +91,6 @@ export function ConcorrenteList() {
         return { newData, newCount };
     }
 
-
-
     async function handleGetData(page: number) {
         const apiFilters = getApiFilters(filters);
         setLoadingData(true);
@@ -130,7 +129,6 @@ export function ConcorrenteList() {
     }
 
     function handleSearch(data: ConcorrenteFilterForm) {
-
         setFilters(data);
     }
 
@@ -145,7 +143,6 @@ export function ConcorrenteList() {
         const apiFilters = getApiFilters(filters);
         handleSearch(apiFilters);
     }
-
 
     const renderedDialogConfirmDelete = useMemo(() => {
         const description = 'Você tem certeza de que deseja excluir o item?';
@@ -169,7 +166,6 @@ export function ConcorrenteList() {
             index,
         });
     }
-
 
     function getTableColumns() {
         const columns: AgColDef<ConcorrenteApiList>[] = [
@@ -209,7 +205,6 @@ export function ConcorrenteList() {
         );
     }
 
-
     function renderAllFilters() {
         return (
             <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
@@ -222,9 +217,6 @@ export function ConcorrenteList() {
                 >
 
                 </Grid>
-
-
-
                 <Grid
                     size={{
                         lg: 4,
@@ -238,12 +230,9 @@ export function ConcorrenteList() {
                         name="descricao"
                     />
                 </Grid>
-
             </Grid>
         );
     }
-
-
 
     return (
         <Stack
@@ -253,8 +242,6 @@ export function ConcorrenteList() {
             gap={"14px"}
             height="100%"
         >
-
-
             <Card>
                 <Stack
                     direction='row'
@@ -264,13 +251,15 @@ export function ConcorrenteList() {
                     gap={1}
                     width='100%'
                 >
-                    <Button
-                        variant='outlined'
-                        color='primary'
-                        onClick={() => setView(VIEW_UPLOAD)}
-                    >
-                        Envio de Arquivo
-                    </Button>
+                    {view === VIEW_FILTRO && (
+                        <Button
+                            variant='outlined'
+                            color='primary'
+                            onClick={() => setView(VIEW_UPLOAD)}
+                        >
+                            Envio de Arquivo
+                        </Button>
+                    )}
                     <Button
                         variant='outlined'
                         color='primary'
@@ -319,7 +308,7 @@ export function ConcorrenteList() {
                     </Stack>
                 </Stack>
             )}
-            {view === VIEW_UPLOAD && <UploadArquivoItens />}
+            {view === VIEW_UPLOAD && <UploadArquivoItensConcorrentes />}
         </Stack>
     );
 }

@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
-import { Button } from 'gruposc-ui';
+import { AgTable, Button, FileUploader, FileWithPath } from 'gruposc-ui';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import { toast } from 'react-toastify';
 
 interface UploadArquivoItensProps {
   onUploadSuccess?: () => void;
-  endpoint?: string; // opcional: se quiser definir a URL da API
+  endpoint?: string;
 }
 
 export function UploadArquivoItens({ onUploadSuccess, endpoint = '/api/upload-itens' }: UploadArquivoItensProps) {
@@ -62,9 +62,40 @@ export function UploadArquivoItens({ onUploadSuccess, endpoint = '/api/upload-it
     }
   }
 
+  function onUpload(files: FileWithPath[]) {
+    console.log('files', files)
+   }
+
+  // function secondaryContent() {
+  //   return (
+  //     <Stack direction="column" gap={1}>
+  //       <AgTable<any>
+  //         paginationType="infinite"
+  //         rowData={[]}
+  //         columnDefs={UploadArquivoItensTable.columns as any}
+  //       />
+  //     </Stack>
+  //   );
+  // }
+
+
   return (
     <Stack alignItems="center">
-      <input
+            {/* <FileUploader
+        accept={{
+          "text/csv": [".csv"],
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+            ".xlsx",
+          ],
+          "application/vnd.ms-excel": [".xls"],
+        }}
+        onUpload={onUpload}
+        secondaryContent={secondaryContent()}
+        showSecondaryContent={false}
+      />
+       */}
+
+      {/* <input
         ref={fileInputRef}
         type="file"
         style={{ display: 'none' }}
@@ -107,7 +138,7 @@ export function UploadArquivoItens({ onUploadSuccess, endpoint = '/api/upload-it
         sx={{ mt: 2 }}
       >
         Enviar Arquivo
-      </Button>
+      </Button> */}
     </Stack>
   );
 }

@@ -1,26 +1,26 @@
-import { Stack } from "@mui/system";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent"
+import { Grid2 as Grid, IconButton } from "@mui/material"
+import { Stack } from "@mui/system"
 import {
-    useDialogConfirm,
+    AgColDef,
+    AgTable,
     Button,
     Card,
     CardFilter,
+    DialogConfirm,
     InputControl,
-    AgTable,
-    AgColDef,
-    DialogConfirm
-} from "gruposc-ui";
-import { ProdutoConcorrenteApiList, ProdutoConcorrenteDefaultFilters, ProdutoConcorrenteFilterForm } from "../../types/ProdutosConcorrenteTypes";
-import {Grid2 as Grid, IconButton } from "@mui/material";
-import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import importacaoService from "../../services/ImportacaoService";
-import { UploadArquivoItens } from '../../componente/UploadArquivoItens';
-import { useForm } from "react-hook-form";
-import { useEffect, useState, useMemo } from "react";
-import AutoSizer from "react-virtualized-auto-sizer";
-import { Link, useNavigate } from 'react-router';
-import { PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { MdDelete } from 'react-icons/md';
+    useDialogConfirm
+} from "gruposc-ui"
+import { useEffect, useMemo, useState } from "react"
+import { useForm } from "react-hook-form"
+import { MdDelete } from 'react-icons/md'
+import { PiPencilSimple } from 'react-icons/pi'
+import { RiAddFill } from 'react-icons/ri'
+import { Link, useNavigate } from 'react-router'
+import AutoSizer from "react-virtualized-auto-sizer"
+import { UploadArquivoItensProdutosConcorrentes } from '../../componente/UploadArquivoItensProdutosConcorrentes'
+import importacaoService from "../../services/ImportacaoService"
+import { ProdutoConcorrenteApiList, ProdutoConcorrenteDefaultFilters, ProdutoConcorrenteFilterForm } from "../../types/ProdutosConcorrenteTypes"
 
 const VIEW_FILTRO = 0;
 const VIEW_UPLOAD = 1;
@@ -131,7 +131,6 @@ export function ProdutosConcorrenteList() {
     }
 
     function handleSearch(data: ProdutoConcorrenteFilterForm) {
-
         setFilters(data);
     }
 
@@ -221,11 +220,7 @@ export function ProdutosConcorrenteList() {
                         xs: 12,
                     }}
                 >
-
                 </Grid>
-
-
-
                 <Grid
                     size={{
                         lg: 4,
@@ -239,12 +234,9 @@ export function ProdutosConcorrenteList() {
                         name="descricao"
                     />
                 </Grid>
-
             </Grid>
         );
     }
-
-
 
     return (
         <Stack
@@ -254,7 +246,6 @@ export function ProdutosConcorrenteList() {
             gap={"14px"}
             height="100%"
         >
-
             <Card>
                 <Stack
                     direction='row'
@@ -264,13 +255,15 @@ export function ProdutosConcorrenteList() {
                     gap={1}
                     width='100%'
                 >
-                    <Button
-                        variant='outlined'
-                        color='primary'
-                        onClick={() => setView(VIEW_UPLOAD)}
-                    >
-                        Envio de Arquivo
-                    </Button>
+                    {view === VIEW_FILTRO && (
+                        <Button
+                            variant='outlined'
+                            color='primary'
+                            onClick={() => setView(VIEW_UPLOAD)}
+                        >
+                            Envio de Arquivo
+                        </Button>
+                    )}
                     <Button
                         variant='outlined'
                         color='primary'
@@ -316,11 +309,9 @@ export function ProdutosConcorrenteList() {
                         </AutoSizer>
                         {renderedDialogConfirmDelete}
                     </Stack>
-                    </Stack>
-        )}
-                    {view === VIEW_UPLOAD && <UploadArquivoItens />}
                 </Stack>
-
-
-            );
+            )}
+            {view === VIEW_UPLOAD && <UploadArquivoItensProdutosConcorrentes />}
+        </Stack>
+    );
 }

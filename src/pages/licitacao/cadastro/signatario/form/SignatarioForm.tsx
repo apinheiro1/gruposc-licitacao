@@ -32,7 +32,7 @@ export function SignatarioForm() {
         cpf: z.string()
             .min(11, "CPF deve ter 11 dígitos")
             .max(11, "CPF deve ter 11 dígitos")
-            .regex(/^\d{11}$/, "CPF deve conter apenas números")
+            .regex(/^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/, "CPF deve conter apenas números")
             .refine(validarCPF, { message: "CPF inválido" }),
         id: z.string().optional(),
         usuario: z.string().optional(),
@@ -108,7 +108,7 @@ export function SignatarioForm() {
             signatarioService.update(payload)
                 .then((response) => {
                     toast.success('Salvo com sucesso!');
-
+                    navigate(`/signatarioproposta`);
                 })
                 .catch((error) => {
                     const response = error?.response;
@@ -189,7 +189,7 @@ export function SignatarioForm() {
                                 >
                                     <InputControl
                                         control={control}
-                                        label='Cpf'
+                                        label='CPF'
                                         name='cpf'
                                         inputProps={{ maxLength: 50 }}
                                         disabled={isEdit}
@@ -220,7 +220,7 @@ export function SignatarioForm() {
                                 >
                                     <InputControl
                                         control={control}
-                                        label='Rg'
+                                        label='RG'
                                         name='rg'
                                         inputProps={{ maxLength: 50 }}
                                     />

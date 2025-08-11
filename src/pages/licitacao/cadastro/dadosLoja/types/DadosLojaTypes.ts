@@ -26,6 +26,18 @@ export interface Estabelecimento {
     estabelecimentoId: string;
 }
 
+export interface DadosLojaFormList {
+    uf: { label: string; value: string } | null;
+    cnpj: string;
+    estabelecimento: { label: string; value: string } | null;
+}
+
+export const DadosLojaFormDefaultList: DadosLojaFormList = {
+    uf: null,
+    cnpj: "",
+    estabelecimento: null,
+};
+
 export interface DadosLojaFilterForm {       
     id?: number;
     uf?: string;
