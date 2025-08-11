@@ -26,8 +26,7 @@ export interface ProdutoItemApiDetails {
 }
 
 export interface ProdutoItemsGetParams {
-  id?: string;
-  descricao?: string;
+  item?: string;
   exigeFiltro?: boolean;
   pageNumber?: number;
   pageSize?: number;
