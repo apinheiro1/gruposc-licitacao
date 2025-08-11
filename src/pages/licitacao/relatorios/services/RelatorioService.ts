@@ -6,6 +6,7 @@ import {
 } from "@/utils/Api";
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
 import { StatusApiList } from "../types/StatusTypes";
+import { ExportarPageSize } from "@/constants/ExportarConstants";
 
 class RelatorioService {
   list = (params?: Record<string, any>) => {
@@ -55,6 +56,7 @@ class RelatorioService {
       params: {
         ...params,
         exportarComo: "Excel",
+        pageSize: ExportarPageSize,
       },
     });
 
@@ -75,6 +77,7 @@ class RelatorioService {
       params: {
         ...params,
         exportarComo: "Excel",
+        pageSize: ExportarPageSize,
       },
     });
 
@@ -86,13 +89,14 @@ class RelatorioService {
   };
 
 downloadExcel = async (params?: Record<string, any>) => {
-      const data = await apiBaseOrdemCompraQuery<Blob>({
-      url: "/relatorio-ordem-compra",
+      const data = await apiBaseLogempenhoQuery<Blob>({
+      url: "/relatorio-licitacao-empenho/pesquisa",
       method: "GET",
       responseType: "blob",
       params: {
         ...params,
         exportarComo: "Excel",
+        pageSize: ExportarPageSize,
       },
     });
 
@@ -102,9 +106,6 @@ downloadExcel = async (params?: Record<string, any>) => {
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     );
   };
-
-
-
 }
 
 export default new RelatorioService();
