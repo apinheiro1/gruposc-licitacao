@@ -16,6 +16,7 @@ export function UploadArquivoItensConcorrentes({ onUploadSuccess }: any) {
   const [totalList, setTotalList] = useState([]);
   const [responseConfirmarImportacao, setResponseConfirmarImportacao] = useState([]);
   const [confirmarImportacao, setConfirmarImportacao] = useState(false);
+  const [btnEnvioImportacao, setBtnEnvioImportacao] = useState(true);
   const [openDialog, setOpenDialog] = useState(false);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -163,13 +164,13 @@ export function UploadArquivoItensConcorrentes({ onUploadSuccess }: any) {
         setResponseConfirmarImportacao(response);
         if (response.length > 0) {
           setOpenDialog(true);
+          setBtnEnvioImportacao(false)
         }
       } catch (error) {
         toast.error('Erro confirmar importação.');
       }
 
       setTotalList(dataJson)
-      setDataJson([]);
       setFile(null);
       setFileName('');
       if (fileInputRef.current) {
@@ -209,14 +210,16 @@ export function UploadArquivoItensConcorrentes({ onUploadSuccess }: any) {
                 alignItems='end'
                 gap={2}
               >
-                <Button
-                  disabled={!confirmarImportacao}
-                  variant='contained'
-                  color='primary'
-                  onClick={handleConfirmarImportacao}
-                >
-                  Confirmar Importação
-                </Button>
+                {btnEnvioImportacao && (
+                  <Button
+                    disabled={!confirmarImportacao}
+                    variant='contained'
+                    color='primary'
+                    onClick={handleConfirmarImportacao}
+                  >
+                    Confirmar Importação
+                  </Button>
+                )}
                 <Button
                   variant='outlined'
                   color='primary'
@@ -290,9 +293,9 @@ export function UploadArquivoItensConcorrentes({ onUploadSuccess }: any) {
           >
             Enviar Arquivo
           </Button>
-          {showDialog()}
         </Stack>
       )}
+      {showDialog()}
     </Stack>
 
   );

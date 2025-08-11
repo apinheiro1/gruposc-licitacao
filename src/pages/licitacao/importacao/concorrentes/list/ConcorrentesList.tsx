@@ -255,13 +255,15 @@ export function ConcorrenteList() {
                     gap={1}
                     width='100%'
                 >
-                    <Button
-                        variant='outlined'
-                        color='primary'
-                        onClick={() => setView(VIEW_UPLOAD)}
-                    >
-                        Envio de Arquivo
-                    </Button>
+                    {view === VIEW_FILTRO && (
+                        <Button
+                            variant='outlined'
+                            color='primary'
+                            onClick={() => setView(VIEW_UPLOAD)}
+                        >
+                            Envio de Arquivo
+                        </Button>
+                    )}
                     <Button
                         variant='outlined'
                         color='primary'
