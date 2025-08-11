@@ -413,8 +413,7 @@ export default function ChecklistForm() {
   ): Promise<ProdutoApiList[]> {
     if (query?.length >= 3) {
       return ProdutoService.listItems({
-        // id: query,
-        descricao: query,
+        item: query,
         pageSize: 50,
         pageNumber: page,
       })
