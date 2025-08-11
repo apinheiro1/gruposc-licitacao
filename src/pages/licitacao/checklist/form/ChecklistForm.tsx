@@ -1488,7 +1488,7 @@ export default function ChecklistForm() {
                         name="cap"
                         options={OPTIONS_DESCONTO_CAP}
                       />
-                      {capitacao?.value === DescontoCap.s.value && (
+                      <Box sx={{ display: capitacao?.value === DescontoCap.s.value ? 'block' : 'none' }}>
                         <InputNumberControl
                           control={control}
                           label="Percent. desconto CAP"
@@ -1496,8 +1496,9 @@ export default function ChecklistForm() {
                           min={0}
                           max={100}
                           suffix="%"
+                          disabled={capitacao?.value !== DescontoCap.s.value}
                         />
-                      )}
+                        </Box>
                     </Card>
                   </Grid>
 
