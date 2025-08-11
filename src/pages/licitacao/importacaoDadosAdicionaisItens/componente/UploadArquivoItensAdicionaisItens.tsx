@@ -30,6 +30,12 @@ export function UploadArquivoItensAdicionaisItens() {
     ok: 0,
     error: 0,
   });
+  const [apiResult, setApiResult] = useState({
+    atualizados: 0,
+    criados: 0,
+    deletados: 0,
+    total: 0
+  });
   const [openConfirmImportDialog, setOpenConfirmImportDialog] = useState(false);
   const [loadingImport, setLoadingImport] = useState(false);
 
@@ -49,7 +55,7 @@ export function UploadArquivoItensAdicionaisItens() {
       },
       { field: "itemId", headerName: "Item ID", maxWidth: 100, minWidth: 100 },
       {
-        field: "nomeProduto",
+        field: "descricao",
         headerName: "Nome Produto",
       },
       { field: "rms", headerName: "RMS", maxWidth: 180, minWidth: 180 },
@@ -183,15 +189,21 @@ export function UploadArquivoItensAdicionaisItens() {
       procedencia: item.procedencia,
       fabricante: item.fabricante,
       itemId: item.itemId,
+      excluir: item.excluir,
     }));
 
     ImportacaoDadosAdicionaisItensService.confirmImport(body)
-      .then((response) => {
+      .then((response: any) => {
         console.log(response);
         setDataJson([
           ...dataJson.map((item) => ({ ...item, resultado: "OK" })),
         ]);
-        // setOpenConfirmImportDialog(false);
+        setApiResult({
+          atualizados: response.atualizados,
+          criados: response.criados,
+          deletados: response.deletados,
+          total: response.total,
+        });
         if (fileInputRef.current) {
           fileInputRef.current.value = "";
         }
@@ -228,20 +240,17 @@ export function UploadArquivoItensAdicionaisItens() {
             Linhas importadas: {dataJson.filter((item) => item.resultado === "OK").length}
           </Typography>
           <Typography>
-            Importação OK: api vai mandar
-          </Typography>
-          <Typography>
-            Erros de importação: api vai mandar
+            Importação OK: {apiResult.total}
           </Typography>
           <Divider sx={{ borderColor: "#000"  }} />
           <Typography>
-            Inseridos: api vai mandar
+            Inseridos: {apiResult.criados}
           </Typography>
           <Typography>
-            Atualizados: api vai mandar
+            Atualizados: {apiResult.atualizados}
           </Typography>
           <Typography>
-            Excluídos: api vai mandar
+            Excluídos: {apiResult.deletados}
           </Typography>
         </Stack>
       );
