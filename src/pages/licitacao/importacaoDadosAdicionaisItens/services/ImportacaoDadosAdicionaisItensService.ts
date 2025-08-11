@@ -1,5 +1,5 @@
 import { apiBaseImportacaoDadosAdicionaisItensQuery } from "@/utils/Api";
-import { ImportacaoDadosAdicionaisItensApiList, ImportacaoDadosAdicionaisItensFormDataNewItem } from "../types/ImportacaoDadosAdicionaisItensTypes";
+import { ImportacaoDadosAdicionaisItensApiList, ImportacaoDadosAdicionaisItensApiListValidate, ImportacaoDadosAdicionaisItensFormDataNewItem } from "../types/ImportacaoDadosAdicionaisItensTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 
 class ImportacaoDadosAdicionaisItensService {
@@ -31,6 +31,22 @@ class ImportacaoDadosAdicionaisItensService {
     return apiBaseImportacaoDadosAdicionaisItensQuery({
       url: `/importacao-informacoes-adicionais-itens/${itemId}` ,
       method: "DELETE",
+    });
+  };
+
+  validateBatch = (data: ImportacaoDadosAdicionaisItensFormDataNewItem[]) => {
+    return apiBaseImportacaoDadosAdicionaisItensQuery({
+      url: "/importacao-informacoes-adicionais-itens/validarLote/JOSE.NETO.EXT",
+      method: "POST",
+      data,
+    });
+  };
+
+  confirmImport = (data: ImportacaoDadosAdicionaisItensFormDataNewItem[]) => {
+    return apiBaseImportacaoDadosAdicionaisItensQuery({
+      url: "/importacao-informacoes-adicionais-itens/lote/JOSE.NETO.EXT",
+      method: "POST",
+      data,
     });
   };
 }
