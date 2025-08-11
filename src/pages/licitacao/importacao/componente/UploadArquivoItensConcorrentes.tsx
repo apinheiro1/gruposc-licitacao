@@ -57,7 +57,7 @@ export function UploadArquivoItensConcorrentes({ onUploadSuccess }: any) {
              },
             { field: "descricao", headerName: "Nome Concorrente" },
             { field: "isValid", headerName: "Validação", cellRenderer: ({data: row}) => row.isValid?  "Ok": "Não OK" },
-            { field: "resultado", headerName: "Resultado" },
+            { field: "isValid", headerName: "Resultado", cellRenderer: ({data: row}) => row.isValid?  "Ok": "Não OK" },
         ];
 
         return columns;
