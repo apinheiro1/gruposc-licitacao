@@ -21,6 +21,7 @@ import AutoSizer from "react-virtualized-auto-sizer"
 import { UploadArquivoItensConcorrentes } from '../../componente/UploadArquivoItensConcorrentes'
 import importacaoService from "../../services/ImportacaoService"
 import { ConcorrenteApiList, ConcorrenteDefaultFilters, ConcorrenteFilterForm } from "../../types/ConcorrenteTypes"
+
 const VIEW_FILTRO = 0;
 const VIEW_UPLOAD = 1;
 
@@ -128,7 +129,6 @@ export function ConcorrenteList() {
     }
 
     function handleSearch(data: ConcorrenteFilterForm) {
-
         setFilters(data);
     }
 
@@ -217,9 +217,6 @@ export function ConcorrenteList() {
                 >
 
                 </Grid>
-
-
-
                 <Grid
                     size={{
                         lg: 4,
@@ -233,7 +230,6 @@ export function ConcorrenteList() {
                         name="descricao"
                     />
                 </Grid>
-
             </Grid>
         );
     }
