@@ -131,7 +131,6 @@ export function ProdutosConcorrenteList() {
     }
 
     function handleSearch(data: ProdutoConcorrenteFilterForm) {
-
         setFilters(data);
     }
 
@@ -221,11 +220,7 @@ export function ProdutosConcorrenteList() {
                         xs: 12,
                     }}
                 >
-
                 </Grid>
-
-
-
                 <Grid
                     size={{
                         lg: 4,
@@ -239,12 +234,9 @@ export function ProdutosConcorrenteList() {
                         name="descricao"
                     />
                 </Grid>
-
             </Grid>
         );
     }
-
-
 
     return (
         <Stack
@@ -252,6 +244,7 @@ export function ProdutosConcorrenteList() {
             flexGrow={1}
             flexBasis={0}
             gap={"14px"}
+            height="100%"
         >
             <Card>
                 <Stack
@@ -316,9 +309,9 @@ export function ProdutosConcorrenteList() {
                         </AutoSizer>
                         {renderedDialogConfirmDelete}
                     </Stack>
-                    </Stack>
-        )}
-                    {view === VIEW_UPLOAD && <UploadArquivoItensProdutosConcorrentes />}
                 </Stack>
-            );
+            )}
+            {view === VIEW_UPLOAD && <UploadArquivoItensProdutosConcorrentes />}
+        </Stack>
+    );
 }
