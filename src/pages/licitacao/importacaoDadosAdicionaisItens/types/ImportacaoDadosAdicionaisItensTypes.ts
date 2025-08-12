@@ -10,6 +10,17 @@ export interface ImportacaoDadosAdicionaisItensApiList {
   itemDescricao?: string | null;
 }
 
+export interface ImportacaoDadosAdicionaisItensApiListValidate {
+  isValid: boolean;
+  validacao: string;
+  itemId: string;
+  rms: string;
+  codGGREM: string;
+  validade: string;
+  procedencia: string;
+  fabricante: string;
+}
+
 export interface ImportacaoDadosAdicionaisItensFormData {
   itemId: number;
   rms: number;
