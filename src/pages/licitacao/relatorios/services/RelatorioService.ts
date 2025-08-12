@@ -6,6 +6,7 @@ import {
 import { downloadBlobFile } from "@/utils/downloadBlobFile";
 import { StatusApiList } from "../types/StatusTypes";
 import { ExportarPageSize } from "@/constants/ExportarConstants";
+import dayjs from "dayjs";
 
 class RelatorioService {
   list = (params?: Record<string, any>) => {
@@ -99,7 +100,7 @@ downloadExcel = async (params?: Record<string, any>) => {
 
     downloadBlobFile(
       data as BlobPart,
-      `ordem-compra.xlsx`,
+      `log-empenho-${dayjs().format("DD-MM-YYYY")}.xlsx`,
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     );
   };

@@ -185,7 +185,7 @@ export function OrdemCompraList() {
         headerName: "Razão Social",
         minWidth: 220,
       },
-      { field: "clienteCNPJFAT", headerName: "Cliente Id Fat.", minWidth: 150 },
+      { field: "clienteIdFaturamento", headerName: "Cliente Id Fat.", minWidth: 150 },
       { field: "clienteCNPJFAT", headerName: "CNPJ Fat.", minWidth: 150 },
       {
         field: "clienteRazaoSocialFAT",
