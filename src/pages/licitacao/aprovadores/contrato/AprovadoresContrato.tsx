@@ -3,7 +3,7 @@ import { Stack } from "@mui/material";
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent'
 import { ListaNaoSelecionados } from './components/ListaNaoSelecionados'
 import { ListaSelecionados } from './components/ListaSelecionadoss'
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import AprovadoresContratoService from "../services/AprovadoresContratoService";
 
 export function AprovadoresContrato() {
@@ -12,6 +12,11 @@ export function AprovadoresContrato() {
   const [tipoUsuario, setTipoUsuario] = useState<
     { label: string; value: string }[]
   >([]);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleRefresh = useCallback(() => {
+    setRefreshKey((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     getTipoUsuario();
@@ -35,8 +40,8 @@ export function AprovadoresContrato() {
 
     return (
     <Stack direction="row" spacing={2} width="100%">
-      <ListaNaoSelecionados tipoUsuario={tipoUsuario} />
-      <ListaSelecionados tipoUsuario={tipoUsuario} />
+      <ListaNaoSelecionados tipoUsuario={tipoUsuario} refreshKey={refreshKey} onRefresh={handleRefresh} />
+      <ListaSelecionados tipoUsuario={tipoUsuario} refreshKey={refreshKey} onRefresh={handleRefresh} />
     </Stack>
   );
 }

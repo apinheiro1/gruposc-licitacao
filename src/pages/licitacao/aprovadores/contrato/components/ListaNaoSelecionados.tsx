@@ -26,8 +26,12 @@ const defaultFilters = {
 
 export function ListaNaoSelecionados({
   tipoUsuario,
+  refreshKey,
+  onRefresh,
 }: {
   tipoUsuario: { label: string; value: string }[];
+  refreshKey: number;
+  onRefresh: () => void;
 }) {
   const pageSize = 50;
   const [currentPage, setCurrentPage] = useState(1);
@@ -39,11 +43,11 @@ export function ListaNaoSelecionados({
   const [filters, setFilters] = useState(defaultFilters);
 
   const [openDialogConfirm, setOpenDialogConfirm] = useState(false);
-
+  const [loadingAprovadores, setLoadingAprovadores] = useState(false);
   useEffect(() => {
     handleGetData(1);
     setCount(0);
-  }, [filters]);
+  }, [filters, refreshKey]);
 
   const { control, handleSubmit, reset } = useForm<any>({
     defaultValues: defaultFilters,
@@ -124,16 +128,33 @@ export function ListaNaoSelecionados({
 
   function handleAddAprovadores() {
     if (selecteds.length) {
-
+      setLoadingAprovadores(true);
       console.log(selecteds);
 
-      // AprovadoresContratoService.adicionarAprovadores({
-      //   usuarioId: selecteds[0],
-      // })
-      //   .then((res) => {
-      //     toast.success("Aprovador adicionado com sucesso");
-      //   })
-      //   .catch((err) => {
+      const aprovadoresPromises = selecteds.map((item) => {
+        return AprovadoresContratoService.adicionarAprovadores({
+          usuarioId: item.toString(),
+        });
+      });
+
+      Promise.all(aprovadoresPromises)
+        .then((res) => {
+          toast.success("Aprovadores adicionados com sucesso");
+          console.log(res);
+          setOpenDialogConfirm(false);
+          setSelecteds([]);
+          setSelectAll(false);
+          if (onRefresh) onRefresh();
+          return res;
+        })
+        .catch((err) => {
+          toast.error("Erro ao adicionar aprovadores");
+          console.log(err);
+          return err;
+        })
+        .finally(() => {
+          setLoadingAprovadores(false);
+        });
     }
   }
 
@@ -240,6 +261,7 @@ export function ListaNaoSelecionados({
         onConfirm={() => {
           handleAddAprovadores();
         }}
+        isLoading={loadingAprovadores}
       />
     );
   }

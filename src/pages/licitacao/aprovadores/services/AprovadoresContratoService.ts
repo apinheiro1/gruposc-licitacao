@@ -27,7 +27,7 @@ class AprovadoresContratoService {
     });
   };
 
-  adicionarAprovadores = (params: { usuarioId: number }) => {
+  adicionarAprovadores = (params: { usuarioId: string }) => {
     return apiBaseAprovadoresContratoQuery<
       ResponseHasNextType<AprovadoresContratoApiList[]>
     >({
@@ -37,7 +37,7 @@ class AprovadoresContratoService {
     });
   };
 
-  removerAprovadores = (params: { usuarioId: number }) => {
+  removerAprovadores = (params: { usuarioId: string }) => {
     return apiBaseAprovadoresContratoQuery<
       ResponseHasNextType<AprovadoresContratoApiList[]>
     >({

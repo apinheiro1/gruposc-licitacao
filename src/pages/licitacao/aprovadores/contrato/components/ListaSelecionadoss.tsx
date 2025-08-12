@@ -1,23 +1,21 @@
+import { IconButton, Stack, Tooltip } from "@mui/material";
+import { Grid } from "@mui/system";
 import {
   AgColDef,
   AgTable,
-  Button,
   CardFilter,
+  DialogConfirm,
   InputControl,
-  Modal,
   SelectAllHeader,
   SelectCheckboxRenderer,
   SelectControl,
 } from "gruposc-ui";
-import { useEffect, useState } from "react";
-import { IconButton, Stack } from "@mui/material";
-import AutoSizer from "react-virtualized-auto-sizer";
-import dayjs from "dayjs";
-import { useForm } from "react-hook-form";
-import { Grid } from "@mui/system";
-import { MdDelete } from "react-icons/md";
-import AprovadoresContratoService from "../../services/AprovadoresContratoService";
+import { RiDeleteBinFill } from "react-icons/ri";
 import { toast } from "react-toastify";
+import AutoSizer from "react-virtualized-auto-sizer";
+import AprovadoresContratoService from "../../services/AprovadoresContratoService";
+import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 
 const defaultFilters = {
   usuarioId: "",
@@ -25,7 +23,15 @@ const defaultFilters = {
   usuarioTipoDescricao: "",
 };
 
-export function ListaSelecionados({ tipoUsuario }: { tipoUsuario: { label: string; value: string }[] }) {
+export function ListaSelecionados({
+  tipoUsuario,
+  refreshKey,
+  onRefresh,
+}: {
+  tipoUsuario: { label: string; value: string }[];
+  refreshKey: number;
+  onRefresh: () => void;
+}) {
   const pageSize = 50;
   const [currentPage, setCurrentPage] = useState(1);
   const [data, setData] = useState([]);
@@ -33,13 +39,14 @@ export function ListaSelecionados({ tipoUsuario }: { tipoUsuario: { label: strin
   const [count, setCount] = useState(0);
   const [selectAll, setSelectAll] = useState<boolean>(false);
   const [selecteds, setSelecteds] = useState<(string | number)[]>([]);
-
   const [filters, setFilters] = useState(defaultFilters);
 
+  const [openDialogConfirm, setOpenDialogConfirm] = useState(false);
+  const [loadingAprovadores, setLoadingAprovadores] = useState(false);
   useEffect(() => {
     handleGetData(1);
     setCount(0);
-  }, [filters]);
+  }, [filters, refreshKey]);
 
   const { control, handleSubmit, reset } = useForm<any>({
     defaultValues: defaultFilters,
@@ -85,13 +92,14 @@ export function ListaSelecionados({ tipoUsuario }: { tipoUsuario: { label: strin
         return res;
       })
       .catch((err) => {
-        toast.error("Erro ao buscar aprovadores");
+        toast.error("Erro ao buscar aprovadores selecionados");
         return err;
       })
       .finally(() => {
         setLoadingData(false);
       });
   }
+
   function getTableColumns() {
     const columns: AgColDef<any>[] = [
       {
@@ -115,6 +123,38 @@ export function ListaSelecionados({ tipoUsuario }: { tipoUsuario: { label: strin
     ];
 
     return columns;
+  }
+
+  function handleRemoveAprovadores() {
+    if (selecteds.length) {
+      setLoadingAprovadores(true);
+      console.log(selecteds);
+
+      const aprovadoresPromises = selecteds.map((item) => {
+        return AprovadoresContratoService.removerAprovadores({
+          usuarioId: item.toString(),
+        });
+      });
+
+      Promise.all(aprovadoresPromises)
+        .then((res) => {
+          toast.success("Aprovadores removidos com sucesso");
+          console.log(res);
+          setOpenDialogConfirm(false);
+          setSelecteds([]);
+          setSelectAll(false);
+          if (onRefresh) onRefresh();
+          return res;
+        })
+        .catch((err) => {
+          toast.error("Erro ao remover aprovadores");
+          console.log(err);
+          return err;
+        })
+        .finally(() => {
+          setLoadingAprovadores(false);
+        });
+    }
   }
 
   function handleSelectionChange(params: any) {
@@ -159,7 +199,7 @@ export function ListaSelecionados({ tipoUsuario }: { tipoUsuario: { label: strin
         >
           <SelectControl
             control={control}
-            label="Status"
+            label="Tipo de usuário"
             name="usuarioTipoId"
             options={tipoUsuario}
           />
@@ -171,17 +211,28 @@ export function ListaSelecionados({ tipoUsuario }: { tipoUsuario: { label: strin
   function renderHeaderButtons() {
     return (
       <>
-        <IconButton
-          color="primary"
-          sx={{
-            bgcolor: "primary.main",
-            "&:hover": {
-              bgcolor: "primary.dark",
-            },
-          }}
+        <Tooltip
+          title={
+            selecteds.length
+              ? `Remover aprovadores`
+              : "Selecione ao menos um aprovador"
+          }
         >
-          <MdDelete color="white" />
-        </IconButton>
+          <IconButton
+            color="primary"
+            sx={{
+              bgcolor: "primary.main",
+              "&:hover": {
+                bgcolor: "primary.dark",
+              },
+            }}
+            onClick={() =>
+              selecteds.length ? setOpenDialogConfirm(true) : null
+            }
+          >
+            <RiDeleteBinFill color="white" />
+          </IconButton>
+        </Tooltip>
       </>
     );
   }
@@ -195,6 +246,23 @@ export function ListaSelecionados({ tipoUsuario }: { tipoUsuario: { label: strin
 
   function handleSearch(data) {
     setFilters(data);
+  }
+
+  function renderModalConfirm() {
+    return (
+      <DialogConfirm
+        open={openDialogConfirm}
+        title="Confirmar remoção de aprovadores"
+        description="Deseja remover os aprovadores selecionados?"
+        buttonCancelText="Cancelar"
+        buttonConfirmText="Confirmar"
+        onCancel={() => setOpenDialogConfirm(false)}
+        onConfirm={() => {
+          handleRemoveAprovadores();
+        }}
+        isLoading={loadingAprovadores}
+      />
+    );
   }
 
   return (
@@ -217,14 +285,10 @@ export function ListaSelecionados({ tipoUsuario }: { tipoUsuario: { label: strin
               onGetData={handleGetData}
               pageSize={pageSize}
               page={currentPage}
-              autoFireFirstTime={true}
               height={height}
               minHeight={height}
               width={width}
               loading={loadingData}
-              gridOptions={{
-                suppressRowClickSelection: true,
-              }}
               selectedAll={selectAll}
               selectedItems={selecteds}
               getRowId={getRowId}
@@ -234,6 +298,8 @@ export function ListaSelecionados({ tipoUsuario }: { tipoUsuario: { label: strin
           )}
         </AutoSizer>
       </Stack>
+
+      {openDialogConfirm && renderModalConfirm()}
     </Stack>
   );
 }
