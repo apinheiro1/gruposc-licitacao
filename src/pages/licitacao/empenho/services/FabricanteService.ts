@@ -1,11 +1,12 @@
 import { apiBaseAprovarEmpenhoQuery } from "@/utils/Api";
-import { FabricanteApiList } from "../types/FabricanteTypes";
+import { FabricanteApiList, FabricanteGetParams } from "../types/FabricanteTypes";
 
 class FabricanteService {
-  list = () => {
+  list = (params?: FabricanteGetParams) => {
     return apiBaseAprovarEmpenhoQuery<FabricanteApiList[]>({
-      url: "/fabricantes",
+      url: "/aprovar-empenhos/fabricante",
       method: "GET",
+      params,
     })
   };
 }

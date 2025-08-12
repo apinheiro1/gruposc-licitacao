@@ -1,11 +1,12 @@
 import { apiBaseAprovarEmpenhoQuery } from "@/utils/Api";
-import { RepresentanteApiList } from "../types/RepresentanteTypes";
+import { RepresentanteApiList, RepresentanteGetParams } from "../types/RepresentanteTypes";
 
 class RepresentanteService {
-  list = () => {
+  list = (params?: RepresentanteGetParams) => {
     return apiBaseAprovarEmpenhoQuery<RepresentanteApiList[]>({
-      url: "/representantes",
+      url: "/aprovar-empenhos/representante",
       method: "GET",
+      params,
     })
   };
 }

@@ -2,7 +2,7 @@ export interface ConcorrenteApiList {
     id: number,
     descricao: string,
     usuario?: string;
-    
+
 }
 
 export interface ConcorrenteFilterForm {
@@ -18,3 +18,7 @@ export const ConcorrenteDefaultFilters: ConcorrenteFilterForm = {
     descricao: "",
     usuario: "",
 };
+
+export interface ValidarLote {
+  descricao: string
+}

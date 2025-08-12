@@ -9,6 +9,7 @@ import {
   AgTable,
   useDialogConfirm,
   DialogConfirm,
+  AsyncAutocompleteRef,
 } from 'gruposc-ui';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
@@ -30,7 +31,7 @@ import FabricanteService from '../services/FabricanteService';
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
 import ChecklistService from '../services/ChecklistService';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { Link } from 'react-router';
 import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
@@ -76,6 +77,9 @@ export function ChecklistList() {
   const [count, setCount] = useState(0);
   const [loadingChecklist, setLoadingChecklist] = useState(true);
   const pageSize = 50;
+
+  const produtoAutocompleteRef = useRef<AsyncAutocompleteRef>(null);
+  const fabricanteAutocompleteRef = useRef<AsyncAutocompleteRef>(null);
 
   useEffect(() => {
     handleGetData(1);
@@ -321,6 +325,8 @@ export function ChecklistList() {
 
   function handleClear() {
     reset({ ...defaultFilters });
+    produtoAutocompleteRef.current?.cleanInput();
+    fabricanteAutocompleteRef.current?.cleanInput();
     setFilters(defaultFilters);
   }
 
@@ -523,6 +529,7 @@ export function ChecklistList() {
             label='Produto'
             name='produto'
             options={produtos}
+            ref={produtoAutocompleteRef}
           />
         </Grid>
         <Grid
@@ -537,6 +544,7 @@ export function ChecklistList() {
             label='Fabricante'
             name='fabricante'
             options={fabricantes}
+            ref={fabricanteAutocompleteRef}
           />
         </Grid>
       </Grid>

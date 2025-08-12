@@ -15,13 +15,14 @@ import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 
 import {
-  ChecklistApiList,
+  PropostaApiList,
   ChecklistFilterForm,
   ChecklistTypesUtils,
 } from '../types/PropostaTypes';
-import { ChecklistStatus } from '../constants/PropostaConstants';
+import { PropostaStatus, PropostaStatusItem } from '../constants/PropostaConstants';
 import ProdutoService from '../services/ProdutoService';
 import ModalidadeService from '../services/ModalidadeService';
+import AnalistaService from '../services/AnalistaService';
 import FabricanteService from '../services/FabricanteService';
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
 import ChecklistService from '../services/ChecklistService';
@@ -34,7 +35,12 @@ import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
 import { toast } from 'react-toastify'
 
-const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
+const STATUS_PPOPOSTA = Object.values(PropostaStatus).reduce((acc, item) => {
+  acc[item.value] = item.label;
+  return acc;
+}, {});
+
+const STATUS_PPOPOSTA_ITEM = Object.values(PropostaStatusItem).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
@@ -43,11 +49,13 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   propostaId: '',
   edital: '',
   modalidade: [],
-  dataSessaoInicio: dayjs().subtract(3, 'month').format('YYYY-MM-DD'),
+  analistasResponsaveis: [],
+  dataSessaoInicio: dayjs().subtract(1, 'month').format('YYYY-MM-DD'),
   dataSessaoFim: dayjs().format('YYYY-MM-DD'),
   orgaoRazaoSocial: '',
   processo: '',
-  status: [],
+  statusItens: [],
+  statusProcesso: [],
   orgaoCnpj: '',
   uf: [],
   produto: null,
@@ -56,7 +64,7 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
 };
 
 export function PropostaList() {
-  useDispatchRouteChangeEvent({ data: { title: 'Propostas' } });
+  useDispatchRouteChangeEvent({ data: { title: 'PropostasPropostas' } });
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,
@@ -139,6 +147,17 @@ export function PropostaList() {
       ),
   });
 
+  const { data: analistas } = useQuery<SelectOptionType[]>({
+    queryKey: ['analistas'],
+    queryFn: () =>
+      AnalistaService.list().then((data) =>
+        data.map((item) => ({
+          label: item.nome,
+          value: item.nome,
+        }))
+      ),
+  });
+
   const { data: fabricantes } = useQuery<SelectOptionType[]>({
     queryKey: ['fabricantes'],
     queryFn: () =>
@@ -151,7 +170,7 @@ export function PropostaList() {
   });
 
   function getTableColumns() {
-    const columns: AgColDef<ChecklistApiList>[] = [
+    const columns: AgColDef<PropostaApiList>[] = [
       { field: 'propostaId', headerName: 'Cód. Proposta' },
       {
         field: 'statusProcesso',
@@ -177,29 +196,25 @@ export function PropostaList() {
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataHomologacao).format('DD/MM/YYYY'),
       },
-
       {
         field: 'dataLiberacaoContrato',
         headerName: 'Data Liber. Contrato',
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataHomologacao).format('DD/MM/YYYY'),
       },
-
       {
         field: 'checkListOrigem',
         headerName: 'Cod. Checklist',
         minWidth: 100
-      },
+      },      
       { field: 'orgaoUf', headerName: 'UF' },
       { field: 'edital', headerName: 'Edital' },
       { field: 'lojaDescr', headerName: 'Loja' },
-
-
       {
         field: 'propostaId',
         headerName: 'Actions',
         width: 120,
-         cellRenderer: ({ data: row }): React.JSX.Element => (
+        cellRenderer: ({ data: row }): React.JSX.Element => (
           <Stack direction='row' gap='4px'>
             <Link to={`/proposta/${row.propostaId}/edit`}>
               <IconButton>
@@ -210,7 +225,6 @@ export function PropostaList() {
         ),
       },
     ];
-
     return columns;
   }
 
@@ -254,7 +268,6 @@ export function PropostaList() {
             type='date'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -264,11 +277,10 @@ export function PropostaList() {
         >
           <InputControl
             control={control}
-            label='Código CheckList Origem:'
-            name='checkListOrigem'
+            label='Código Proposta:'
+            name='propostaId'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -278,8 +290,8 @@ export function PropostaList() {
         >
           <InputControl
             control={control}
-            label='Código Edital'
-            name='edital'
+            label='Código CheckList Origem'
+            name='checkListOrigem'
           />
         </Grid>
         <Grid
@@ -291,13 +303,68 @@ export function PropostaList() {
         >
           <AutocompleteControl
             control={control}
-            label='Modalidade'
-            name='modalidade'
+            label='Status Processo'
+            name='statusProcesso'
+            getOptionLabel={(option) => {
+              if (option == null) return '';
+              if (typeof option === 'string') return option;
+              return option.label || '';
+            }}
+            isOptionEqualToValue={(option, value) => option.value === value.value}
+            options={Object.values(PropostaStatus)}
             multiple
-            options={modalidades}
           />
         </Grid>
-
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Cliente/Razão Social'
+            name='orgaoRazaoSocial'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl control={control} label='Cliente/CNPJ' name='orgaoCnpj' />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <AutocompleteControl
+            control={control}
+            label='UF'
+            name='uf'
+            multiple
+            options={Object.values(EstadosBrasil)}
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Edital'
+            name='edital'
+          />
+        </Grid>
         <Grid
           size={{
             lg: 4,
@@ -320,37 +387,12 @@ export function PropostaList() {
         >
           <AutocompleteControl
             control={control}
-            label='Status'
-            name='status'
+            label='Modalidade'
+            name='modalidade'
             multiple
-            options={Object.values(ChecklistStatus)}
+            options={modalidades}
           />
         </Grid>
-
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label='Cliente/Razão Social'
-            name='orgaoRazaoSocial'
-          />
-        </Grid>
-
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl control={control} label='Cliente/CNPJ' name='orgaoCnpj' />
-        </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -360,10 +402,10 @@ export function PropostaList() {
         >
           <AutocompleteControl
             control={control}
-            label='UF'
-            name='uf'
+            label='Analista Responsável'
+            name='analistasResponsaveis'
             multiple
-            options={Object.values(EstadosBrasil)}
+            options={analistas}
           />
         </Grid>
         <Grid
@@ -394,6 +436,21 @@ export function PropostaList() {
             options={fabricantes}
           />
         </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <AutocompleteControl
+            control={control}
+            label='Status do Item'
+            name='statusItens'
+            multiple
+            options={Object.values(PropostaStatusItem)}
+          />
+        </Grid>
       </Grid>
     );
   }
@@ -411,7 +468,7 @@ export function PropostaList() {
           <InputControl
             control={control}
             label='Data da Sessão'
-            name='dataSessaoFim'
+            name='dataSessaoInicio'
             type='date'
           />
         </Grid>
@@ -429,7 +486,6 @@ export function PropostaList() {
             type='date'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -439,7 +495,7 @@ export function PropostaList() {
         >
           <InputControl
             control={control}
-            label='Código Proposta:'
+            label='Código Proposta'
             name='propostaId'
           />
         </Grid>
@@ -449,7 +505,6 @@ export function PropostaList() {
 
   async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
     const filtros = ChecklistTypesUtils.toApiFilter(filters);
-
     try {
       let response;
 
@@ -477,7 +532,7 @@ export function PropostaList() {
     }
   }
 
-  function renderHeaderButtons() {
+  function ButtonsRelatoriosExcel() {
     return (
       <>
         <Button
@@ -488,9 +543,15 @@ export function PropostaList() {
         >
           Exportar
         </Button>
+      </>
+    )
+  }
+  function renderHeaderButtons() {
+    return (
+      <>
         <Link to='/proposta/novo'>
           <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
-            Novo
+            Nova Proposta
           </Button>
         </Link>
       </>
@@ -509,6 +570,7 @@ export function PropostaList() {
         title='Filtros'
         onClear={handleClear}
         onSearch={handleSubmit(handleSearch)}
+        additionalButtonsLeft={[ButtonsRelatoriosExcel()]}
         headerButtons={renderHeaderButtons()}
         allFilters={renderAllFilters()}
         singleFilter={renderSingleFilter()}
@@ -516,7 +578,7 @@ export function PropostaList() {
       <Stack flexGrow={1}>
         <AutoSizer>
           {({ height, width }) => (
-            <AgTable<ChecklistApiList>
+            <AgTable<PropostaApiList>
               columnDefs={getTableColumns()}
               rowData={dataChecklist}
               totalCount={count}

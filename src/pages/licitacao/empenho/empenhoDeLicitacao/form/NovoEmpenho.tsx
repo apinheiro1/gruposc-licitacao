@@ -266,7 +266,6 @@ export function NovoEmpenhoDeLicitacao() {
           razaoSocial: query,
         })
           .then((data) => data ?? [])
-          .catch(() => []);
       }
 
       return Promise.resolve([]);
@@ -826,7 +825,6 @@ export function NovoEmpenhoDeLicitacao() {
                 loading={loadingData}
                 page={currentPage}
                 autoFireFirstTime={false}
-                //rowSelection="multiple"
                 onSelectionChanged={(params) => {
                   const selectedRows = params.api.getSelectedRows();
                   console.log("Selecionados:", selectedRows);

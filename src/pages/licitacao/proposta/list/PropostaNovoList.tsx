@@ -15,11 +15,11 @@ import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
 import { RiAddFill } from 'react-icons/ri';
 import { RouterLink } from '@/components';
 import {
-  ChecklistApiList,
+  PropostaApiList,
   ChecklistFilterForm,
   ChecklistTypesUtils,
 } from '../types/PropostaTypes';
-import { ChecklistStatus } from '../constants/PropostaConstants';
+import { PropostaStatus } from '../constants/PropostaConstants';
 import ProdutoService from '../services/ProdutoService';
 import ModalidadeService from '../services/ModalidadeService';
 import FabricanteService from '../services/FabricanteService';
@@ -34,7 +34,7 @@ import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
 import { toast } from 'react-toastify'
 
-const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
+const STATUS_CHECKLIST = Object.values(PropostaStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
@@ -51,8 +51,7 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   orgaoCnpj: '',
   uf: [],
   produto: null,
-  fabricante: null,
-
+  fabricante: null
 };
 
 export function PropostaNovoList() {
@@ -151,7 +150,7 @@ export function PropostaNovoList() {
   });
 
   function getTableColumns() {
-    const columns: AgColDef<ChecklistApiList>[] = [
+    const columns: AgColDef<PropostaApiList>[] = [
       {
         field: 'checkListOrigem',
         headerName: 'Cod. Checklist',
@@ -227,7 +226,6 @@ export function PropostaNovoList() {
             type='date'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -241,7 +239,6 @@ export function PropostaNovoList() {
             name='checkListOrigem'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -255,7 +252,6 @@ export function PropostaNovoList() {
             name='orgaoRazaoSocial'
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -367,7 +363,6 @@ export function PropostaNovoList() {
         >
           Voltar
         </Button>
-
       </>
     );
   }
@@ -391,7 +386,7 @@ export function PropostaNovoList() {
       <Stack flexGrow={1}>
         <AutoSizer>
           {({ height, width }) => (
-            <AgTable<ChecklistApiList>
+            <AgTable<PropostaApiList>
               columnDefs={getTableColumns()}
               rowData={dataChecklist}
               totalCount={count}

@@ -5,14 +5,21 @@ import {
 } from "../form/PropostaForm.Schema";
 import { ClienteApiList } from "./ClienteTypes";
 import {
-  ChecklistStatus,
+  PropostaStatus,
   DescontoCap,
   NivelImportancia,
   PortalPago,
 } from "../constants/PropostaConstants";
 import { SelectOptionType } from "gruposc-ui";
 
-export interface ChecklistGetApi {
+type Option<T = string> = {
+  label: string;
+  value: T;
+};
+
+type NullableOption<T = string> = Option<T> | null;
+
+export interface PropostaGetApi {
   checkListId: number;
   clienteCNPJ: string;
   clienteId: number;
@@ -79,7 +86,7 @@ export interface ChecklistGetApi {
   }[];
 }
 
-export interface ChecklistApiList {
+export interface PropostaApiList {
   propostaId?: number;
   dataSessao?: string;
   dataProposta?: string;
@@ -95,14 +102,12 @@ export interface ChecklistApiList {
   lojaDescr?: string;
 }
 
-export interface ChecklistGetParams {  
+export interface PropostaGetParams {  
   
   propostaId?: string;
   checkListOrigem?: string;
   dataSessaoInicio?: string;
-  dataSessaoFim?: string;
-  statusProcesso?: string[];
-  analistasResponsaveis?: string[];
+  dataSessaoFim?: string;  
   modalidadeId?: string[];
   orgaoRazaoSocial?: string;
   orgaoCnpj?: string;
@@ -111,10 +116,11 @@ export interface ChecklistGetParams {
   processo?: string;
   itensId?: string[];
   fabricantes?: string[];
-  statusItens?: string[];
- 
+  statusItens?: string;
+  analistasResponsaveis?: string;
   modalidade?: string;
   status?: string;
+  statusProcesso?: string;
   uf?: string;  
   produto?: string;
   fabricante?: string;
@@ -126,21 +132,28 @@ export interface ChecklistGetParams {
 
 export interface ChecklistFilterForm
   extends Omit<
-    ChecklistGetParams,
+    PropostaGetParams,
     | "modalidade"
     | "status"
+    | "statusItens"
+    | "statusProcesso"
     | "uf"
     | "produto"
     | "fabricante"
+    | "analistasResponsaveis"
     | "aplicarPaginacao"
     | "pageSize"
     | "pageNumber"
   > {
-  modalidade: { label: string; value: number }[];
-  status: { label: string; value: string }[];
-  uf: { label: string; value: string }[];
-  produto: { label: string; value: string } | null;
-  fabricante: { label: string; value: string } | null;
+
+  modalidade: Option<number>[];          
+  status: Option[];                      
+  statusItens: Option[];
+  statusProcesso: Option[];
+  uf: Option[];
+  produto: NullableOption;
+  fabricante: NullableOption;
+  analistasResponsaveis: Option[];
 }
 
 function cleanFilter<T extends object>(obj: T): Partial<T> {
@@ -160,7 +173,7 @@ function cleanFilter<T extends object>(obj: T): Partial<T> {
 function toApiFilter(
   filter: Partial<ChecklistFilterForm>,
   pagination?: { pageNumber: number; pageSize: number }
-): ChecklistGetParams {
+): PropostaGetParams {
   const cleaned = cleanFilter(filter);
   let pagntion = {};
 
@@ -172,9 +185,12 @@ function toApiFilter(
     ...cleaned,
     modalidade: cleaned.modalidade?.map?.((item) => item.value).join(','),
     status: cleaned.status?.map?.((item) => item.value).join(','),
+    statusItens: cleaned.statusItens?.map?.((item) => item.value).join(','),
+    statusProcesso: cleaned.statusProcesso?.map?.((item) => item.value).join(','),
     uf: cleaned.uf?.map?.((item) => item.value).join(','),
     produto: cleaned.produto?.value,
     fabricante: cleaned.fabricante?.value,
+    analistasResponsaveis: cleaned.analistasResponsaveis?.map?.((item) => item.value).join(','),
     ...pagntion,
   };
 }
@@ -271,7 +287,7 @@ function toSaveApi(
 }
 
 function loadDataForm(
-  checklistData: ChecklistGetApi,
+  checklistData: PropostaGetApi,
   dataCnpj: ClienteApiList[],
   formasEnvio: SelectOptionType[],
   modalidades: SelectOptionType[],
@@ -320,7 +336,7 @@ function loadDataForm(
       responsaveis.find(
         (item) => String(item.value) === String(checklistData.responsAutoriz)
       ) ?? null,
-    status: ChecklistStatus[checklistData.status] ?? null,
+    status: PropostaStatus[checklistData.status] ?? null,
     totalTitulo: String(checklistData.totalTitulo),
     titulosAcima: Number(checklistData.titulosAcima),
 

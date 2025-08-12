@@ -8,6 +8,8 @@ import {
   AgTable,
   AgColDef,
   SelectControl,
+  AsyncAutocompleteControl,
+  AsyncAutocompleteRef,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
@@ -16,7 +18,7 @@ import { RiAddFill } from "react-icons/ri";
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { AprovarEmpenhoStatus } from "../../constants/AprovarEmpenhoConstants";
 import FabricanteService from "../../services/FabricanteService";
@@ -30,13 +32,15 @@ import ModalidadesService from '../../services/ModalidadesService'
 import UfsFaturamentoService from '../../services/UfsFaturamentoService'
 import dayjs from 'dayjs'
 import { OcEmpenho } from './OcEmpenho'
+import { RepresentanteApiList } from "../../types/RepresentanteTypes";
+import { FabricanteApiList } from "../../types/FabricanteTypes";
 
 const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
 
 const defaultFilters: EmpenhoFilterForm = {
-  dataInicio: new Date().toISOString().split("T")[0],
-  dataFim: new Date().toISOString().split("T")[0],
+  dataInicio: dayjs().format('YYYY-MM-DD'),
+  dataFim: dayjs().format('YYYY-MM-DD'),
   contratoLicitacaoId: "",
   empenhoCodigoId: "",
   empenhoStatusId: "",
@@ -47,13 +51,18 @@ const defaultFilters: EmpenhoFilterForm = {
   clienteIdsERP: "",
   clienteRazaoSocial: "",
   clienteCNPJ: "",
-  fabricanteId: "",
+  fabricanteId: {
+    fabricanteId: "",
+    fabricanteNome: "",
+  },
   itemId: "",
-  representanteId: "",
+  representanteId: {
+    representanteId: "",
+    representanteNome: "",
+  },
   modalidadeId: "",
   usuarioId: "",
 };
-
 
 export function EmpenhoDeLicitacaoList() {
   useDispatchRouteChangeEvent({ data: { title: "Empenhos" } });
@@ -70,6 +79,9 @@ export function EmpenhoDeLicitacaoList() {
   });
 
   const [filters, setFilters] = useState<EmpenhoFilterForm>(defaultFilters);
+
+  const filialRef = useRef<AsyncAutocompleteRef>(null);
+  const modalidadeRef = useRef<AsyncAutocompleteRef>(null);
 
   const { data: ufsFaturamento } = useQuery({
     queryKey: ["ufsFaturamento"],
@@ -107,30 +119,35 @@ export function EmpenhoDeLicitacaoList() {
         ),
     });
 
-  const { data: fabricantes } = useQuery<SelectOptionType[]>({
-    queryKey: ["fabricantes"],
-    queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item, index) => ({
-          label: item.fabricanteNome,
-          value: index,
-        }))
-      ),
-  });
+  function fetchRepresentantes(query: string, page: number) {
+    return RepresentanteService.list({
+      nome: query,
+      pageNumber: page,
+      pageSize: 50,
+    })
+      .then((response: any) => {
+        return response.data ?? [];
+      })
+  }
 
-  const { data: representantes } = useQuery<SelectOptionType[]>({
-    queryKey: ["representante"],
-    queryFn: () =>
-      RepresentanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.representanteNome,
-          value: item.representanteId,
-        }))
-      ),
-  });
+  function fetchLaboratorios(query: string, page: number) {
+    return FabricanteService.list({
+      nome: query,
+      pageNumber: page,
+      pageSize: 50,
+    })
+      .then((response: any) => {
+        return response.data ?? [];
+      })
+  }
+
+
 
   useEffect(() => {
-    setData([]);
+    handleGetData(1)
+  }, []);
+
+  useEffect(() => {
     setCount(0);
   }, [filters]);
 
@@ -251,12 +268,10 @@ export function EmpenhoDeLicitacaoList() {
   }
 
   function handleClear() {
-    reset({ ...defaultFilters,
-        dataInicio: '',
-        dataFim: '',
-
-     });
+    reset({ ...defaultFilters });
     setFilters(defaultFilters);
+    filialRef.current?.cleanInput();
+    modalidadeRef.current?.cleanInput();
   }
 
   function handleSearch(data: EmpenhoFilterForm) {
@@ -422,6 +437,7 @@ export function EmpenhoDeLicitacaoList() {
             label="Filial"
             name="estabelecimentoId"
             options={filiais}
+            ref={filialRef}
           />
         </Grid>
 
@@ -498,11 +514,14 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
+          <AsyncAutocompleteControl
             control={control}
             label="Laboratório"
             name="fabricanteId"
-            options={fabricantes}
+            fetchOptions={fetchLaboratorios}
+            getOptionLabel={(opt: FabricanteApiList) => opt.fabricanteNome}
+            getOptionKey={(opt: FabricanteApiList) => opt.fabricanteId}
+            paginated
           />
         </Grid>
         <Grid
@@ -525,11 +544,14 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
+          <AsyncAutocompleteControl
             control={control}
             label="Representante"
             name="representanteId"
-            options={representantes}
+            fetchOptions={fetchRepresentantes}
+            getOptionLabel={(opt: RepresentanteApiList) => opt.representanteNome}
+            getOptionKey={(opt: RepresentanteApiList) => opt.representanteId}
+            paginated
           />
         </Grid>
         <Grid
@@ -544,6 +566,7 @@ export function EmpenhoDeLicitacaoList() {
             label="Modalidade"
             name="modalidadeId"
             options={modalidades ?? []}
+            ref={modalidadeRef}
           />
         </Grid>
       </Grid>

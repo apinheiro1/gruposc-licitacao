@@ -12,6 +12,7 @@ export interface OrdemCompraApiList {
     usuarioIdLog: string,
     tipoTransacao: string,
     dataLog: string
+    clienteIdFaturamento: string
 }
 
 export interface OrdemCompraFilterForm {
@@ -19,7 +20,7 @@ export interface OrdemCompraFilterForm {
     dataLogAte: "",
     contratoId: string;
     empenhoId: string;
-    clienteId: string;
+    cliente: string;
     estabelecimento: { label: string; value: string } | null;
     estabelecimentoId: string;
     pageNumber?:number;
@@ -32,7 +33,7 @@ export const OrdemCompraDefaultFilters: OrdemCompraFilterForm = {
     dataLogAte: "",
     contratoId: "",
     empenhoId: "",
-    clienteId: "",
+    cliente: "",
     estabelecimento: null,
     estabelecimentoId: '',
 

@@ -1,9 +1,9 @@
 import { apiBaseLicitacoesQuery } from '@/utils/Api';
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
-import { ChecklistGetParams } from '../types/PropostaTypes'
+import { PropostaGetParams } from '../types/PropostaTypes'
 
 class RelatorioSimplificadoService {
-  excelSimplificado = (params: ChecklistGetParams) => {
+  excelSimplificado = (params: PropostaGetParams) => {
     const cleanedParams = removeUndefined(params ?? {});
     return apiBaseLicitacoesQuery<Blob>({
       url: '/relatorio-simplificado',

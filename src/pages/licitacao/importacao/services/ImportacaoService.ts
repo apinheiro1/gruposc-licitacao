@@ -6,7 +6,9 @@ import {
 } from "@/utils/Api";
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
 import { ProdutoConcorrenteApiList } from "../types/ProdutosConcorrenteTypes";
-import { ConcorrenteApiList } from "../types/ConcorrenteTypes";
+import { ConcorrenteApiList, ValidarLote } from "../types/ConcorrenteTypes";
+
+const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT";
 class ImportacaoService {
   listConcorrentesProdutos = (params?: Record<string, any>) => {
       return apiBaseimportacaoProdutosConcorrentesQuery<any>({
@@ -14,7 +16,7 @@ class ImportacaoService {
       method: "GET",
       params,
     });
-    };    
+    };
 
     listConcorrentes = (params?: Record<string, any>) => {
         return apiBaseimportacaoConcorrentesQuery<any>({
@@ -39,15 +41,13 @@ class ImportacaoService {
         })
     };
 
-    updateConcorrentesProdutos = (data?: any) => {        
+    updateConcorrentesProdutos = (data?: any) => {
         return apiBaseimportacaoProdutosConcorrenteMutation<any>({
             url: `/concorrenteProduto/${data.id}`,
             method: "PUT",
             data,
         })
     };
-
-
 
     deleteConcorrentes = (id: string) => {
         return apiBaseimportacaoConcorrenteMutation<ConcorrenteApiList>({
@@ -65,10 +65,41 @@ class ImportacaoService {
     };
 
     updateConcorrentes = (data?: any) => {
-
         return apiBaseimportacaoConcorrenteMutation<any>({
             url: `/concorrente/${data.id}`,
             method: "PUT",
+            data,
+        })
+    };
+
+    validarLoteConcorrentes = (data: ValidarLote[]) => {
+        return apiBaseimportacaoConcorrenteMutation<any>({
+            url: `/concorrente/validarLote/${USUARIO_AUTHENTICADO}`,
+            method: "POST",
+            data,
+        })
+    };
+
+    confirmarImportacaoConcorrentes = (data: ValidarLote[]) => {
+        return apiBaseimportacaoConcorrenteMutation<any>({
+            url: `/concorrente/lote/${USUARIO_AUTHENTICADO}`,
+            method: "POST",
+            data,
+        })
+    };
+
+    validarLoteProdutosConcorrentes = (data: ValidarLote[]) => {
+        return apiBaseimportacaoProdutosConcorrenteMutation<any>({
+            url: `/concorrenteProduto/validarLote/${USUARIO_AUTHENTICADO}`,
+            method: "POST",
+            data,
+        })
+    };
+
+    confirmarImportacaoProdutosConcorrentes = (data: ValidarLote[]) => {
+        return apiBaseimportacaoProdutosConcorrenteMutation<any>({
+            url: `/concorrenteProduto/lote/${USUARIO_AUTHENTICADO}`,
+            method: "POST",
             data,
         })
     };

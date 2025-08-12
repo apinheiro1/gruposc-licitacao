@@ -5,7 +5,7 @@ import {
     AgColDef,
     Card
 } from "gruposc-ui";
-import { Grid2 as Grid, IconButton } from "@mui/material";
+import { Checkbox, Grid2 as Grid, IconButton, Typography } from "@mui/material";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import React, { useEffect, useState, useMemo } from "react";
 import { ResponsavelApiList, ResponsavelDefaultFilters, ResponsavelFilterForm } from "../../types/ResponsaveisTypes";
@@ -110,7 +110,12 @@ export function SignatarioList() {
             { field: "nome", headerName: "Nome", minWidth: 220 },
             { field: "rg", headerName: "Rg", minWidth: 220 },
             { field: "cargo", headerName: "Cargo", minWidth: 220 },
-            { field: "ativo", headerName: "Status", minWidth: 220 },
+            {
+                field: "ativo",
+                headerName: "Status",
+                minWidth: 220,
+                cellRenderer: ({ value }) => <Checkbox checked={value} disabled={true}/>,
+            },
             {
                 field: 'cpf',
                 headerName: 'Actions',
