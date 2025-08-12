@@ -49,6 +49,15 @@ class ImportacaoDadosAdicionaisItensService {
       data,
     });
   };
+
+  exportErrors = (data: ImportacaoDadosAdicionaisItensFormDataNewItem[]) => {
+    return apiBaseImportacaoDadosAdicionaisItensQuery({
+      url: "/importacao-informacoes-adicionais-itens/exportar-erros",
+      method: "POST",
+      data,
+      responseType: "blob",
+    });
+  };
 }
 
 export default new ImportacaoDadosAdicionaisItensService();

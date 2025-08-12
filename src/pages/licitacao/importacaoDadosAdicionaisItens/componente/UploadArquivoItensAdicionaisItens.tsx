@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   Box,
   CircularProgress,
@@ -10,14 +10,14 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { AgTable, Button, Card, DialogConfirm } from "gruposc-ui";
+import { AgTable, Button, Card } from "gruposc-ui";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import { toast } from "react-toastify";
 import ImportacaoDadosAdicionaisItensService from "../services/ImportacaoDadosAdicionaisItensService";
 import {
-  ImportacaoDadosAdicionaisItensApiList,
   ImportacaoDadosAdicionaisItensApiListValidate,
 } from "../types/ImportacaoDadosAdicionaisItensTypes";
+import { downloadBlobFile } from "@/utils/downloadBlobFile";
 
 export function UploadArquivoItensAdicionaisItens() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -34,7 +34,7 @@ export function UploadArquivoItensAdicionaisItens() {
     atualizados: 0,
     criados: 0,
     deletados: 0,
-    total: 0
+    total: 0,
   });
   const [openConfirmImportDialog, setOpenConfirmImportDialog] = useState(false);
   const [loadingImport, setLoadingImport] = useState(false);
@@ -167,9 +167,12 @@ export function UploadArquivoItensAdicionaisItens() {
             });
             toast.success("Arquivo validado com sucesso!");
             setDataJson(response);
+
+            return response
           })
-          .catch((error) => {
+          .catch((err) => {
             toast.error("Erro tentando importar arquivo.");
+            return err
           });
       } else {
         toast.error("Nenhum arquivo selecionado para envio!");
@@ -207,9 +210,12 @@ export function UploadArquivoItensAdicionaisItens() {
         if (fileInputRef.current) {
           fileInputRef.current.value = "";
         }
+
+        return response
       })
       .catch((error) => {
         toast.error("Erro confirmar importação.");
+        return error
       })
       .finally(() => {
         setLoadingImport(false);
@@ -232,26 +238,17 @@ export function UploadArquivoItensAdicionaisItens() {
 
     if (dataJson.some((item) => item.resultado === "OK")) {
       return (
-        <Stack sx={{ mb: 2, width: 400 }} >
+        <Stack sx={{ mb: 2, width: 400 }}>
+          <Typography>Linhas no arquivo: {dataJson.length}</Typography>
           <Typography>
-            Linhas no arquivo: {dataJson.length}
+            Linhas importadas:{" "}
+            {dataJson.filter((item) => item.resultado === "OK").length}
           </Typography>
-          <Typography>
-            Linhas importadas: {dataJson.filter((item) => item.resultado === "OK").length}
-          </Typography>
-          <Typography>
-            Importação OK: {apiResult.total}
-          </Typography>
-          <Divider sx={{ borderColor: "#000"  }} />
-          <Typography>
-            Inseridos: {apiResult.criados}
-          </Typography>
-          <Typography>
-            Atualizados: {apiResult.atualizados}
-          </Typography>
-          <Typography>
-            Excluídos: {apiResult.deletados}
-          </Typography>
+          <Typography>Importação OK: {apiResult.total}</Typography>
+          <Divider sx={{ borderColor: "#000" }} />
+          <Typography>Inseridos: {apiResult.criados}</Typography>
+          <Typography>Atualizados: {apiResult.atualizados}</Typography>
+          <Typography>Excluídos: {apiResult.deletados}</Typography>
         </Stack>
       );
     }
@@ -315,6 +312,22 @@ export function UploadArquivoItensAdicionaisItens() {
     );
   }
 
+  function handleExportErrors() {
+    ImportacaoDadosAdicionaisItensService.exportErrors(dataJson)
+      .then((response: any) => {
+        downloadBlobFile(
+          response as BlobPart,
+          `erros-${fileName.split(".")[0]}`,
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        );
+        return response;
+      })
+      .catch((error) => {
+        toast.error("Erro ao exportar erros.");
+        return error
+      });
+  }
+
   return (
     <Stack>
       {dataJson.length > 0 ? (
@@ -348,10 +361,21 @@ export function UploadArquivoItensAdicionaisItens() {
               </Button>
             </Stack>
 
-            <Stack direction="column" gap={1}>
-              <Typography variant="body2">
-                Arquivo enviado: {fileName}
-              </Typography>
+            <Stack direction="column" gap={1} mt={2}>
+              <Stack direction="row" justifyContent="space-between">
+                <Typography variant="body2">
+                  Arquivo enviado: {fileName}
+                </Typography>
+                {validateStats.error > 0 && (
+                  <Button
+                    variant="outlined"
+                    color="primary"
+                    onClick={handleExportErrors}
+                  >
+                    Exportar erros
+                  </Button>
+                )}
+              </Stack>
               <Typography
                 variant="body2"
                 sx={{
