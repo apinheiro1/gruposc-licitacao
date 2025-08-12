@@ -19,7 +19,7 @@ export interface OrdemCompraFilterForm {
     dataLogAte: "",
     contratoId: string;
     empenhoId: string;
-    clienteId: string;
+    cliente: string;
     estabelecimento: { label: string; value: string } | null;
     estabelecimentoId: string;
     pageNumber?:number;
@@ -32,7 +32,7 @@ export const OrdemCompraDefaultFilters: OrdemCompraFilterForm = {
     dataLogAte: "",
     contratoId: "",
     empenhoId: "",
-    clienteId: "",
+    cliente: "",
     estabelecimento: null,
     estabelecimentoId: '',
 

@@ -324,7 +324,7 @@ export function OrdemCompraList() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label="Cliente" name="clienteId" />
+          <InputControl control={control} label="Cliente" name="cliente" />
         </Grid>
         <Grid
           size={{
