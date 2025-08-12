@@ -1,35 +1,35 @@
-import { Stack } from "@mui/system";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent"
+import RepresentanteService from "@/pages/licitacao/empenho/services/RepresentanteService"
+import { RepresentanteApiList } from "@/pages/licitacao/empenho/types/RepresentanteTypes"
+import { Grid2 as Grid } from "@mui/material"
+import { Stack } from "@mui/system"
+import { useQuery } from "@tanstack/react-query"
+import dayjs from "dayjs"
 import {
+  AgColDef,
+  AgTable,
+  AsyncAutocompleteControl,
+  AsyncAutocompleteRef,
+  AutocompleteControl,
   Button,
   CardFilter,
   InputControl,
-  AutocompleteControl,
   SelectOptionType,
-  AgTable,
-  AgColDef,
-  AsyncAutocompleteControl,
-  AsyncAutocompleteRef,
-} from "gruposc-ui";
-import { useForm } from "react-hook-form";
-import { Grid2 as Grid } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
-import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+} from "gruposc-ui"
+import { useEffect, useRef, useState } from "react"
+import { useForm } from "react-hook-form"
+import { PiDownloadSimple } from "react-icons/pi"
+import AutoSizer from "react-virtualized-auto-sizer"
+import FabricanteService from "../../services/FabricanteService"
+import FilialService from "../../services/FilialService"
+import ModalidadeService from "../../services/ModalidadeService"
+import RelatorioService from "../../services/RelatorioService"
+import { FabricanteApiList } from "../../types/FabricanteTypes"
 import {
   LicitacaoApiList,
   LicitacaoDefaultFilters,
   LicitacaoFilterForm,
-} from "../../types/LicitacaoTypes";
-import RelatorioService from "../../services/RelatorioService";
-import AutoSizer from "react-virtualized-auto-sizer";
-import FilialService from "../../services/FilialService";
-import ModalidadeService from "../../services/ModalidadeService";
-import dayjs from "dayjs";
-import FabricanteService from "../../services/FabricanteService";
-import { FabricanteApiList } from "../../types/FabricanteTypes";
-import { RepresentanteApiList } from "@/pages/licitacao/empenho/types/RepresentanteTypes";
-import RepresentanteService from "@/pages/licitacao/empenho/services/RepresentanteService";
+} from "../../types/LicitacaoTypes"
 
 function getApiFilters(filters: LicitacaoFilterForm) {
   const { ...apiFilters } = filters;
@@ -78,7 +78,7 @@ export function LicitacaoList() {
       ),
   });
 
-  const cdRef = useRef<AsyncAutocompleteRef>(null); 
+  const cdRef = useRef<AsyncAutocompleteRef>(null);
 
   useEffect(() => {
     handleGetData(1);
@@ -296,7 +296,6 @@ export function LicitacaoList() {
             name="clienteIdDe"
           />
         </Grid>
-
         <Grid
           size={{
             lg: 4,
@@ -306,20 +305,14 @@ export function LicitacaoList() {
         >
           <InputControl control={control} label="até" name="clienteIdAte" />
         </Grid>
-
         <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label="Modalidade"
-            name="modalidade"
-            options={modalidades}
-          />
+            size={{
+              lg: 4,
+              md: 4,
+              xs: 12,
+            }}
+          >
+          <InputControl control={control} label="Item de" name="itemIdDe" />
         </Grid>
       </Grid>
     );
@@ -357,20 +350,6 @@ export function LicitacaoList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
-            control={control}
-            label="Modalidade"
-            name="modalidade"
-            options={modalidades}
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
           <InputControl control={control} label="Item de" name="itemIdDe" />
         </Grid>
         <Grid
@@ -383,18 +362,66 @@ export function LicitacaoList() {
           <InputControl control={control} label="até" name="itemIdAte" />
         </Grid>
         <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
+            size={{
+              lg: 4,
+              md: 4,
+              xs: 12,
+            }}
+          >
           <AutocompleteControl
             control={control}
             label="CD"
             name="estabelecimento"
             options={filiais}
             ref={cdRef}
+          />
+        </Grid>
+        <Grid
+            size={{
+              lg: 4,
+              md: 4,
+              xs: 12,
+            }}
+          >
+          <AsyncAutocompleteControl
+            control={control}
+            label="Fabricante"
+            name="fabricante"
+            fetchOptions={fetchFabricantes}
+            getOptionLabel={(opt: FabricanteApiList) => opt.fabricanteNome}
+            getOptionKey={(opt: FabricanteApiList) => opt.fabricanteId}
+            paginated
+          />
+        </Grid>
+        <Grid
+            size={{
+              lg: 4,
+              md: 4,
+              xs: 12,
+            }}
+          >
+          <AutocompleteControl
+            control={control}
+            label="Modalidade"
+            name="modalidade"
+            options={modalidades}
+          />
+        </Grid>
+        <Grid
+            size={{
+              lg: 4,
+              md: 4,
+              xs: 12,
+            }}
+          >
+          <AsyncAutocompleteControl
+            control={control}
+            label="Representante"
+            name="representanteNome"
+            fetchOptions={fetchRepresentantes}
+            getOptionLabel={(opt: RepresentanteApiList) => opt.representanteNome}
+            getOptionKey={(opt: RepresentanteApiList) => opt.representanteId}
+            paginated
           />
         </Grid>
         <Grid
@@ -423,40 +450,6 @@ export function LicitacaoList() {
             label="até"
             name="vigenciaAte"
             type="date"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <AsyncAutocompleteControl
-            control={control}
-            label="Fabricante"
-            name="fabricante"
-            fetchOptions={fetchFabricantes}
-            getOptionLabel={(opt: FabricanteApiList) => opt.fabricanteNome}
-            getOptionKey={(opt: FabricanteApiList) => opt.fabricanteId}
-            paginated
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <AsyncAutocompleteControl
-            control={control}
-            label="Representante"
-            name="representanteNome"
-            fetchOptions={fetchRepresentantes}
-            getOptionLabel={(opt: RepresentanteApiList) => opt.representanteNome}
-            getOptionKey={(opt: RepresentanteApiList) => opt.representanteId}
-            paginated
           />
         </Grid>
       </Grid>
