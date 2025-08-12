@@ -12,6 +12,7 @@ export interface OrdemCompraApiList {
     usuarioIdLog: string,
     tipoTransacao: string,
     dataLog: string
+    clienteIdFaturamento: string
 }
 
 export interface OrdemCompraFilterForm {
