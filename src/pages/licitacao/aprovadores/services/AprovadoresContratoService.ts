@@ -31,7 +31,7 @@ class AprovadoresContratoService {
     return apiBaseAprovadoresContratoQuery<
       ResponseHasNextType<AprovadoresContratoApiList[]>
     >({
-      url: "/contrato/licitacoes/adicionar-registro",
+      url: "/contrato/licitacoes/adicionar-aprovador",
       method: "POST",
       data: params,
     });
@@ -41,7 +41,7 @@ class AprovadoresContratoService {
     return apiBaseAprovadoresContratoQuery<
       ResponseHasNextType<AprovadoresContratoApiList[]>
     >({
-      url: "/contrato/licitacoes/remover-registro",
+      url: "/contrato/licitacoes/remover-aprovador",
       method: "POST",
       data: params,
     });
