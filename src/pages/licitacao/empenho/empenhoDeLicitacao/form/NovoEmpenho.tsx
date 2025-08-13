@@ -1,38 +1,35 @@
-import { Box, Stack } from "@mui/system";
+import { RouterLink } from '@/components'
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent"
+import AttachFileIcon from '@mui/icons-material/AttachFile'
+import { Checkbox, Grid2 as Grid, IconButton, Popover, TextField, Tooltip, Typography } from "@mui/material"
+import { Box, Stack } from "@mui/system"
+import { useQuery } from '@tanstack/react-query'
 import {
-  Button,
-  CardFilter,
-  InputControl,
   AgColDef,
-  AsyncAutocomplete,
-  SubHeader,
   AgTable,
-  AsyncAutocompleteControl,
+  Button,
   Card,
+  CardFilter,
   formatCurrency,
+  InputControl,
   SelectControl,
   SelectOptionType,
-} from "gruposc-ui";
-import { useForm } from "react-hook-form";
-import { Checkbox, Grid2 as Grid, IconButton, Paper, Popover, TextField, Tooltip, Typography } from "@mui/material";
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import { PiDownloadSimple } from "react-icons/pi";
-import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
-import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useEffect, useMemo, useState } from "react";
-import { RouterLink } from '@/components'
-import NovoEmpenhosService from '../../services/NovoEmpenhosService'
-import { FaClipboard } from 'react-icons/fa'
-import { BsHandThumbsUpFill, BsTrashFill } from 'react-icons/bs'
+  SubHeader
+} from "gruposc-ui"
+import { useEffect, useMemo, useState } from "react"
+import { useForm } from "react-hook-form"
 import { AiOutlineInfoCircle } from 'react-icons/ai'
-import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
-import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
+import { BsTrashFill } from 'react-icons/bs'
+import { HiOutlineMagnifyingGlass } from "react-icons/hi2"
+import { PiDownloadSimple } from "react-icons/pi"
 import { toast } from 'react-toastify'
+import ClientesEmpenhoService from '../../services/ClientesEmpenhoService'
+import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
+import NovoEmpenhosService from '../../services/NovoEmpenhosService'
+import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
+import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
 import { EmpenhoHistorico } from './components/EmpenhoHistorico'
 import { ProcessoAnexo } from './components/ProcessoAnexo'
-import { useQuery } from '@tanstack/react-query'
-import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
-import ClientesEmpenhoService from '../../services/ClientesEmpenhoService'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -255,7 +252,7 @@ export function NovoEmpenhoDeLicitacao() {
     setAnchorElDocumentos(null);
   };
 
-   function fetchClientes(
+  function fetchClientes(
       query: string,
       page: number
     ): Promise<any> {
@@ -269,9 +266,9 @@ export function NovoEmpenhoDeLicitacao() {
       }
 
       return Promise.resolve([]);
-    }
+  }
 
-    function renderClientOption(props, option: any) {
+  function renderClientOption(props, option: any) {
         return (
           <li {...props} key={`${option.clienteId}-${option.ufId}`}>
             <Stack direction='column' flexGrow={1}>
@@ -323,50 +320,54 @@ export function NovoEmpenhoDeLicitacao() {
             </Stack>
           </li>
         );
-      }
-
+  }
 
   function renderSingleFilter() {
     return (
       <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
         <Grid
           size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
+              lg: 2,
+              md: 2,
+              xs: 12,
           }}
-        >
-
-          <AsyncAutocompleteControl<any>
-              control={control}
-              name='clienteCNPJ'
-              label='CNPJ'
-              fetchOptions={fetchClientes}
-              getOptionLabel={(opt) => `${opt.clienteCNPJ}`}
-              getOptionKey={(opt) => opt.ufId}
-              helperText={'Digite no mínimo 3 letras para buscar'}
-              paginated={false}
-              renderOption={renderClientOption}
-            />
-        </Grid>
+          >
+          <Stack direction="column" spacing={1}>
+              <Typography variant="body2" fontWeight="bold">
+                  CNPJ:
+              </Typography>
+          </Stack>
+      </Grid>
+       <Grid
+          size={{
+              lg: 6,
+              md: 6,
+              xs: 12,
+          }}
+          >
+          <Stack direction="column" spacing={1}>
+              <IconButton onClick={() => {}}>
+                  <HiOutlineMagnifyingGlass />
+                </IconButton>
+          </Stack>
+      </Grid>
+      <Grid
+          size={{
+              lg: 4,
+              md: 4,
+              xs: 12,
+          }}
+          >
+          <Stack direction="column" spacing={1}>
+              <Typography variant="body2" fontWeight="bold">
+                  Status:
+              </Typography>
+          </Stack>
+      </Grid>
         <Grid
           size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="-"
-            name="MUDAR"
-            disabled={true}
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
+            lg: 4,
+            md: 4,
             xs: 12,
           }}
         >
@@ -379,8 +380,42 @@ export function NovoEmpenhoDeLicitacao() {
         </Grid>
         <Grid
           size={{
-            lg: 2,
-            md: 2,
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="CD"
+            name="MUDAR"
+            disabled={true}
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <InputControl
+              control={control}
+              label="Empenho/Documento"
+              name="MUDAR"
+              disabled={true}
+              fullWidth
+            />
+            <IconButton size="small" onClick={() => setShowModalEmpenhoDocumentoAnexo(0)}>
+              <AttachFileIcon />
+            </IconButton>
+          </Stack>
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
             xs: 12,
           }}
         >
@@ -393,8 +428,38 @@ export function NovoEmpenhoDeLicitacao() {
         </Grid>
         <Grid
           size={{
-            lg: 2,
-            md: 2,
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Data do contrato"
+            name="MUDAR"
+            disabled={true}
+            type="date"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <SelectControl
+              control={control}
+              label="CNPJ de faturamento"
+              name="MUDAR"
+              options={[]}
+              disabled={true}
+            />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
             xs: 12,
           }}
         >
@@ -413,8 +478,36 @@ export function NovoEmpenhoDeLicitacao() {
         </Grid>
         <Grid
           size={{
-            lg: 2,
-            md: 43,
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Validade"
+            name="MUDAR"
+          />
+        </Grid>
+         <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <SelectControl
+              control={control}
+              label="Natureza do empenho"
+              name="naturezaempenho"
+              options={naturezaempenho}
+              //disabled={true}
+            />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
             xs: 12,
           }}
         >
@@ -427,8 +520,38 @@ export function NovoEmpenhoDeLicitacao() {
         </Grid>
         <Grid
           size={{
-            lg: 2,
-            md: 2,
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Vigência"
+            name="MUDAR"
+            disabled={true}
+            type="date"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Data do recebimento do Empenho"
+            name="MUDAR"
+            disabled={true}
+            type="date"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 8,
+            md: 8,
             xs: 12,
           }}
         >
@@ -452,8 +575,22 @@ export function NovoEmpenhoDeLicitacao() {
         </Grid>
         <Grid
           size={{
-            lg: 2,
-            md: 32,
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Prazo de entrega"
+            name="MUDAR"
+            disabled={true}
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 8,
+            md: 8,
             xs: 12,
           }}
         >
@@ -477,158 +614,8 @@ export function NovoEmpenhoDeLicitacao() {
         </Grid>
         <Grid
           size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="CD"
-            name="MUDAR"
-            disabled={true}
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Data do contrato"
-            name="MUDAR"
-            disabled={true}
-            type="date"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Validade"
-            name="MUDAR"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Vigência"
-            name="MUDAR"
-            disabled={true}
-            type="date"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Status"
-            name="MUDAR"
-            disabled={true}
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <InputControl
-              control={control}
-              label="Empenho/Documento"
-              name="MUDAR"
-              disabled={true}
-              fullWidth
-            />
-            <IconButton size="small" onClick={() => setShowModalEmpenhoDocumentoAnexo(0)}>
-              <AttachFileIcon />
-            </IconButton>
-          </Stack>
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <SelectControl
-              control={control}
-              label="CNPJ de faturamento"
-              name="MUDAR"
-              options={[]}
-              disabled={true}
-            />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <SelectControl
-              control={control}
-              label="Natureza do empenho"
-              name="naturezaempenho"
-              options={naturezaempenho}
-              //disabled={true}
-            />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Data do recebimento do Empenho"
-            name="MUDAR"
-            disabled={true}
-            type="date"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Prazo de entrega"
-            name="MUDAR"
-            disabled={true}
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 2,
+            lg: 4,
+            md: 4,
             xs: 12,
           }}
         >
@@ -672,14 +659,17 @@ export function NovoEmpenhoDeLicitacao() {
           routerLink={RouterLink}
         />
       </Stack>
-      <Box sx={{ minHeight: 400 }}>
+
+      <Stack>
         <CardFilter
-          title="Filtros"
+          title="Dados do empenho"
           onClear={handleClear}
           onSearch={handleSubmit(handleSearch)}
           singleFilter={renderSingleFilter()}
         />
-        </Box>
+      </Stack>
+
+
 
       <Stack direction="row" spacing={2}>
         <TextField
