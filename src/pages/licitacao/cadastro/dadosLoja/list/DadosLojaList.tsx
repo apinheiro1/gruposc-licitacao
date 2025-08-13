@@ -91,11 +91,10 @@ export function DadosLojaList() {
   }
 
   async function handleGetData(page: number) {
-
     const newObject = {
-        cnpj: filters.cnpj,
-        estabelecimentoId: filters.estabelecimento?.value || '',
-        uf: filters.uf?.value || ''
+      cnpj: filters.cnpj,
+      estabelecimentoId: filters.estabelecimento?.value || "",
+      uf: filters.uf?.value || "",
     };
 
     setLoadingData(true);
@@ -146,16 +145,19 @@ export function DadosLojaList() {
       ),
   });
 
-  function fetchFiliais(page: number) {
-    return dadosLojaService.listEstabelecimento({
-      pageNumber: page,
-    })
+  function fetchFiliais(query: string, page: number) {
+    return dadosLojaService
+      .listEstabelecimento({
+        estabelecimentoId: query,
+        estabelecimentoRazaoSocial: query,
+        pageNumber: page,
+      })
       .then((response) =>
-        response?.data?.map((item) => ({
-          label: item.estabelecimentoId,
+        response?.data?.map((item: any) => ({
+          label: `${item.estabelecimentoId} - ${item.estabelecimentoRazaoSocial}`,
           value: item.estabelecimentoId,
         }))
-      )
+      );
   }
 
   function getTableColumns() {
@@ -211,7 +213,9 @@ export function DadosLojaList() {
             control={control}
             label="Estabelecimento"
             name="estabelecimento"
-            fetchOptions={(_query: string, page: number) => fetchFiliais(page)}
+            fetchOptions={(query: string, page: number) =>
+              fetchFiliais(query, page)
+            }
             getOptionLabel={(opt: any) => opt.label}
             getOptionKey={(opt: any) => opt.value}
             paginated
