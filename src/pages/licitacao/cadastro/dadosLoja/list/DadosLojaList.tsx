@@ -7,6 +7,7 @@ import {
   AutocompleteControl,
   SelectOptionType,
   AsyncAutocompleteRef,
+  AsyncAutocompleteControl,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Grid2 as Grid, IconButton } from "@mui/material";
@@ -145,16 +146,17 @@ export function DadosLojaList() {
       ),
   });
 
-  const { data: lojas } = useQuery<SelectOptionType[]>({
-    queryKey: ["lojas"],
-    queryFn: () =>
-      dadosLojaService.listEstabelecimento().then((response) =>
-        response.data.map((item) => ({
+  function fetchFiliais(page: number) {
+    return dadosLojaService.listEstabelecimento({
+      pageNumber: page,
+    })
+      .then((response) =>
+        response?.data?.map((item) => ({
           label: item.estabelecimentoId,
           value: item.estabelecimentoId,
         }))
-      ),
-  });
+      )
+  }
 
   function getTableColumns() {
     const columns: AgColDef<DadosLojaApiList>[] = [
@@ -205,11 +207,14 @@ export function DadosLojaList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
+          <AsyncAutocompleteControl
             control={control}
             label="Estabelecimento"
             name="estabelecimento"
-            options={lojas}
+            fetchOptions={(_query: string, page: number) => fetchFiliais(page)}
+            getOptionLabel={(opt: any) => opt.label}
+            getOptionKey={(opt: any) => opt.value}
+            paginated
             ref={estabelecimentoRef}
           />
         </Grid>
