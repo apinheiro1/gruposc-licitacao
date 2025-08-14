@@ -26,6 +26,7 @@ import { toast } from 'react-toastify'
 import ClientesEmpenhoService from '../../services/ClientesEmpenhoService'
 import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
 import NovoEmpenhosService from '../../services/NovoEmpenhosService'
+import { EmpenhoCNPJ } from './components/EmpenhoCNPJ'
 import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
 import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
 import { EmpenhoHistorico } from './components/EmpenhoHistorico'
@@ -55,6 +56,7 @@ export function NovoEmpenhoDeLicitacao() {
   const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(-1);
   const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] = useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
+  const [showModalCNPJ, setShowModalCNPJ] = useState(false);
 
   const { control, handleSubmit, reset, watch } = useForm<any>({
     defaultValues: defaultFilters,
@@ -346,7 +348,7 @@ export function NovoEmpenhoDeLicitacao() {
           }}
           >
           <Stack direction="column" spacing={1}>
-              <IconButton onClick={() => {}}>
+              <IconButton onClick={() => setShowModalCNPJ(true)}>
                   <HiOutlineMagnifyingGlass />
                 </IconButton>
           </Stack>
@@ -824,6 +826,11 @@ export function NovoEmpenhoDeLicitacao() {
           </Stack>
         </Card>
       </Box>
+
+      <EmpenhoCNPJ
+        open={showModalCNPJ}
+        onClose={() => setShowModalCNPJ(false)}
+      />
 
       <EmpenhoHistorico
         open={showModalHistorico}
