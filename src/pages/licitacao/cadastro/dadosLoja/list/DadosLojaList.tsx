@@ -7,6 +7,7 @@ import {
   AutocompleteControl,
   SelectOptionType,
   AsyncAutocompleteRef,
+  AsyncAutocompleteControl,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Grid2 as Grid, IconButton } from "@mui/material";
@@ -90,11 +91,10 @@ export function DadosLojaList() {
   }
 
   async function handleGetData(page: number) {
-
     const newObject = {
-        cnpj: filters.cnpj,
-        estabelecimentoId: filters.estabelecimento?.value || '',
-        uf: filters.uf?.value || ''
+      cnpj: filters.cnpj,
+      estabelecimentoId: filters.estabelecimento?.value || "",
+      uf: filters.uf?.value || "",
     };
 
     setLoadingData(true);
@@ -145,16 +145,20 @@ export function DadosLojaList() {
       ),
   });
 
-  const { data: lojas } = useQuery<SelectOptionType[]>({
-    queryKey: ["lojas"],
-    queryFn: () =>
-      dadosLojaService.listEstabelecimento().then((response) =>
-        response.data.map((item) => ({
-          label: item.estabelecimentoId,
+  function fetchFiliais(query: string, page: number) {
+    return dadosLojaService
+      .listEstabelecimento({
+        estabelecimentoId: query,
+        estabelecimentoRazaoSocial: query,
+        pageNumber: page,
+      })
+      .then((response) =>
+        response?.data?.map((item: any) => ({
+          label: `${item.estabelecimentoId} - ${item.estabelecimentoRazaoSocial}`,
           value: item.estabelecimentoId,
         }))
-      ),
-  });
+      );
+  }
 
   function getTableColumns() {
     const columns: AgColDef<DadosLojaApiList>[] = [
@@ -205,11 +209,16 @@ export function DadosLojaList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
+          <AsyncAutocompleteControl
             control={control}
             label="Estabelecimento"
             name="estabelecimento"
-            options={lojas}
+            fetchOptions={(query: string, page: number) =>
+              fetchFiliais(query, page)
+            }
+            getOptionLabel={(opt: any) => opt.label}
+            getOptionKey={(opt: any) => opt.value}
+            paginated
             ref={estabelecimentoRef}
           />
         </Grid>
