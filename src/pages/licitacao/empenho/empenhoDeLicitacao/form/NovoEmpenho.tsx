@@ -23,7 +23,6 @@ import { BsTrashFill } from 'react-icons/bs'
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2"
 import { PiDownloadSimple } from "react-icons/pi"
 import { toast } from 'react-toastify'
-import ClientesEmpenhoService from '../../services/ClientesEmpenhoService'
 import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
 import NovoEmpenhosService from '../../services/NovoEmpenhosService'
 import { EmpenhoCNPJ } from './components/EmpenhoCNPJ'
@@ -57,8 +56,9 @@ export function NovoEmpenhoDeLicitacao() {
   const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] = useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
   const [showModalCNPJ, setShowModalCNPJ] = useState(false);
+  const [itemCnpjCliente, setItemCnpjCliente] = useState(false);
 
-  const { control, handleSubmit, reset, watch } = useForm<any>({
+  const { control, handleSubmit, reset, watch, setValue } = useForm<any>({
     defaultValues: defaultFilters,
   });
 
@@ -254,22 +254,6 @@ export function NovoEmpenhoDeLicitacao() {
     setAnchorElDocumentos(null);
   };
 
-  function fetchClientes(
-      query: string,
-      page: number
-    ): Promise<any> {
-      if (query?.length >= 3) {
-        return ClientesEmpenhoService.contratoCliente({
-          cnpj: query,
-          idIERP: query,
-          razaoSocial: query,
-        })
-          .then((data) => data ?? [])
-      }
-
-      return Promise.resolve([]);
-  }
-
   function renderClientOption(props, option: any) {
         return (
           <li {...props} key={`${option.clienteId}-${option.ufId}`}>
@@ -376,7 +360,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label="Contrato/Licitação"
-            name="MUDAR"
+            name="contratoLicitacaoId"
             disabled={true}
           />
         </Grid>
@@ -390,7 +374,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label="CD"
-            name="MUDAR"
+            name="estabelecimentoId"
             disabled={true}
           />
         </Grid>
@@ -405,7 +389,7 @@ export function NovoEmpenhoDeLicitacao() {
             <InputControl
               control={control}
               label="Empenho/Documento"
-              name="MUDAR"
+              name="propostaIdOrigem"
               disabled={true}
               fullWidth
             />
@@ -424,7 +408,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label="Modalidade"
-            name="MUDAR"
+            name="modalidadeLicitacaoDescricao"
             disabled={true}
           />
         </Grid>
@@ -438,7 +422,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label="Data do contrato"
-            name="MUDAR"
+            name="contratoLicitacaoData"
             disabled={true}
             type="date"
           />
@@ -453,7 +437,7 @@ export function NovoEmpenhoDeLicitacao() {
           <SelectControl
               control={control}
               label="CNPJ de faturamento"
-              name="MUDAR"
+              name="clienteIdERP"
               options={[]}
               disabled={true}
             />
@@ -469,7 +453,7 @@ export function NovoEmpenhoDeLicitacao() {
             <InputControl
               control={control}
               label="Processo"
-              name="MUDAR"
+              name="contratoLicitacaoProcesso"
               disabled={true}
               fullWidth
             />
@@ -488,7 +472,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label="Validade"
-            name="MUDAR"
+            name="contratoLicitacaoValidade"
           />
         </Grid>
          <Grid
@@ -516,7 +500,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label="Representante"
-            name="MUDAR"
+            name="representanteNome"
             disabled={true}
           />
         </Grid>
@@ -530,7 +514,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label="Vigência"
-            name="MUDAR"
+            name="contratoLicitacaoVigencia"
             disabled={true}
             type="date"
           />
@@ -545,7 +529,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label="Data do recebimento do Empenho"
-            name="MUDAR"
+            name="contratoLicitacaoDataEmissao"
             disabled={true}
             type="date"
           />
@@ -558,7 +542,7 @@ export function NovoEmpenhoDeLicitacao() {
           }}
         >
           <Stack direction="row" alignItems="center" spacing={1}>
-            <InputControl control={control} label="Dados bancários" name="dadosBancarios" disabled fullWidth />
+            <InputControl control={control} label="Dados bancários" name="contratoLicitacaoBancario" disabled fullWidth />
             <IconButton size="small" onClick={handleOpenDadosBancarios}>
               <AiOutlineInfoCircle />
             </IconButton>
@@ -585,7 +569,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label="Prazo de entrega"
-            name="MUDAR"
+            name="contratoLicitacaoPrazo"
             disabled={true}
           />
         </Grid>
@@ -597,7 +581,7 @@ export function NovoEmpenhoDeLicitacao() {
           }}
         >
           <Stack direction="row" alignItems="center" spacing={1}>
-            <InputControl control={control} label="Documentos" name="documentos" disabled fullWidth />
+            <InputControl control={control} label="Documentos" name="contratoLicitacaoDoctEfetivo" disabled fullWidth />
             <IconButton size="small" onClick={handleOpenDocumentos}>
               <AiOutlineInfoCircle />
             </IconButton>
@@ -624,7 +608,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label="Data limite de entrega"
-            name="MUDAR"
+            name="contratoLicitacaoDataLimite"
             disabled={true}
             type="date"
           />
@@ -644,6 +628,30 @@ export function NovoEmpenhoDeLicitacao() {
   function handleCloseEmpenhoContratoItem () {
     setShowModalEmpenhoContratoItem(-1);
   }
+
+  function populateForm(item: any) {
+    if (!item) return;
+
+    setItemCnpjCliente(item)
+
+    setValue("contratoLicitacaoId", item.contratoLicitacaoId);
+    setValue("estabelecimentoId", item.estabelecimentoId);
+    setValue("propostaIdOrigem", item.propostaIdOrigem);
+    setValue("modalidadeLicitacaoDescricao", item.modalidadeLicitacaoDescricao);
+    setValue("contratoLicitacaoData", item.contratoLicitacaoData?.split("T")[0] ?? "");
+    setValue("clienteIdERP", item.clienteIdERP);
+    setValue("contratoLicitacaoProcesso", item.contratoLicitacaoProcesso);
+    setValue("contratoLicitacaoValidade", item.contratoLicitacaoValidade);
+    setValue("naturezaempenho", item.naturezaempenho);
+    setValue("representanteNome", item.representanteNome);
+    setValue("contratoLicitacaoVigencia", item.contratoLicitacaoVigencia?.split("T")[0] ?? "");
+    setValue("contratoLicitacaoDataEmissao", item.contratoLicitacaoDataEmissao?.split("T")[0] ?? "");
+    setValue("contratoLicitacaoBancario", item.contratoLicitacaoBancario);
+    setValue("contratoLicitacaoPrazo", item.contratoLicitacaoPrazo);
+    setValue("contratoLicitacaoDoctEfetivo", item.contratoLicitacaoDoctEfetivo);
+    setValue("contratoLicitacaoDataLimite", item.contratoLicitacaoDataLimite?.split("T")[0] ?? "");
+  }
+
 
   return (
     <Stack
@@ -671,8 +679,6 @@ export function NovoEmpenhoDeLicitacao() {
         />
       </Stack>
 
-
-
       <Stack direction="row" spacing={2}>
         <TextField
           label="Observações do contrato"
@@ -692,7 +698,6 @@ export function NovoEmpenhoDeLicitacao() {
           fullWidth
         />
       </Stack>
-
 
       <Box>
         <Card>
@@ -830,6 +835,7 @@ export function NovoEmpenhoDeLicitacao() {
       <EmpenhoCNPJ
         open={showModalCNPJ}
         onClose={() => setShowModalCNPJ(false)}
+         onSelect={(item) => populateForm(item)}
       />
 
       <EmpenhoHistorico

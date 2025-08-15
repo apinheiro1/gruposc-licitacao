@@ -1,20 +1,27 @@
-import { Stack } from "@mui/material"
+import { cleanFiltersObjectKeys } from '@/utils/cleanFiltersObjectKeys'
+import { IconButton, Stack } from "@mui/material"
 import { Grid } from '@mui/system'
-import dayjs from "dayjs"
 import { AgColDef, AgTable, CardFilter, InputControl, Modal, SelectControl } from "gruposc-ui"
 import { useState } from "react"
 import { useForm } from 'react-hook-form'
+import { FcCheckmark } from 'react-icons/fc'
 import AutoSizer from "react-virtualized-auto-sizer"
+import ClientesEmpenhoService from '../../../services/ClientesEmpenhoService'
 
 interface EmpenhoCNPJProps {
   open: boolean;
   onClose: () => void;
+  onSelect?: (item: any) => void;
 }
 
 const defaultFilters: any = {
-};
+  contratoLicitacaoProcesso: '',
+  clienteCNPJ: '',
+  clienteRazaoSocial: '',
+  contratoStatusId: ''
+}
 
-export function EmpenhoCNPJ({ open, onClose }: EmpenhoCNPJProps) {
+export function EmpenhoCNPJ({ open, onClose, onSelect  }: EmpenhoCNPJProps) {
   const pageSize = 50;
   const [currentPage, setCurrentPage] = useState(1);
   const [data, setData] = useState([]);
@@ -22,89 +29,114 @@ export function EmpenhoCNPJ({ open, onClose }: EmpenhoCNPJProps) {
   const [count, setCount] = useState(0);
   const [filters, setFilters] = useState<any>(defaultFilters);
 
-  const { control, handleSubmit, reset, watch } = useForm<any>({
-      defaultValues: defaultFilters,
-    });
+  const { control, handleSubmit, reset } = useForm<any>({
+    defaultValues: defaultFilters
+  });
 
-  async function handleGetData(page: number) {
-    setLoadingData(true);
-
-    try {
-      /*const response = await EmpenhosHistoricoService.list();
-
-      const { data: rows, hasNextPage } = response;
-
-      let newData = [...rows];
-
-      if (page > currentPage) {
-        newData = [...data, ...newData];
-      }
-
-      let newCount = 0;
-
-      if (hasNextPage) {
-        const rowWithFullPages = pageSize * page;
-        newCount = rowWithFullPages + 1;
-      } else {
-        if (page <= 1) {
-          newCount = rows.length;
-        } else {
-          const fullPages = page - 1;
-          const rowWithFullPages = fullPages * pageSize;
-          newCount = rowWithFullPages + rows.length;
-        }
-      }
-
-      setCurrentPage(page);
-      setData(newData);
-      setCount(newCount);
-      setLoadingData(false);*/
-    } catch (e) {
-      console.log("erro handleGetData", e);
+    function handleClose() {
+      onClose?.();
     }
-  }
 
-  function handleClose() {
-    onClose?.();
-  }
+    function handleSelecionarItem(item) {
+      onSelect?.(item);
+      handleClose();
+    }
 
   function getTableColumns() {
     const columns: AgColDef<any>[] = [
       {
-        field: "MUDAR",
+        field: "contratoLicitacaoProcesso",
         headerName: "Contrato/Licitação",
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.empenhoDoctoDataInclusao).format("DD/MM/YYYY"),
       },
       {
-        field: "MUDAR",
+        field: "clienteCNPJ",
         headerName: "CNPJ",
       },
       {
-        field: "MUDAR",
+        field: "clienteRazaoSocial",
         headerName: "Razão Social",
       },
       {
-        field: "MUDAR",
+        field: "contratoStatusDescricao",
         headerName: "Status",
       },
       {
-        field: "MUDAR",
+        field: "contratoStatusId",
         headerName: "CD",
       },
       {
-        field: "MUDAR",
+        field: "acoes",
         headerName: "",
-        maxWidth: 80
+        maxWidth: 80,
+        cellRenderer: ({ data: row, node: { rowIndex } }) => (
+          <IconButton
+            sx={{
+              transition: "transform 0.2s ease-in-out",
+              "&:hover": {
+                transform: "scale(1.2)",
+              },
+            }}
+          >
+            <FcCheckmark onClick={() => handleSelecionarItem(row)} />
+          </IconButton>
+        ),
       },
     ];
 
     return columns;
   }
 
-  function handleSearch(data) {
-    setFilters(data);
+
+  function handleSearch(values: any) {
+    handleGetData(1);
+    setCount(0);
+    setFilters(values);
   }
+
+  async function handleGetData(page: number) {
+      setLoadingData(true);
+
+      try {
+
+        const _filters = cleanFiltersObjectKeys(filters)
+        console.log('filters:', _filters)
+         const response = await ClientesEmpenhoService.contratoCliente({
+          ..._filters,
+          page,
+          pageSize
+        });
+
+        const { data: rows, hasNextPage } = response;
+
+        let newData = [...rows];
+
+        if (page > currentPage) {
+          newData = [...data, ...newData];
+        }
+
+        let newCount = 0;
+
+        if (hasNextPage) {
+          const rowWithFullPages = pageSize * page;
+          newCount = rowWithFullPages + 1;
+        } else {
+          if (page <= 1) {
+            newCount = rows.length;
+          } else {
+            const fullPages = page - 1;
+            const rowWithFullPages = fullPages * pageSize;
+            newCount = rowWithFullPages + rows.length;
+          }
+        }
+
+        setCurrentPage(page);
+        setData(newData);
+        setCount(newCount);
+        setLoadingData(false);
+      } catch (e) {
+        console.log("erro handleGetData", e);
+      }
+    }
 
   function handleClear() {
     reset({ ...defaultFilters });
@@ -124,8 +156,7 @@ export function EmpenhoCNPJ({ open, onClose }: EmpenhoCNPJProps) {
           <InputControl
             control={control}
             label="Contrato/Licitação:"
-            name="MUDAR"
-            disabled={true}
+            name="contratoLicitacaoProcesso"
           />
         </Grid>
         <Grid
@@ -138,8 +169,7 @@ export function EmpenhoCNPJ({ open, onClose }: EmpenhoCNPJProps) {
           <InputControl
             control={control}
             label="CNPJ:"
-            name="MUDAR"
-            disabled={true}
+            name="clienteCNPJ"
           />
         </Grid>
         <Grid
@@ -152,8 +182,7 @@ export function EmpenhoCNPJ({ open, onClose }: EmpenhoCNPJProps) {
           <InputControl
             control={control}
             label="Razão Social:"
-            name="MUDAR"
-            disabled={true}
+            name="clienteRazaoSocial"
           />
         </Grid>
         <Grid
@@ -163,10 +192,10 @@ export function EmpenhoCNPJ({ open, onClose }: EmpenhoCNPJProps) {
             xs: 12,
           }}
         >
-        <SelectControl
+          <SelectControl
             control={control}
             label="CD"
-            name="MUDAR"
+            name="contratoStatusId"
             options={[
               { value: '', label: 'Selecione...' },
               { value: 'ADM', label: 'Administrador' },
@@ -208,7 +237,6 @@ export function EmpenhoCNPJ({ open, onClose }: EmpenhoCNPJProps) {
               pageSize={pageSize}
               page={currentPage}
               autoFireFirstTime={true}
-              height={height}
               minHeight={height}
               width={width}
               loading={loadingData}
