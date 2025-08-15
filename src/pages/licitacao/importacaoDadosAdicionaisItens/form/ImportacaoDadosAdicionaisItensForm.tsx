@@ -94,11 +94,17 @@ export function ImportacaoDadosAdicionaisItensForm({
           fabricante: newItem.fabricante,
         };
 
-        await ImportacaoDadosAdicionaisItensService.addItem(payload);
-        toast.success("Item adicionado com sucesso!");
+        await ImportacaoDadosAdicionaisItensService.addItem(payload)
+          .then((response) => {
+            toast.success("Item adicionado com sucesso!");
+            handleClose();
+            return response;
+          })
+          .catch((err) => {
+            toast.error(err.response.data.error);
+            return err;
+          });
       }
-
-      handleClose();
     } catch (err) {
       console.error("erro handleSave", err.response.data);
       toast.error(err.response.data);

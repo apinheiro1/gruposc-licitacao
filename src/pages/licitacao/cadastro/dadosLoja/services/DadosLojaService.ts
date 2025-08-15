@@ -53,10 +53,11 @@ class DadosLojaService {
         })
     };
 
-    listEstabelecimento = () => {
+    listEstabelecimento = (params: any) => {
         return apiBasedadosLojaQuery<PagedResult<Estabelecimento>>({
             url: "dadosLoja/estabelecimento",
             method: "GET",
+            params
         })
     };
 
