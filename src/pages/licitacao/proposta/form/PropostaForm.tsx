@@ -1,6 +1,6 @@
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
 import Stack from '@mui/material/Stack';
-
+import { Tabs, Tab } from "@mui/material";
 import Typography from '@mui/material/Typography';
 import {
   AgColDef,
@@ -58,7 +58,7 @@ import ProdutoService from '../services/ProdutoService';
 import { toast } from 'react-toastify';
 import { useCellInputOnBlur } from './useCellInputOnBlur';
 import { useCellCheckboxOnChange } from './useCellCheckboxOnChange';
-import { ChecklistTypesUtils } from '../types/PropostaTypes';
+import { ChecklistTypesUtils, PropostaApiList } from '../types/PropostaTypes';
 import ChecklistService from '../services/ChecklistService';
 import { useCellSelectOnChange } from './useCellSelectOnChange';
 import EstabelecimentosService from '../services/EstabelecimentosService';
@@ -76,7 +76,6 @@ export default function PropostaForm() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
-
   const [openFormItem, setOpenFormItem] = useState(false);
   const [productItems, setProductItems] = useState<ChecklistItemFormData[]>([]);
   const [total, setTotal] = useState<number>(0);
@@ -86,13 +85,15 @@ export default function PropostaForm() {
     }[]
   >([]);
 
-useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
+
+  useDispatchRouteChangeEvent({ data: { title: 'Licitação Proposta' } });
 
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({
     queryKey: ['checklist', id],
     queryFn: () => ChecklistService.getChecklist(id!),
     enabled: isEdit,
   });
+
 
   const { data: formasEnvio, isLoading: loadingFormasEnvio } = useQuery<
     SelectOptionType[]
@@ -146,15 +147,28 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
       ),
   });
 
-  const { control, watch, handleSubmit, setValue, reset } =
-    useForm<ChecklistFormData>({
-      resolver: zodResolver(ChecklistSchema),
-    });
+
+  const {
+    control,
+    watch,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<ChecklistFormData>({
+    resolver: zodResolver(ChecklistSchema),
+  });
+
+
+  useForm<ChecklistFormData>({
+    resolver: zodResolver(ChecklistSchema),
+  });
 
   const clienteCNPJ = watch('clienteCNPJ');
   const capitacao = watch('cap');
   const capPorcent = watch('capPorcent');
   const nivelImportancia = watch('nivelImportanciaId');
+  const propostaId = watch('checkListId');
 
   const {
     control: controlItem,
@@ -177,12 +191,10 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
       modalidades.length > 0 &&
       responsaveis.length > 0
     ) {
-      ClienteService.list({
-        cnpj: checklistData.clienteCNPJ,
-      }).then((data) => {
+      {
         const { formData, prdItens } = ChecklistTypesUtils.loadDataForm(
-          checklistData,
-          data,
+          checklistData[value],
+          null,
           formasEnvio,
           modalidades,
           responsaveis
@@ -194,9 +206,41 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
         });
 
         setProductItems(prdItens);
-      });
+      };
     }
   }, [isEdit, checklistData, formasEnvio, modalidades, responsaveis]);
+
+
+  const [value, setValue1] = useState(0);
+  const handleChange = (_: React.SyntheticEvent, newValue: number) => {    
+    setValue1(newValue);
+    {
+      {
+        const { formData, prdItens } = ChecklistTypesUtils.loadDataForm(
+          checklistData[newValue],
+          null,
+          formasEnvio,
+          modalidades,
+          responsaveis
+        );
+
+        reset({
+          ...formData,
+          prazoEntregaDias: Number(formData.prazoEntregaDias),
+        });
+
+        setProductItems(prdItens);
+      };
+    }
+  };
+
+
+  const checklistArray = Array.isArray(checklistData)
+  ? checklistData
+  : checklistData
+    ? [checklistData]
+    : [];
+
 
   useEffect(() => {
     setValue('razao', clienteCNPJ?.clienteRazaoSocial ?? '');
@@ -386,11 +430,11 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
   ): Promise<ClienteApiList[]> {
     if (query?.length >= 3) {
       return ClienteService.list({
-        cnpj: query,
-        idIERP: query,
-        razaoSocial: query,
+        cliente: query,
+        pageNumber: page,
+        pageSize: 50,
       })
-        .then((data) => data ?? [])
+        .then((data) => data.data ?? [])
     }
 
     return Promise.resolve([]);
@@ -467,9 +511,8 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
       if (descontAcaoJurid > 0 && descontAcaoJurid <= 100) {
         descontoAJ = descontAcaoJurid;
       } else {
-        msgAlert += `Item ${
-          index + 1
-        }: Valor do desconto Ação Judicial tem que ser um número entre 0 e 100.`;
+        msgAlert += `Item ${index + 1
+          }: Valor do desconto Ação Judicial tem que ser um número entre 0 e 100.`;
       }
     }
 
@@ -566,8 +609,8 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
           );
         },
       },
-  
-      
+
+
       {
         field: 'itemId',
         headerName: 'Concorrentes',
@@ -697,277 +740,316 @@ useDispatchRouteChangeEvent({ data: { title: 'LicitaçãoProposta' } });
 
   return (
     <>
-      <Stack direction='column' flexGrow={1} gap={'14px'}>
-        <Stack>
-          <Grid container spacing='14px'>
-            <Grid
-              size={{
-                lg: 12,
-                md: 12,
-                xs: 12,
-              }}
-              container
-              spacing='14px'
-            >
-              <Grid
-                size={{
-                  lg: 12,
-                  md: 12,
-                  xs: 12,
-                }}
-                container
-                spacing='14px'
-              >
-                <Card>
-                  <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
-                    <Grid
-                      size={{
-                        lg: 4,
-                        md: 4,
-                        xs: 12,
-                      }}
-                    >
-                      <strong>
-                        {id ? `Proposta Id: ${id}` : 'Novo CheckList'}
-                      </strong>
-                    </Grid>
-                    <Grid
-                      size={{
-                        lg: 4,
-                        md: 4,
-                        xs: 12,
-                      }}
-                    >
-                      <AutocompleteControl
-                        control={control}
-                        label='Status do Processo:'
-                        name='status'
-                        options={OPTIONS_STATUS}
-                        disabled
-                      />
-                    </Grid>
-
-                    <Grid
-                      size={{
-                        lg: 4,
-                        md: 4,
-                        xs: 12,
-                      }}
-                    >
-                      <Stack
-                        direction={'row'}
-                        justifyContent={'center'}
-                        alignItems={'center'}
-                        gap={'5px'}
-                      >
-
-                        {id && (
-                          <Button variant='contained' color='primary'>
-                            Mostrar historico
-                          </Button>
-                        )}
-
-                        
-                        <Button
-                          component={RouterLink}
-                          href='/proposta'
-                          variant='outlined'
-                          color='primary'
-                        >
-                          Voltar
-                        </Button>
-                       
-                        <Button
-                          variant='contained'
-                          color='primary'
-                          onClick={handleSubmit((data) => onSubmit(data))}
-                        >
-                          Salvar
-                        </Button>
-                      </Stack>
-                    </Grid>
-                  </Grid>
-                </Card>
-
-                <Grid
-                  size={{
-                    lg: 9,
-                    md: 9,
-                    xs: 12,
-                  }}
-                  container
-                  spacing='14px'
-                >
-                  <Card>
-                    <Stack>
-                      <Typography
-                        sx={{ fontSize: 18 }}
-                        color='var(--mui-palette-primary-main)'
-                      >
-                        <strong>Dados do cliente</strong>
-                      </Typography>
-                    </Stack>
-                    <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
-                      <Grid
-                        size={{
-                          lg: 4,
-                          md: 4,
-                          xs: 12,
-                        }}
-                      >
-                        <AsyncAutocompleteControl<ClienteApiList>
-                          control={control}
-                          name='clienteCNPJ'
-                          label='CNPJ'
-                          fetchOptions={fetchClientes}
-                          getOptionLabel={(opt) => `${opt.clienteCNPJ}`}
-                          getOptionKey={(opt) => opt.ufId}
-                          helperText={
-                            clienteCNPJ
-                              ? ''
-                              : 'Digite no mínimo 3 letras para buscar'
-                          }
-                          paginated={false}
-                          renderOption={renderClientOption}
-                        />
-                      </Grid>
-                      <Grid
-                        size={{
-                          lg: 4,
-                          md: 4,
-                          xs: 12,
-                        }}
-                      >
-                        <InputControl
-                          control={control}
-                          label='Razão Social'
-                          name='razao'
-                          disabled
-                        />
-                      </Grid>
-      
-                      <Grid
-                        size={{
-                          lg: 4,
-                          md: 4,
-                          xs: 12,
-                        }}
-                      >
-                        <InputControl
-                          control={control}
-                          label='UF'
-                          name='uf'
-                          disabled
-                        />
-                      </Grid>
-                      <Grid
-                        size={{
-                          lg: 4,
-                          md: 4,
-                          xs: 12,
-                        }}
-                      >
-                        <InputControl
-                          control={control}
-                          label='ICMS'
-                          name='icms'
-                          disabled
-                        />
-                      </Grid>
-
-                      <Grid
-                        size={{
-                          lg: 4,
-                          md: 4,
-                          xs: 12,
-                        }}
-                      >
-                        <AutocompleteControl
-                          control={control}
-                          label='Modalidade'
-                          name='modalidadeId'
-                          options={modalidades}
-                        />
-                      </Grid>
-                    </Grid>
-                  </Card>
-                </Grid>
-                <Grid
-                  size={{
-                    lg: 3,
-                    md: 3,
-                    xs: 12,
-                  }}
-                  container
-                >
-                  <Card>
-                    <Stack>
-                      <Typography
-                        sx={{ fontSize: 18 }}
-                        color='var(--mui-palette-primary-main)'
-                      >
-                        Observações Internas
-                      </Typography>
-                    </Stack>
-                    <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
-                      <Grid
-                        size={{
-                          lg: 12,
-                          md: 12,
-                          xs: 12,
-                        }}
-                      >
-                        <InputControl
-                          multiline
-                          maxRows={5}
-                          control={control}
-                          label='Observação'
-                          name='observacao'
-                        />
-                      </Grid>
-                      <Grid
-                        size={{
-                          lg: 12,
-                          md: 12,
-                          xs: 12,
-                        }}
-                      >
-                        <InputControl
-                          control={control}
-                          label='Link da pasta'
-                          name='pathArquivos'
-                        />
-                      </Grid>
-                    </Grid>
-                  </Card>
-                </Grid>
-              </Grid>
-
-              <Card>
-                <Stack>
-                  <Typography
-                    sx={{ fontSize: 18 }}
-                    color='var(--mui-palette-primary-main)'
+      <Stack spacing={2} >
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between"
+          }}
+        >
+          <Typography variant="h6" fontWeight={600}>
+            Dados das Propostas
+          </Typography>
+        </Box>
+        <Tabs
+          value={value} onChange={handleChange}
+          variant="scrollable"
+          scrollButtons="auto"
+          sx={{
+            borderBottom: "1px solid #ddd",
+            minHeight: 40,
+            "& .MuiTab-root": { minHeight: 40, textTransform: "none" }
+          }}
+        >
+          {checklistArray?.map((p, index) => (
+            <Tab
+              value={index}
+              key={index}
+              label={
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  <span>{`Proposta: ${p.checkListId}, Loja ${p.checkListId}`}</span>
+                </Stack>
+              }
+            />
+          ))}
+        </Tabs>
+        {checklistArray?.map((p, index) => (
+          value === index && (
+            <Stack direction='column' flexGrow={1} gap={'14px'}>
+              <Stack>
+                <Grid container spacing='14px'>
+                  <Grid
+                    size={{
+                      lg: 12,
+                      md: 12,
+                      xs: 12,
+                    }}
+                    container
+                    spacing='14px'
                   >
-                    <strong>Dados dos itens</strong>
-                  </Typography>
-                </Stack>
-                <Stack>                 
-                  <Stack sx={{ marginTop: 2 }}>
-                    <AgTable<ChecklistItemFormData>
-                      columnDefs={getTableColumns()}
-                      rowData={productItems}
-                      totalCount={productItems.length}
-                      paginationType='infinite'
-                      pageSize={productItems.length}
-                    />
-                  </Stack>
-                </Stack>
-              </Card>
-            </Grid>
-          </Grid>
-        </Stack>
+                    <Grid
+                      size={{
+                        lg: 12,
+                        md: 12,
+                        xs: 12,
+                      }}
+                      container
+                      spacing='14px'
+                    >
+                      <Card>
+                        <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
+                          <Grid
+                            size={{
+                              lg: 4,
+                              md: 4,
+                              xs: 12,
+                            }}
+                          >
+                            <strong>
+                              {id ? `Proposta Id: ${p.checkListId}` : 'Novo CheckList'}
+                            </strong>
+                          </Grid>
+                          <Grid
+                            size={{
+                              lg: 4,
+                              md: 4,
+                              xs: 12,
+                            }}
+                          >
+                            <AutocompleteControl
+                              control={control}
+                              label='Status do Processo:'
+                              name='status'
+                              options={OPTIONS_STATUS}
+                              disabled
+                            />
+                          </Grid>
+
+                          <Grid
+                            size={{
+                              lg: 4,
+                              md: 4,
+                              xs: 12,
+                            }}
+                          >
+                            <Stack
+                              direction={'row'}
+                              justifyContent={'center'}
+                              alignItems={'center'}
+                              gap={'5px'}
+                            >
+
+                              {id && (
+                                <Button variant='contained' color='primary'>
+                                  Mostrar historico
+                                </Button>
+                              )}
+
+
+                              <Button
+                                component={RouterLink}
+                                href='/proposta'
+                                variant='outlined'
+                                color='primary'
+                              >
+                                Voltar
+                              </Button>
+
+                              <Button
+                                variant='contained'
+                                color='primary'
+                                onClick={handleSubmit((data) => onSubmit(data))}
+                              >
+                                Salvar
+                              </Button>
+                            </Stack>
+                          </Grid>
+                        </Grid>
+                      </Card>
+
+                      <Grid
+                        size={{
+                          lg: 9,
+                          md: 9,
+                          xs: 12,
+                        }}
+                        container
+                        spacing='14px'
+                      >
+                        <Card>
+                          <Stack>
+                            <Typography
+                              sx={{ fontSize: 18 }}
+                              color='var(--mui-palette-primary-main)'
+                            >
+                              <strong>Dados do cliente</strong>
+                            </Typography>
+                          </Stack>
+                          <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
+                            <Grid
+                              size={{
+                                lg: 4,
+                                md: 4,
+                                xs: 12,
+                              }}
+                            >
+                              <AsyncAutocompleteControl<ClienteApiList>
+                                control={control}
+                                name='clienteCNPJ'
+                                label='CNPJ'
+                                fetchOptions={fetchClientes}
+                                getOptionLabel={(opt) => `${opt.clienteCNPJ}`}
+                                getOptionKey={(opt) => opt.ufId}
+                                helperText={
+                                  clienteCNPJ
+                                    ? ''
+                                    : 'Digite no mínimo 3 letras para buscar'
+                                }
+                                paginated={false}
+                                renderOption={renderClientOption}
+                              />
+                            </Grid>
+                            <Grid
+                              size={{
+                                lg: 4,
+                                md: 4,
+                                xs: 12,
+                              }}
+                            >
+                              <InputControl
+                                control={control}
+                                label='Razão Social'
+                                name={'razao'}
+                                disabled
+                              />
+                            </Grid>
+
+                            <Grid
+                              size={{
+                                lg: 4,
+                                md: 4,
+                                xs: 12,
+                              }}
+                            >
+                              <InputControl
+                                control={control}
+                                label='UF'
+                                name='uf'
+                                disabled
+                              />
+                            </Grid>
+                            <Grid
+                              size={{
+                                lg: 4,
+                                md: 4,
+                                xs: 12,
+                              }}
+                            >
+                              <InputControl
+                                control={control}
+                                label='ICMS'
+                                name='icms'
+                                disabled
+                              />
+                            </Grid>
+
+                            <Grid
+                              size={{
+                                lg: 4,
+                                md: 4,
+                                xs: 12,
+                              }}
+                            >
+                              <AutocompleteControl
+                                control={control}
+                                label='Modalidade'
+                                name='modalidadeId'
+                                options={modalidades}
+                              />
+                            </Grid>
+                          </Grid>
+                        </Card>
+                      </Grid>
+                      <Grid
+                        size={{
+                          lg: 3,
+                          md: 3,
+                          xs: 12,
+                        }}
+                        container
+                      >
+                        <Card>
+                          <Stack>
+                            <Typography
+                              sx={{ fontSize: 18 }}
+                              color='var(--mui-palette-primary-main)'
+                            >
+                              Observações Internas
+                            </Typography>
+                          </Stack>
+                          <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
+                            <Grid
+                              size={{
+                                lg: 12,
+                                md: 12,
+                                xs: 12,
+                              }}
+                            >
+                              <InputControl
+                                multiline
+                                maxRows={5}
+                                control={control}
+                                label='Observação'
+                                name='observacao'
+                              />
+                            </Grid>
+                            <Grid
+                              size={{
+                                lg: 12,
+                                md: 12,
+                                xs: 12,
+                              }}
+                            >
+                              <InputControl
+                                control={control}
+                                label='Link da pasta'
+                                name='pathArquivos'
+                              />
+                            </Grid>
+                          </Grid>
+                        </Card>
+                      </Grid>
+                    </Grid>
+
+                    <Card>
+                      <Stack>
+                        <Typography
+                          sx={{ fontSize: 18 }}
+                          color='var(--mui-palette-primary-main)'
+                        >
+                          <strong>Dados dos itens</strong>
+                        </Typography>
+                      </Stack>
+                      <Stack>
+                        <Stack sx={{ marginTop: 2 }}>
+                          <AgTable<ChecklistItemFormData>
+                            columnDefs={getTableColumns()}
+                            rowData={productItems}
+                            totalCount={productItems.length}
+                            paginationType='infinite'
+                            pageSize={productItems.length}
+                          />
+                        </Stack>
+                      </Stack>
+                    </Card>
+                  </Grid>
+                </Grid>
+              </Stack>
+            </Stack>
+          )))}
       </Stack>
+
       <ChecklistNewItemForm
         open={openFormItem}
         onClose={handleClose}

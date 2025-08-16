@@ -22,6 +22,7 @@ import { DadosLojaList } from "../pages/licitacao/cadastro/dadosLoja/list/DadosL
 import { DadosLojaForm } from "../pages/licitacao/cadastro/dadosLoja/form/DadosLojaForm";
 import { ContratoList } from "../pages/licitacao/contrato/list/ContratoList";
 import { PropostaList } from "../pages/licitacao/proposta/list/PropostaList";
+import { PropostaNovoList } from "../pages/licitacao/proposta/list/PropostaNovoList";
 import PropostaForm from "@/pages/licitacao/proposta/form/PropostaForm";
 import ContratoForm from "@/pages/licitacao/contrato/form/ContratoForm";
 
@@ -172,6 +173,11 @@ const appRouter = createBrowserRouter(
     {
       path: "/proposta/:id/edit",
       element: <PropostaForm />,
+    },
+
+    {
+      path: "/proposta/novo",
+      element: <PropostaNovoList />,
     },
 
     {

@@ -151,8 +151,8 @@ export interface ChecklistFilterForm
   statusItens: Option[];
   statusProcesso: Option[];
   uf: Option[];
-  produto: NullableOption;
-  fabricante: NullableOption;
+  produto: Option[];
+  fabricante: Option[];
   analistasResponsaveis: Option[];
 }
 
@@ -188,8 +188,8 @@ function toApiFilter(
     statusItens: cleaned.statusItens?.map?.((item) => item.value).join(','),
     statusProcesso: cleaned.statusProcesso?.map?.((item) => item.value).join(','),
     uf: cleaned.uf?.map?.((item) => item.value).join(','),
-    produto: cleaned.produto?.value,
-    fabricante: cleaned.fabricante?.value,
+    produto: cleaned.produto?.map?.((item) => item.value).join(','),
+    fabricante: cleaned.fabricante?.map?.((item) => item.value).join(','),
     analistasResponsaveis: cleaned.analistasResponsaveis?.map?.((item) => item.value).join(','),
     ...pagntion,
   };
@@ -367,10 +367,8 @@ function loadDataForm(
     licitLab: item.licitLab,
     valorTotal: item.valorTotal,
     regime: item.regime,
-
     checkListId: item.checkListId,
     dataRetornoLab: dayjs(item.dataRetornoLab).format("YYYY-MM-DD"),
-
     dataSolicitacao: dayjs(item.dataSolicitacao).format("YYYY-MM-DD"),
     descontAcaoJurid: Number(item.descontAcaoJurid),
     estabelecimentoId: item.estabelecimentoId,
