@@ -40,3 +40,21 @@ export interface EmpenhoFilterForm {
   usuarioId?: string;
 }
 
+export interface ItemEmpenho {
+  TavarItem: boolean;
+  Codigo: number;
+  Descricao: string;
+  Fabricante: string;
+  Qtde: string;
+  QtdeLiberada: number;
+  SaldoEmpenho: number;
+  Valor: number;
+  ValorTotal: number;
+  SaldoContrato: string;
+  NFDevolucao: string;
+  EnderecoEntrega: string;
+  Status: string;
+  acoes?: string;
+}
+
+

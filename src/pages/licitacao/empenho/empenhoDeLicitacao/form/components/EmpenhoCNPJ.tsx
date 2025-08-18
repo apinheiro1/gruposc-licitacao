@@ -1,12 +1,21 @@
-import { cleanFiltersObjectKeys } from '@/utils/cleanFiltersObjectKeys'
-import { IconButton, Stack } from "@mui/material"
-import { Grid } from '@mui/system'
-import { AgColDef, AgTable, CardFilter, InputControl, Modal, SelectControl } from "gruposc-ui"
-import { useState } from "react"
-import { useForm } from 'react-hook-form'
-import { FcCheckmark } from 'react-icons/fc'
-import AutoSizer from "react-virtualized-auto-sizer"
-import ClientesEmpenhoService from '../../../services/ClientesEmpenhoService'
+import { cleanFiltersObjectKeys } from '@/utils/cleanFiltersObjectKeys';
+import { IconButton, Stack } from '@mui/material';
+import { Grid } from '@mui/system';
+import {
+  AgColDef,
+  AgTable,
+  CardFilter,
+  InputControl,
+  Modal,
+  SelectControl,
+} from 'gruposc-ui';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { FcCheckmark } from 'react-icons/fc';
+import AutoSizer from 'react-virtualized-auto-sizer';
+import ClientesEmpenhoService from '../../../services/ClientesEmpenhoService';
+import { ClientesEmpenhoApiList } from '../../../types/ClientesEmpenhoTypes';
+import { EmpenhoCNPJItem } from '../../../types/EmpenhoCNPJ';
 
 interface EmpenhoCNPJProps {
   open: boolean;
@@ -18,65 +27,58 @@ const defaultFilters: any = {
   contratoLicitacaoProcesso: '',
   clienteCNPJ: '',
   clienteRazaoSocial: '',
-  contratoStatusId: ''
-}
+  contratoStatusId: '',
+};
 
-export function EmpenhoCNPJ({ open, onClose, onSelect  }: EmpenhoCNPJProps) {
+export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
   const pageSize = 50;
   const [currentPage, setCurrentPage] = useState(1);
-  const [data, setData] = useState([]);
+  const [data, setData] = useState<ClientesEmpenhoApiList[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [count, setCount] = useState(0);
   const [filters, setFilters] = useState<any>(defaultFilters);
 
   const { control, handleSubmit, reset } = useForm<any>({
-    defaultValues: defaultFilters
+    defaultValues: defaultFilters,
   });
 
-    function handleClose() {
-      onClose?.();
-    }
+  function handleClose() {
+    onClose?.();
+  }
 
-    function handleSelecionarItem(item) {
-      onSelect?.(item);
-      handleClose();
-    }
+  function handleSelecionarItem(item) {
+    onSelect?.(item);
+    handleClose();
+  }
 
-  function getTableColumns() {
-    const columns: AgColDef<any>[] = [
+  function getTableColumns(): AgColDef<EmpenhoCNPJItem>[] {
+    const columns: AgColDef<EmpenhoCNPJItem>[] = [
       {
-        field: "contratoLicitacaoProcesso",
-        headerName: "Contrato/Licitação",
+        field: 'contratoLicitacaoProcesso',
+        headerName: 'Contrato/Licitação',
       },
       {
-        field: "clienteCNPJ",
-        headerName: "CNPJ",
+        field: 'clienteCNPJ',
+        headerName: 'CNPJ',
       },
       {
-        field: "clienteRazaoSocial",
-        headerName: "Razão Social",
+        field: 'clienteRazaoSocial',
+        headerName: 'Razão Social',
       },
       {
-        field: "contratoStatusDescricao",
-        headerName: "Status",
+        field: 'contratoStatusDescricao',
+        headerName: 'Status',
       },
       {
-        field: "contratoStatusId",
-        headerName: "CD",
+        field: 'contratoStatusId',
+        headerName: 'CD',
       },
       {
-        field: "acoes",
-        headerName: "",
+        field: 'acoes',
+        headerName: '',
         maxWidth: 80,
         cellRenderer: ({ data: row, node: { rowIndex } }) => (
-          <IconButton
-            sx={{
-              transition: "transform 0.2s ease-in-out",
-              "&:hover": {
-                transform: "scale(1.2)",
-              },
-            }}
-          >
+          <IconButton>
             <FcCheckmark onClick={() => handleSelecionarItem(row)} />
           </IconButton>
         ),
@@ -86,57 +88,54 @@ export function EmpenhoCNPJ({ open, onClose, onSelect  }: EmpenhoCNPJProps) {
     return columns;
   }
 
-
-  function handleSearch(values: any) {
+  function handleSearch(values) {
     handleGetData(1);
     setCount(0);
     setFilters(values);
   }
 
   async function handleGetData(page: number) {
-      setLoadingData(true);
+    setLoadingData(true);
 
-      try {
+    try {
+      const _filters = cleanFiltersObjectKeys(filters);
+      const response = await ClientesEmpenhoService.contratoCliente({
+        ..._filters,
+        page,
+        pageSize,
+      });
 
-        const _filters = cleanFiltersObjectKeys(filters)
-        console.log('filters:', _filters)
-         const response = await ClientesEmpenhoService.contratoCliente({
-          ..._filters,
-          page,
-          pageSize
-        });
+      const { data: rows, hasNextPage } = response;
 
-        const { data: rows, hasNextPage } = response;
+      let newData = [...rows];
 
-        let newData = [...rows];
-
-        if (page > currentPage) {
-          newData = [...data, ...newData];
-        }
-
-        let newCount = 0;
-
-        if (hasNextPage) {
-          const rowWithFullPages = pageSize * page;
-          newCount = rowWithFullPages + 1;
-        } else {
-          if (page <= 1) {
-            newCount = rows.length;
-          } else {
-            const fullPages = page - 1;
-            const rowWithFullPages = fullPages * pageSize;
-            newCount = rowWithFullPages + rows.length;
-          }
-        }
-
-        setCurrentPage(page);
-        setData(newData);
-        setCount(newCount);
-        setLoadingData(false);
-      } catch (e) {
-        console.log("erro handleGetData", e);
+      if (page > currentPage) {
+        newData = [...data, ...newData];
       }
+
+      let newCount = 0;
+
+      if (hasNextPage) {
+        const rowWithFullPages = pageSize * page;
+        newCount = rowWithFullPages + 1;
+      } else {
+        if (page <= 1) {
+          newCount = rows.length;
+        } else {
+          const fullPages = page - 1;
+          const rowWithFullPages = fullPages * pageSize;
+          newCount = rowWithFullPages + rows.length;
+        }
+      }
+
+      setCurrentPage(page);
+      setData(newData);
+      setCount(newCount);
+      setLoadingData(false);
+    } catch (e) {
+      console.log('erro handleGetData', e);
     }
+  }
 
   function handleClear() {
     reset({ ...defaultFilters });
@@ -145,7 +144,7 @@ export function EmpenhoCNPJ({ open, onClose, onSelect  }: EmpenhoCNPJProps) {
 
   function renderSingleFilter() {
     return (
-      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
         <Grid
           size={{
             lg: 3,
@@ -155,9 +154,18 @@ export function EmpenhoCNPJ({ open, onClose, onSelect  }: EmpenhoCNPJProps) {
         >
           <InputControl
             control={control}
-            label="Contrato/Licitação:"
-            name="contratoLicitacaoProcesso"
+            label='Contrato/Licitação:'
+            name='contratoLicitacaoProcesso'
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl control={control} label='CNPJ:' name='clienteCNPJ' />
         </Grid>
         <Grid
           size={{
@@ -168,21 +176,8 @@ export function EmpenhoCNPJ({ open, onClose, onSelect  }: EmpenhoCNPJProps) {
         >
           <InputControl
             control={control}
-            label="CNPJ:"
-            name="clienteCNPJ"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 3,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Razão Social:"
-            name="clienteRazaoSocial"
+            label='Razão Social:'
+            name='clienteRazaoSocial'
           />
         </Grid>
         <Grid
@@ -194,8 +189,8 @@ export function EmpenhoCNPJ({ open, onClose, onSelect  }: EmpenhoCNPJProps) {
         >
           <SelectControl
             control={control}
-            label="CD"
-            name="contratoStatusId"
+            label='CD'
+            name='contratoStatusId'
             options={[
               { value: '', label: 'Selecione...' },
               { value: 'ADM', label: 'Administrador' },
@@ -212,31 +207,31 @@ export function EmpenhoCNPJ({ open, onClose, onSelect  }: EmpenhoCNPJProps) {
 
   return (
     <Modal
-      maxWidth="xl"
+      maxWidth='xl'
       fullWidth
       fullHeight
-      title="Empenho X Contrato/Cliente"
+      title='Empenho X Contrato/Cliente'
       open={open}
       onClose={handleClose}
     >
       <Stack flexGrow={1} gap={2}>
         <CardFilter
-            title="Filtros"
-            onClear={handleClear}
-            onSearch={handleSubmit(handleSearch)}
-            singleFilter={renderSingleFilter()}
-          />
+          title='Filtros'
+          onClear={handleClear}
+          onSearch={handleSubmit(handleSearch)}
+          singleFilter={renderSingleFilter()}
+        />
         <AutoSizer>
           {({ width, height }) => (
-            <AgTable<any>
+            <AgTable<EmpenhoCNPJItem>
               columnDefs={getTableColumns()}
               rowData={data ?? []}
               totalCount={count}
-              paginationType="infinite"
+              paginationType='infinite'
               onGetData={handleGetData}
               pageSize={pageSize}
               page={currentPage}
-              autoFireFirstTime={true}
+              autoFireFirstTime
               minHeight={height}
               width={width}
               loading={loadingData}
