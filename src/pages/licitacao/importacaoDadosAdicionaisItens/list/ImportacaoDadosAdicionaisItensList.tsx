@@ -91,8 +91,8 @@ export function ImportacaoDadosAdicionaisItensList() {
         return response;
       })
       .catch((e) => {
-        toast.error("Ocorreu um erro ao buscar dados");
-        return e;
+        console.log("Nenhum dado encontrado");
+        setData([]);
       })
       .finally(() => {
         setLoadingData(false);

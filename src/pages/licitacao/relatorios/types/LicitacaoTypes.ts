@@ -51,7 +51,8 @@ export interface  LicitacaoFilterForm {
     fabricanteId:string;
     modalidade: { label: string; value: string } | null;
     modalidadeId:string;
-    representanteNome:{ representanteId: string; representanteNome: string } | null;
+    representanteNome: string;
+    representante:{ representanteId: string; representanteNome: string } | null;
     pageNumber?:number;
     pageSize?:number;
 }
@@ -72,7 +73,8 @@ export const  LicitacaoDefaultFilters:  LicitacaoFilterForm = {
     fabricanteId:"",
     modalidade:  null,
     modalidadeId:"",
-    representanteNome: {
+    representanteNome: "",
+    representante: {
       representanteId: "",
       representanteNome: "",
     }
