@@ -55,7 +55,11 @@ export function ImportacaoDadosAdicionaisItensList() {
   async function handleGetData(page: number) {
     setLoadingData(true);
 
-    await ImportacaoDadosAdicionaisItensService.list(filters)
+    await ImportacaoDadosAdicionaisItensService.list({
+      ...filters,
+      pageNumber: page,
+      pageSize: pageSize,
+    })
       .then((response) => {
         const { data: rows, hasNextPage } = response;
 
