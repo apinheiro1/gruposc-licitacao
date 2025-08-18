@@ -48,20 +48,47 @@ export function UploadArquivoItensConcorrentes({ onUploadSuccess }: any) {
   }, [dataJson]);
 
   function getTableColumns() {
-        const columns = [
-            { field: "id", headerName: "Linha",
-              cellRenderer: (params) => {
-                const { node: { rowIndex } } = params;
-                return rowIndex + 1
-              }
-             },
-            { field: "descricao", headerName: "Nome Concorrente" },
-            { field: "isValid", headerName: "Validação", cellRenderer: ({data: row}) => row.isValid?  "Ok": "Não OK" },
-            { field: "isValid", headerName: "Resultado", cellRenderer: ({data: row}) => row.isValid?  "Ok": "Não OK" },
-        ];
+    const columns = [
+      {
+        field: "id", headerName: "Linha",
+        cellRenderer: (params) => {
+          const { node: { rowIndex } } = params;
+          return rowIndex + 1
+        }
+      },
+      { field: "descricao", headerName: "Nome Concorrente" },
+      { field: "isValid", headerName: "Validação", cellRenderer: ({ data: row }) => row.isValid ? "Ok" : "Não OK" },
+      { field: "isValid", headerName: "Resultado", cellRenderer: ({ data: row }) => row.isValid ? "Ok" : "Não OK" },
+    ];
 
-        return columns;
+    return columns;
+  }
+
+  async function decodeWithFallback(file: File) {
+    const buf = await file.arrayBuffer();
+    let dec = new TextDecoder('utf-8', { fatal: false });
+    let text = dec.decode(buf);
+
+    const replacementCount = (text.match(/\uFFFD/g) || []).length;
+    if (replacementCount > 0) {
+
+      try {
+        dec = new TextDecoder('windows-1252', { fatal: false });
+        const text1252 = dec.decode(buf);
+        const repl1252 = (text1252.match(/\uFFFD/g) || []).length;
+        if (repl1252 < replacementCount) return text1252;
+      } catch {}
+
+      try {
+        dec = new TextDecoder('iso-8859-1', { fatal: false });
+        const textLatin1 = dec.decode(buf);
+        const replLatin1 = (textLatin1.match(/\uFFFD/g) || []).length;
+        if (replLatin1 < replacementCount) return textLatin1;
+      } catch {}
     }
+
+    return text;
+  }
 
   async function submitFileUpload() {
     if (!file) {
@@ -70,36 +97,36 @@ export function UploadArquivoItensConcorrentes({ onUploadSuccess }: any) {
     }
 
     try {
-      const text = await file.text();
+      const text = await decodeWithFallback(file);
       const lines = text
         .split(/\r?\n/)
         .map((line) => line.trim())
         .filter((line) => line.length > 0);
 
       const formattedData = lines.map((line, index) => {
-      const [descricao, isValid, resultado] = line.split(';');
-      return {
-        id: index + 1,
-        descricao,
-        isValid,
-        resultado,
-      };
-    });
+        const [descricao, isValid, resultado] = line.split(';');
+        return {
+          id: index + 1,
+          descricao,
+          isValid,
+          resultado,
+        };
+      });
 
-      if(formattedData) {
+      if (formattedData) {
         importacaoService.validarLoteConcorrentes(formattedData)
-            .then((response) => {
+          .then((response) => {
 
-              if (formattedData.length == 0)
-                return toast.error('Nenhum arquivo selecionado para envio!');
+            if (formattedData.length == 0)
+              return toast.error('Nenhum arquivo selecionado para envio!');
 
-              toast.success('Arquivo validado com sucesso!');
-              setDataJson(response);
-              onUploadSuccess?.(formattedData);
-            })
-            .catch((error) => {
-              toast.error('Erro tentando importar arquivo.');
-            });
+            toast.success('Arquivo validado com sucesso!');
+            setDataJson(response);
+            onUploadSuccess?.(formattedData);
+          })
+          .catch((error) => {
+            toast.error('Erro tentando importar arquivo.');
+          });
       }
       setFile(null);
       setFileName('');
@@ -158,25 +185,25 @@ export function UploadArquivoItensConcorrentes({ onUploadSuccess }: any) {
   }
 
   async function handleConfirmarImportacao() {
-      try {
-        const response = await importacaoService.confirmarImportacaoConcorrentes(dataJson);
+    try {
+      const response = await importacaoService.confirmarImportacaoConcorrentes(dataJson);
 
-        setResponseConfirmarImportacao(response);
-        if (response.length > 0) {
-          setOpenDialog(true);
-          setBtnEnvioImportacao(false)
-        }
-      } catch (error) {
-        toast.error('Erro confirmar importação.');
+      setResponseConfirmarImportacao(response);
+      if (response.length > 0) {
+        setOpenDialog(true);
+        setBtnEnvioImportacao(false)
       }
-
-      setTotalList(dataJson)
-      setFile(null);
-      setFileName('');
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
+    } catch (error) {
+      toast.error('Erro confirmar importação.');
     }
+
+    setTotalList(dataJson)
+    setFile(null);
+    setFileName('');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }
 
   function numberIsInvalid() {
     const apenasInvalidos = dataJson.filter(item => !item.isValid);
@@ -197,7 +224,7 @@ export function UploadArquivoItensConcorrentes({ onUploadSuccess }: any) {
               direction='row'
               justifyContent="space-between"
               width='100%' gap={2}
-              >
+            >
               <Stack>
                 <strong>Resultado da Importação:</strong>
                 <strong>Total: {dataJson.length}</strong>
@@ -242,9 +269,9 @@ export function UploadArquivoItensConcorrentes({ onUploadSuccess }: any) {
                 page={currentPage}
                 minHeight={height}
                 width={width}
-                />
-              )}
-            </AutoSizer>
+              />
+            )}
+          </AutoSizer>
         </Stack>
       ) : (
         <Stack alignItems="center">
