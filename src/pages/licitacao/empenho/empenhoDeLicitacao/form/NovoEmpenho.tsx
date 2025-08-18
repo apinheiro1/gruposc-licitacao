@@ -214,7 +214,7 @@ export function NovoEmpenhoDeLicitacao() {
       {
         field: 'acoes',
         headerName: '',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+        cellRenderer: () => {
           return (
             <Stack
               direction='row'
@@ -232,7 +232,7 @@ export function NovoEmpenhoDeLicitacao() {
       {
         field: 'acoes',
         headerName: '',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+        cellRenderer: () => {
           return (
             <Stack
               direction='row'

@@ -77,7 +77,7 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
         field: 'acoes',
         headerName: '',
         maxWidth: 80,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => (
+        cellRenderer: ({ data: row }) => (
           <IconButton>
             <FcCheckmark onClick={() => handleSelecionarItem(row)} />
           </IconButton>
