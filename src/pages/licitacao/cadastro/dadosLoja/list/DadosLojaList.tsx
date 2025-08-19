@@ -100,7 +100,10 @@ export function DadosLojaList() {
     setLoadingData(true);
 
     try {
-      const response = await dadosLojaService.list({ ...newObject });
+      const response = await dadosLojaService.list({ 
+        ...newObject, 
+        pageNumber: page,
+        pageSize: pageSize });
       const { data: rows, hasNextPage } = response;
       const { newData, newCount } = calcularPaginacao(
         rows,
