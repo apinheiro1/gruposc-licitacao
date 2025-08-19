@@ -57,4 +57,16 @@ export interface ItemEmpenho {
   acoes?: string;
 }
 
+export interface EmpenhoQuery {
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
+  contratoLicitacaoSeq: number;
+  empenhoCodigoId: string;
+  tipoPedidoId: string;
+  clienteIdFaturamento: number;
+}
+
+
+
 

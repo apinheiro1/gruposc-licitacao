@@ -50,7 +50,6 @@ export function EditarEmpenhoDeLicitacao() {
 
   const location = useLocation();
   const dataEmpenhoList = location.state?.dataEmpenhoList;
-  console.log('dataEmpenhoList location useLocation:', dataEmpenhoList);
 
   const pageSize = 50;
   const [anchorElDadosBancarios, setAnchorElDadosBancarios] =
@@ -905,6 +904,7 @@ export function EditarEmpenhoDeLicitacao() {
       <EmpenhoHistorico
         open={showModalHistorico}
         onClose={() => setShowModalHistorico(false)}
+        item={dataEmpenhoList}
       />
 
       <ProcessoAnexo

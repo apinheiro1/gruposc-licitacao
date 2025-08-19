@@ -1,28 +1,48 @@
-import { AgColDef, AgTable, Modal } from "gruposc-ui";
-import { useState } from "react";
-import { Stack } from "@mui/material";
-import AutoSizer from "react-virtualized-auto-sizer";
-import dayjs from "dayjs";
-import EmpenhosHistoricoService from "../../../services/EmpenhosHistoricoService";
-import { EmpenhosHistoricoApiList } from "../../../types/EmpenhosHistoricoTypes";
+import { Stack } from '@mui/material';
+import dayjs from 'dayjs';
+import { AgColDef, AgTable, Modal } from 'gruposc-ui';
+import { useEffect, useState } from 'react';
+import AutoSizer from 'react-virtualized-auto-sizer';
+import EmpenhosHistoricoService from '../../../services/EmpenhosHistoricoService';
+import { EmpenhosHistoricoApiList } from '../../../types/EmpenhosHistoricoTypes';
+import { EmpenhoQuery } from '../../../types/EmpenhoTypes';
 
 interface EmpenhoHistoricoProps {
   open: boolean;
   onClose: () => void;
+  item?: EmpenhoQuery | null;
 }
 
-export function EmpenhoHistorico({ open, onClose }: EmpenhoHistoricoProps) {
+export function EmpenhoHistorico({
+  open,
+  onClose,
+  item,
+}: EmpenhoHistoricoProps) {
   const pageSize = 50;
   const [currentPage, setCurrentPage] = useState(1);
   const [data, setData] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
   const [count, setCount] = useState(0);
 
+  useEffect(() => {
+    if (open) {
+      handleGetData(1);
+    }
+  }, [open]);
+
   async function handleGetData(page: number) {
     setLoadingData(true);
 
     try {
-      const response = await EmpenhosHistoricoService.list();
+      const response = await EmpenhosHistoricoService.list({
+        contratoLicitacaoId: item.contratoLicitacaoId,
+        clienteId: item.clienteId,
+        estabelecimentoId: item.estabelecimentoId,
+        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+        tipoPedidoId: item.tipoPedidoId,
+        empenhoCodigoId: item.empenhoCodigoId,
+        clienteIdFaturamento: item.clienteIdFaturamento,
+      });
 
       const { data: rows, hasNextPage } = response;
 
@@ -52,7 +72,7 @@ export function EmpenhoHistorico({ open, onClose }: EmpenhoHistoricoProps) {
       setCount(newCount);
       setLoadingData(false);
     } catch (e) {
-      console.log("erro handleGetData", e);
+      console.log('erro handleGetData', e);
     }
   }
 
@@ -61,24 +81,25 @@ export function EmpenhoHistorico({ open, onClose }: EmpenhoHistoricoProps) {
   }
 
   function getTableColumns() {
-    const columns: AgColDef<EmpenhosHistoricoApiList, any>[] = [
+    const columns: AgColDef<EmpenhosHistoricoApiList>[] = [
       {
-        field: "dataHora",
-        headerName: "Data/Hora",
+        field: 'dataHora',
+        headerName: 'Data/Hora',
         cellRenderer: ({ data: row }) =>
-          dayjs(row.empenhoDoctoDataInclusao).format("DD/MM/YYYY"),
+          dayjs(row.empenhoDoctoDataInclusao).format('DD/MM/YYYY'),
       },
       {
-        field: "usuario",
-        headerName: "Usuario",
+        field: 'usuario',
+        headerName: 'Usuario',
       },
       {
-        field: "empenhoStatusId",
-        headerName: "Status",
+        field: 'empenhoStatusId',
+        headerName: 'Status',
       },
       {
-        field: "registros",
-        headerName: "Registros",
+        field: 'registros',
+        headerName: 'Registros',
+        minWidth: 800,
       },
     ];
 
@@ -87,25 +108,25 @@ export function EmpenhoHistorico({ open, onClose }: EmpenhoHistoricoProps) {
 
   return (
     <Modal
-      maxWidth="xl"
+      maxWidth='xl'
       fullWidth
       fullHeight
-      title="Historico"
+      title='Historico'
       open={open}
       onClose={handleClose}
     >
-      <Stack style={{ flexGrow: 1, height: "100%" }}>
+      <Stack style={{ flexGrow: 1, height: '100%' }}>
         <AutoSizer>
           {({ width, height }) => (
             <AgTable<EmpenhosHistoricoApiList>
               columnDefs={getTableColumns()}
               rowData={data ?? []}
               totalCount={count}
-              paginationType="infinite"
+              paginationType='infinite'
               onGetData={handleGetData}
               pageSize={pageSize}
               page={currentPage}
-              autoFireFirstTime={true}
+              autoFireFirstTime
               height={height}
               minHeight={height}
               width={width}
