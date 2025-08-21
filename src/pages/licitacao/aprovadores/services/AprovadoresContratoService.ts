@@ -42,7 +42,7 @@ class AprovadoresContratoService {
       ResponseHasNextType<AprovadoresContratoApiList[]>
     >({
       url: "/contrato/licitacoes/remover-aprovador",
-      method: "POST",
+      method: "DELETE",
       data: params,
     });
   };

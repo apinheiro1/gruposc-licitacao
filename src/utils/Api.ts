@@ -352,7 +352,7 @@ export const apiBaseAprovadoresContratoQuery = async <TResponse>(
   return response?.data;
 };
 
-export const apiBaseEmpenhoQuery = async <TResponse>(
+export const apiBaseAprovadoresEmpenhoQuery = async <TResponse>(
   requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
   const response = await empenhoApi.request<TResponse>(

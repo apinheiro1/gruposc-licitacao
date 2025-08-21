@@ -21,7 +21,7 @@ import { toast } from "react-toastify";
 const defaultFilters = {
   usuarioId: "",
   usuarioNome: "",
-  usuarioTipoDescricao: "",
+  usuarioTipoId: "",
 };
 
 export function ListaNaoSelecionados({
@@ -43,6 +43,8 @@ export function ListaNaoSelecionados({
   const [filters, setFilters] = useState(defaultFilters);
 
   const [openDialogConfirm, setOpenDialogConfirm] = useState(false);
+  const [openDialogConfirmRemove, setOpenDialogConfirmRemove] = useState(false);
+
   const [loadingAprovadores, setLoadingAprovadores] = useState(false);
   useEffect(() => {
     handleGetData(1);
@@ -59,6 +61,8 @@ export function ListaNaoSelecionados({
     await AprovadoresContratoService.listarAprovadores({
       ...filters,
       situacao: 0,
+      pageNumber: page,
+      pageSize
     })
       .then((res) => {
         const { data: rows, hasNextPage } = res;
@@ -149,6 +153,38 @@ export function ListaNaoSelecionados({
         })
         .catch((err) => {
           toast.error("Erro ao adicionar aprovadores");
+          console.log(err);
+          return err;
+        })
+        .finally(() => {
+          setLoadingAprovadores(false);
+        });
+    }
+  }
+
+  function handleRemoveAprovadores() {
+    if (selecteds.length) {
+      setLoadingAprovadores(true);
+      console.log(selecteds);
+
+      const aprovadoresPromises = selecteds.map((item) => {
+        return AprovadoresContratoService.removerAprovadores({
+          usuarioId: item.toString(),
+        });
+      });
+
+      Promise.all(aprovadoresPromises)
+        .then((res) => {
+          toast.success("Aprovadores removidos com sucesso");
+          console.log(res);
+          setOpenDialogConfirm(false);
+          setSelecteds([]);
+          setSelectAll(false);
+          if (onRefresh) onRefresh();
+          return res;
+        })
+        .catch((err) => {
+          toast.error("Erro ao remover aprovadores");
           console.log(err);
           return err;
         })
@@ -266,6 +302,24 @@ export function ListaNaoSelecionados({
     );
   }
 
+  function renderModalConfirmRemove() {
+    return (
+      <DialogConfirm
+        open={openDialogConfirmRemove}
+        title="Confirmar remoção de aprovadores"
+        description="Deseja remover os aprovadores selecionados?"
+        buttonCancelText="Cancelar"
+        buttonConfirmText="Confirmar"
+        onCancel={() => setOpenDialogConfirm(false)}
+        onConfirm={() => {
+          handleRemoveAprovadores();
+        }}
+        isLoading={loadingAprovadores}
+      />
+    );
+  }
+
+
   return (
     <Stack gap={"14px"} flex={1} minWidth={0}>
       <CardFilter
@@ -301,6 +355,7 @@ export function ListaNaoSelecionados({
       </Stack>
 
       {openDialogConfirm && renderModalConfirm()}
+      {openDialogConfirmRemove && renderModalConfirmRemove()}
     </Stack>
   );
 }

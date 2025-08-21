@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 const defaultFilters = {
   usuarioId: "",
   usuarioNome: "",
-  usuarioTipoDescricao: "",
+  usuarioTipoId: "",
 };
 
 export function ListaSelecionados({

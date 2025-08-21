@@ -1,65 +1,44 @@
 import { apiBaseAprovarEmpenhoQuery } from "@/utils/Api";
-//import { AprovadoresContratoApiList } from "../types/AprovadoresContratoTypes";
-//import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
+import { AprovadoresContratoApiList } from "./AprovadoresContratoService";
+import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 
 class AprovadoresEmpenhoService {
-  listNaoSelecionados = () => {
-    /*return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<AprovadoresContratoApiList[]>>({
-      url: "/get-all-historico",
+  listarTipoUsuario = () => {
+    return apiBaseAprovarEmpenhoQuery<
+      ResponseHasNextType<AprovadoresContratoApiList[]>
+    >({
+      url: "/aprovar-empenhos/listar-tipo-usuario",
       method: "GET",
-    })*/
+    });
+  }
 
-    return Promise.resolve({
-      data: [
-        {
-          selecionado: false,
-          codigo: 12,
-          nome: "nome",
-          tipoUsuario: "tipoUsuario",
-        },
-        {
-          selecionado: false,
-          codigo: 13,
-          nome: "nome",
-          tipoUsuario: "tipoUsuario",
-        },
-        {
-          selecionado: false,
-          codigo: 14,
-          nome: "nome",
-          tipoUsuario: "tipoUsuario",
-        },
-      ],
-      hasNextPage: false,
-      pageNumber: 1,
-      pageSize: 2,
+  listarAprovadores = (params: any) => {
+    return apiBaseAprovarEmpenhoQuery<
+      ResponseHasNextType<AprovadoresContratoApiList[]>
+    >({
+      url: "/aprovar-empenhos/listar-aprovadores",
+      method: "GET",
+      params,
     });
   };
 
-  listSelecionados = () => {
-    /*return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<AprovadoresContratoApiList[]>>({
-      url: "/get-all-historico",
-      method: "GET",
-    })*/
+  adicionarAprovadores = (params: { usuarioId: string }) => {
+    return apiBaseAprovarEmpenhoQuery<
+      ResponseHasNextType<AprovadoresContratoApiList[]>
+    >({
+      url: "/aprovar-empenhos/adicionar-aprovador",
+      method: "POST",
+      data: params,
+    });
+  };
 
-    return Promise.resolve({
-      data: [
-        {
-          selecionado: false,
-          codigo: 33,
-          nome: "nome",
-          tipoUsuario: "tipoUsuario",
-        },
-        {
-          selecionado: false,
-          codigo: 44,
-          nome: "nome",
-          tipoUsuario: "tipoUsuario",
-        },
-      ],
-      hasNextPage: 55,
-      pageNumber: 1,
-      pageSize: 2,
+  removerAprovadores = (params: { usuarioId: string }) => {
+    return apiBaseAprovarEmpenhoQuery<
+      ResponseHasNextType<AprovadoresContratoApiList[]>
+    >({
+      url: "/aprovar-empenhos/remover-aprovador",
+      method: "DELETE",
+      data: params,
     });
   };
 }
