@@ -206,6 +206,14 @@ export const ChecklistSchema = z
         message: "Valor deve ser anterior ou igual à Data de Abertura",
       });
     }
+
+    if (!dayjs(data.dtCredenc).isBefore(dayjs(dtLimite).format('YYYY-MM-DD'))) {
+      ctx.addIssue({
+        path: ["dtCredenc"],
+        code: z.ZodIssueCode.custom,
+        message: "Data de credenciamento deve ser anterior à Data Limite",
+      });
+    }
   });
 
 export type ChecklistNewItemFormData = z.infer<typeof ChecklistNewItemSchema>;
