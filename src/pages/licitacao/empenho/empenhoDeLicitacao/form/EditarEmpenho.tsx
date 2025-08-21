@@ -115,11 +115,11 @@ export function EditarEmpenhoDeLicitacao() {
       <>
         <Button
           component={RouterLink}
-          href='/empenho'
+          href='/empenho/novo'
           variant='outlined'
           color='primary'
         >
-          Cancelar
+          Limpar
         </Button>
         <Button
           variant='contained'

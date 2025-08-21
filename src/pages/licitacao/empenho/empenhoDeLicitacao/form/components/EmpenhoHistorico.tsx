@@ -115,7 +115,7 @@ export function EmpenhoHistorico({
       open={open}
       onClose={handleClose}
     >
-      <Stack style={{ flexGrow: 1, height: '100%' }}>
+      <Stack flexGrow={1} height={'100%'}>
         <AutoSizer>
           {({ width, height }) => (
             <AgTable<EmpenhosHistoricoApiList>

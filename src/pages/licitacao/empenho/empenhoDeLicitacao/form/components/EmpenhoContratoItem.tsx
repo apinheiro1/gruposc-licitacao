@@ -1,3 +1,4 @@
+import { Grid2 as Grid, IconButton, Stack } from '@mui/material';
 import {
   AgColDef,
   AgTable,
@@ -7,14 +8,14 @@ import {
   InputNumberControl,
   Modal,
   SelectControl,
-} from "gruposc-ui";
-import { useEffect, useState } from "react";
-import AutoSizer from "react-virtualized-auto-sizer";
-import { FcCheckmark } from "react-icons/fc";
-import EmpenhosContratoItemService from "../../../services/EmpenhosContratoItemService";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import { Grid2 as Grid, IconButton, Stack } from "@mui/material";
+} from 'gruposc-ui';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { FcCheckmark } from 'react-icons/fc';
+import { toast } from 'react-toastify';
+import AutoSizer from 'react-virtualized-auto-sizer';
+import EmpenhosContratoItemService from '../../../services/EmpenhosContratoItemService';
+import { EmpenhosContratoItemApiList } from '../../../types/EmpenhosContratoItemTypes';
 
 interface EmpenhoContratoItemProps {
   item: any;
@@ -79,7 +80,7 @@ export function EmpenhoContratoItem({
       setCount(newCount);
       setLoadingData(false);
     } catch (e) {
-      console.log("erro handleGetData", e);
+      console.log('erro handleGetData', e);
     }
   }
 
@@ -87,19 +88,19 @@ export function EmpenhoContratoItem({
     onClose?.();
   }
 
-  function handleSelecionarItem() {
+  function handleSelecionarItem(rowIndex) {
     const validations = [
       {
-        field: watch("quantidadeInp"),
-        message: "A quantidade do item não foi informada!",
+        field: watch('quantidadeInp'),
+        message: 'A quantidade do item não foi informada!',
       },
       {
-        field: watch("valorUnitario"),
-        message: "O valor do item não foi informado!",
+        field: watch('valorUnitario'),
+        message: 'O valor do item não foi informado!',
       },
       {
-        field: watch("previsaoEntrega"),
-        message: "Informe o endereço de entrega do item !",
+        field: watch('previsaoEntrega'),
+        message: 'Informe o endereço de entrega do item !',
       },
     ];
 
@@ -116,90 +117,95 @@ export function EmpenhoContratoItem({
   }
 
   function getTableColumns() {
-    const columns: AgColDef<any>[] = [
+    const columns: AgColDef<EmpenhosContratoItemApiList>[] = [
       {
         checkboxSelection: true,
         headerCheckboxSelection: true,
-        field: "id",
-        headerName: "",
+        field: 'itemId',
+        headerName: '',
         maxWidth: 50,
         minWidth: 50,
       },
-      { field: "itemCodigo", headerName: "Código" },
-      { field: "itemDescricao", headerName: "Descrição", minWidth: 200 },
-      { field: "fabricanteNome", headerName: "Fabricante", minWidth: 150 },
+      { field: 'itemId', headerName: 'Código' },
+      { field: 'itemDescricao', headerName: 'Descrição', minWidth: 200 },
+      { field: 'fabricanteNome', headerName: 'Fabricante', minWidth: 150 },
       {
-        field: "quantidadeInp",
-        headerName: "Qtd",
+        field: 'itemQuantidade',
+        headerName: 'Qtd',
         minWidth: 150,
-        cellRenderer: () => (
-          <InputControl control={control} name="quantidadeInp" />
-        ),
-      },
-      { field: "quantidade", headerName: "Qtd" },
-      { field: "saldo", headerName: "Saldo" },
-      {
-        field: "valorUnitario",
-        headerName: "Valor",
-        minWidth: 150,
-        cellRenderer: () => (
-          <InputNumberControl control={control} name="valorUnitario" />
-        ),
-      },
-      {
-        field: "valorUnitarioComDesconto",
-        headerName: "Valor",
-        cellRenderer: ({ value }) =>
-          new Intl.NumberFormat("pt-BR", {
-            style: "currency",
-            currency: "BRL",
-          }).format(value ?? 0),
-      },
-      {
-        field: "valorTotal",
-        headerName: "Total",
-        cellRenderer: ({ value }) =>
-          new Intl.NumberFormat("pt-BR", {
-            style: "currency",
-            currency: "BRL",
-          }).format(value ?? 0),
-      },
-      {
-        field: "notaFiscalDevolucao",
-        headerName: "NF Devolução",
-        minWidth: 150,
-        cellRenderer: () => <InputControl control={control} name="MUDAR" />,
-      },
-      {
-        field: "previsaoEntrega",
-        headerName: "Entrega",
-        minWidth: 150,
-        cellRenderer: ({ value, rowIndex }) => (
-          <SelectControl
+        cellRenderer: ({ rowIndex }) => (
+          <InputControl
             control={control}
-            name="previsaoEntrega"
-            options={[
-              {
-                label: "Entrega",
-                value: "Entrega",
-              },
-            ]}
+            name={`rows.${rowIndex}.itemQuantidade`}
+          />
+        ),
+      },
+      { field: 'itemSaldoContrato', headerName: 'Saldo' },
+      {
+        field: 'itemValorNegociado',
+        headerName: 'Valor',
+        minWidth: 150,
+        cellRenderer: ({ rowIndex }) => (
+          <InputNumberControl
+            control={control}
+            name={`rows.${rowIndex}.itemValorNegociado`}
           />
         ),
       },
       {
-        field: "",
-        headerName: "",
+        field: 'itemPrecoFabrica',
+        headerName: 'Preço Fábrica',
+        cellRenderer: ({ value }) =>
+          new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL',
+          }).format(value ?? 0),
+      },
+      {
+        field: 'precoCompra',
+        headerName: 'Preço Compra',
+        cellRenderer: ({ value }) =>
+          new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL',
+          }).format(value ?? 0),
+      },
+      {
+        field: 'notaFiscalDevolucao',
+        headerName: 'NF Devolução',
+        minWidth: 150,
+        cellRenderer: ({ rowIndex }) => (
+          <InputControl
+            control={control}
+            name={`rows.${rowIndex}.notaFiscalDevolucao`}
+          />
+        ),
+      },
+      {
+        field: 'previsaoEntrega',
+        headerName: 'Entrega',
+        minWidth: 150,
+        cellRenderer: ({ rowIndex }) => (
+          <SelectControl
+            control={control}
+            name={`rows.${rowIndex}.previsaoEntrega`}
+            options={[{ label: 'Entrega', value: 'Entrega' }]}
+          />
+        ),
+      },
+      {
+        field: 'actions',
+        headerName: '',
         cellRenderer: ({ rowIndex }) => (
           <IconButton
             sx={{
-              transition: "transform 0.2s ease-in-out",
-              "&:hover": {
-                transform: "scale(1.2)",
+              transition: 'transform 0.2s ease-in-out',
+              '&:hover': {
+                transform: 'scale(1.2)',
               },
             }}
           >
-            <FcCheckmark onClick={handleSelecionarItem} />
+            <FcCheckmark onClick={() => handleSelecionarItem(rowIndex)} />
           </IconButton>
         ),
       },
@@ -221,7 +227,7 @@ export function EmpenhoContratoItem({
 
   function renderSingleFilter() {
     return (
-      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
         <Grid
           size={{
             lg: 4,
@@ -231,9 +237,9 @@ export function EmpenhoContratoItem({
         >
           <InputControl
             control={control}
-            name="itemCodigo"
-            label="Código"
-            size="small"
+            name='itemCodigo'
+            label='Código'
+            size='small'
           />
         </Grid>
         <Grid
@@ -245,9 +251,9 @@ export function EmpenhoContratoItem({
         >
           <InputControl
             control={control}
-            name="itemDescricao"
-            label="Descrição"
-            size="small"
+            name='itemDescricao'
+            label='Descrição'
+            size='small'
           />
         </Grid>
       </Grid>
@@ -257,8 +263,8 @@ export function EmpenhoContratoItem({
   function renderAdditionalButtonsRigth() {
     return [
       <Button
-        variant="outlined"
-        color="primary"
+        variant='outlined'
+        color='primary'
         onClick={handleSubmit(handleSearch)}
         startIcon={<FcCheckmark />}
       >
@@ -269,17 +275,17 @@ export function EmpenhoContratoItem({
 
   return (
     <Modal
-      maxWidth="xl"
+      maxWidth='xl'
       fullWidth
       fullHeight
-      title="Historico"
+      title='Historico'
       open={item !== null}
       onClose={handleClose}
       actions={renderAdditionalButtonsRigth()}
     >
-      <Stack style={{ flexGrow: 1, height: "100%" }} gap="16px">
+      <Stack style={{ flexGrow: 1, height: '100%' }} gap='16px'>
         <CardFilter
-          title=""
+          title=''
           onClear={handleClear}
           onSearch={handleSubmit(handleSearch)}
           singleFilter={renderSingleFilter()}
@@ -291,7 +297,7 @@ export function EmpenhoContratoItem({
                 columnDefs={getTableColumns()}
                 rowData={data ?? []}
                 totalCount={count}
-                paginationType="infinite"
+                paginationType='infinite'
                 onGetData={handleGetData}
                 pageSize={pageSize}
                 page={currentPage}
