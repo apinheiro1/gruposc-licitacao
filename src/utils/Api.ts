@@ -29,7 +29,10 @@ export const apiBaseLicitacoesQuery = async <TResponse>(
 /**
  * Generic API base function for useMutation in TanStack
  */
-export const apiBaseLicitacoesMutation = async <TResponse = unknown, TData = unknown>(
+export const apiBaseLicitacoesMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
   requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
   const response = await licitacaoApi.request<TResponse>(requestConfig);
@@ -45,75 +48,88 @@ export const aprovarEmpenhoApi = axios.create({
 });
 
 export const ordemCompraApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-ordem-compra/api/v1`,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-ordem-compra/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 export const logEmpenhoApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-empenho/api/v1`,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-empenho/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 export const importacaoProdutosConcorrentesApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-produtos-concorrentes/api/v1`,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-produtos-concorrentes/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 export const importacaoConcorrentesApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-concorrentes/api/`,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-concorrentes/api/`,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 export const relatorioLicitacaoApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-contrato/api/v1`,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-contrato/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 export const analistaResponsavelApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-analista-responsavel/api/v1`,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: `${appConfig.gatewayUrl}/licitacao-analista-responsavel/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 export const responsavelProcessoApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-responsaveis-processo/api/v1`,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: `${appConfig.gatewayUrl}/licitacao-responsaveis-processo/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 export const signatarioApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-signatario-proposta/api/v1`,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: `${appConfig.gatewayUrl}/licitacao-signatario-proposta/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 export const dadosLojaApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-dados-loja/api/`,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: `${appConfig.gatewayUrl}/licitacao-dados-loja/api/`,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+export const aprovadoresContratoApi = axios.create({
+  baseURL: `${appConfig.gatewayUrl}/licitacao-contrato/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
 export const contratoApi = axios.create({
-    baseURL: `${appConfig.gatewayUrl}/licitacao-contrato/api/v1`,
-    headers: {
-        "Content-Type": "application/json",
-    },
+  baseURL: `${appConfig.gatewayUrl}/licitacao-contrato/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
+export const empenhoApi = axios.create({
+  baseURL: `${appConfig.gatewayUrl}/licitacao-empenho/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
 
 /**
  * Generic API base function for useQuery in TanStack
@@ -126,67 +142,76 @@ export const apiBaseAprovarEmpenhoQuery = async <TResponse>(
 };
 
 export const apiBaseOrdemCompraQuery = async <TResponse>(
-    requestConfig: AxiosRequestConfig
+  requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-    const response = await ordemCompraApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await ordemCompraApi.request<TResponse>(requestConfig);
+  return response?.data;
 };
 
 export const apiBaseLogempenhoQuery = async <TResponse>(
-    requestConfig: AxiosRequestConfig
+  requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-    const response = await logEmpenhoApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await logEmpenhoApi.request<TResponse>(requestConfig);
+  return response?.data;
 };
 
 export const apiBaseRelatorioLicitacaoQuery = async <TResponse>(
-    requestConfig: AxiosRequestConfig
+  requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-    const response = await relatorioLicitacaoApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await relatorioLicitacaoApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
 };
 
-
 export const apiBaseimportacaoProdutosConcorrentesQuery = async <TResponse>(
-    requestConfig: AxiosRequestConfig
+  requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-    const response = await importacaoProdutosConcorrentesApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await importacaoProdutosConcorrentesApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
 };
 
 export const apiBaseimportacaoConcorrentesQuery = async <TResponse>(
-    requestConfig: AxiosRequestConfig
+  requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-    const response = await importacaoConcorrentesApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await importacaoConcorrentesApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
 };
 
 export const apiBaseanalistaResponsavelQuery = async <TResponse>(
-    requestConfig: AxiosRequestConfig
+  requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-    const response = await analistaResponsavelApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await analistaResponsavelApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
 };
 
 export const apiBaseresponsavelProcessoQuery = async <TResponse>(
-    requestConfig: AxiosRequestConfig
+  requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-    const response = await responsavelProcessoApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await responsavelProcessoApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
 };
 
 export const apiBasesignatarioQuery = async <TResponse>(
-    requestConfig: AxiosRequestConfig
+  requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-    const response = await signatarioApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await signatarioApi.request<TResponse>(requestConfig);
+  return response?.data;
 };
 
 export const apiBasedadosLojaQuery = async <TResponse>(
-    requestConfig: AxiosRequestConfig
+  requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-    const response = await dadosLojaApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await dadosLojaApi.request<TResponse>(requestConfig);
+  return response?.data;
 };
 
 export const apiBasePropostaQuery = async <TResponse>(
@@ -206,7 +231,10 @@ export const apiBaseContratoQuery = async <TResponse>(
 /**
  * Generic API base function for useMutation in TanStack
  */
-export const apiBaseimportacaoProdutosConcorrentesMutation = async <TResponse = unknown, TData = unknown>(
+export const apiBaseimportacaoProdutosConcorrentesMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
   requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
   const response = await aprovarEmpenhoApi.request<TResponse>(requestConfig);
@@ -227,57 +255,108 @@ export const importacaoDadosAdicionaisItensApi = axios.create({
 export const apiBaseImportacaoDadosAdicionaisItensQuery = async <TResponse>(
   requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-  const response = await importacaoDadosAdicionaisItensApi.request<TResponse>(requestConfig);
+  const response = await importacaoDadosAdicionaisItensApi.request<TResponse>(
+    requestConfig
+  );
   return response?.data;
 };
 
 /**
  * Generic API base function for useMutation in TanStack
  */
-export const apiBaseImportacaoDadosAdicionaisItensMutation = async <TResponse = unknown, TData = unknown>(
+export const apiBaseImportacaoDadosAdicionaisItensMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
   requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
-  const response = await importacaoDadosAdicionaisItensApi.request<TResponse>(requestConfig);
+  const response = await importacaoDadosAdicionaisItensApi.request<TResponse>(
+    requestConfig
+  );
   return response?.data;
 };
-export const apiBaseimportacaoProdutosConcorrenteMutation = async <TResponse = unknown, TData = unknown>(
-    requestConfig: AxiosRequestConfig<TData>
+export const apiBaseimportacaoProdutosConcorrenteMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
+  requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
-    const response = await importacaoProdutosConcorrentesApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await importacaoProdutosConcorrentesApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
 };
 
-export const apiBaseimportacaoConcorrenteMutation = async <TResponse = unknown, TData = unknown>(
-    requestConfig: AxiosRequestConfig<TData>
+export const apiBaseimportacaoConcorrenteMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
+  requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
-    const response = await importacaoConcorrentesApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await importacaoConcorrentesApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
 };
 
-export const apiBaseanalistaResponsavelMutation = async <TResponse = unknown, TData = unknown>(
-    requestConfig: AxiosRequestConfig<TData>
+export const apiBaseanalistaResponsavelMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
+  requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
-    const response = await analistaResponsavelApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await analistaResponsavelApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
 };
 
-export const apiBaseresponsavelProcessoMutation = async <TResponse = unknown, TData = unknown>(
-    requestConfig: AxiosRequestConfig<TData>
+export const apiBaseresponsavelProcessoMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
+  requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
-    const response = await responsavelProcessoApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await responsavelProcessoApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
 };
 
-export const apiBasesignatarioMutation = async <TResponse = unknown, TData = unknown>(
-    requestConfig: AxiosRequestConfig<TData>
+export const apiBasesignatarioMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
+  requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
-    const response = await signatarioApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await signatarioApi.request<TResponse>(requestConfig);
+  return response?.data;
 };
 
-export const apiBasedadosLojaMutation = async <TResponse = unknown, TData = unknown>(
-    requestConfig: AxiosRequestConfig<TData>
+export const apiBasedadosLojaMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
+  requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
-    const response = await dadosLojaApi.request<TResponse>(requestConfig);
-    return response?.data;
+  const response = await dadosLojaApi.request<TResponse>(requestConfig);
+  return response?.data;
+};
+
+export const apiBaseAprovadoresContratoQuery = async <TResponse>(
+  requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+  const response = await aprovadoresContratoApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
+};
+
+export const apiBaseAprovadoresEmpenhoQuery = async <TResponse>(
+  requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+  const response = await empenhoApi.request<TResponse>(
+    requestConfig
+  );
+  return response?.data;
 };
