@@ -1,17 +1,18 @@
-steps:
-  - checkout: self          
-  - checkout: Templates
-    path: TemplatesRepo     
+trigger:
+  branches:
+    include:
+      - feature/teste-deploy-v1
 
-  - task: Bash@3
-    displayName: '🔧 Build do MFE'
-    inputs:
-      targetType: inline
-      script: |
-        set -euo pipefail
-        chmod +x TemplatesRepo/scripts/build.sh
-        TemplatesRepo/scripts/build.sh
-    env:
-      PNPM_STRICT: $(PNPM_STRICT)
-      BRANCH: $(BRANCH)
-      BUILD_PROJECTS: $(BUILD_PROJECTS)
+resources:
+  - repository: Templates
+    type: git
+    name: NextCaptacaoOncoprod/onconext-frontend-cicd
+    ref: refs/heads/cicd/react-microfrontend-based-development
+
+  - repository: ScriptsRepo
+    type: git
+    name: NextCaptacaoOncoprod/onconext-frontend-cicd
+    ref: refs/heads/cicd/react-microfrontend-based-development
+
+extends:
+  template: template-pipelines.yml@Templates
