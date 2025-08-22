@@ -14,7 +14,7 @@ import { useForm } from 'react-hook-form';
 import { FcCheckmark } from 'react-icons/fc';
 import { toast } from 'react-toastify';
 import AutoSizer from 'react-virtualized-auto-sizer';
-import EmpenhosContratoItemService from '../../../services/EmpenhosContratoItemService';
+import EmpenhosService from '../../../services/EmpenhosService';
 import { EmpenhosContratoItemApiList } from '../../../types/EmpenhosContratoItemTypes';
 
 interface EmpenhoContratoItemProps {
@@ -50,7 +50,7 @@ export function EmpenhoContratoItem({
     setLoadingData(true);
 
     try {
-      const response = await EmpenhosContratoItemService.list(filters);
+      const response = await EmpenhosService.itensContratoVinculo(filters);
 
       const { data: rows, hasNextPage } = response;
 

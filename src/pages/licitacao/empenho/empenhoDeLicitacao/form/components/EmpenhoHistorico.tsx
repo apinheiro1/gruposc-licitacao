@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { AgColDef, AgTable, Modal } from 'gruposc-ui';
 import { useEffect, useState } from 'react';
 import AutoSizer from 'react-virtualized-auto-sizer';
-import EmpenhosHistoricoService from '../../../services/EmpenhosHistoricoService';
+import EmpenhosService from '../../../services/EmpenhosService';
 import { EmpenhosHistoricoApiList } from '../../../types/EmpenhosHistoricoTypes';
 import { EmpenhoQuery } from '../../../types/EmpenhoTypes';
 
@@ -34,7 +34,7 @@ export function EmpenhoHistorico({
     setLoadingData(true);
 
     try {
-      const response = await EmpenhosHistoricoService.list({
+      const response = await EmpenhosService.getAllHistorico({
         contratoLicitacaoId: item.contratoLicitacaoId,
         clienteId: item.clienteId,
         estabelecimentoId: item.estabelecimentoId,
