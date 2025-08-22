@@ -5,17 +5,16 @@ trigger:
 
 resources:
   repositories:
-    # usado só para expandir o template
     - repository: Templates
       type: git
       name: NextCaptacaoOncoprod/onconext-frontend-cicd
       ref: refs/heads/cicd/react-microfrontend-based-development
 
-    # mesmo repositório, alias diferente para checkout do build.sh
     - repository: BuildScripts
       type: git
       name: NextCaptacaoOncoprod/onconext-frontend-cicd
       ref: refs/heads/cicd/react-microfrontend-based-development
+      path: buildscripts
 
 extends:
   template: template-pipelines.yml@Templates
