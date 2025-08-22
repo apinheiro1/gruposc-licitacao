@@ -211,8 +211,8 @@ export default function PropostaForm() {
   }, [isEdit, checklistData, formasEnvio, modalidades, responsaveis]);
 
 
-  const [value, setValue1] = useState(0);
-  const handleChange = (_: React.SyntheticEvent, newValue: number) => {    
+  const [value, setValue1] = useState(1);
+  const handleChange = (_: React.SyntheticEvent, newValue: number) => {
     setValue1(newValue);
     {
       {
@@ -228,7 +228,6 @@ export default function PropostaForm() {
           ...formData,
           prazoEntregaDias: Number(formData.prazoEntregaDias),
         });
-
         setProductItems(prdItens);
       };
     }
@@ -236,10 +235,10 @@ export default function PropostaForm() {
 
 
   const checklistArray = Array.isArray(checklistData)
-  ? checklistData
-  : checklistData
-    ? [checklistData]
-    : [];
+    ? checklistData
+    : checklistData
+      ? [checklistData]
+      : [];
 
 
   useEffect(() => {
@@ -290,6 +289,44 @@ export default function PropostaForm() {
       setErrosNaGrid(checkErrosOnGrid());
     }
   }
+
+
+
+  const fetchHtmlFromAPI = async () => {
+    const response = await fetch('https://dev-onconext-bff.gruposc.local/licitacao-proposta/api/v1/proposta/GetPropostasHtmlAsync?checkListId=15889&propostaId=3284&timbrado=true');
+    const html = await response.text();
+    return html;
+  };
+
+  const handleVisualizar = async () => {
+    try {
+      const html = await fetchHtmlFromAPI();
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    } catch (error) {
+      console.error('Erro ao visualizar proposta:', error);
+    }
+  };
+
+  const handleDownload = async () => {
+    try {
+      const html = await fetchHtmlFromAPI();
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'proposta.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url); // libera a memória
+    } catch (error) {
+      console.error('Erro ao baixar proposta:', error);
+    }
+  };
+
 
   function updateTotal() {
     const newTotal = productItems.reduce(
@@ -807,7 +844,7 @@ export default function PropostaForm() {
                             }}
                           >
                             <strong>
-                              {id ? `Proposta Id: ${p.checkListId}` : 'Novo CheckList'}
+                              {`Proposta Id: ${p.checkListId}`}
                             </strong>
                           </Grid>
                           <Grid
@@ -839,10 +876,19 @@ export default function PropostaForm() {
                               alignItems={'center'}
                               gap={'5px'}
                             >
+                              <Button variant='contained'
+                                color='primary' onClick={handleVisualizar}>
+                                Imprimir
+                              </Button>
+
+                              <Button variant='contained'
+                                color='primary' onClick={handleDownload}>
+                               Baixar 
+                              </Button>
 
                               {id && (
                                 <Button variant='contained' color='primary'>
-                                  Mostrar historico
+                                  Histórico
                                 </Button>
                               )}
 
@@ -863,6 +909,7 @@ export default function PropostaForm() {
                               >
                                 Salvar
                               </Button>
+
                             </Stack>
                           </Grid>
                         </Grid>
