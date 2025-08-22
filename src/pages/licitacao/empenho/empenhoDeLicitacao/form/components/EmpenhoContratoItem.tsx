@@ -197,14 +197,7 @@ export function EmpenhoContratoItem({
         field: 'actions',
         headerName: '',
         cellRenderer: ({ rowIndex }) => (
-          <IconButton
-            sx={{
-              transition: 'transform 0.2s ease-in-out',
-              '&:hover': {
-                transform: 'scale(1.2)',
-              },
-            }}
-          >
+          <IconButton>
             <FcCheckmark onClick={() => handleSelecionarItem(rowIndex)} />
           </IconButton>
         ),
