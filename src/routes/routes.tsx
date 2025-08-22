@@ -1,3 +1,5 @@
+import { AprovadoresContrato } from '@/pages/licitacao/aprovadores/contrato/AprovadoresContrato';
+import { AprovadoresEmpenho } from '@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho';
 import ChecklistForm from '@/pages/licitacao/checklist/form/ChecklistForm';
 import ContratoForm from '@/pages/licitacao/contrato/form/ContratoForm';
 import { AprovarEmpenhoList } from '@/pages/licitacao/empenho/aprovarEmpenho/list/AprovarEmpenhoList';
@@ -6,6 +8,7 @@ import { NovoEmpenhoDeLicitacao } from '@/pages/licitacao/empenho/empenhoDeLicit
 import { EmpenhoDeLicitacaoList } from '@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList';
 import { ImportacaoDadosAdicionaisItensList } from '@/pages/licitacao/importacaoDadosAdicionaisItens/list/ImportacaoDadosAdicionaisItensList';
 import PropostaForm from '@/pages/licitacao/proposta/form/PropostaForm';
+import { PropostaNovoList } from '@/pages/licitacao/proposta/list/PropostaNovoList';
 import { OrdemCompraList } from '@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { AnalistaForm } from '../pages/licitacao/cadastro/analista/form/AnalistaForm';
@@ -25,7 +28,6 @@ import { ProdutosConcorrenteList } from '../pages/licitacao/importacao/produtosC
 import { PropostaList } from '../pages/licitacao/proposta/list/PropostaList';
 import { LicitacaoList } from '../pages/licitacao/relatorios/licitacoes/list/LicitacaoList';
 import { LogEmpenhoList } from '../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList';
-
 const appRouter = createBrowserRouter(
   [
     {
@@ -186,6 +188,19 @@ const appRouter = createBrowserRouter(
     {
       path: '/contrato/:id/edit',
       element: <ContratoForm />,
+    },
+    {
+      path: '/aprovadores/contrato',
+      element: <AprovadoresContrato />,
+    },
+    {
+      path: '/aprovadores/empenho',
+      element: <AprovadoresEmpenho />,
+    },
+
+    {
+      path: '/proposta/novo',
+      element: <PropostaNovoList />,
     },
   ],
   {
