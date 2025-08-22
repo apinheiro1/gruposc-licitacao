@@ -23,7 +23,7 @@ function getApiFilters(filters: ResponsavelFilterForm) {
 
 export function AnalistaList() {
     const navigate = useNavigate();
-    useDispatchRouteChangeEvent({ data: { title: "Analistas de Propostas de Licitação 2" } });
+    useDispatchRouteChangeEvent({ data: { title: "Analistas de Propostas de Licitação 22" } });
     const [data, setData] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
