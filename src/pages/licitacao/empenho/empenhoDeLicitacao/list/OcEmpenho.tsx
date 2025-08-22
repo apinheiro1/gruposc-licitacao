@@ -1,10 +1,9 @@
-import { AgColDef, AgTable, Modal } from "gruposc-ui";
-import { IconButton, Stack, Tooltip } from '@mui/material'
-import { useEffect, useState } from 'react'
-import AutoSizer from 'react-virtualized-auto-sizer'
-import { BsFillCloudDownloadFill } from 'react-icons/bs'
-import { FaSync } from 'react-icons/fa'
-import dayjs from 'dayjs'
+import { Stack } from '@mui/material';
+import dayjs from 'dayjs';
+import { AgColDef, AgTable, Modal } from 'gruposc-ui';
+import { useState } from 'react';
+import AutoSizer from 'react-virtualized-auto-sizer';
+import EmpenhosService from '../../services/EmpenhosService';
 
 interface OcEmpenhoProps {
   item: any;
@@ -14,128 +13,108 @@ interface OcEmpenhoProps {
 export function OcEmpenho({ item, onClose }: OcEmpenhoProps) {
   const pageSize = 50;
   const [currentPage, setCurrentPage] = useState(1);
-  const [dataUser, setDataUser] = useState([]);
-  const [dataFiles, setDataFiles] = useState([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [count, setCount] = useState(0);
+  const [data, setData] = useState([]);
 
   function handleClose() {
     onClose?.();
   }
 
-    async function handleGetData(page: number) {
+  async function handleGetData(page: number) {
+    setLoadingData(true);
 
-      try {
-      /* const response = await OcEmpenhoService.listDataUser({
-          contratoLicitacaoId: item.contratoLicitacaoId,
-          clienteId: item.clienteId,
-          estabelecimentoId: item.estabelecimentoId,
-          contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-          empenhoCodigoId: item.empenhoCodigoId,
-          tipoPedidoId: item.tipoPedidoId,
-          clienteIdFaturamento: item.clienteIdFaturamento,
-          itemId: String(item.itemId),
-          tipoEnderecoId: String(item.tipoEnderecoId),
-        });*/
+    try {
+      const response = await EmpenhosService.pesquisaEmpenhoGrade({
+        empenhoCodigoId: item.empenhoCodigoId,
+        contratoLicitacaoId: item.contratoLicitacaoId,
+        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+        estabelecimentoId: item.estabelecimentoId,
+        clienteId: item.clienteId,
+        clienteIdFaturamento: item.clienteIdFaturamento,
+        tipoPedidoId: item.tipoPedidoId,
+      });
 
-        //const { data} = response;
+      const { data: rows, hasNextPage } = response;
 
-        setCurrentPage(page);
-        //setDataUser(data);
-      } catch (e) {
-        console.log("erro handleGetData", e);
+      let newData = [...rows];
+
+      if (page > currentPage) {
+        newData = [...data, ...newData];
       }
-    }
 
-    function getTableColumns() {
-        const columns: AgColDef<any>[] = [
-            { field: 'MUDAR', headerName: 'Empenho Grade Seq', width: 100 },
-            { field: 'MUDAR', headerName: 'OC', width: 100,
-              cellRenderer: ({ data: row }) => row.ocEmpenhoSeq || "S/Nº",
-             },
-            { field: 'MUDAR', headerName: 'Emissor', width: 100 },
-            { field: 'MUDAR', headerName: 'Data', width: 100 },
-            { field: 'MUDAR', headerName: '', width: 100,
-              cellRenderer: ({ data: row }) => dayjs().format("DD/MM/YYYY"),
-             },
-            { field: 'MUDAR', headerName: '', width: 50,
-                cellRenderer: ({ data: row }) => (
-                    <Tooltip title="Baixar arquivo">
-                    <IconButton
-                      onClick={() => handleDownloadFile(row.id)}
-                      sx={{
-                        transition: "transform 0.2s ease-in-out",
-                        color: "text.secondary",
-                        "&:hover": {
-                          transform: "scale(1.2)",
-                          color: "primary.main",
-                        },
-                      }}
-                    >
-                      <BsFillCloudDownloadFill size={25} />
-                    </IconButton>
-                  </Tooltip>
-                  )
-             },
-            { field: 'MUDAR', headerName: '', width: 50,
-                cellRenderer: ({ data: row }) => (
-                    <Tooltip title="Sincronizar dados">
-                      <IconButton
-                        onClick={() => handleSync(row.id)}
-                        sx={{
-                          transition: "transform 0.2s ease-in-out",
-                          color: "text.secondary",
-                          "&:hover": {
-                            transform: "rotate(90deg) scale(1.2)",
-                            color: "primary.main",
-                          },
-                        }}
-                      >
-                        <FaSync size={25} />
-                      </IconButton>
-                    </Tooltip>
-                  )
-             },
-        ];
+      let newCount = 0;
 
-        return columns;
+      if (hasNextPage) {
+        const rowWithFullPages = pageSize * page;
+        newCount = rowWithFullPages + 1;
+      } else {
+        if (page <= 1) {
+          newCount = rows.length;
+        } else {
+          const fullPages = page - 1;
+          const rowWithFullPages = fullPages * pageSize;
+          newCount = rowWithFullPages + rows.length;
+        }
+      }
+
+      setCurrentPage(page);
+      setData(newData);
+      setCount(newCount);
+      setLoadingData(false);
+    } catch (e) {
+      console.log('erro handleGetData', e);
     }
+  }
+
+  function getTableColumns() {
+    const columns: AgColDef<any>[] = [
+      { field: 'empenhoGradeSeq', headerName: 'Empenho Grade Seq' },
+      {
+        field: 'ordemCompraNumero',
+        headerName: 'OC',
+        cellRenderer: ({ data: row }) => row.ocEmpenhoSeq || 'S/Nº',
+      },
+      { field: 'contratoLicitacaoSeq', headerName: 'Contrato Licitação' },
+      { field: 'ordemCompraUsuarioId', headerName: 'Emissor' },
+      {
+        field: 'ordemCompraData',
+        headerName: 'Data',
+        cellRenderer: () => dayjs().format('DD/MM/YYYY'),
+      },
+    ];
+
+    return columns;
+  }
 
   return (
     <Modal
-        maxWidth="xl"
-        fullWidth
-        title="Oedem de Compra"
-        open={item != null}
-        onClose={handleClose}
-   >
-    <Stack sx={{ height: "80vh" }}>
-      <Stack flex={1}>
-        <AutoSizer>
-        {({ width }) => (
-            <AgTable
-            columnDefs={getTableColumns()}
-            rowData={[]}
-            totalCount={1}
-            paginationType="infinite"
-            onGetData={handleGetData}
-            pageSize={pageSize}
-            page={currentPage}
-            autoFireFirstTime={false}
-            height={150}
-            width={width}
-            />
-        )}
-        </AutoSizer>
+      maxWidth='xl'
+      fullWidth
+      title='Oedem de Compra'
+      open={item != null}
+      onClose={handleClose}
+    >
+      <Stack sx={{ height: '80vh' }}>
+        <Stack flex={1}>
+          <AutoSizer>
+            {({ width }) => (
+              <AgTable
+                columnDefs={getTableColumns()}
+                rowData={data}
+                totalCount={1}
+                paginationType='infinite'
+                onGetData={handleGetData}
+                pageSize={pageSize}
+                page={currentPage}
+                autoFireFirstTime={false}
+                height={150}
+                width={width}
+              />
+            )}
+          </AutoSizer>
+        </Stack>
       </Stack>
-    </Stack>
-  </Modal>
-
+    </Modal>
   );
 }
-function handleDownloadFile (id: any): void {
-    throw new Error('Function not implemented.')
-}
-
-function handleSync (id: any): void {
-    throw new Error('Function not implemented.')
-}
-

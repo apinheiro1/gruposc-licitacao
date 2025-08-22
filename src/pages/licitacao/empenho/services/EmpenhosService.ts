@@ -7,28 +7,35 @@ import { EmpenhosHistoricoApiList } from '../types/EmpenhosHistoricoTypes'
 class EmpenhosService {
   list = (params) => {
     return apiBaseAprovarEmpenhoQuery<any>({
-      url: "/empenhos",
-      method: "GET",
+      url: '/empenhos',
+      method: 'GET',
       params,
-     })
+    });
   };
   getAllHistorico = (params: EmpenhoQuery) => {
-      return apiBaseAprovarEmpenhoQuery<
-        ResponseHasNextType<EmpenhosHistoricoApiList[]>
-      >({
-        url: '/get-all-historico',
-        method: 'GET',
-        params
-      });
-    };
+    return apiBaseAprovarEmpenhoQuery<
+      ResponseHasNextType<EmpenhosHistoricoApiList[]>
+    >({
+      url: '/get-all-historico',
+      method: 'GET',
+      params,
+    });
+  };
   itensContratoVinculo = (params) => {
-      return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhosContratoItemApiList>>(
-        {
-          url: '/itens-contrato-para-vinculo',
-          method: 'GET',
-          params,
-        }
-      );
+    return apiBaseAprovarEmpenhoQuery<
+      ResponseHasNextType<EmpenhosContratoItemApiList>
+    >({
+      url: '/itens-contrato-para-vinculo',
+      method: 'GET',
+      params,
+    });
+  };
+  pesquisaEmpenhoGrade = (params: EmpenhoQuery) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/pesquisa-empenho-grade',
+      method: 'GET',
+      params,
+    });
   };
 }
 
