@@ -1,0 +1,14 @@
+trigger:
+  branches:
+    include:
+      - feature/teste-deploy-v1
+
+resources:
+  repositories:
+    - repository: Templates
+      type: git
+      name: NextCaptacaoOncoprod/onconext-frontend-cicd
+      ref: refs/heads/cicd/react-microfrontend-based-development        
+
+extends:
+  template: template-pipelines.yml@Templates
