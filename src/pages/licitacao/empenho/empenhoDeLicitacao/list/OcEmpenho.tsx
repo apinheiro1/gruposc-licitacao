@@ -1,9 +1,11 @@
 import { Stack } from '@mui/material';
 import dayjs from 'dayjs';
-import { AgColDef, AgTable, Modal } from 'gruposc-ui';
+import { AgColDef, AgTable, Button, Modal } from 'gruposc-ui';
 import { useState } from 'react';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import EmpenhosService from '../../services/EmpenhosService';
+import { EmpenhoColomnsTable } from '../../types/EmpenhoTypes';
+import { DescricaoOC } from '../form/components/DescricaoOC';
 
 interface OcEmpenhoProps {
   item: any;
@@ -15,6 +17,7 @@ export function OcEmpenho({ item, onClose }: OcEmpenhoProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [loadingData, setLoadingData] = useState(true);
   const [count, setCount] = useState(0);
+  const [openOc, setOpenOc] = useState(false);
   const [data, setData] = useState([]);
 
   function handleClose() {
@@ -68,12 +71,20 @@ export function OcEmpenho({ item, onClose }: OcEmpenhoProps) {
   }
 
   function getTableColumns() {
-    const columns: AgColDef<any>[] = [
+    const columns: AgColDef<EmpenhoColomnsTable>[] = [
       { field: 'empenhoGradeSeq', headerName: 'Empenho Grade Seq' },
       {
         field: 'ordemCompraNumero',
         headerName: 'OC',
-        cellRenderer: ({ data: row }) => row.ocEmpenhoSeq || 'S/Nº',
+        cellRenderer: ({ data: row }) => (
+          <Button
+            variant='outlined'
+            size='small'
+            onClick={() => setOpenOc(true)}
+          >
+            {row.ocEmpenhoSeq || 'S/Nº'}
+          </Button>
+        ),
       },
       { field: 'contratoLicitacaoSeq', headerName: 'Contrato Licitação' },
       { field: 'ordemCompraUsuarioId', headerName: 'Emissor' },
@@ -99,7 +110,7 @@ export function OcEmpenho({ item, onClose }: OcEmpenhoProps) {
         <Stack flex={1}>
           <AutoSizer>
             {({ width }) => (
-              <AgTable
+              <AgTable<EmpenhoColomnsTable>
                 columnDefs={getTableColumns()}
                 rowData={data}
                 totalCount={1}
@@ -115,6 +126,11 @@ export function OcEmpenho({ item, onClose }: OcEmpenhoProps) {
           </AutoSizer>
         </Stack>
       </Stack>
+      <DescricaoOC
+        open={openOc}
+        onClose={() => setOpenOc(false)}
+        descricao={item?.itemDescricao}
+      />
     </Modal>
   );
 }

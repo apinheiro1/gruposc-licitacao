@@ -67,6 +67,15 @@ export interface EmpenhoQuery {
   clienteIdFaturamento: number;
 }
 
+export interface EmpenhoColomnsTable {
+  empenhoGradeSeq: string | number;
+  ordemCompraNumero: string | number | null;
+  ocEmpenhoSeq?: string | number | null;
+  contratoLicitacaoSeq: string | number;
+  ordemCompraUsuarioId: string | number;
+  ordemCompraData: string;
+}
+
 
 
 
