@@ -12,7 +12,6 @@ import {
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FcCheckmark } from 'react-icons/fc';
-import { toast } from 'react-toastify';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import EmpenhosService from '../../../services/EmpenhosService';
 import { EmpenhosContratoItemApiList } from '../../../types/EmpenhosContratoItemTypes';
@@ -36,7 +35,7 @@ export function EmpenhoContratoItem({
 
   const [filters, setFilters] = useState<any>(defaultFilters);
 
-  const { control, handleSubmit, reset, watch } = useForm<any>({
+  const { control, handleSubmit, reset, watch, getValues } = useForm({
     defaultValues: defaultFilters,
   });
 
@@ -89,29 +88,37 @@ export function EmpenhoContratoItem({
   }
 
   function handleSelecionarItem(rowIndex) {
+    const quantidadeInp = getValues('quantidadeInp');
+    const valorUnitario = getValues('valorUnitario');
+    const previsaoEntrega = getValues('previsaoEntrega');
+
     const validations = [
       {
-        field: watch('quantidadeInp'),
+        field: quantidadeInp,
         message: 'A quantidade do item não foi informada!',
       },
       {
-        field: watch('valorUnitario'),
+        field: valorUnitario,
         message: 'O valor do item não foi informado!',
       },
       {
-        field: watch('previsaoEntrega'),
-        message: 'Informe o endereço de entrega do item !',
+        field: previsaoEntrega,
+        message: 'Informe o endereço de entrega do item!',
       },
     ];
 
-    const invalid = validations.find(({ field }) => field == null);
+    const invalid = validations.find((v) => !v.field);
 
     if (invalid) {
-      toast.error(invalid.message);
+      alert(invalid.message);
       return;
     }
 
-    handleClose();
+    console.log(`Item selecionado na linha: ${rowIndex}`, {
+      quantidadeInp,
+      valorUnitario,
+      previsaoEntrega,
+    });
   }
 
   function getTableColumns() {

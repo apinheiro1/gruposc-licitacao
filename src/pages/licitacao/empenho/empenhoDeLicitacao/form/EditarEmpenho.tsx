@@ -323,7 +323,7 @@ export function EditarEmpenhoDeLicitacao() {
                 sx={{ fontSize: 11 }}
                 color='var(--mui-palette-neutral-800)'
               >
-                <strong>TIPO DE CRÉDITO:</strong>{' '}
+                <strong>TIPO DE CRÉDITO:</strong>
                 {option.clienteTipoCredito ?? ''}
               </Typography>
             </Grid>
