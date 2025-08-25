@@ -104,9 +104,7 @@ export function EmpenhoContratoItem({
       },
     ];
 
-    const invalid = validations.find(
-      ({ field }) => field === undefined || field === null
-    );
+    const invalid = validations.find(({ field }) => field == null);
 
     if (invalid) {
       toast.error(invalid.message);

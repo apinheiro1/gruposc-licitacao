@@ -16,7 +16,7 @@ export function DescricaoOC({ open, onClose, descricao }: DescricaoOC) {
       open={open}
       onClose={onClose}
     >
-      {descricao && descricao.trim() !== '' ? descricao : 'Sem descrição'}
+      {descricao && descricao.trim() !== '' ? descricao : ''}
     </Modal>
   );
 }
