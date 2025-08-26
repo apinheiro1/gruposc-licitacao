@@ -7,7 +7,7 @@ resources:
   repositories:
   - repository: onconext_templates 
     type: git
-    name: GrupoSC/onconext-frontend-cicd
+    name: NextCaptacaoOncoprod/onconext-frontend-cicd
     ref: cicd/react-microfrontend-based-development 
 
 stages:
