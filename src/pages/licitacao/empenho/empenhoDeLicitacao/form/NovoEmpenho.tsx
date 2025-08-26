@@ -30,7 +30,6 @@ import { AiOutlineInfoCircle } from 'react-icons/ai';
 import { BsTrashFill } from 'react-icons/bs';
 import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
 import { PiDownloadSimple } from 'react-icons/pi';
-import { toast } from 'react-toastify';
 import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService';
 import NovoEmpenhosService from '../../services/NovoEmpenhosService';
 import { ItemEmpenho } from '../../types/EmpenhoTypes';
@@ -95,17 +94,6 @@ export function NovoEmpenhoDeLicitacao() {
 
   function onSubmit(data) {}
 
-  function handleHistorico() {
-    if (activeFields) {
-      setShowModalHistorico(true);
-      return;
-    }
-
-    toast.error(
-      'Erro tentando mostrar historico da proposta: Index was outside the bounds of the array.'
-    );
-  }
-
   const renderActions = useMemo(() => {
     return (
       <>
@@ -116,13 +104,6 @@ export function NovoEmpenhoDeLicitacao() {
           color='primary'
         >
           Cancelar
-        </Button>
-        <Button
-          variant='contained'
-          color='primary'
-          onClick={() => handleHistorico()}
-        >
-          Histórico
         </Button>
         <Button
           variant='contained'
@@ -463,7 +444,6 @@ export function NovoEmpenhoDeLicitacao() {
             label='CNPJ de faturamento'
             name='clienteIdERP'
             options={[]}
-            disabled
           />
         </Grid>
         <Grid
