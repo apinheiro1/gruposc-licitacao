@@ -10,7 +10,7 @@ resources:
     trigger: true
 
 stages:
-- template: template-pipelines.yml
+- template: onconext-frontend-cicd@cicd/react-microfrontend-based-development/template-pipelines.yml
   parameters:
     projectName: $(Build.Repository.Name) # Pega o nome do repositório automaticamente
     NAMESPACE: 'dev-onconext-apps'
