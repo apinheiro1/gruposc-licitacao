@@ -12,3 +12,5 @@ resources:
 
 extends:
   template: template-pipelines.yml@onconext_templates
+  parameters:
+    projectName: $(Build.Repository.Name)
