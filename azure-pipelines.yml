@@ -4,15 +4,16 @@ trigger:
       - feature/teste-deploy-v1
 
 resources:
-  pipelines:
-  - pipeline: build_mfe_template
-    source: onconext-frontend-cicd@cicd/react-microfrontend-based-development/template-pipelines.yml
-    trigger: true
+  repositories:
+  - repository: onconext_templates 
+    type: git
+    name: GrupoSC/onconext-frontend-cicd
+    ref: cicd/react-microfrontend-based-development 
 
 stages:
-- template: onconext-frontend-cicd@cicd/react-microfrontend-based-development/template-pipelines.yml
+- template: template-pipelines.yml@onconext_templates
   parameters:
-    projectName: $(Build.Repository.Name) # Pega o nome do repositório automaticamente
+    projectName: $(Build.Repository.Name)
     NAMESPACE: 'dev-onconext-apps'
     DNS: 'dev-onconext.gruposc.local'
     AMBIENTE: 'dev-'
