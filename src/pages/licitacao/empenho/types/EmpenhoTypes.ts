@@ -57,4 +57,25 @@ export interface ItemEmpenho {
   acoes?: string;
 }
 
+export interface EmpenhoQuery {
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
+  contratoLicitacaoSeq: number;
+  empenhoCodigoId: string;
+  tipoPedidoId: string;
+  clienteIdFaturamento: number;
+}
+
+export interface EmpenhoColomnsTable {
+  empenhoGradeSeq: string | number;
+  ordemCompraNumero: string | number | null;
+  ocEmpenhoSeq?: string | number | null;
+  contratoLicitacaoSeq: string | number;
+  ordemCompraUsuarioId: string | number;
+  ordemCompraData: string;
+}
+
+
+
 
