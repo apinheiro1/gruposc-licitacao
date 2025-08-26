@@ -4,17 +4,16 @@ trigger:
       - feature/teste-deploy-v1
 
 resources:
-  repositories:
-    - repository: Templates
-      type: git
-      name: NextCaptacaoOncoprod/onconext-frontend-cicd
-      ref: refs/heads/cicd/react-microfrontend-based-development
+  pipelines:
+  - pipeline: build_mfe_template
+    source: onconext-frontend-cicd@cicd/react-microfrontend-based-development/template-pipelines.yml
+    trigger: true
 
-    - repository: BuildScripts
-      type: git
-      name: NextCaptacaoOncoprod/onconext-frontend-cicd
-      ref: refs/heads/cicd/react-microfrontend-based-development
-      path: buildscripts
-
-extends:
-  template: template-pipelines.yml@Templates
+stages:
+- template: pipeline_template.yml
+  parameters:
+    projectName: $(Build.Repository.Name) # Pega o nome do repositório automaticamente
+    NAMESPACE: 'dev-onconext-apps'
+    DNS: 'dev-onconext.gruposc.local'
+    AMBIENTE: 'dev-'
+    BRANCH: 'development'
