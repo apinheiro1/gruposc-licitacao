@@ -12,9 +12,3 @@ resources:
 
 extends:
   template: template-pipelines.yml@onconext_templates
-  parameters:
-    projectName: $(Build.Repository.Name)
-    NAMESPACE: 'dev-onconext-apps'
-    DNS: 'dev-onconext.gruposc.local'
-    AMBIENTE: 'dev-'
-    BRANCH: 'development'
