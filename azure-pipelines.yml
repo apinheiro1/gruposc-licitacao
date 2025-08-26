@@ -5,13 +5,13 @@ trigger:
 
 resources:
   repositories:
-  - repository: onconext_templates 
-    type: git
-    name: NextCaptacaoOncoprod/onconext-frontend-cicd
-    ref: cicd/react-microfrontend-based-development 
+    - repository: onconext_templates
+      type: git
+      name: NextCaptacaoOncoprod/onconext-frontend-cicd
+      ref: cicd/react-microfrontend-based-development
 
-stages:
-- template: template-pipelines.yml@onconext_templates
+extends:
+  template: template-pipelines.yml@onconext_templates
   parameters:
     projectName: $(Build.Repository.Name)
     NAMESPACE: 'dev-onconext-apps'
