@@ -928,6 +928,7 @@ export function EditarEmpenhoDeLicitacao() {
             : null
         }
         onClose={handleCloseEmpenhoContratoItem}
+        dataEmpenhoList={dataEmpenhoList}
       />
     </Stack>
   );

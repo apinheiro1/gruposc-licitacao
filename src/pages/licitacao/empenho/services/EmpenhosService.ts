@@ -37,6 +37,13 @@ class EmpenhosService {
       params,
     });
   };
+  selecionarItensEmpenho = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/selecionar-itens-empenho',
+      method: 'GET',
+      params,
+    });
+  };
 }
 
 export default new EmpenhosService();

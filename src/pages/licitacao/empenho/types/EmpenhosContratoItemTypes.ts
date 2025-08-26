@@ -27,3 +27,47 @@ export interface EmpenhosContratoItemApiList {
   previsaoEntrega?: string;
   actions?: string
 }
+
+export interface DataEmpenhoList {
+  filial: string;
+  empenhoDocumento: string;
+  clienteRazaoSocialFaturamento: string;
+  clienteCNPJFaturamento: string;
+  ufFaturamento: string | null;
+  empenhoData: string;
+  empenhoDataEmissao: string;
+  ordemCompraNumero: string | null;
+  empenhoDataLimiteEntrega: string;
+  contratoLicitacaoFormatado: string;
+  statusEmpenho: string;
+  statusFinanceiro: string;
+  emissor: string;
+  empenhoCodigoId: string;
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
+  tipoPedidoId: string;
+  clienteIdFaturamento: number;
+  contratoLicitacaoSeq: number;
+}
+
+
+export interface EnderecoEntrega {
+  estabelecimentoId: string;
+  descricao: string;
+}
+
+export interface ItemEntrega {
+  itemId: string;
+  itemDescricao: string;
+  fabricanteNome: string;
+  itemQuantidade: number;
+  itemValorNegociado: number;
+  enderecoDeEntrega: EnderecoEntrega[];
+}
+
+export interface FiltersEmpenhoContratoItem {
+  itemCodigo: string;
+  itemDescricao: string;
+}
+

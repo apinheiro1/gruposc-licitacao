@@ -14,11 +14,15 @@ import { useForm } from 'react-hook-form';
 import { FcCheckmark } from 'react-icons/fc';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import EmpenhosService from '../../../services/EmpenhosService';
-import { EmpenhosContratoItemApiList } from '../../../types/EmpenhosContratoItemTypes';
+import {
+  DataEmpenhoList,
+  EmpenhosContratoItemApiList,
+} from '../../../types/EmpenhosContratoItemTypes';
 
 interface EmpenhoContratoItemProps {
-  item: any;
+  item: EmpenhosContratoItemApiList;
   onClose: () => void;
+  dataEmpenhoList?: DataEmpenhoList;
 }
 
 const defaultFilters: any = {};
@@ -26,6 +30,7 @@ const defaultFilters: any = {};
 export function EmpenhoContratoItem({
   item,
   onClose,
+  dataEmpenhoList,
 }: EmpenhoContratoItemProps) {
   const pageSize = 50;
   const [currentPage, setCurrentPage] = useState(1);
@@ -33,7 +38,7 @@ export function EmpenhoContratoItem({
   const [loadingData, setLoadingData] = useState(true);
   const [count, setCount] = useState(0);
 
-  const [filters, setFilters] = useState<any>(defaultFilters);
+  const [filters, setFilters] = useState(defaultFilters);
 
   const { control, handleSubmit, reset, watch, getValues } = useForm({
     defaultValues: defaultFilters,
@@ -41,9 +46,54 @@ export function EmpenhoContratoItem({
 
   useEffect(() => {
     if (item) {
-      handleGetData(1);
+      handleGetSelectItensEmpenho(1);
     }
   }, [item]);
+
+  const [entregaOptions, setEntregaOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
+
+  async function handleGetSelectItensEmpenho(page: number) {
+    try {
+      const response = await EmpenhosService.selecionarItensEmpenho({
+        clienteId: Number(dataEmpenhoList.clienteId),
+        estabelecimentoId: String(dataEmpenhoList.estabelecimentoId),
+        contratoLicitacaoSeq: Number(dataEmpenhoList.contratoLicitacaoSeq),
+        contratoLicitacaoId: String(dataEmpenhoList.contratoLicitacaoId),
+      });
+
+      const { data: rows, hasNextPage } = response;
+
+      let newData = [...rows];
+
+      if (page > currentPage) {
+        newData = [...data, ...newData];
+      }
+
+      let newCount = 0;
+
+      if (hasNextPage) {
+        const rowWithFullPages = pageSize * page;
+        newCount = rowWithFullPages + 1;
+      } else {
+        if (page <= 1) {
+          newCount = rows.length;
+        } else {
+          const fullPages = page - 1;
+          const rowWithFullPages = fullPages * pageSize;
+          newCount = rowWithFullPages + rows.length;
+        }
+      }
+
+      setCurrentPage(page);
+      setData(newData);
+      setCount(newCount);
+      setLoadingData(false);
+    } catch (e) {
+      console.log('erro handleGetSelectItensEmpenho', e);
+    }
+  }
 
   async function handleGetData(page: number) {
     setLoadingData(true);
@@ -190,13 +240,22 @@ export function EmpenhoContratoItem({
         field: 'previsaoEntrega',
         headerName: 'Entrega',
         minWidth: 150,
-        cellRenderer: ({ rowIndex }) => (
-          <SelectControl
-            control={control}
-            name={`rows.${rowIndex}.previsaoEntrega`}
-            options={[{ label: 'Entrega', value: 'Entrega' }]}
-          />
-        ),
+        cellRenderer: ({ data }) => {
+          const options = (data.enderecoDeEntrega || []).map(
+            (endereco: { estabelecimentoId: string; descricao: string }) => ({
+              value: endereco.estabelecimentoId + '-' + endereco.descricao,
+              label: endereco.descricao,
+            })
+          );
+
+          return (
+            <SelectControl
+              control={control}
+              name={`previsaoEntrega-${data.estabelecimentoId}`}
+              options={options}
+            />
+          );
+        },
       },
       {
         field: 'actions',
@@ -291,7 +350,7 @@ export function EmpenhoContratoItem({
         <Stack style={{ flexGrow: 1 }}>
           <AutoSizer>
             {({ width, height }) => (
-              <AgTable<any>
+              <AgTable<EmpenhosContratoItemApiList>
                 columnDefs={getTableColumns()}
                 rowData={data ?? []}
                 totalCount={count}
