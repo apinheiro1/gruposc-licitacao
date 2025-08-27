@@ -1,4 +1,4 @@
-import { Stack } from '@mui/system';
+import { Stack } from "@mui/system";
 import {
   Button,
   CardFilter,
@@ -10,34 +10,34 @@ import {
   useDialogConfirm,
   DialogConfirm,
   AsyncAutocompleteRef,
-} from 'gruposc-ui';
-import AutoSizer from 'react-virtualized-auto-sizer';
-import { useForm } from 'react-hook-form';
-import { Chip, Grid2 as Grid, IconButton } from '@mui/material';
-import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { MdDelete } from 'react-icons/md';
-import { FaCircle } from 'react-icons/fa';
+} from "gruposc-ui";
+import AutoSizer from "react-virtualized-auto-sizer";
+import { useForm } from "react-hook-form";
+import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
+import { PiDownloadSimple, PiPencilSimple } from "react-icons/pi";
+import { RiAddFill } from "react-icons/ri";
+import { MdDelete } from "react-icons/md";
+import { FaCircle } from "react-icons/fa";
 
 import {
   ChecklistApiList,
   ChecklistFilterForm,
   ChecklistTypesUtils,
-} from '../types/ChecklistTypes';
-import { ChecklistStatus } from '../constants/ChecklistConstants';
-import ProdutoService from '../services/ProdutoService';
-import ModalidadeService from '../services/ModalidadeService';
-import FabricanteService from '../services/FabricanteService';
-import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
-import ChecklistService from '../services/ChecklistService';
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import dayjs from 'dayjs';
-import { Link } from 'react-router';
-import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
-import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
-import { downloadBlobFile } from '@/utils/downloadBlobFile';
-import { toast } from 'react-toastify'
+} from "../types/ChecklistTypes";
+import { ChecklistStatus } from "../constants/ChecklistConstants";
+import ProdutoService from "../services/ProdutoService";
+import ModalidadeService from "../services/ModalidadeService";
+import FabricanteService from "../services/FabricanteService";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
+import ChecklistService from "../services/ChecklistService";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
+import dayjs from "dayjs";
+import { Link } from "react-router";
+import { EstadosBrasil } from "@/globalTypes/EstadosDoBrasilConstants";
+import RelatorioSimplificadoService from "../services/RelatoriosExcelService";
+import { downloadBlobFile } from "@/utils/downloadBlobFile";
+import { toast } from "react-toastify";
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
@@ -45,25 +45,25 @@ const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
 }, {});
 
 const defaultFilters: Partial<ChecklistFilterForm> = {
-  checkListId: '',
-  edital: '',
+  checkListId: "",
+  edital: "",
   modalidade: [],
-  dataCriacaoDe: dayjs().subtract(3, 'month').format('YYYY-MM-DD'),
-  dataCriacaoAte: dayjs().format('YYYY-MM-DD'),
-  respCaptacao: '',
-  dataAberturaDe: '',
-  dataAberturaAte: '',
-  respProcessos: '',
+  dataCriacaoDe: dayjs().subtract(3, "month").format("YYYY-MM-DD"),
+  dataCriacaoAte: dayjs().format("YYYY-MM-DD"),
+  respCaptacao: "",
+  dataAberturaDe: "",
+  dataAberturaAte: "",
+  respProcessos: "",
   status: [],
-  razaoSocial: '',
-  cnpj: '',
+  razaoSocial: "",
+  cnpj: "",
   uf: [],
   produto: null,
   fabricante: null,
 };
 
 export function ChecklistList() {
-  useDispatchRouteChangeEvent({ data: { title: 'Checklists' } });
+  useDispatchRouteChangeEvent({ data: { title: "Checklists" } });
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,
@@ -126,12 +126,12 @@ export function ChecklistList() {
       setCount(newCount);
       setLoadingChecklist(false);
     } catch (e) {
-      console.log('erro handleGetData', e);
+      console.log("erro handleGetData", e);
     }
   }
 
   const { data: produtos } = useQuery<SelectOptionType[]>({
-    queryKey: ['produtos'],
+    queryKey: ["produtos"],
     queryFn: () =>
       ProdutoService.list().then((data) =>
         data.map((item) => ({ label: item.itemDescricao, value: item.itemId }))
@@ -139,7 +139,7 @@ export function ChecklistList() {
   });
 
   const { data: modalidades } = useQuery<SelectOptionType[]>({
-    queryKey: ['modalidades'],
+    queryKey: ["modalidades"],
     queryFn: () =>
       ModalidadeService.list().then((data) =>
         data.map((item) => ({
@@ -150,7 +150,7 @@ export function ChecklistList() {
   });
 
   const { data: fabricantes } = useQuery<SelectOptionType[]>({
-    queryKey: ['fabricantes'],
+    queryKey: ["fabricantes"],
     queryFn: () =>
       FabricanteService.list().then((data) =>
         data.map((item) => ({
@@ -168,45 +168,45 @@ export function ChecklistList() {
 
   const dialog = useDialogConfirm<{ index: number }>();
 
-    const renderedDialogConfirmDelete = useMemo(() => {
-      const description = 'Você tem certeza de que deseja excluir o item?';
-      return (
-        <DialogConfirm
-          open={dialog.open}
-          title='Excluir'
-          description={description}
-          buttonCancelText='Não'
-          buttonConfirmText='Sim'
-          buttonConfirmVariant='contained'
-          onCancel={dialog.handleClose}
-          onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
-          maxWidth='xs'
-        />
-      );
-    }, [dialog.open, handleOnConfirmDelete]);
+  const renderedDialogConfirmDelete = useMemo(() => {
+    const description = "Você tem certeza de que deseja excluir o item?";
+    return (
+      <DialogConfirm
+        open={dialog.open}
+        title="Excluir"
+        description={description}
+        buttonCancelText="Não"
+        buttonConfirmText="Sim"
+        buttonConfirmVariant="contained"
+        onCancel={dialog.handleClose}
+        onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
+        maxWidth="xs"
+      />
+    );
+  }, [dialog.open, handleOnConfirmDelete]);
 
   async function handleOnConfirmDelete(checkListId: number) {
     try {
       await ChecklistService.delete(checkListId);
-      toast.success('Item excluído com sucesso.');
+      toast.success("Item excluído com sucesso.");
       setDataChecklist((prev) =>
         prev.filter((item) => item.checkListId !== checkListId)
       );
       dialog.handleClose();
-      setLoadingChecklist(false)
+      setLoadingChecklist(false);
     } catch (error) {
-      console.error('Erro ao excluir item:', error);
-      toast.error('Erro ao excluir item.');
-      setLoadingChecklist(false)
+      console.error("Erro ao excluir item:", error);
+      toast.error("Erro ao excluir item.");
+      setLoadingChecklist(false);
     }
   }
 
   function getTableColumns() {
     const columns: AgColDef<ChecklistApiList>[] = [
-      { field: 'checkListId', headerName: 'Cód. Checklist' },
+      { field: "checkListId", headerName: "Cód. Checklist" },
       {
-        field: 'status',
-        headerName: 'Status',
+        field: "status",
+        headerName: "Status",
         cellRenderer: ({ data: row }) => {
           const label = STATUS_CHECKLIST[row.status];
           let icon;
@@ -215,8 +215,8 @@ export function ChecklistList() {
             icon = (
               <FaCircle
                 size={14}
-                color='var(--mui-palette-neutral-800)'
-                height='fill'
+                color="var(--mui-palette-neutral-800)"
+                height="fill"
               />
             );
           }
@@ -224,8 +224,8 @@ export function ChecklistList() {
             icon = (
               <FaCircle
                 size={14}
-                color='var(--mui-palette-success-main)'
-                height='fill'
+                color="var(--mui-palette-success-main)"
+                height="fill"
               />
             );
           }
@@ -233,8 +233,8 @@ export function ChecklistList() {
             icon = (
               <FaCircle
                 size={14}
-                color='var(--mui-palette-neutral-800)'
-                height='fill'
+                color="var(--mui-palette-neutral-800)"
+                height="fill"
               />
             );
           }
@@ -242,8 +242,8 @@ export function ChecklistList() {
             icon = (
               <FaCircle
                 size={14}
-                color='var(--mui-palette-error-600)'
-                height='fill'
+                color="var(--mui-palette-error-600)"
+                height="fill"
               />
             );
           }
@@ -251,8 +251,8 @@ export function ChecklistList() {
             icon = (
               <FaCircle
                 size={14}
-                color='var(--mui-palette-success-main)'
-                height='fill'
+                color="var(--mui-palette-success-main)"
+                height="fill"
               />
             );
           }
@@ -260,8 +260,8 @@ export function ChecklistList() {
             icon = (
               <FaCircle
                 size={14}
-                color='var(--mui-palette-neutral-800)'
-                height='fill'
+                color="var(--mui-palette-neutral-800)"
+                height="fill"
               />
             );
           }
@@ -269,44 +269,44 @@ export function ChecklistList() {
             icon = (
               <FaCircle
                 size={14}
-                color='var(--mui-palette-error-600)'
-                height='fill'
+                color="var(--mui-palette-error-600)"
+                height="fill"
               />
             );
           }
 
           return (
-            <Chip icon={icon} label={label} size='small' variant='outlined' />
+            <Chip icon={icon} label={label} size="small" variant="outlined" />
           );
         },
       },
-      { field: 'clienteCNPJ', headerName: 'CNPJ', minWidth: 150 },
-      { field: 'clienteId', headerName: 'Cód. Cliente' },
-      { field: 'razao', headerName: 'Razão Social', minWidth: 150 },
-      { field: 'uf', headerName: 'UF' },
-      { field: 'icms', headerName: 'ICMS %' },
-      { field: 'totalTitulo', headerName: 'Total Títulos' },
-      { field: 'responsCaptacao', headerName: 'Resp. Captação', minWidth: 100 },
-      { field: 'valorTotal', headerName: 'Valor Total' },
+      { field: "clienteCNPJ", headerName: "CNPJ", minWidth: 150 },
+      { field: "clienteId", headerName: "Cód. Cliente" },
+      { field: "razao", headerName: "Razão Social", minWidth: 150 },
+      { field: "uf", headerName: "UF" },
+      { field: "icms", headerName: "ICMS %" },
+      { field: "totalTitulo", headerName: "Total Títulos" },
+      { field: "responsCaptacao", headerName: "Resp. Captação", minWidth: 100 },
+      { field: "valorTotal", headerName: "Valor Total" },
       {
-        field: 'dataCriacao',
-        headerName: 'Data Lançamento',
+        field: "dataCriacao",
+        headerName: "Data Lançamento",
         minWidth: 150,
         cellRenderer: ({ data: row }) =>
-          dayjs(row.dataCriacao).format('DD/MM/YYYY'),
+          dayjs(row.dataCriacao).format("DD/MM/YYYY"),
       },
       {
-        field: 'dtAbertura',
-        headerName: 'Data Abertura',
+        field: "dtAbertura",
+        headerName: "Data Abertura",
         cellRenderer: ({ data: row }) =>
-          dayjs(row.dtAbertura).format('DD/MM/YYYY'),
+          dayjs(row.dtAbertura).format("DD/MM/YYYY"),
       },
       {
-        field: 'checkListId',
-        headerName: 'Actions',
+        field: "checkListId",
+        headerName: "Actions",
         width: 120,
-         cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction='row' gap='4px'>
+        cellRenderer: ({ data: row }): React.JSX.Element => (
+          <Stack direction="row" gap="4px">
             <Link to={`/checklist/${row.checkListId}/edit`}>
               <IconButton>
                 <PiPencilSimple />
@@ -336,7 +336,7 @@ export function ChecklistList() {
 
   function renderAllFilters() {
     return (
-      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
+      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
         <Grid
           size={{
             lg: 4,
@@ -346,9 +346,9 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label='Data de criação de'
-            name='dataCriacaoDe'
-            type='date'
+            label="Data de criação de"
+            name="dataCriacaoDe"
+            type="date"
           />
         </Grid>
         <Grid
@@ -360,9 +360,9 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label='até'
-            name='dataCriacaoAte'
-            type='date'
+            label="até"
+            name="dataCriacaoAte"
+            type="date"
           />
         </Grid>
 
@@ -375,8 +375,8 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label='Código do checklist'
-            name='checkListId'
+            label="Código do checklist"
+            name="checkListId"
           />
         </Grid>
 
@@ -389,8 +389,62 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label='Código Edital (Pregão)'
-            name='edital'
+            label="Data de abertura de"
+            name="dataAberturaDe"
+            type="date"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="até"
+            name="dataAberturaAte"
+            type="date"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Código Edital (Pregão)"
+            name="edital"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Responsável Captação"
+            name="respCaptacao"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Responsável Processos"
+            name="respProcessos"
           />
         </Grid>
         <Grid
@@ -402,81 +456,27 @@ export function ChecklistList() {
         >
           <AutocompleteControl
             control={control}
-            label='Modalidade'
-            name='modalidade'
-            multiple
-            options={modalidades}
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label='Responsável Captação'
-            name='respCaptacao'
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label='Data de abertura de'
-            name='dataAberturaDe'
-            type='date'
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label='até'
-            name='dataAberturaAte'
-            type='date'
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label='Responsável Processos'
-            name='respProcessos'
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label='Status'
-            name='status'
+            label="Status"
+            name="status"
             multiple
             options={Object.values(ChecklistStatus)}
           />
         </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <AutocompleteControl
+            control={control}
+            label="UF"
+            name="uf"
+            multiple
+            options={Object.values(EstadosBrasil)}
+          />
+        </Grid>
 
         <Grid
           size={{
@@ -487,8 +487,8 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label='Cliente/Razão Social'
-            name='razaoSocial'
+            label="Cliente/Razão Social"
+            name="razaoSocial"
           />
         </Grid>
 
@@ -499,7 +499,7 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label='Cliente/CNPJ' name='cnpj' />
+          <InputControl control={control} label="Cliente/CNPJ" name="cnpj" />
         </Grid>
 
         <Grid
@@ -511,23 +511,8 @@ export function ChecklistList() {
         >
           <AutocompleteControl
             control={control}
-            label='UF'
-            name='uf'
-            multiple
-            options={Object.values(EstadosBrasil)}
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label='Produto'
-            name='produto'
+            label="Produto"
+            name="produto"
             options={produtos}
             ref={produtoAutocompleteRef}
           />
@@ -541,10 +526,25 @@ export function ChecklistList() {
         >
           <AutocompleteControl
             control={control}
-            label='Fabricante'
-            name='fabricante'
+            label="Fabricante"
+            name="fabricante"
             options={fabricantes}
             ref={fabricanteAutocompleteRef}
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <AutocompleteControl
+            control={control}
+            label="Modalidade"
+            name="modalidade"
+            multiple
+            options={modalidades}
           />
         </Grid>
       </Grid>
@@ -553,7 +553,7 @@ export function ChecklistList() {
 
   function renderSingleFilter() {
     return (
-      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
+      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
         <Grid
           size={{
             lg: 4,
@@ -563,9 +563,9 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label='Data de criação de'
-            name='dataCriacaoDe'
-            type='date'
+            label="Data de criação de"
+            name="dataCriacaoDe"
+            type="date"
           />
         </Grid>
         <Grid
@@ -577,9 +577,9 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label='até'
-            name='dataCriacaoAte'
-            type='date'
+            label="até"
+            name="dataCriacaoAte"
+            type="date"
           />
         </Grid>
 
@@ -592,31 +592,31 @@ export function ChecklistList() {
         >
           <InputControl
             control={control}
-            label='Código do checklist'
-            name='checkListId'
+            label="Código do checklist"
+            name="checkListId"
           />
         </Grid>
       </Grid>
     );
   }
 
-  async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
+  async function handleExportarRelatorio(tipo: "resumido" | "detalhado") {
     const filtros = ChecklistTypesUtils.toApiFilter(filters);
 
     try {
       let response;
       let fileName;
 
-      if (tipo === 'detalhado') {
+      if (tipo === "detalhado") {
         response = await ChecklistService.excelDetalhado({
           ...filtros,
-          exportarComo: 'Excel',
+          exportarComo: "Excel",
         });
         fileName = "relatorio-detalhado";
       } else {
         response = await ChecklistService.exportResumido({
           ...filtros,
-          exportarComo: 'Excel',
+          exportarComo: "Excel",
         });
         fileName = "relatorio-resumido";
       }
@@ -627,15 +627,15 @@ export function ChecklistList() {
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       );
     } catch (e) {
-      console.error('Erro ao exportar:', e);
+      console.error("Erro ao exportar:", e);
     }
   }
 
   function renderHeaderButtons() {
     return (
       <>
-        <Link to='/checklist/novo'>
-          <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
+        <Link to="/checklist/novo">
+          <Button variant="contained" color="primary" startIcon={<RiAddFill />}>
             Novo
           </Button>
         </Link>
@@ -647,35 +647,35 @@ export function ChecklistList() {
     return (
       <>
         <Button
-          variant='contained'
-          color='secondary'
+          variant="contained"
+          color="secondary"
           startIcon={<PiDownloadSimple />}
-          onClick={() => handleExportarRelatorio('detalhado')}
+          onClick={() => handleExportarRelatorio("detalhado")}
         >
           Exportar Detalhado
         </Button>
         <Button
-          variant='contained'
-          color='secondary'
+          variant="contained"
+          color="secondary"
           startIcon={<PiDownloadSimple />}
-          onClick={() => handleExportarRelatorio('resumido')}
+          onClick={() => handleExportarRelatorio("resumido")}
         >
           Exportar Resumido
         </Button>
       </>
-    )
+    );
   }
 
   return (
     <Stack
-      direction='column'
+      direction="column"
       flexGrow={1}
       flexBasis={0}
-      gap={'14px'}
-      height='100%'
+      gap={"14px"}
+      height="100%"
     >
       <CardFilter
-        title='Filtros'
+        title="Filtros"
         onClear={handleClear}
         onSearch={handleSubmit(handleSearch)}
         additionalButtonsLeft={[ButtonsRelatoriosExcel()]}
@@ -690,7 +690,7 @@ export function ChecklistList() {
               columnDefs={getTableColumns()}
               rowData={dataChecklist}
               totalCount={count}
-              paginationType='infinite'
+              paginationType="infinite"
               onGetData={handleGetData}
               pageSize={pageSize}
               loading={loadingChecklist}
