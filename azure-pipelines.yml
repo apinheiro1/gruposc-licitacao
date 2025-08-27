@@ -1,7 +1,7 @@
 trigger:
   branches:
     include:
-      - feature/teste-deploy-v1
+      - development
 
 resources:
   repositories:
