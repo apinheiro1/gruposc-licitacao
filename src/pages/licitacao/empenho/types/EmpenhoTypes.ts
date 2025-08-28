@@ -41,20 +41,27 @@ export interface EmpenhoFilterForm {
 }
 
 export interface ItemEmpenho {
-  TavarItem: boolean;
-  Codigo: number;
-  Descricao: string;
-  Fabricante: string;
-  Qtde: string;
-  QtdeLiberada: number;
-  SaldoEmpenho: number;
-  Valor: number;
-  ValorTotal: number;
-  SaldoContrato: string;
-  NFDevolucao: string;
-  EnderecoEntrega: string;
-  Status: string;
-  acoes?: string;
+  empenhoGradeSeq: string;
+  ordemCompraNumero: string;
+  contratoLicitacaoSeq: string;
+  ordemCompraUsuarioId: string | null;
+  ordemCompraData: string | null;
+  empenhoItemQtd: string;
+  itemId: string;
+  itemDescricao: string;
+  fabricanteNome: string;
+  quantidadeLiberada: string;
+  itemSaldoEmpenho: string;
+  empenhoItemSaldo: string;
+  empenhoItemQtdeValor: string;
+  itemSaldoContrato: string;
+  nfDevolucao: string;
+  enderecoDeEntrega: string;
+  empenhoSituacao: string;
+  codigoSap: string;
+  clienteEnderecoSeq: string;
+  empenhoItemValidado: "True" | "False";
+  acoes?: string
 }
 
 export interface EmpenhoQuery {

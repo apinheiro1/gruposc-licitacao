@@ -1,6 +1,6 @@
-import { RouterLink } from "@/components";
-import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import AttachFileIcon from "@mui/icons-material/AttachFile";
+import { RouterLink } from "@/components"
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent"
+import AttachFileIcon from "@mui/icons-material/AttachFile"
 import {
   Checkbox,
   Grid2 as Grid,
@@ -9,9 +9,9 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from "@mui/material";
-import { Box, Stack } from "@mui/system";
-import { useQuery } from "@tanstack/react-query";
+} from "@mui/material"
+import { Box, Stack } from "@mui/system"
+import { useQuery } from "@tanstack/react-query"
 import {
   AgColDef,
   AgTable,
@@ -23,23 +23,23 @@ import {
   SelectControl,
   SelectOptionType,
   SubHeader,
-} from "gruposc-ui";
-import { useEffect, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
-import { AiOutlineInfoCircle } from "react-icons/ai";
-import { BsTrashFill } from "react-icons/bs";
-import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
-import { PiDownloadSimple } from "react-icons/pi";
-import { useLocation } from "react-router";
-import { toast } from "react-toastify";
-import NaturezaEmpenhoService from "../../services/NaturezaEmpenhoService";
-import NovoEmpenhosService from "../../services/NovoEmpenhosService";
-import { ItemEmpenho } from "../../types/EmpenhoTypes";
-import { EmpenhoCNPJ } from "./components/EmpenhoCNPJ";
-import { EmpenhoContratoItem } from "./components/EmpenhoContratoItem";
-import { EmpenhoDocumentoAnexo } from "./components/EmpenhoDocumentoAnexo";
-import { EmpenhoHistorico } from "./components/EmpenhoHistorico";
-import { ProcessoAnexo } from "./components/ProcessoAnexo";
+} from "gruposc-ui"
+import { useEffect, useMemo, useState } from "react"
+import { useForm } from "react-hook-form"
+import { AiOutlineInfoCircle } from "react-icons/ai"
+import { BsTrashFill } from "react-icons/bs"
+import { HiOutlineMagnifyingGlass } from "react-icons/hi2"
+import { PiDownloadSimple } from "react-icons/pi"
+import { useLocation } from "react-router"
+import { toast } from "react-toastify"
+import EmpenhosService from '../../services/EmpenhosService'
+import NaturezaEmpenhoService from "../../services/NaturezaEmpenhoService"
+import { ItemEmpenho } from "../../types/EmpenhoTypes"
+import { EmpenhoCNPJ } from "./components/EmpenhoCNPJ"
+import { EmpenhoContratoItem } from "./components/EmpenhoContratoItem"
+import { EmpenhoDocumentoAnexo } from "./components/EmpenhoDocumentoAnexo"
+import { EmpenhoHistorico } from "./components/EmpenhoHistorico"
+import { ProcessoAnexo } from "./components/ProcessoAnexo"
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -73,6 +73,8 @@ export function EditarEmpenhoDeLicitacao() {
   const [showModalHistorico, setShowModalHistorico] = useState(false);
   const [showModalCNPJ, setShowModalCNPJ] = useState(false);
   const [itemCnpjCliente, setItemCnpjCliente] = useState(false);
+  const [totalEmpenhoItemQtdeValor, setTotalEmpenhoItemQtdeValor] = useState(0);
+  const [itemSaldoEmpenho, setItemSaldoEmpenho] = useState(0);
 
   const { control, handleSubmit, reset, setValue } = useForm<any>({
     defaultValues: defaultFilters,
@@ -88,7 +90,6 @@ export function EditarEmpenhoDeLicitacao() {
 
   useEffect(() => {
     if (dataEmpenhoList) {
-      console.log("dataEmpenhoList:", dataEmpenhoList);
       populateForm(dataEmpenhoList);
       if (dataEmpenhoList.itens && Array.isArray(dataEmpenhoList.itens)) {
         setData(dataEmpenhoList.itens);
@@ -151,11 +152,32 @@ export function EditarEmpenhoDeLicitacao() {
     );
   }, []);
 
+  function sumByField<T extends Record<string, any>>(data: T[], field: keyof T): number {
+      return data.reduce((acc, item) => {
+        const value = Number(item[field] ?? 0);
+        return acc + (isNaN(value) ? 0 : value);
+      }, 0);
+    }
+
+
   async function handleGetData(page: number) {
     setLoadingData(true);
 
     try {
-      const response = await NovoEmpenhosService.new();
+      const response = await EmpenhosService.detalharItensEmpenho({
+        empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+        contratoLicitacaoId : dataEmpenhoList.contratoLicitacaoId ,
+        contratoLicitacaoSeq : dataEmpenhoList.contratoLicitacaoSeq ,
+        estabelecimentoId : dataEmpenhoList.estabelecimentoId ,
+        clienteId : dataEmpenhoList.clienteId,
+        clienteIdFaturamento : dataEmpenhoList.clienteIdFaturamento ,
+        tipoPedidoId : dataEmpenhoList.tipoPedidoId,
+      });
+
+      const _totalEmpenhoItemQtdeValor = sumByField(response.data, "empenhoItemQtdeValor");
+      const _itemSaldoEmpenho = sumByField(response.data, "itemSaldoEmpenho");
+      setTotalEmpenhoItemQtdeValor(_totalEmpenhoItemQtdeValor)
+      setItemSaldoEmpenho(_itemSaldoEmpenho)
 
       const { data: rows, hasNextPage } = response;
 
@@ -190,83 +212,95 @@ export function EditarEmpenhoDeLicitacao() {
   }
 
   function getTableColumns() {
-    const columns: AgColDef<ItemEmpenho>[] = [
-      {
-        field: "TavarItem",
-        headerName: "Tavar Item",
-        minWidth: 110,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-            console.log("checkbox changed");
-          };
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <Checkbox onChange={handleChange} />
-            </Box>
-          );
-        },
+  const columns: AgColDef<ItemEmpenho>[] = [
+    {
+      field: "empenhoItemValidado",
+      headerName: "Tavar Item",
+      minWidth: 110,
+      cellRenderer: ({ data: row }) => {
+        const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+          console.log("checkbox changed", row.empenhoGradeSeq);
+        };
+        return (
+          <Box
+            height="100%"
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Checkbox
+              checked={row.empenhoItemValidado === "True"}
+              onChange={handleChange}
+            />
+          </Box>
+        );
       },
-      { field: "Codigo", headerName: "Código" },
-      { field: "Descricao", headerName: "Descrição", minWidth: 300 },
-      { field: "Fabricante", headerName: "Fabricante", minWidth: 300 },
-      { field: "Qtde", headerName: "Qtde" },
-      { field: "QtdeLiberada", headerName: "Qtde Liberada", minWidth: 150 },
-      { field: "SaldoEmpenho", headerName: "Saldo Empenho", minWidth: 200 },
-      { field: "Valor", headerName: "Valor", minWidth: 200 },
-      { field: "ValorTotal", headerName: "Valor Total", minWidth: 200 },
-      { field: "SaldoContrato", headerName: "Saldo Contrato", minWidth: 200 },
-      { field: "NFDevolucao", headerName: "NF Devolução" },
-      {
-        field: "EnderecoEntrega",
-        headerName: "Endereço de Entrega",
-        minWidth: 300,
-      },
-      { field: "Status", headerName: "Status" },
-      {
-        field: "acoes",
-        headerName: "",
-        cellRenderer: () => {
-          return (
-            <Stack
-              direction='row'
-              gap='4px'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <IconButton>
-                <HiOutlineMagnifyingGlass onClick={() => {}} />
-              </IconButton>
-            </Stack>
-          );
-        },
-      },
-      {
-        field: "acoes",
-        headerName: "",
-        cellRenderer: () => {
-          return (
-            <Stack
-              direction='row'
-              gap='4px'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <IconButton>
-                <BsTrashFill size={25} />
-              </IconButton>
-            </Stack>
-          );
-        },
-      },
-    ];
+    },
+    { field: "codigoSap", headerName: "Código", minWidth: 120 },
+    { field: "itemDescricao", headerName: "Descrição", minWidth: 300 },
+    { field: "fabricanteNome", headerName: "Fabricante", minWidth: 250 },
+    { field: "empenhoItemQtd", headerName: "Qtde" },
+    { field: "quantidadeLiberada", headerName: "Qtde Liberada", minWidth: 150 },
+    { field: "itemSaldoEmpenho", headerName: "Saldo Empenho", minWidth: 150 },
+    { field: "empenhoItemSaldo", headerName: "Valor",
+       cellRenderer: ({ value }) => {
+          const numberValue = Number(value);
 
-    return columns;
-  }
+          if (isNaN(numberValue)) return "R$ 0,00";
+
+          return numberValue.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+      },
+      minWidth: 150 },
+    { field: "empenhoItemQtdeValor", headerName: "Valor Total", minWidth: 150,
+       cellRenderer: ({ value }) => {
+        const numberValue = Number(value);
+
+        if (isNaN(numberValue)) return "R$ 0,00";
+
+        return numberValue.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
+      },
+     },
+    { field: "itemSaldoContrato", headerName: "Saldo Contrato", minWidth: 150 },
+    { field: "nfDevolucao", headerName: "NF Devolução", minWidth: 150 },
+    {
+      field: "enderecoDeEntrega",
+      headerName: "Endereço de Entrega",
+      minWidth: 300,
+    },
+    { field: "empenhoSituacao", headerName: "Status", minWidth: 180 },
+    { field: "ordemCompraNumero", headerName: "OC", minWidth: 100 },
+    {
+      field: "acoes",
+      headerName: "",
+      cellRenderer: () => {
+        return (
+          <Stack
+            direction="row"
+            gap="4px"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <IconButton>
+              <HiOutlineMagnifyingGlass onClick={() => {}} />
+            </IconButton>
+            <IconButton>
+              <BsTrashFill size={22} />
+            </IconButton>
+          </Stack>
+        );
+      },
+    },
+  ];
+
+  return columns;
+}
+
 
   function handleClear() {
     reset({ ...defaultFilters });
@@ -817,6 +851,8 @@ export function EditarEmpenhoDeLicitacao() {
                         control={control}
                         label='Total de itens'
                         name='MUDAR'
+                        value={itemSaldoEmpenho}
+                        disabled
                       />
                     </Stack>
                     <Stack justifyContent='center'>
@@ -850,7 +886,7 @@ export function EditarEmpenhoDeLicitacao() {
                             textWrap: "nowrap",
                           }}
                         >
-                          {formatCurrency(230.0)}
+                          {formatCurrency(totalEmpenhoItemQtdeValor)}
                         </Stack>
                       </Stack>
                     </Stack>
