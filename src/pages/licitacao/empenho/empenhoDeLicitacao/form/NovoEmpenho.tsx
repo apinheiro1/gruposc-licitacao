@@ -38,6 +38,8 @@ import { EmpenhoContratoItem } from './components/EmpenhoContratoItem';
 import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo';
 import { EmpenhoHistorico } from './components/EmpenhoHistorico';
 import { ProcessoAnexo } from './components/ProcessoAnexo';
+import { toast } from 'react-toastify';
+import EmpenhosService from '../../services/EmpenhosService';
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -83,9 +85,10 @@ export function NovoEmpenhoDeLicitacao() {
     useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
   const [showModalCNPJ, setShowModalCNPJ] = useState(false);
-  const [itemCnpjCliente, setItemCnpjCliente] = useState(false);
+  const [itemCnpjCliente, setItemCnpjCliente] = useState<any>(null);
+  const [shouldFetchCnpjFaturamento, setShouldFetchCnpjFaturamento] = useState(false);
 
-  const { control, handleSubmit, reset, setValue } = useForm<any>({
+  const { control, handleSubmit, reset, setValue, getValues } = useForm<any>({
     defaultValues: defaultFilters,
   });
 
@@ -106,6 +109,23 @@ export function NovoEmpenhoDeLicitacao() {
           value: item.naturezaId,
         }))
       ),
+  });
+
+  const { data: cnpjFaturemento } = useQuery<SelectOptionType[]>({
+    queryKey: ['cnpjFaturemento', itemCnpjCliente?.contratoLicitacaoId],
+    queryFn: () => {
+      return EmpenhosService.cnpjFaturamento({
+        clienteId: itemCnpjCliente.clienteId,
+        pageSize: 50,
+        pageNumber: 0,
+      }).then((res) =>
+        res.data.map((item) => ({
+          label: `${item.descricao}`,
+          value: item.clienteIdFaturamento,
+        }))
+      );
+    },
+    enabled: shouldFetchCnpjFaturamento && !!itemCnpjCliente
   });
 
   function onSubmit(data) { }
@@ -272,6 +292,18 @@ export function NovoEmpenhoDeLicitacao() {
     setAnchorElDocumentos(null);
   };
 
+  const handleOpenEmpenhoDocumentoAnexoModal = () => {
+    const clienteIdERP = getValues('clienteIdERP');
+    const naturezaEmpenho = getValues('naturezaempenho');
+    const contratoLicitacaoId = getValues('contratoLicitacaoId');
+
+    if (clienteIdERP && naturezaEmpenho && contratoLicitacaoId) {
+      setShowModalEmpenhoDocumentoAnexo(0)
+    } else {
+      toast.error('Selecione um CNPJ de faturamento, natureza de empenho e contrato de licitação.');
+    }
+  }
+
   function renderClientOption(props, option) {
     return (
       <li {...props} key={`${option.clienteId}-${option.ufId}`}>
@@ -413,7 +445,7 @@ export function NovoEmpenhoDeLicitacao() {
             />
             <IconButton
               size='small'
-              onClick={() => setShowModalEmpenhoDocumentoAnexo(0)}
+              onClick={handleOpenEmpenhoDocumentoAnexoModal}
             >
               <AttachFileIcon />
             </IconButton>
@@ -459,7 +491,12 @@ export function NovoEmpenhoDeLicitacao() {
             control={control}
             label='CNPJ de faturamento'
             name='clienteIdERP'
-            options={[]}
+            options={cnpjFaturemento || []}
+            onFocus={() => {
+              if (itemCnpjCliente && !shouldFetchCnpjFaturamento) {
+                setShouldFetchCnpjFaturamento(true);
+              }
+            }}
           />
         </Grid>
         <Grid
@@ -683,7 +720,6 @@ export function NovoEmpenhoDeLicitacao() {
       'contratoLicitacaoData',
       item.contratoLicitacaoData?.split('T')[0] ?? ''
     );
-    setValue('clienteIdERP', item.clienteIdERP);
     setValue('contratoLicitacaoProcesso', item.contratoLicitacaoProcesso);
     setValue('contratoLicitacaoValidade', item.contratoLicitacaoValidade);
     setValue('naturezaempenho', item.naturezaempenho);
