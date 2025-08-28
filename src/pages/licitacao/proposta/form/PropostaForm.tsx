@@ -27,7 +27,7 @@ import { useNavigate, useParams } from 'react-router';
 import { RouterLink } from '@/components';
 import { Checkbox, Grid2 as Grid, IconButton } from '@mui/material';
 import { RiAddFill } from 'react-icons/ri';
-import { Box, height } from '@mui/system';
+import { Box, color, height } from '@mui/system';
 import { MdCheck, MdDelete, MdEdit } from 'react-icons/md';
 
 import {
@@ -530,7 +530,7 @@ export default function PropostaForm() {
                               xs: 12,
                             }}
                           >
-                            <Stack direction="column" gap={5} alignItems="flex-start">
+                            <Stack direction="column" gap={5} alignItems="flex-start" mt={5}>
                               Gerada em:  {new Date(p.dataProposta).toLocaleString("pt-BR", {
                                 day: "2-digit",
                                 month: "2-digit",
@@ -561,7 +561,6 @@ export default function PropostaForm() {
                               gap={'5px'}
                             >
                               <Stack spacing={1} alignItems="center">
-
                                 <Stack direction="row" spacing={2}>
                                   {id && (
                                     <Button variant='contained' color='primary'>
@@ -620,121 +619,113 @@ export default function PropostaForm() {
                                   label="Imprimir Timbrado"
                                 />
                               </Stack>
-
                             </Stack>
                           </Grid>
                         </Grid>
                       </Card>
-
-                      <Grid
-                        size={{
-                          lg: 9,
-                          md: 9,
-                          xs: 12,
-                        }}
-                        container
-                        spacing='14px'
-                      >
-                        <Card>
-                          <Stack>
-                            <Typography
-                              sx={{ fontSize: 18 }}
-                              color='var(--mui-palette-primary-main)'
-                            >
-                              <strong>Dados do cliente</strong>
-                            </Typography>
-                          </Stack>
-                          <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
-                            <Grid
-                              size={{
-                                lg: 4,
-                                md: 4,
-                                xs: 12,
-                              }}
-                            >
-                              <InputControl
-                                control={control}
-                                label="CNPJ"
-                                name="orgaoCnpj"
-                                disabled
-                              />
-                            </Grid>
-                            <Grid
-                              size={{
-                                lg: 4,
-                                md: 4,
-                                xs: 12,
-                              }}
-                            >
-                              <InputControl
-                                control={control}
-                                label="Razão Social"
-                                name="orgaoRazaoSocial"
-                                disabled
-                              />
-                            </Grid>
-                            <Grid
-                              size={{
-                                lg: 4,
-                                md: 4,
-                                xs: 12,
-                              }}
-                            >
-                              <InputControl
-                                control={control}
-                                label="UF"
-                                name="orgaoUf"
-                                disabled
-                              />
-                            </Grid>
-                            <Grid
-                              size={{
-                                lg: 4,
-                                md: 4,
-                                xs: 12,
-                              }}
-                            >
-                              <InputControl
-                                control={control}
-                                label="ICMS"
-                                name="orgaoIcms"
-                                disabled
-                              />
-                            </Grid>
-                            <Grid
-                              size={{
-                                lg: 4,
-                                md: 4,
-                                xs: 12,
-                              }}
-                            >
-                              <AutocompleteControl
-                                control={control}
-                                label="Modalidade"
-                                name="orgaoModalidadeId"
-                                options={modalidades}
-                                disabled
-                              />
-                            </Grid>
-
-                            <Grid
-                              size={{
-                                lg: 4,
-                                md: 4,
-                                xs: 12,
-                              }}
-                            >
-                              <InputControl
-                                control={control}
-                                label="Responsável Captação"
-                                name="orgaoIcms"
-                                disabled
-                              />
-                            </Grid>
-
+                      <Card>
+                        <Grid container spacing={2}>
+                          {/* Card: Dados do Órgão/Cliente */}
+                          <Grid size={{ lg: 2, md: 2, xs: 12 }}>
+                            <Card>
+                              <Stack spacing={2}>
+                                <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
+                                  <strong>Dados do Órgão/Cliente</strong>
+                                </Typography>
+                                <InputControl control={control} label="CNPJ" name="orgaoCnpj" disabled />
+                                <InputControl control={control} label="Razão Social" name="orgaoRazaoSocial" disabled />
+                                <InputControl control={control} label="UF" name="orgaoUf" disabled />
+                                <InputControl control={control} label="ICMS" name="orgaoIcms" disabled />
+                                <AutocompleteControl control={control} label="Modalidade" name="orgaoModalidadeId" options={modalidades} disabled />
+                                <InputControl control={control} label="Responsável Captação" name="orgaoRazaoSocial" disabled />
+                              </Stack>
+                            </Card>
                           </Grid>
-                        </Card>
-                      </Grid>
+
+                          {/* Card: Edital */}
+                          <Grid size={{ lg: 2, md: 2, xs: 12 }}>
+                            <Card>
+                              <Stack spacing={2}>
+                                <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
+                                  <strong>Edital</strong>
+                                </Typography>
+                                <InputControl control={control} label="Edital" name="orgaoRazaoSocial" disabled />
+                                <InputControl control={control} label="Processo" name="orgaoRazaoSocial" disabled />
+                                <InputControl control={control} label="Ação Judicial" name="orgaoRazaoSocial" disabled />
+                                <InputControl control={control} label="Timbrado" name="orgaoRazaoSocial" disabled />
+                                <AutocompleteControl control={control} label="Signatário" name="orgaoRazaoSocial" options={modalidades} disabled />
+                                <InputControl control={control} label="Analista Responsável" name="orgaoRazaoSocial" disabled />
+                                <InputControl control={control} label="Portal Pago" name="orgaoRazaoSocial" disabled />
+                              </Stack>
+                            </Card>
+                          </Grid>
+
+                          {/* Card: Dados da Empresa/Estabelecimento */}
+
+                          <Grid size={{ lg: 4, md: 2, xs: 12 }}>
+                            <Stack spacing={2}>
+                              <Card>
+                                <Stack spacing={2}>
+                                  <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
+                                    <strong>Dados da Empresa/Estabelecimento</strong>
+                                  </Typography>
+                                  <Grid container spacing={2}>
+                                    {/* Coluna 1 */}
+                                    <Grid size={{ lg: 6, md: 6, xs: 12 }}>
+                                      <InputControl control={control} label="CNPJ" name="orgaoRazaoSocial" disabled />
+                                      <InputControl control={control} label="Razão Social" name="orgaoRazaoSocial" disabled />
+                                      <InputControl control={control} label="Telefone" name="orgaoRazaoSocial" disabled />
+                                      <AutocompleteControl control={control} label="Endereço" name="orgaoRazaoSocial" options={modalidades} />
+                                    </Grid>
+
+                                    {/* Coluna 2 */}
+                                    <Grid size={{ lg: 6, md: 6, xs: 12 }}>
+                                      <InputControl control={control} label="I.E." name="orgaoRazaoSocial" disabled />
+                                      <InputControl control={control} label="Dados Bancários" name="orgaoRazaoSocial" disabled />
+                                      <AutocompleteControl control={control} label="Email" name="orgaoRazaoSocial" options={modalidades} />
+                                      <AutocompleteControl control={control} label="Informações da loja" name="orgaoRazaoSocial" options={modalidades} />
+                                    </Grid>
+                                  </Grid>
+                                </Stack>
+                              </Card>
+                              <Card>
+                                teste
+                              </Card>
+                            </Stack>
+                          </Grid>
+
+
+                          {/* Card: Proposta */}
+                          <Grid size={{ lg: 4, md: 2, xs: 12 }}>
+                            <Card>
+                              <Stack spacing={2}>
+                                <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
+                                  <strong>Proposta</strong>
+                                </Typography>
+                                <Grid container spacing={2}>
+                                  {/* Coluna 1 */}
+                                  <Grid size={{ lg: 6, md: 6, xs: 12 }}>
+                                    <InputControl control={control} label="CNPJ" name="orgaoRazaoSocial" disabled />
+                                    <InputControl control={control} label="Razão Social" name="orgaoRazaoSocial" disabled />
+                                    <InputControl control={control} label="Telefone" name="orgaoRazaoSocial" disabled />
+                                    <AutocompleteControl control={control} label="Endereço" name="orgaoRazaoSocial" options={modalidades} />
+                                  </Grid>
+
+                                  {/* Coluna 2 */}
+                                  <Grid size={{ lg: 6, md: 6, xs: 12 }}>
+                                    <InputControl control={control} label="I.E." name="orgaoRazaoSocial" disabled />
+                                    <InputControl control={control} label="Dados Bancários" name="orgaoRazaoSocial" disabled />
+                                    <AutocompleteControl control={control} label="Email" name="orgaoRazaoSocial" options={modalidades} />
+                                    <AutocompleteControl control={control} label="Informações da loja" name="orgaoRazaoSocial" options={modalidades} />
+                                  </Grid>
+                                </Grid>
+                              </Stack>
+                            </Card>
+                          </Grid>
+
+                        </Grid>
+
+                      </Card>
                     </Grid>
 
                     <Card>
