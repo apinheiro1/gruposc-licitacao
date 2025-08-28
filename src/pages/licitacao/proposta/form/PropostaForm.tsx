@@ -1,6 +1,6 @@
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
 import Stack from '@mui/material/Stack';
-import { Tabs, Tab } from "@mui/material";
+import { Tabs, Tab, FormControlLabel } from "@mui/material";
 import Typography from '@mui/material/Typography';
 import {
   AgColDef,
@@ -37,24 +37,15 @@ import {
   ChecklistSchema,
   ListChecklistGridItemSchema,
 } from './PropostaForm.Schema';
-import { ClienteApiList } from '../types/ClienteTypes';
+
 import { useQuery } from '@tanstack/react-query';
-import ClienteService from '../services/ClienteService';
 import ModalidadeService from '../services/ModalidadeService';
 import ResponsavelProcessoService from '../services/ResponsavelProcessoService';
 import {
-  AutorizadoGrid,
-  PropostaStatus,
-  DescontoCap,
-  MeEPP,
-  NivelImportancia,
-  PortalPago,
-  Regime,
+  PropostaStatus
 } from '../constants/PropostaConstants';
 import FormaEnvioService from '../services/FormaEnvioService';
-import { ChecklistNewItemForm } from './PropostaNewItemForm';
-import { ProdutoApiList } from '../types/ProdutoTypes';
-import ProdutoService from '../services/ProdutoService';
+import { ChecklistNewItemForm } from './PropostaNewItemForm';;
 import { toast } from 'react-toastify';
 import { useCellInputOnBlur } from './useCellInputOnBlur';
 import { useCellCheckboxOnChange } from './useCellCheckboxOnChange';
@@ -63,14 +54,11 @@ import ChecklistService from '../services/ChecklistService';
 import { useCellSelectOnChange } from './useCellSelectOnChange';
 import EstabelecimentosService from '../services/EstabelecimentosService';
 import { useCellInputNumberOnBlur } from './useCellInputNumberOnBlur';
-import AliquotaService from '../services/AliquotaService';
 
-const OPTIONS_PORTAL_PAGO = Object.values(PortalPago);
-const OPTIONS_DESCONTO_CAP = Object.values(DescontoCap);
+
+
 const OPTIONS_STATUS = Object.values(PropostaStatus);
-const OPTIONS_NIVEL_IMPORTANCIA = Object.values(NivelImportancia);
-const OPTIONS_ME_EPP = Object.values(MeEPP);
-const OPTIONS_AUTORIZADO_GRID = Object.values(AutorizadoGrid);
+
 
 export default function PropostaForm() {
   const navigate = useNavigate();
@@ -89,8 +77,8 @@ export default function PropostaForm() {
   useDispatchRouteChangeEvent({ data: { title: 'Licitação Proposta' } });
 
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({
-    queryKey: ['checklist', id],
-    queryFn: () => ChecklistService.getChecklist(id!),
+    queryKey: ['propostaId', id],
+    queryFn: () => ChecklistService.getChecklist1(id!),
     enabled: isEdit,
   });
 
@@ -164,12 +152,9 @@ export default function PropostaForm() {
     resolver: zodResolver(ChecklistSchema),
   });
 
-  const clienteCNPJ = watch('clienteCNPJ');
-  const capitacao = watch('cap');
-  const capPorcent = watch('capPorcent');
-  const nivelImportancia = watch('nivelImportanciaId');
-  const propostaId = watch('checkListId');
 
+  const propostaId = watch('propostaId');
+  const orgaoRazaoSocial = watch('orgaoRazaoSocial');
   const {
     control: controlItem,
     handleSubmit: handleSubmitItem,
@@ -200,10 +185,7 @@ export default function PropostaForm() {
           responsaveis
         );
 
-        reset({
-          ...formData,
-          prazoEntregaDias: Number(formData.prazoEntregaDias),
-        });
+        reset(formData);
 
         setProductItems(prdItens);
       };
@@ -224,47 +206,14 @@ export default function PropostaForm() {
           responsaveis
         );
 
-        reset({
-          ...formData,
-          prazoEntregaDias: Number(formData.prazoEntregaDias),
-        });
+        reset(formData);
         setProductItems(prdItens);
       };
     }
   };
 
 
-  const checklistArray = Array.isArray(checklistData)
-    ? checklistData
-    : checklistData
-      ? [checklistData]
-      : [];
-
-
-  useEffect(() => {
-    setValue('razao', clienteCNPJ?.clienteRazaoSocial ?? '');
-    setValue('cod', clienteCNPJ?.clienteIdERP ?? '');
-    setValue('clienteIdSap', clienteCNPJ?.clienteIdSap ?? '');
-    setValue('clienteId', clienteCNPJ?.clienteId ?? '');
-    setValue('uf', clienteCNPJ?.ufId ?? '');
-    setValue('cnpj', clienteCNPJ?.clienteCNPJ ?? '');
-
-    if (clienteCNPJ?.ufId) {
-      AliquotaService.list(clienteCNPJ?.ufId).then((icms) => {
-        setValue('icms', icms);
-      });
-    }
-  }, [clienteCNPJ]);
-
-  useEffect(() => {
-    recalcularDadosListagemItens();
-  }, [capitacao, capPorcent]);
-
-  useEffect(() => {
-    updateTotal();
-    updateErrosGrid();
-  }, [productItems]);
-
+  const checklistArray = Array.isArray(checklistData) ? checklistData : checklistData ? [checklistData] : [];
   const dialog = useDialogConfirm<{ index: number }>();
 
   const renderedDialogConfirmDelete = useMemo(() => {
@@ -284,23 +233,18 @@ export default function PropostaForm() {
     );
   }, [dialog.open, handleOnConfirmDelete]);
 
-  function updateErrosGrid() {
-    if (errosNaGrid.length > 0) {
-      setErrosNaGrid(checkErrosOnGrid());
-    }
-  }
 
 
-
-  const fetchHtmlFromAPI = async () => {
-    const response = await fetch('https://dev-onconext-bff.gruposc.local/licitacao-proposta/api/v1/proposta/GetPropostasHtmlAsync?checkListId=15889&propostaId=3284&timbrado=true');
+  const [timbrado, setTimbrado] = useState(true);
+  const fetchHtmlFromAPI = async (propostaId: number) => {
+    const response = await fetch(`https://dev-onconext-bff.gruposc.local/licitacao-proposta/api/v1/proposta/GetPropostasHtmlAsync?propostaId=${propostaId}&timbrado=${timbrado}`);
     const html = await response.text();
     return html;
   };
 
-  const handleVisualizar = async () => {
+  const handleVisualizar = async (propostaId: number) => {
     try {
-      const html = await fetchHtmlFromAPI();
+      const html = await fetchHtmlFromAPI(propostaId);
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
@@ -309,9 +253,9 @@ export default function PropostaForm() {
     }
   };
 
-  const handleDownload = async () => {
+  const handleDownload = async (propostaId: number) => {
     try {
-      const html = await fetchHtmlFromAPI();
+      const html = await fetchHtmlFromAPI(propostaId);
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
 
@@ -326,16 +270,6 @@ export default function PropostaForm() {
       console.error('Erro ao baixar proposta:', error);
     }
   };
-
-
-  function updateTotal() {
-    const newTotal = productItems.reduce(
-      (acc, item) => acc + item.valorTotal,
-      0
-    );
-
-    setTotal(newTotal);
-  }
 
   function onSubmit(data: ChecklistFormData) {
     const gridErrors = checkErrosOnGrid();
@@ -392,66 +326,6 @@ export default function PropostaForm() {
     }
   }
 
-  function handleAddItem(data: ChecklistProductItemData) {
-    if (data.item != null && clienteCNPJ != null && clienteCNPJ.ufId != null) {
-      ProdutoService.getItemDetails({
-        itemId: data.item.itemId,
-        ufDestino: clienteCNPJ.ufId,
-      })
-        .then((response) => {
-          if (response != null) {
-            setProductItems([
-              ...productItems,
-              {
-                itemId: response.itemId,
-                itemNome: response.itemDescricao,
-                capAplicado: response.capAplicado,
-                codigoSap: response.codigoSap,
-                fabricanteId: response.fabricanteId,
-                laboratorio: response.fabricanteNomeAbreviado,
-                valorCompraCx: response.tabelaPrecoVlrTabela,
-                valorUnitDesc:
-                  response.valorUnitDesc ?? response.tabelaPrecoVlrTabela,
-                valorUnitario: response.tabelaPrecoVlrTabela,
-                itemRegistrado: response.itemRegistrado,
-                meEpp: response.meEpp,
-                autorizado: response.autorizado,
-                acaoJuridica: response.acaoJuridica === 's',
-                licitLab: response.licitLab,
-                valorTotal: 0,
-                descontAcaoJurid: 0,
-                regime: response.itemConv118
-                  ? Regime['CONV 118'].value
-                  : Regime['REGIME NORMAL'].value,
-              },
-            ]);
-            setValueItem('item', null);
-          } else {
-            toast.warning(
-              'Item não pode ser selecionado: É possível que não possua o preço de fábrica. Verificar o Cadastro de Itens'
-            );
-          }
-          return response;
-        })
-        .catch(() => {
-          toast.error(
-            'Erro ao buscar os dados do item! Não foi possível adicionar.'
-          );
-        });
-    } else {
-      if (clienteCNPJ == null) {
-        toast.error('Selecione o Cliente antes de adicionar');
-      }
-
-      if (data.item == null) {
-        toast.error('Selecione o Item para adicionar');
-      }
-    }
-  }
-
-  function handleNewItem() {
-    setOpenFormItem(true);
-  }
 
   function handleClose() {
     setOpenFormItem(false);
@@ -461,36 +335,6 @@ export default function PropostaForm() {
     setProductItems([...productItems, newItem]);
   }
 
-  function fetchClientes(
-    query: string,
-    page: number
-  ): Promise<ClienteApiList[]> {
-    if (query?.length >= 3) {
-      return ClienteService.list({
-        cliente: query,
-        pageNumber: page,
-        pageSize: 50,
-      })
-        .then((data) => data.data ?? [])
-    }
-
-    return Promise.resolve([]);
-  }
-
-  function fetchProdutoItens(
-    query: string,
-    page: number
-  ): Promise<ProdutoApiList[]> {
-    if (query?.length >= 3) {
-      return ProdutoService.listItems({
-        id: query,
-        descricao: query,
-      })
-        .then((data) => data ?? [])
-    }
-
-    return Promise.resolve([]);
-  }
 
   function checkErrosOnGrid() {
     const resultado = ListChecklistGridItemSchema.safeParse(productItems);
@@ -513,85 +357,13 @@ export default function PropostaForm() {
     return [];
   }
 
-  function recalcularDadosListagemItens() {
-    const newList = productItems.map((item, index) =>
-      processLineBeforeUpdating(item, index)
-    );
 
-    setProductItems(newList);
-  }
 
-  function processLineBeforeUpdating(
-    row: ChecklistItemFormData,
-    index: number
-  ): ChecklistItemFormData {
-    let msgAlert = '';
-    let fatorDesconto = 1;
-    let valorTotal = 0;
-    let valorUnitDesc = Number(row.valorUnitario ?? 0);
-    let qtdePorCaixa = Number(row.qtdUNDCXA ?? 0);
-    let qtdeItens = Number(row.qtdEdital ?? 0);
-    let descontoCAP = 0;
-    let descontoAJ = 0;
-    let acaoJuridica = row.acaoJuridica;
-    let descontAcaoJurid = Number(row.descontAcaoJurid ?? 0);
-    let capPorcentagem = Number(capPorcent ?? 0);
 
-    if (capitacao?.value === DescontoCap.s.value) {
-      if (capPorcentagem > 0 && capPorcentagem <= 100) {
-        descontoCAP = capPorcentagem;
-      } else {
-        msgAlert +=
-          'Valor do desconto CAP tem que ser um número entre 0 e 100.';
-      }
-    } else if (acaoJuridica) {
-      if (descontAcaoJurid > 0 && descontAcaoJurid <= 100) {
-        descontoAJ = descontAcaoJurid;
-      } else {
-        msgAlert += `Item ${index + 1
-          }: Valor do desconto Ação Judicial tem que ser um número entre 0 e 100.`;
-      }
-    }
-
-    if (msgAlert.length > 0) {
-      toast.warning(msgAlert);
-
-      return row;
-    }
-
-    if (capitacao?.value === DescontoCap.s.value || !acaoJuridica) {
-      descontAcaoJurid = 0;
-    }
-
-    if (capitacao?.value === DescontoCap.s.value) {
-      fatorDesconto = 1 - descontoCAP / 100;
-    } else if (acaoJuridica) {
-      fatorDesconto = 1 - descontoAJ / 100;
-    }
-
-    valorUnitDesc = valorUnitDesc * fatorDesconto;
-
-    if (qtdePorCaixa > 0) {
-      valorTotal = (valorUnitDesc / qtdePorCaixa) * qtdeItens;
-    }
-
-    return {
-      ...row,
-      valorTotal,
-      valorUnitDesc,
-      descontAcaoJurid,
-    };
-  }
 
   function handleOnConfirmDelete() {
     setProductItems(productItems.filter((_, idx) => idx !== dialog.data.index));
     dialog.handleClose();
-  }
-
-  function handleRemoveItem(index: number) {
-    dialog.handleOpen({
-      index,
-    });
   }
 
   function getTableColumns() {
@@ -668,112 +440,7 @@ export default function PropostaForm() {
     return columns;
   }
 
-  function renderClientOption(props, option: ClienteApiList) {
-    return (
-      <li {...props} key={`${option.clienteId}-${option.ufId}`}>
-        <Stack direction='column' flexGrow={1}>
-          <Typography
-            sx={{ fontSize: 12, fontWeight: 600 }}
-            color='var(--mui-palette-primary-main)'
-          >
-            {option.clienteRazaoSocial}
-          </Typography>
-          <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
-            <Grid
-              size={{
-                xs: 12,
-              }}
-            >
-              <Typography
-                sx={{ fontSize: 11 }}
-                color='var(--mui-palette-neutral-800)'
-              >
-                <strong>ERP ID:</strong> {option.clienteIdERP}
-              </Typography>
-            </Grid>
-            <Grid
-              size={{
-                xs: 12,
-              }}
-            >
-              <Typography
-                sx={{ fontSize: 11 }}
-                color='var(--mui-palette-neutral-800)'
-              >
-                <strong>CNPJ:</strong> {option.clienteCNPJ}
-              </Typography>
-            </Grid>
-            <Grid
-              size={{
-                xs: 12,
-              }}
-            >
-              <Typography
-                sx={{ fontSize: 11 }}
-                color='var(--mui-palette-neutral-800)'
-              >
-                <strong>TIPO DE CRÉDITO:</strong>{' '}
-                {option.clienteTipoCredito ?? ''}
-              </Typography>
-            </Grid>
-          </Grid>
-        </Stack>
-      </li>
-    );
-  }
 
-  function renderProdutoItemOption(props, option: ProdutoApiList) {
-    return (
-      <li {...props}>
-        <Stack direction='column' flexGrow={1}>
-          <Typography
-            sx={{ fontSize: 12, fontWeight: 600 }}
-            color='var(--mui-palette-primary-main)'
-          >
-            {option.itemDescricao}
-          </Typography>
-          <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
-            <Grid
-              size={{
-                xs: 12,
-              }}
-            >
-              <Typography
-                sx={{ fontSize: 11 }}
-                color='var(--mui-palette-neutral-800)'
-              >
-                <strong>Código:</strong> {option.itemId}
-              </Typography>
-            </Grid>
-            <Grid
-              size={{
-                xs: 12,
-              }}
-            >
-              <Typography
-                sx={{ fontSize: 11 }}
-                color='var(--mui-palette-neutral-800)'
-              >
-                <strong>Fabricante:</strong> {option.fabricanteNomeAbreviado}
-              </Typography>
-            </Grid>
-            <Grid
-              size={{
-                xs: 12,
-              }}
-            >
-              <Typography
-                sx={{ fontSize: 11 }}
-                color='var(--mui-palette-neutral-800)'
-              >
-                <strong>Família:</strong> {option.familiaComercialDescricao}
-              </Typography>
-            </Grid>
-          </Grid>
-        </Stack>
-      </li>
-    );
-  }
 
   return (
     <>
@@ -805,7 +472,7 @@ export default function PropostaForm() {
               key={index}
               label={
                 <Stack direction="row" alignItems="center" spacing={1}>
-                  <span>{`Proposta: ${p.checkListId}, Loja ${p.checkListId}`}</span>
+                  <span>{`Proposta: ${p.propostaId}, Loja ${p.estabelecimentoId} - ${p.empresaUF}`}</span>
                 </Stack>
               }
             />
@@ -838,15 +505,24 @@ export default function PropostaForm() {
                         <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
                           <Grid
                             size={{
-                              lg: 4,
-                              md: 4,
-                              xs: 12,
+                              lg: 3,
+                              md: 3,
+                              xs: 8,
                             }}
                           >
-                            <strong>
-                              {`Proposta Id: ${p.checkListId}`}
-                            </strong>
+                            <Stack direction="column" spacing={1}>
+                              <strong>{`Proposta Id: ${p.propostaId}`}</strong>
+
+                              <AutocompleteControl
+                                control={control}
+                                label='Status do Processo'
+                                name='status'
+                                options={OPTIONS_STATUS}
+                                disabled
+                              />
+                            </Stack>
                           </Grid>
+
                           <Grid
                             size={{
                               lg: 4,
@@ -854,13 +530,21 @@ export default function PropostaForm() {
                               xs: 12,
                             }}
                           >
-                            <AutocompleteControl
-                              control={control}
-                              label='Status do Processo:'
-                              name='status'
-                              options={OPTIONS_STATUS}
-                              disabled
-                            />
+                            <Stack direction="column" gap={5} alignItems="flex-start">
+                              Gerada em:  {new Date(p.dataProposta).toLocaleString("pt-BR", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit"
+                              }).replace(",", "")}
+                            </Stack>
+                            <Stack direction="column" gap={5} alignItems="flex-start">
+                              CheckList de Origem:  {p.checklistOrigem}
+                            </Stack>
+                            <Stack direction="column" gap={5} alignItems="flex-start">
+                              Contrato Gerado : {p.contratoLicitacao.contratoLicitacaoId}{" "}{p.contratoLicitacao.contratoStatusId ? `(${p.contratoLicitacao.contratoStatusId})` : ""}
+                            </Stack>
                           </Grid>
 
                           <Grid
@@ -872,43 +556,70 @@ export default function PropostaForm() {
                           >
                             <Stack
                               direction={'row'}
-                              justifyContent={'center'}
-                              alignItems={'center'}
+                              justifyContent={'flex-end'}
+                              alignItems={'flex-end'}
                               gap={'5px'}
                             >
-                              <Button variant='contained'
-                                color='primary' onClick={handleVisualizar}>
-                                Imprimir
-                              </Button>
+                              <Stack spacing={1} alignItems="center">
 
-                              <Button variant='contained'
-                                color='primary' onClick={handleDownload}>
-                               Baixar 
-                              </Button>
+                                <Stack direction="row" spacing={2}>
+                                  {id && (
+                                    <Button variant='contained' color='primary'>
+                                      Histórico
+                                    </Button>
+                                  )}
+                                  <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={() => handleVisualizar(p.propostaId)}
+                                  >
+                                    Imprimir
+                                  </Button>
 
-                              {id && (
-                                <Button variant='contained' color='primary'>
-                                  Histórico
-                                </Button>
-                              )}
+                                  <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={() => handleDownload(p.propostaId)}
+                                  >
+                                    Baixar
+                                  </Button>
 
+                                  <Button
+                                    variant='contained'
+                                    color='primary'
+                                    onClick={handleSubmit((data) => onSubmit(data))}
+                                  >
+                                    Salvar
+                                  </Button>
+                                  <Button
+                                    component={RouterLink}
+                                    href='/proposta'
+                                    variant='contained'
+                                    color='primary'
+                                  >
+                                    Novo
+                                  </Button>
+                                  <Button
+                                    component={RouterLink}
+                                    href='/proposta'
+                                    variant='outlined'
+                                    color='primary'
+                                  >
+                                    Voltar
+                                  </Button>
+                                </Stack>
 
-                              <Button
-                                component={RouterLink}
-                                href='/proposta'
-                                variant='outlined'
-                                color='primary'
-                              >
-                                Voltar
-                              </Button>
-
-                              <Button
-                                variant='contained'
-                                color='primary'
-                                onClick={handleSubmit((data) => onSubmit(data))}
-                              >
-                                Salvar
-                              </Button>
+                                {/* linha do checkbox centralizado */}
+                                <FormControlLabel
+                                  control={
+                                    <Checkbox
+                                      checked={timbrado}
+                                      onChange={(e) => setTimbrado(e.target.checked)}
+                                    />
+                                  }
+                                  label="Imprimir Timbrado"
+                                />
+                              </Stack>
 
                             </Stack>
                           </Grid>
@@ -941,48 +652,10 @@ export default function PropostaForm() {
                                 xs: 12,
                               }}
                             >
-                              <AsyncAutocompleteControl<ClienteApiList>
-                                control={control}
-                                name='clienteCNPJ'
-                                label='CNPJ'
-                                fetchOptions={fetchClientes}
-                                getOptionLabel={(opt) => `${opt.clienteCNPJ}`}
-                                getOptionKey={(opt) => opt.ufId}
-                                helperText={
-                                  clienteCNPJ
-                                    ? ''
-                                    : 'Digite no mínimo 3 letras para buscar'
-                                }
-                                paginated={false}
-                                renderOption={renderClientOption}
-                              />
-                            </Grid>
-                            <Grid
-                              size={{
-                                lg: 4,
-                                md: 4,
-                                xs: 12,
-                              }}
-                            >
                               <InputControl
                                 control={control}
-                                label='Razão Social'
-                                name={'razao'}
-                                disabled
-                              />
-                            </Grid>
-
-                            <Grid
-                              size={{
-                                lg: 4,
-                                md: 4,
-                                xs: 12,
-                              }}
-                            >
-                              <InputControl
-                                control={control}
-                                label='UF'
-                                name='uf'
+                                label="CNPJ"
+                                name="orgaoCnpj"
                                 disabled
                               />
                             </Grid>
@@ -995,12 +668,39 @@ export default function PropostaForm() {
                             >
                               <InputControl
                                 control={control}
-                                label='ICMS'
-                                name='icms'
+                                label="Razão Social"
+                                name="orgaoRazaoSocial"
                                 disabled
                               />
                             </Grid>
-
+                            <Grid
+                              size={{
+                                lg: 4,
+                                md: 4,
+                                xs: 12,
+                              }}
+                            >
+                              <InputControl
+                                control={control}
+                                label="UF"
+                                name="orgaoUf"
+                                disabled
+                              />
+                            </Grid>
+                            <Grid
+                              size={{
+                                lg: 4,
+                                md: 4,
+                                xs: 12,
+                              }}
+                            >
+                              <InputControl
+                                control={control}
+                                label="ICMS"
+                                name="orgaoIcms"
+                                disabled
+                              />
+                            </Grid>
                             <Grid
                               size={{
                                 lg: 4,
@@ -1010,60 +710,28 @@ export default function PropostaForm() {
                             >
                               <AutocompleteControl
                                 control={control}
-                                label='Modalidade'
-                                name='modalidadeId'
+                                label="Modalidade"
+                                name="orgaoModalidadeId"
                                 options={modalidades}
+                                disabled
                               />
                             </Grid>
-                          </Grid>
-                        </Card>
-                      </Grid>
-                      <Grid
-                        size={{
-                          lg: 3,
-                          md: 3,
-                          xs: 12,
-                        }}
-                        container
-                      >
-                        <Card>
-                          <Stack>
-                            <Typography
-                              sx={{ fontSize: 18 }}
-                              color='var(--mui-palette-primary-main)'
-                            >
-                              Observações Internas
-                            </Typography>
-                          </Stack>
-                          <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
+
                             <Grid
                               size={{
-                                lg: 12,
-                                md: 12,
-                                xs: 12,
-                              }}
-                            >
-                              <InputControl
-                                multiline
-                                maxRows={5}
-                                control={control}
-                                label='Observação'
-                                name='observacao'
-                              />
-                            </Grid>
-                            <Grid
-                              size={{
-                                lg: 12,
-                                md: 12,
+                                lg: 4,
+                                md: 4,
                                 xs: 12,
                               }}
                             >
                               <InputControl
                                 control={control}
-                                label='Link da pasta'
-                                name='pathArquivos'
+                                label="Responsável Captação"
+                                name="orgaoIcms"
+                                disabled
                               />
                             </Grid>
+
                           </Grid>
                         </Card>
                       </Grid>
@@ -1093,10 +761,10 @@ export default function PropostaForm() {
                   </Grid>
                 </Grid>
               </Stack>
-            </Stack>
-          )))}
-      </Stack>
-
+            </Stack >
+          )))
+        }
+      </Stack >
       <ChecklistNewItemForm
         open={openFormItem}
         onClose={handleClose}

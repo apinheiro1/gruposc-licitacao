@@ -19,6 +19,134 @@ type Option<T = string> = {
 
 type NullableOption<T = string> = Option<T> | null;
 
+
+export interface PropostaGetApi1 {
+  propostaId: number;
+  checklistOrigem: number;
+  ksClienteId: number;
+  statusProcesso: string;
+  orgaoCnpj: string;
+  orgaoRazaoSocial: string;
+  analistaResponsavel: string;
+  orgaoModalidadeId: string;
+  orgaoAcaoJudicial: boolean;
+  orgaoUf: string;
+  orgaoTimbrado: boolean;
+  orgaoSignatario: string;
+  orgaoIcms: number;
+  edital: string;
+  processo: string;
+  estabelecimentoId: string;
+  empresaCnpj: string;
+  empresaIe: string;
+  empresaRazaoSocial: string;
+  empresaUF: string;
+  empresaTelefone: string;
+  empresaEmail: string;
+  empresaEndereco: string;
+  empresaDadosBancarios: string;
+  empresaObs: string;
+  dataCriacao: string; // ISO datetime
+  dataProposta: string; // ISO datetime
+  dataSessao: string; // ISO datetime
+  dataRetomada: string | null;
+  dataAdjudicacao: string | null;
+  dataHomologacao: string | null;
+  dataLiberacaoContrato: string | null;
+  localEntrega: string;
+  vigenciaContrato: string;
+  validadeProposta: string;
+  prazoEntrega: string;
+  prazoPagamento: string;
+  frete: string;
+  validadeProduto: string;
+  declaracoes: string;
+  portalPago: string | null;
+  pathArquivos: string | null;
+  author_LoginId: string;
+  listPropostaItem: {
+    propostaId: number;
+    sequencia: number;
+    sequencEdital: string;
+    itemId: string;
+    itemNome: string;
+    itemRegistrado: boolean;
+    principioAtivo: string;
+    ean: string;
+    rms: string;
+    codGGREM: string;
+    validade: string;
+    procedencia: string;
+    fabricante: string;
+    unidade: string;
+    qtdePorEmbalagem: number;
+    qtdeEdital: number;
+    valorUnitOfertado: number;
+    valorTotalItem: number;
+    statusItem: string;
+    resultado: string;
+    valorInicial: number | null;
+    valorFinal: number | null;
+    licitLab: string | null;
+    statusLab: string | null;
+    precoUnitMinimo: number | null;
+    listConcorrentes: {
+      propostaId: number;
+      sequencEdital: string;
+      posicao: number;
+      colocacao: number;
+      nomeConcorrente: string;
+      marcaProduto: string;
+      notas: string;
+      valorInicial: number;
+      valorFinal: number;
+    }[];
+  }[];
+  contratoLicitacao: ContratoLicitacao;
+}
+
+export interface PropostaItem {
+
+}
+
+export interface Concorrente {
+
+}
+
+export interface ContratoLicitacao {
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
+  contratoLicitacaoSeq: number;
+  representanteId: string;
+  modalidadeLicitacaoId: number;
+  contratoLicitacaoData: string;
+  contratoLicitacaoVigencia: string;
+  contratoLicitacaoValidade: string;
+  contratoLicitacaoPrazo: number;
+  contratoLicitacaoBancario: string;
+  contratoLicitacaoDoctEfetivo: string;
+  contratoLicitacaoObservacoes: string;
+  usuarioId: string;
+  contratoLicitacaoDataEmissao: string;
+  contratoStatusId: string;
+  contratoLicitacaoProcesso: string;
+  usuarioIdAlteracao: string;
+  contratoLicitacaoDataAlteracao: string;
+  usuarioIdCancelamento: string;
+  contratoLicitacaoDataCancelamento: string;
+  contratoLicitacaoMotivoCancelamento: string;
+  contratoLicitacaoDataEncerramento: string;
+  acaoJudicial: boolean;
+  propostaIdOrigem: number;
+  ataRecebida: boolean;
+  multa: boolean;
+  pathArquivos: string;
+  contratoSubStatusId: string;
+}
+
+
+
 export interface PropostaGetApi {
   checkListId: number;
   clienteCNPJ: string;
@@ -102,12 +230,12 @@ export interface PropostaApiList {
   lojaDescr?: string;
 }
 
-export interface PropostaGetParams {  
-  
+export interface PropostaGetParams {
+
   propostaId?: string;
   checkListOrigem?: string;
   dataSessaoInicio?: string;
-  dataSessaoFim?: string;  
+  dataSessaoFim?: string;
   modalidadeId?: string[];
   orgaoRazaoSocial?: string;
   orgaoCnpj?: string;
@@ -121,7 +249,7 @@ export interface PropostaGetParams {
   modalidade?: string;
   status?: string;
   statusProcesso?: string;
-  uf?: string;  
+  uf?: string;
   produto?: string;
   fabricante?: string;
   aplicarPaginacao?: boolean;
@@ -146,8 +274,8 @@ export interface ChecklistFilterForm
     | "pageNumber"
   > {
 
-  modalidade: Option<number>[];          
-  status: Option[];                      
+  modalidade: Option<number>[];
+  status: Option[];
   statusItens: Option[];
   statusProcesso: Option[];
   uf: Option[];
@@ -201,39 +329,6 @@ function toSaveApi(
   valorTotal: number
 ) {
   let payload: any = {
-    clienteCNPJ: data.clienteCNPJ.clienteCNPJ,
-    clienteId: Number(data.clienteCNPJ.clienteId),
-    razao: data.clienteCNPJ.clienteRazaoSocial,
-    UF: data.clienteCNPJ.ufId,
-    PrazoEntregaDias: Number(data.prazoEntregaDias),
-    NivelImportanciaId: data.nivelImportanciaId.value,
-    ModalidadeId: String(data.modalidadeId.value),
-    ValorTotal: Number(valorTotal.toFixed(2)),
-    ICMS: data.icms,
-    TotalTitulo: Number(data.totalTitulo),
-    TitulosAcima: Number(data.titulosAcima),
-    Vigencia: data.vigencia,
-    // TipoCliente: "",
-    COD: data.cod,
-    DtAbertura: data.dtAbertura,
-    DtLimite: data.dtLimite,
-    DtCredenc: data.dtCredenc,
-    FormaEnvioId: String(data.formaEnvioId.value),
-    CAP: data.cap.value,
-    Processo: data.processo,
-    Edital: data.edital,
-    DtEnvioDoc: data.dtEnvioDoc,
-    Observacao: data.observacao,
-    ResponsCaptacao: data.responsCaptacao,
-    ResponsAutoriz: data.responsAutoriz.value,
-    ResponsConferenc1: data.responsConferenc1,
-    ResponsConferenc2: data.responsConferenc2,
-    Status: data.status.value,
-    CAPPorcent: Number(data.capPorcent) ?? 0,
-    // "ObsSupervisor": null,
-    ValidadeExigida: data.validadeExigida,
-    PortalPago: data.portalPago.value,
-    PathArquivos: data.pathArquivos,
     Itens: itens.map((item) => {
       let payloadItem: any = {
         ItemId: item.itemId,
@@ -276,107 +371,29 @@ function toSaveApi(
     }),
   };
 
-  if (data.checkListId != null) {
-    payload = {
-      ...payload,
-      checkListId: data.checkListId,
-    };
-  }
-
   return payload;
 }
 
 function loadDataForm(
-  checklistData: PropostaGetApi,
+  checklistData: PropostaGetApi1,
   dataCnpj: ClienteApiList[],
   formasEnvio: SelectOptionType[],
   modalidades: SelectOptionType[],
   responsaveis: SelectOptionType[]
 ) {
-  let clieCnpj: {
-    clienteCNPJ: string;
-    clienteId: string;
-    clienteIdERP: string;
-    clienteIdSap: string;
-    clienteRazaoSocial: string;
-    ufId: string;
-  } | null = dataCnpj?.[0] ?? null;
-
-  if (clieCnpj == null) {
-    clieCnpj = {
-      clienteCNPJ: checklistData.clienteCNPJ,
-      clienteId: String(checklistData.clienteId),
-      clienteIdERP: "",
-      clienteIdSap: "",
-      clienteRazaoSocial: checklistData.razao,
-      ufId: checklistData.uf,
-    };
-  }
 
   const formData = {
     ...checklistData,
-    cap: DescontoCap[checklistData.cap] ?? null,
-    capPorcent: String(checklistData.capPorcent),
-    clienteCNPJ: clieCnpj,
-    clienteIdSap: clieCnpj.clienteIdSap,
-    formaEnvioId:
-      formasEnvio.find(
-        (item) => String(item.value) === String(checklistData.formaEnvioId)
-      ) ?? null,
-    icms: checklistData.icms,
-    modalidadeId:
+    orgaoModalidadeId:
       modalidades.find(
-        (item) => String(item.value) === String(checklistData.modalidadeId)
-      ) ?? null,
-    nivelImportanciaId:
-      NivelImportancia[checklistData.nivelImportanciaId] ?? null,
-    portalPago: PortalPago[checklistData.portalPago] ?? null,
-    prazoEntregaDias: String(checklistData.prazoEntregaDias),
-    responsAutoriz:
-      responsaveis.find(
-        (item) => String(item.value) === String(checklistData.responsAutoriz)
-      ) ?? null,
-    status: PropostaStatus[checklistData.status] ?? null,
-    totalTitulo: String(checklistData.totalTitulo),
-    titulosAcima: Number(checklistData.titulosAcima),
-
-    
-    clienteId: clieCnpj.clienteId, 
-    observacao: checklistData.observacao ?? "",
-    pathArquivos: checklistData.pathArquivos ?? "",
-  
-    razao: clieCnpj.clienteRazaoSocial,
-    uf: clieCnpj.ufId,
+        (item) => String(item.value) === String(checklistData.orgaoModalidadeId)
+      ) ?? undefined,
   };
 
-  const prdItens: ChecklistItemFormData[] = checklistData.itens.map((item) => ({
-    desconto: String(item.desconto),
-    itemId: item.itemId,
-    itemNome: item.itemNome,
-    capAplicado: item.capAplicado === "s", // boolean ou s n
-    codigoSap: item.codigoSap,
-    fabricanteId: item.fabricanteId,
-    laboratorio: item.laboratorio,
-    valorCompraCx: item.valorCompraCx,
-    valorUnitDesc: item.valorUnitDesc,
-    valorUnitario: item.valorUnitario,
-    itemRegistrado: item.itemRegistrado,
-    meEpp: item.meEpp,
-    autorizado: item.autorizado,
-    acaoJuridica: item.acaoJuridica === "s",
-    licitLab: item.licitLab,
-    valorTotal: item.valorTotal,
-    regime: item.regime,
-    checkListId: item.checkListId,
-    dataRetornoLab: dayjs(item.dataRetornoLab).format("YYYY-MM-DD"),
-    dataSolicitacao: dayjs(item.dataSolicitacao).format("YYYY-MM-DD"),
-    descontAcaoJurid: Number(item.descontAcaoJurid),
-    estabelecimentoId: item.estabelecimentoId,
-    itemLicitacaoId: item.itemLicitacaoId,
-    qtdEdital: Number(item.qtdEdital),
-    qtdUNDCXA: Number(item.qtdUNDCXA),
+  const prdItens: ChecklistItemFormData[] = checklistData.listPropostaItem.map((item) => ({
     sequencia: item.sequencia,
-    valorMinLance: item.valorMinLance,
+    propostaId: item.propostaId
+
   }));
 
   return { formData, prdItens };

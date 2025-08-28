@@ -1,5 +1,5 @@
 import { convertToNumber, zod as z } from "gruposc-ui";
-
+const requiredFieldMessage = "Campo obrigatório";
 const OptionSchema = z.object({
   label: z.union([z.string(), z.number()]),
   value: z.union([z.string(), z.number()]),
@@ -38,7 +38,6 @@ export const ChecklistItemSchema = z.object({
   valorTotal: z.number(),
   estabelecimentoId: z.string().nullable(),
   itemRegistrado: z.string(),
-  sequencia: z.string(),
   itemId: z.string(),
   qtdUNDCXA: z.number(),
   qtdEdital: z.number(),
@@ -58,6 +57,9 @@ export const ChecklistItemSchema = z.object({
   meEpp: z.string().nullable(),
   dataSolicitacao: z.string(),
   codigoSap: z.string(),
+  propostaId: z.number(),
+  sequencia: z.number(),
+
 });
 
 export const ChecklistProductItemSchema = z.object({
@@ -70,49 +72,15 @@ export const ChecklistProductItemSchema = z.object({
 });
 
 export const ChecklistSchema = z.object({
-  checkListId: z.number().optional(),
-  cnpj: z.string(),
-  clienteCNPJ: z.object({
-    clienteCNPJ: z.string(),
-    clienteId: z.string(),
-    clienteIdERP: z.string(),
-    clienteIdSap: z.string(),
-    clienteRazaoSocial: z.string(),
-    ufId: z.string(),
+  propostaId: z.number().optional(),
+  orgaoRazaoSocial: z.string(),
+  orgaoCnpj: z.string(),
+  orgaoUf: z.string(),
+  orgaoIcms: z.number(),
+  orgaoModalidadeId: OptionSchema.nullable().refine((value) => value !== null, {
+    message: requiredFieldMessage,
   }),
-  clienteId: z.string(),
-  razao: z.string(),
-  icms: z.preprocess(
-    convertToNumber,
-    z.number().min(0.01).positive()
-  ) as unknown as z.ZodOptional<z.ZodNullable<z.ZodNumber>>,
-  totalTitulo: z.string(),
-  titulosAcima: z.number().optional(), // é numerico
-  uf: z.string(),
-  vigencia: z.string(),
-  cod: z.string(),
-  dtAbertura: z.string(),
-  dtLimite: z.string(),
-  prazoEntregaDias: z.number(), // é numerico
-  dtCredenc: z.string(),
-  formaEnvioId: OptionSchema.optional(),
-  nivelImportanciaId: OptionSchema,
-  modalidadeId: OptionSchema,
-  cap: OptionSchema,
-  processo: z.string(),
-  edital: z.string(),
-  dtEnvioDoc: z.string(),
-  observacao: z.string().optional(),
-  responsCaptacao: z.string(),
-  responsAutoriz: OptionSchema,
-  responsConferenc1: z.string().optional(),
-  responsConferenc2: z.string().optional(),
-  status: OptionSchema,
-  capPorcent: z.string().optional(), // é numerico
-  validadeExigida: z.string(),
-  portalPago: OptionSchema,
-  clienteIdSap: z.string(),
-  pathArquivos: z.string().optional(),
+
 });
 
 export type ChecklistNewItemFormData = z.infer<typeof ChecklistNewItemSchema>;
