@@ -547,18 +547,21 @@ export default function PropostaForm() {
                             </Stack>
                           </Grid>
 
+
                           <Grid
+                            justifyContent={'flex-end'}
                             size={{
-                              lg: 4,
-                              md: 4,
-                              xs: 12,
+                              lg: 12,
+                              md: 12,
+                              xs: 12,                              
                             }}
+                            mt={0}
                           >
                             <Stack
                               direction={'row'}
                               justifyContent={'flex-end'}
                               alignItems={'flex-end'}
-                              gap={'5px'}
+                              
                             >
                               <Stack spacing={1} alignItems="center">
                                 <Stack direction="row" spacing={2}>
@@ -621,9 +624,10 @@ export default function PropostaForm() {
                               </Stack>
                             </Stack>
                           </Grid>
+                          
                         </Grid>
                       </Card>
-                      <Card>
+                      
                         <Grid container spacing={2} alignItems="stretch">
                           {/* Card: Dados do Órgão/Cliente */}
                           <Grid size={{ lg: 6, md: 6, xs: 12 }}>
@@ -745,7 +749,7 @@ export default function PropostaForm() {
                           </Grid>
                         </Grid>
 
-                      </Card>
+                      
                     </Grid>
 
                     <Card>
