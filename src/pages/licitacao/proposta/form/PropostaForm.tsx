@@ -505,9 +505,9 @@ export default function PropostaForm() {
                         <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
                           <Grid
                             size={{
-                              lg: 3,
-                              md: 3,
-                              xs: 8,
+                              lg: 2,
+                              md: 2,
+                              xs: 3,
                             }}
                           >
                             <Stack direction="column" spacing={1}>
@@ -530,7 +530,7 @@ export default function PropostaForm() {
                               xs: 12,
                             }}
                           >
-                            <Stack direction="column" gap={5} alignItems="flex-start" mt={5}>
+                            <Stack direction="column" gap={5} alignItems="flex-start" mt={3}>
                               Gerada em:  {new Date(p.dataProposta).toLocaleString("pt-BR", {
                                 day: "2-digit",
                                 month: "2-digit",
