@@ -41,6 +41,22 @@ import { ProcessoAnexo } from './components/ProcessoAnexo';
 
 const defaultFilters: any = {
   dataInicio: undefined,
+  contratoLicitacaoId: '',
+  estabelecimentoId: '',
+  propostaIdOrigem: '',
+  modalidadeLicitacaoDescricao: '',
+  contratoLicitacaoData: '',
+  clienteIdERP: '',
+  contratoLicitacaoProcesso: '',
+  contratoLicitacaoValidade: '',
+  naturezaempenho: '',
+  representanteNome: '',
+  contratoLicitacaoVigencia: '',
+  contratoLicitacaoDataEmissao: '',
+  contratoLicitacaoBancario: '',
+  contratoLicitacaoPrazo: '',
+  contratoLicitacaoDoctEfetivo: '',
+  contratoLicitacaoDataLimite: '',
 };
 
 export function NovoEmpenhoDeLicitacao() {
@@ -92,7 +108,7 @@ export function NovoEmpenhoDeLicitacao() {
       ),
   });
 
-  function onSubmit(data) {}
+  function onSubmit(data) { }
 
   const renderActions = useMemo(() => {
     return (
@@ -204,7 +220,7 @@ export function NovoEmpenhoDeLicitacao() {
               alignItems='center'
             >
               <IconButton>
-                <HiOutlineMagnifyingGlass onClick={() => {}} />
+                <HiOutlineMagnifyingGlass onClick={() => { }} />
               </IconButton>
             </Stack>
           );
@@ -496,7 +512,7 @@ export function NovoEmpenhoDeLicitacao() {
             label='Natureza do empenho'
             name='naturezaempenho'
             options={naturezaempenho}
-            //disabled
+          //disabled
           />
         </Grid>
         <Grid
