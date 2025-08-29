@@ -61,7 +61,7 @@ export interface ItemEmpenho {
   codigoSap: string;
   clienteEnderecoSeq: string;
   empenhoItemValidado: "True" | "False";
-  acoes?: string
+  acoes?: string;
 }
 
 export interface EmpenhoQuery {

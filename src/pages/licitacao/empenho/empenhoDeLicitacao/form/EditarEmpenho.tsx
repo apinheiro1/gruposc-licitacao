@@ -1,5 +1,6 @@
 import { RouterLink } from "@/components"
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent"
+import { sumByField } from '@/utils/sumByField'
 import AttachFileIcon from "@mui/icons-material/AttachFile"
 import {
   Checkbox,
@@ -28,6 +29,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { AiOutlineInfoCircle } from "react-icons/ai"
 import { BsTrashFill } from "react-icons/bs"
+import { FcCancel } from 'react-icons/fc'
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2"
 import { PiDownloadSimple } from "react-icons/pi"
 import { useLocation } from "react-router"
@@ -58,7 +60,7 @@ export function EditarEmpenhoDeLicitacao() {
   const [anchorElDocumentos, setAnchorElDocumentos] =
     useState<null | HTMLElement>(null);
   const openDocumentos = Boolean(anchorElDocumentos);
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [count, setCount] = useState(0);
@@ -75,12 +77,13 @@ export function EditarEmpenhoDeLicitacao() {
   const [itemCnpjCliente, setItemCnpjCliente] = useState(false);
   const [totalEmpenhoItemQtdeValor, setTotalEmpenhoItemQtdeValor] = useState(0);
   const [itemSaldoEmpenho, setItemSaldoEmpenho] = useState(0);
+  const [canDelete, setCanDelete] = useState(true);
 
-  const { control, handleSubmit, reset, setValue } = useForm<any>({
+  const { control, handleSubmit, reset, setValue } = useForm({
     defaultValues: defaultFilters,
   });
 
-  const [filters, setFilters] = useState<any>(defaultFilters);
+  const [filters, setFilters] = useState(defaultFilters);
 
   useEffect(() => {
     handleGetData(1);
@@ -90,6 +93,10 @@ export function EditarEmpenhoDeLicitacao() {
 
   useEffect(() => {
     if (dataEmpenhoList) {
+      console.log('dataEmpenhoList:', dataEmpenhoList)
+
+      if (dataEmpenhoList.statusFinanceiro === 'ENCERRADO') setCanDelete(false)
+
       populateForm(dataEmpenhoList);
       if (dataEmpenhoList.itens && Array.isArray(dataEmpenhoList.itens)) {
         setData(dataEmpenhoList.itens);
@@ -151,14 +158,6 @@ export function EditarEmpenhoDeLicitacao() {
       </>
     );
   }, []);
-
-  function sumByField<T extends Record<string, any>>(data: T[], field: keyof T): number {
-      return data.reduce((acc, item) => {
-        const value = Number(item[field] ?? 0);
-        return acc + (isNaN(value) ? 0 : value);
-      }, 0);
-    }
-
 
   async function handleGetData(page: number) {
     setLoadingData(true);
@@ -287,11 +286,37 @@ export function EditarEmpenhoDeLicitacao() {
             alignItems="center"
           >
             <IconButton>
-              <HiOutlineMagnifyingGlass onClick={() => {}} />
+              <Tooltip title={'Visualizar pedidos'}>
+                <HiOutlineMagnifyingGlass onClick={() => {}} />
+              </Tooltip>
             </IconButton>
+          </Stack>
+        );
+      },
+    },
+    {
+      field: "acoes",
+      headerName: "",
+      cellRenderer: () => {
+        return (
+          <Stack
+            direction="row"
+            gap="4px"
+            justifyContent="center"
+            alignItems="center"
+          >
             <IconButton>
-              <BsTrashFill size={22} />
+              {!canDelete ? (
+                <Tooltip title="Excluir">
+                  <FcCancel />
+                </Tooltip>
+              ) : (
+                <Tooltip title="Excluir">
+                  <BsTrashFill size={22} />
+                </Tooltip>
+              )}
             </IconButton>
+
           </Stack>
         );
       },
@@ -718,7 +743,7 @@ export function EditarEmpenhoDeLicitacao() {
     setShowModalEmpenhoContratoItem(-1);
   }
 
-  function populateForm(item: any) {
+  function populateForm(item) {
     if (!item) return;
 
     setItemCnpjCliente(item);
