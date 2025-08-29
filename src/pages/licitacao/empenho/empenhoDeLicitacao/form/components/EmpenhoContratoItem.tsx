@@ -50,10 +50,6 @@ export function EmpenhoContratoItem({
     }
   }, [item]);
 
-  const [entregaOptions, setEntregaOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-
   async function handleGetSelectItensEmpenho(page: number) {
     try {
       const response = await EmpenhosService.selecionarItensEmpenho({

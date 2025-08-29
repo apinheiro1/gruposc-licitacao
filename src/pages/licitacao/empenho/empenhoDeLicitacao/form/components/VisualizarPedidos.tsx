@@ -8,15 +8,8 @@ import { useEffect, useState } from 'react'
 import AutoSizer from 'react-virtualized-auto-sizer'
 import EmpenhosService from '../../../services/EmpenhosService'
 import { ClientesEmpenhoApiList } from '../../../types/ClientesEmpenhoTypes'
-import { DataEmpenhoList } from '../../../types/EmpenhosContratoItemTypes'
 
-interface EmpenhoHistoricoProps {
-  open: boolean;
-  onClose: () => void;
-  item?: DataEmpenhoList | null;
-}
-
-const defaultFilters: any = {
+const defaultFilters = {
 };
 
 export function VisualizarPedidos({ open, onClose, item }) {
