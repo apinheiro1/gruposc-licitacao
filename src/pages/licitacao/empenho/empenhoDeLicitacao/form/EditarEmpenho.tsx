@@ -96,7 +96,9 @@ export function EditarEmpenhoDeLicitacao() {
   useEffect(() => {
     if (dataEmpenhoList) {
 
-      if (dataEmpenhoList.statusFinanceiro === 'ENCERRADO') setCanDelete(false)
+      if (dataEmpenhoList.statusFinanceiro === 'ENCERRADO') {
+        setCanDelete(false)
+      }
 
       populateForm(dataEmpenhoList);
       if (dataEmpenhoList.itens && Array.isArray(dataEmpenhoList.itens)) {
