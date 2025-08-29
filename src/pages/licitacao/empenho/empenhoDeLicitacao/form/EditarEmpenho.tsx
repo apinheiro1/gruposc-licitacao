@@ -93,7 +93,6 @@ export function EditarEmpenhoDeLicitacao() {
 
   useEffect(() => {
     if (dataEmpenhoList) {
-      console.log('dataEmpenhoList:', dataEmpenhoList)
 
       if (dataEmpenhoList.statusFinanceiro === 'ENCERRADO') setCanDelete(false)
 
