@@ -42,6 +42,7 @@ import { EmpenhoContratoItem } from "./components/EmpenhoContratoItem"
 import { EmpenhoDocumentoAnexo } from "./components/EmpenhoDocumentoAnexo"
 import { EmpenhoHistorico } from "./components/EmpenhoHistorico"
 import { ProcessoAnexo } from "./components/ProcessoAnexo"
+import { VisualizarPedidos } from './components/VisualizarPedidos'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -78,6 +79,7 @@ export function EditarEmpenhoDeLicitacao() {
   const [totalEmpenhoItemQtdeValor, setTotalEmpenhoItemQtdeValor] = useState(0);
   const [itemSaldoEmpenho, setItemSaldoEmpenho] = useState(0);
   const [canDelete, setCanDelete] = useState(true);
+  const [showModalVisualizarPedidos, setShowModalVisualizarPedidos] = useState(false);
 
   const { control, handleSubmit, reset, setValue } = useForm({
     defaultValues: defaultFilters,
@@ -209,6 +211,10 @@ export function EditarEmpenhoDeLicitacao() {
     }
   }
 
+  function handleVisualizarPedidos(params) {
+    setShowModalVisualizarPedidos(true)
+  }
+
   function getTableColumns() {
   const columns: AgColDef<ItemEmpenho>[] = [
     {
@@ -276,7 +282,7 @@ export function EditarEmpenhoDeLicitacao() {
     {
       field: "acoes",
       headerName: "",
-      cellRenderer: () => {
+      cellRenderer: ({ data: row }) => {
         return (
           <Stack
             direction="row"
@@ -286,7 +292,7 @@ export function EditarEmpenhoDeLicitacao() {
           >
             <IconButton>
               <Tooltip title={'Visualizar pedidos'}>
-                <HiOutlineMagnifyingGlass onClick={() => {}} />
+                <HiOutlineMagnifyingGlass onClick={() => handleVisualizarPedidos(row)} />
               </Tooltip>
             </IconButton>
           </Stack>
@@ -967,6 +973,12 @@ export function EditarEmpenhoDeLicitacao() {
         open={showModalCNPJ}
         onClose={() => setShowModalCNPJ(false)}
         onSelect={(item) => populateForm(item)}
+      />
+
+      <VisualizarPedidos
+        open={showModalVisualizarPedidos}
+        onClose={() => setShowModalVisualizarPedidos(false)}
+        item={dataEmpenhoList}
       />
 
       <EmpenhoHistorico
