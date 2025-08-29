@@ -553,7 +553,7 @@ export default function PropostaForm() {
                             size={{
                               lg: 12,
                               md: 12,
-                              xs: 12,                              
+                              xs: 12,
                             }}
                             mt={0}
                           >
@@ -561,7 +561,7 @@ export default function PropostaForm() {
                               direction={'row'}
                               justifyContent={'flex-end'}
                               alignItems={'flex-end'}
-                              
+
                             >
                               <Stack spacing={1} alignItems="center">
                                 <Stack direction="row" spacing={2}>
@@ -624,20 +624,22 @@ export default function PropostaForm() {
                               </Stack>
                             </Stack>
                           </Grid>
-                          
+
                         </Grid>
                       </Card>
-                      
-                        <Grid container spacing={2} alignItems="stretch">
+
+
+                      <Card>
+                        <Grid container spacing={2} alignItems="stretch" >
                           {/* Card: Dados do Órgão/Cliente */}
                           <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                             <Stack spacing={2}>
-                              <Card>
-                                <Stack spacing={2}>
-                                  <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
-                                    <strong>Dados do Órgão/Cliente</strong>
-                                  </Typography>
-                                  <Grid container spacing={2}>
+                              <Stack spacing={2}>
+                                <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
+                                  <strong>Dados do Órgão/Cliente</strong>
+                                </Typography>
+                                <Card height={316}>
+                                  <Grid container spacing={2} >
                                     {/* Coluna 1 */}
                                     <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                                       <InputControl control={control} label="CNPJ" name="orgaoCnpj" disabled />
@@ -649,22 +651,24 @@ export default function PropostaForm() {
                                       <InputControl control={control} label="ICMS" name="orgaoIcms" disabled />
                                       <AutocompleteControl control={control} label="Modalidade" name="orgaoModalidadeId" options={modalidades} disabled />
                                       <InputControl control={control} label="Responsável Captação" name="orgaoRazaoSocial" disabled />
+                                      <Stack spacing={500}></Stack>
                                     </Grid>
                                   </Grid>
+                                </Card>
+                              </Stack>
 
-                                </Stack>
-                              </Card>
 
 
                               {/* Card: Dados da Empresa/Estabelecimento */}
 
                               <Grid size={{ lg: 12, md: 12, xs: 12 }}>
                                 <Stack spacing={2}>
-                                  <Card>
-                                    <Stack spacing={2}>
-                                      <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
-                                        <strong>Dados da Empresa/Estabelecimento</strong>
-                                      </Typography>
+
+                                  <Stack spacing={2}>
+                                    <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
+                                      <strong>Dados da Empresa/Estabelecimento</strong>
+                                    </Typography>
+                                    <Card>
                                       <Grid container spacing={2}>
                                         {/* Coluna 1 */}
                                         <Grid size={{ lg: 6, md: 6, xs: 12 }}>
@@ -682,8 +686,9 @@ export default function PropostaForm() {
                                           <AutocompleteControl control={control} label="Informações da loja" name="orgaoRazaoSocial" options={modalidades} />
                                         </Grid>
                                       </Grid>
-                                    </Stack>
-                                  </Card>
+                                    </Card>
+                                  </Stack>
+
                                   <Card>
                                     teste
                                   </Card>
@@ -695,11 +700,12 @@ export default function PropostaForm() {
                           {/* Card: Edital */}
                           <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                             <Stack spacing={2}>
-                              <Card>
-                                <Stack spacing={2}>
-                                  <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
-                                    <strong>Edital</strong>
-                                  </Typography>
+
+                              <Stack spacing={2}>
+                                <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
+                                  <strong>Edital</strong>
+                                </Typography>
+                                <Card>
                                   <Grid container spacing={2}>
                                     {/* Coluna 1 */}
                                     <Grid size={{ lg: 6, md: 6, xs: 12 }}>
@@ -715,16 +721,16 @@ export default function PropostaForm() {
                                       <InputControl control={control} label="Portal Pago" name="orgaoRazaoSocial" disabled />
                                     </Grid>
                                   </Grid>
-                                </Stack>
-                              </Card>
+                                </Card>
+                              </Stack>
 
                               {/* Card: Proposta */}
                               <Grid size={{ lg: 12, md: 12, xs: 12 }}>
-                                <Card>
-                                  <Stack spacing={2}>
-                                    <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
-                                      <strong>Proposta</strong>
-                                    </Typography>
+                                <Stack spacing={2}>
+                                  <Typography sx={{ fontSize: 18 }} color="var(--mui-palette-primary-main)">
+                                    <strong>Proposta</strong>
+                                  </Typography>
+                                  <Card>
                                     <Grid container spacing={2}>
                                       {/* Coluna 1 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
@@ -733,7 +739,6 @@ export default function PropostaForm() {
                                         <InputControl control={control} label="Telefone" name="orgaoRazaoSocial" disabled />
                                         <AutocompleteControl control={control} label="Endereço" name="orgaoRazaoSocial" options={modalidades} />
                                       </Grid>
-
                                       {/* Coluna 2 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                                         <InputControl control={control} label="I.E." name="orgaoRazaoSocial" disabled />
@@ -742,14 +747,13 @@ export default function PropostaForm() {
                                         <AutocompleteControl control={control} label="Informações da loja" name="orgaoRazaoSocial" options={modalidades} />
                                       </Grid>
                                     </Grid>
-                                  </Stack>
-                                </Card>
+                                  </Card>
+                                </Stack>
                               </Grid>
                             </Stack>
                           </Grid>
                         </Grid>
-
-                      
+                      </Card>
                     </Grid>
 
                     <Card>
@@ -775,7 +779,7 @@ export default function PropostaForm() {
                     </Card>
                   </Grid>
                 </Grid>
-              </Stack>
+              </Stack >
             </Stack >
           )))
         }
