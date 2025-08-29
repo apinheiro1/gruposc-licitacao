@@ -1,19 +1,19 @@
-import { cleanFiltersObjectKeys } from '@/utils/cleanFiltersObjectKeys'
+import dayjs from 'dayjs'
 import {
     AgColDef,
     AgTable,
     Modal
 } from 'gruposc-ui'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import AutoSizer from 'react-virtualized-auto-sizer'
-import ClientesEmpenhoService from '../../../services/ClientesEmpenhoService'
+import EmpenhosService from '../../../services/EmpenhosService'
 import { ClientesEmpenhoApiList } from '../../../types/ClientesEmpenhoTypes'
-import { EmpenhoQuery } from '../../../types/EmpenhoTypes'
+import { DataEmpenhoList } from '../../../types/EmpenhosContratoItemTypes'
 
 interface EmpenhoHistoricoProps {
   open: boolean;
   onClose: () => void;
-  item?: EmpenhoQuery | null;
+  item?: DataEmpenhoList | null;
 }
 
 const defaultFilters: any = {
@@ -25,7 +25,10 @@ export function VisualizarPedidos({ open, onClose, item }) {
   const [data, setData] = useState<ClientesEmpenhoApiList[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [count, setCount] = useState(0);
-  const [filters, setFilters] = useState<any>(defaultFilters);
+
+  useEffect(() => {
+    handleGetData(1)
+  }, [item]);
 
   function handleClose() {
     onClose?.();
@@ -33,67 +36,74 @@ export function VisualizarPedidos({ open, onClose, item }) {
 
   function getTableColumns() {
     const columns: AgColDef<any>[] = [
-      {
-        field: 'MUDAR',
+        {
+        field: 'pedidoId',
         headerName: 'Código',
-      },
-      {
-        field: 'MUDAR',
+        maxWidth: 100,
+        },
+        {
+        field: 'estabelecimentoId',
         headerName: 'CD',
-      },
-      {
-        field: 'MUDAR',
+        maxWidth: 70,
+        },
+        {
+        field: 'clienteRazaoSocial',
         headerName: 'Cliente',
-      },
-      {
-        field: 'MUDAR',
+        },
+        {
+        field: 'pedidoItemQuantidade',
         headerName: 'Qtd',
-      },
-      {
-        field: 'MUDAR',
+        maxWidth: 70,
+        },
+        {
+        field: 'usuarioNome',
         headerName: 'Usuário',
-      },
-      {
-        field: 'MUDAR',
+        },
+        {
+        field: 'pedidoData',
         headerName: 'Data do Pedido',
-      },
-      {
-        field: 'MUDAR',
+        cellRenderer: ({ data: row }) =>
+            dayjs(row.pedidoData).format('DD/MM/YYYY'),
+        },
+        {
+        field: 'transportadoraNome',
         headerName: 'Transportadora',
-      },
-      {
-        field: 'MUDAR',
+        },
+        {
+        field: 'pedidoDataEntregaPrevista',
         headerName: 'Data Previsão',
-      },
-      {
-        field: 'MUDAR',
+        cellRenderer: ({ data: row }) =>
+            dayjs(row.pedidoDataEntregaPrevista).format('DD/MM/YYYY'),
+        },
+        {
+        field: 'pedidoSituacao',
         headerName: 'Status',
-      },
-      {
-        field: 'MUDAR',
+        maxWidth: 100,
+        },
+        {
+        field: 'endereco',
         headerName: 'Tipo de endereço / Endereço',
-      },
-
+        },
     ];
 
     return columns;
-  }
+    }
 
-  function handleSearch(values) {
-    handleGetData(1);
-    setCount(0);
-    setFilters(values);
-  }
 
   async function handleGetData(page: number) {
     setLoadingData(true);
 
     try {
-      const _filters = cleanFiltersObjectKeys(filters);
-      const response = await ClientesEmpenhoService.contratoCliente({
-        ..._filters,
-        page,
-        pageSize,
+      const response = await EmpenhosService.pedidosVinculado({
+          clienteId : item.clienteId,
+          contratoLicitacaoSeq : item.contratoLicitacaoSeq ,
+          clienteIdFaturamento : item.clienteIdFaturamento ,
+          itemId : item.itemId ,
+          contratoLicitacaoId : item.contratoLicitacaoId ,
+          estabelecimentoId : item.estabelecimentoId ,
+          empenhoCodigoId: item.empenhoCodigoId,
+          tipoPedidoId : item.tipoPedidoId,
+          tipoEnderecoId : item.tipoEnderecoId,
       });
 
       const { data: rows, hasNextPage } = response;

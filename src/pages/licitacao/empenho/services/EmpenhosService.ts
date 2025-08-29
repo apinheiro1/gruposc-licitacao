@@ -51,6 +51,13 @@ class EmpenhosService {
       params,
     });
   };
+  pedidosVinculado = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/pedidos-vinculados',
+      method: 'GET',
+      params,
+    });
+  };
 }
 
 export default new EmpenhosService();
