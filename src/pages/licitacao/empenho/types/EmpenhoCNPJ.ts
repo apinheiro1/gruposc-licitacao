@@ -21,5 +21,6 @@ export interface EmpenhoCNPJItem {
   representanteNome: string;
   contratoStatusDescricao: string;
   acoes?: string;
+  lojaFormatada: string;
 }
 
