@@ -129,7 +129,7 @@ export function EditarEmpenhoDeLicitacao() {
     }
 
     toast.error(
-      "Erro tentando mostrar historico da proposta: Index was outside the bounds of the array."
+      "Erro tentando mostrar historico da proposta"
     );
   }
 
