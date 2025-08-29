@@ -32,14 +32,28 @@ class EmpenhosService {
   };
   pesquisaEmpenhoGrade = (params: EmpenhoQuery) => {
     return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
-      url: '/pesquisa-empenho-grade',
+      url: '/pesquisa-ordem-compra',
       method: 'GET',
       params,
     });
   };
   selecionarItensEmpenho = (params) => {
     return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
-      url: '/selecionar-itens-empenho',
+      url: '/detalhar-dados-empenho',
+      method: 'GET',
+      params,
+    });
+  };
+  detalharItensEmpenho = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/detalhar-itens-empenho',
+      method: 'GET',
+      params,
+    });
+  };
+  pedidosVinculado = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/pedidos-vinculados',
       method: 'GET',
       params,
     });

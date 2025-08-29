@@ -1,4 +1,4 @@
-import { Grid2 as Grid, IconButton, Stack } from '@mui/material';
+import { Grid2 as Grid, IconButton, Stack } from '@mui/material'
 import {
   AgColDef,
   AgTable,
@@ -8,16 +8,16 @@ import {
   InputNumberControl,
   Modal,
   SelectControl,
-} from 'gruposc-ui';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { FcCheckmark } from 'react-icons/fc';
-import AutoSizer from 'react-virtualized-auto-sizer';
-import EmpenhosService from '../../../services/EmpenhosService';
+} from 'gruposc-ui'
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { FcCheckmark } from 'react-icons/fc'
+import AutoSizer from 'react-virtualized-auto-sizer'
+import EmpenhosService from '../../../services/EmpenhosService'
 import {
   DataEmpenhoList,
   EmpenhosContratoItemApiList,
-} from '../../../types/EmpenhosContratoItemTypes';
+} from '../../../types/EmpenhosContratoItemTypes'
 
 interface EmpenhoContratoItemProps {
   item: EmpenhosContratoItemApiList;
@@ -49,10 +49,6 @@ export function EmpenhoContratoItem({
       handleGetSelectItensEmpenho(1);
     }
   }, [item]);
-
-  const [entregaOptions, setEntregaOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
 
   async function handleGetSelectItensEmpenho(page: number) {
     try {
@@ -194,6 +190,11 @@ export function EmpenhoContratoItem({
             name={`rows.${rowIndex}.itemQuantidade`}
           />
         ),
+      },
+      {
+        field: 'itemQuantidade',
+        headerName: 'Qtd',
+        minWidth: 150,
       },
       { field: 'itemSaldoContrato', headerName: 'Saldo' },
       {

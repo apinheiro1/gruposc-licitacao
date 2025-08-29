@@ -1,6 +1,6 @@
-import { RouterLink } from '@/components';
-import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
+import { RouterLink } from '@/components'
+import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent'
+import AttachFileIcon from '@mui/icons-material/AttachFile'
 import {
   Checkbox,
   Grid2 as Grid,
@@ -9,9 +9,9 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from '@mui/material';
-import { Box, Stack } from '@mui/system';
-import { useQuery } from '@tanstack/react-query';
+} from '@mui/material'
+import { Box, Stack } from '@mui/system'
+import { useQuery } from '@tanstack/react-query'
 import {
   AgColDef,
   AgTable,
@@ -23,21 +23,20 @@ import {
   SelectControl,
   SelectOptionType,
   SubHeader,
-} from 'gruposc-ui';
-import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { AiOutlineInfoCircle } from 'react-icons/ai';
-import { BsTrashFill } from 'react-icons/bs';
-import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
-import { PiDownloadSimple } from 'react-icons/pi';
-import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService';
-import NovoEmpenhosService from '../../services/NovoEmpenhosService';
-import { ItemEmpenho } from '../../types/EmpenhoTypes';
-import { EmpenhoCNPJ } from './components/EmpenhoCNPJ';
-import { EmpenhoContratoItem } from './components/EmpenhoContratoItem';
-import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo';
-import { EmpenhoHistorico } from './components/EmpenhoHistorico';
-import { ProcessoAnexo } from './components/ProcessoAnexo';
+} from 'gruposc-ui'
+import { useEffect, useMemo, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { AiOutlineInfoCircle } from 'react-icons/ai'
+import { BsTrashFill } from 'react-icons/bs'
+import { HiOutlineMagnifyingGlass } from 'react-icons/hi2'
+import { PiDownloadSimple } from 'react-icons/pi'
+import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
+import NovoEmpenhosService from '../../services/NovoEmpenhosService'
+import { EmpenhoCNPJ } from './components/EmpenhoCNPJ'
+import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
+import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
+import { EmpenhoHistorico } from './components/EmpenhoHistorico'
+import { ProcessoAnexo } from './components/ProcessoAnexo'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -155,7 +154,7 @@ export function NovoEmpenhoDeLicitacao() {
   }
 
   function getTableColumns() {
-    const columns: AgColDef<ItemEmpenho>[] = [
+    const columns: AgColDef<any>[] = [
       {
         field: 'TavarItem',
         headerName: 'Tavar Item',
@@ -828,7 +827,7 @@ export function NovoEmpenhoDeLicitacao() {
                     </Stack>
                     <Stack
                       justifyContent='center'
-                      sx={{ display: activeFields ? 'flex' : 'none' }}
+                      sx={{ display: 'flex' }}
                     >
                       <Button
                         variant='contained'
@@ -841,7 +840,7 @@ export function NovoEmpenhoDeLicitacao() {
                     <Stack
                       justifyContent='center'
                       alignItems='center'
-                      sx={{ display: activeFields ? 'flex' : 'none' }}
+                      sx={{ display: 'flex' }}
                     >
                       <Tooltip
                         title='Visualizar registros de ordem de compra'
@@ -855,7 +854,7 @@ export function NovoEmpenhoDeLicitacao() {
               </Grid>
             </Stack>
             <Stack sx={{ marginTop: 2 }}>
-              <AgTable<ItemEmpenho>
+              <AgTable<any>
                 columnDefs={getTableColumns()}
                 rowData={data}
                 totalCount={count}
