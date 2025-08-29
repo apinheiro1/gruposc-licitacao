@@ -65,6 +65,7 @@ export function EditarEmpenhoDeLicitacao() {
   const [observationsContract, setObservationsContract] = useState('');
   const [observationsCommitment, setObservationsCommitment] = useState('');
   const [activeFields, setActiveFields] = useState(true);
+  const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
   const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
     useState(-1);
   const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(-1);
@@ -97,7 +98,7 @@ export function EditarEmpenhoDeLicitacao() {
       ),
   });
 
-  function onSubmit(data) {}
+  function onSubmit(data) { }
 
   function handleHistorico() {
     if (activeFields) {
@@ -227,7 +228,7 @@ export function EditarEmpenhoDeLicitacao() {
               alignItems='center'
             >
               <IconButton>
-                <HiOutlineMagnifyingGlass onClick={() => {}} />
+                <HiOutlineMagnifyingGlass onClick={() => { }} />
               </IconButton>
             </Stack>
           );
@@ -277,6 +278,14 @@ export function EditarEmpenhoDeLicitacao() {
   };
   const handleCloseDocumentos = () => {
     setAnchorElDocumentos(null);
+  };
+
+  const handleAdicionarAnexo = (novoAnexo: any) => {
+    setEmpenhoDocumentoAnexos(prev => [...prev, novoAnexo]);
+  };
+
+  const handleRemoverAnexo = (id: number) => {
+    setEmpenhoDocumentoAnexos(prev => prev.filter(anexo => anexo.id !== id));
   };
 
   function renderClientOption(props, option) {
@@ -516,7 +525,7 @@ export function EditarEmpenhoDeLicitacao() {
             label='Natureza do empenho'
             name='naturezaempenho'
             options={naturezaempenho}
-            //disabled
+          //disabled
           />
         </Grid>
         <Grid
@@ -919,6 +928,9 @@ export function EditarEmpenhoDeLicitacao() {
             : null
         }
         onClose={handleCloseEmpenhoDocumentoAnexo}
+        anexos={empenhoDocumentoAnexos}
+        onAdicionarAnexo={handleAdicionarAnexo}
+        onRemoverAnexo={handleRemoverAnexo}
       />
 
       <EmpenhoContratoItem

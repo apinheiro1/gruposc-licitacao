@@ -80,6 +80,7 @@ export function NovoEmpenhoDeLicitacao() {
   const [activeFields, setActiveFields] = useState(true);
   const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
     useState(-1);
+  const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
   const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(-1);
   const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] =
     useState(-1);
@@ -296,13 +297,22 @@ export function NovoEmpenhoDeLicitacao() {
     const clienteIdERP = getValues('clienteIdERP');
     const naturezaEmpenho = getValues('naturezaempenho');
     const contratoLicitacaoId = getValues('contratoLicitacaoId');
+    const propostaIdOrigem = getValues('propostaIdOrigem');
 
-    if (clienteIdERP && naturezaEmpenho && contratoLicitacaoId) {
+    if (clienteIdERP && naturezaEmpenho && contratoLicitacaoId && propostaIdOrigem) {
       setShowModalEmpenhoDocumentoAnexo(0)
     } else {
       toast.error('Selecione um CNPJ de faturamento, natureza de empenho e contrato de licitação.');
     }
   }
+
+  const handleAdicionarAnexo = (novoAnexo: any) => {
+    setEmpenhoDocumentoAnexos(prev => [...prev, novoAnexo]);
+  };
+
+  const handleRemoverAnexo = (id: number) => {
+    setEmpenhoDocumentoAnexos(prev => prev.filter(anexo => anexo.id !== id));
+  };
 
   function renderClientOption(props, option) {
     return (
@@ -440,7 +450,6 @@ export function NovoEmpenhoDeLicitacao() {
               control={control}
               label='Empenho/Documento'
               name='propostaIdOrigem'
-              disabled
               fullWidth
             />
             <IconButton
@@ -714,7 +723,6 @@ export function NovoEmpenhoDeLicitacao() {
 
     setValue('contratoLicitacaoId', item.contratoLicitacaoId);
     setValue('estabelecimentoId', item.estabelecimentoId);
-    setValue('propostaIdOrigem', item.propostaIdOrigem);
     setValue('modalidadeLicitacaoDescricao', item.modalidadeLicitacaoDescricao);
     setValue(
       'contratoLicitacaoData',
@@ -950,6 +958,9 @@ export function NovoEmpenhoDeLicitacao() {
             : null
         }
         onClose={handleCloseEmpenhoDocumentoAnexo}
+        anexos={empenhoDocumentoAnexos}
+        onAdicionarAnexo={handleAdicionarAnexo}
+        onRemoverAnexo={handleRemoverAnexo}
       />
 
       <EmpenhoContratoItem
