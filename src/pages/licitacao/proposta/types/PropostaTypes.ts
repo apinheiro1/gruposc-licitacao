@@ -59,6 +59,7 @@ export interface PropostaGetApi1 {
   prazoEntrega: string;
   prazoPagamento: string;
   frete: string;
+  responsCaptacao: string;
   validadeProduto: string;
   declaracoes: string;
   portalPago: string | null;

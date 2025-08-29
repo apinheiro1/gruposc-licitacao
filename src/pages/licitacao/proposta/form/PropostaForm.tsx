@@ -193,7 +193,21 @@ export default function PropostaForm() {
   }, [isEdit, checklistData, formasEnvio, modalidades, responsaveis]);
 
 
-  const [value, setValue1] = useState(1);
+  const initialTab = useMemo(() => {
+    if (!id || !Array.isArray(checklistData)) return 0;
+    const idx = checklistData.findIndex((p) => String(p.propostaId) === id);
+    return idx >= 0 ? idx : 0;
+  }, [id, checklistData]);
+
+  useEffect(() => {
+    if (!id || !Array.isArray(checklistData)) return;
+    const idx = checklistData.findIndex((p) => String(p.propostaId) === id);
+    if (idx >= 0) {
+      setValue1(idx);
+    }
+  }, [id, checklistData]);
+
+  const [value, setValue1] = useState(initialTab);
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
     setValue1(newValue);
     {
@@ -530,17 +544,30 @@ export default function PropostaForm() {
                           >
                             <Stack direction="column" spacing={1}>
                               <strong>{`Proposta Id: ${p.propostaId}`}</strong>
-
-                              <AutocompleteControl
-                                control={control}
-                                label='Status do Processo'
-                                name='status'
-                                options={OPTIONS_STATUS}
-                                disabled
-                              />
                             </Stack>
-                          </Grid>
 
+                            <Grid
+                              size={{
+                                lg: 12,
+                                md: 12,
+                                xs: 12,
+                              }}
+                            >
+                              <Stack direction="column" gap={5} alignItems="flex-start" mt={2} sx={{ fontSize: 13 }}>
+                                Gerada em:  {new Date(p.dataProposta).toLocaleString("pt-BR", {
+                                  day: "2-digit",
+                                  month: "2-digit",
+                                  year: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit"
+                                }).replace(",", "")} <br />
+                                CheckList de Origem:  {p.checklistOrigem} <br />
+                                Contrato Gerado : {p.contratoLicitacao.contratoLicitacaoId}{" "}{p.contratoLicitacao.contratoStatusId ? `(${p.contratoLicitacao.contratoStatusId})` : ""}
+                              </Stack>
+                            </Grid>
+
+
+                          </Grid>
                           <Grid
                             size={{
                               lg: 4,
@@ -548,25 +575,19 @@ export default function PropostaForm() {
                               xs: 12,
                             }}
                           >
-                            <Stack direction="column" gap={5} alignItems="flex-start" mt={5} ml={3} sx={{ fontSize: 14 }}>
-                              Gerada em:  {new Date(p.dataProposta).toLocaleString("pt-BR", {
-                                day: "2-digit",
-                                month: "2-digit",
-                                year: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit"
-                              }).replace(",", "")} <br />
-                              CheckList de Origem:  {p.checklistOrigem} <br />
-                              Contrato Gerado : {p.contratoLicitacao.contratoLicitacaoId}{" "}{p.contratoLicitacao.contratoStatusId ? `(${p.contratoLicitacao.contratoStatusId})` : ""}
-                            </Stack>
+                            <AutocompleteControl
+                              control={control}
+                              label='Status do Processo'
+                              name='status'
+                              options={OPTIONS_STATUS}
+                              disabled
+                            />
                           </Grid>
-
-
                           <Grid
                             justifyContent={'flex-end'}
                             size={{
-                              lg: 6,
-                              md: 6,
+                              lg: 4,
+                              md: 4,
                               xs: 12,
                             }}
                           >
@@ -578,6 +599,13 @@ export default function PropostaForm() {
                             >
                               <Stack spacing={1} alignItems="center">
                                 <Stack direction="row" spacing={2}>
+
+                                  {id && (
+                                    <Button variant='contained' color='primary'>
+                                      Gerar Contrato
+                                    </Button>
+                                  )}
+
                                   {id && (
                                     <Button variant='contained' color='primary'>
                                       Histórico

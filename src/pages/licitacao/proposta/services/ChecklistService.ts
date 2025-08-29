@@ -1,49 +1,50 @@
 import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBasePropostaQuery } from "@/utils/Api";
-import { PropostaApiList, PropostaGetApi, PropostaGetApi1,PropostaGetParams } from "../types/PropostaTypes";
+import { PropostaApiList, PropostaGetApi, PropostaGetApi1, PropostaGetParams } from "../types/PropostaTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
 class ChecklistService {
-  list = (params?: PropostaGetParams) => {
-    const cleanedParams = removeUndefined(params ?? {});
-    return apiBasePropostaQuery<ResponseHasNextType<PropostaApiList>>({
-      url: "/proposta",
-      method: "GET",
-      params: cleanedParams,
-    })
-  };
+    list = (params?: PropostaGetParams) => {
+        const cleanedParams = removeUndefined(params ?? {});
+        return apiBasePropostaQuery<ResponseHasNextType<PropostaApiList>>({
+            url: "/proposta",
+            method: "GET",
+            params: cleanedParams,
+        })
+    };
 
-  create = (data?: any) => {
-    return apiBaseLicitacoesMutation<any>({
-      url: "/checklists",
-      method: "POST",
-      data,
-    })
-  };
+    create = (data?: any) => {
+        return apiBaseLicitacoesMutation<any>({
+            url: "/checklists",
+            method: "POST",
+            data,
+        })
+    };
 
-  delete = (id: number) => {
-    return apiBaseLicitacoesQuery<PropostaGetApi>({
-      url: `/registros/${id}`,
-      method: "DELETE",
-    })
-  };
+    delete = (id: number) => {
+        return apiBaseLicitacoesQuery<PropostaGetApi>({
+            url: `/registros/${id}`,
+            method: "DELETE",
+        })
+    };
 
-  getChecklist1 = (id: string) => {
-    return Promise.resolve(checklistFixo);
-  };
+    getChecklist1 = (id: string) => {
+        return Promise.resolve(checklistFixo);
+    };
 
-  getChecklist = (id: string) => {
-    return apiBaseLicitacoesQuery<PropostaGetApi1>({
-      url: `/registros/${id}`,
-      method: "GET",
-    })
-  };
+    getChecklist = (id: string) => {
+        return apiBaseLicitacoesQuery<PropostaGetApi1>({
+            url: `/registros/${id}`,
+            method: "GET",
+        })
+    };
 }
 
 
 const checklistFixo: PropostaGetApi1[] = [
     {
         "propostaId": 75,
+        "responsCaptacao": "Rafael",
         "checklistOrigem": 9971,
         "ksClienteId": 23904,
         "statusProcesso": "hom",
@@ -386,6 +387,7 @@ const checklistFixo: PropostaGetApi1[] = [
     },
     {
         "propostaId": 76,
+        "responsCaptacao": "Rafael",
         "checklistOrigem": 9971,
         "ksClienteId": 23904,
         "statusProcesso": "hom",
