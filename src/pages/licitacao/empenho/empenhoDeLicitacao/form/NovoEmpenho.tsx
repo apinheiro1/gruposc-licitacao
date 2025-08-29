@@ -25,7 +25,7 @@ import {
   SubHeader,
 } from 'gruposc-ui';
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { AiOutlineInfoCircle } from 'react-icons/ai';
 import { BsTrashFill } from 'react-icons/bs';
 import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
@@ -128,6 +128,19 @@ export function NovoEmpenhoDeLicitacao() {
     },
     enabled: shouldFetchCnpjFaturamento && !!itemCnpjCliente
   });
+
+  const dataEmissao = useWatch({ control, name: 'contratoLicitacaoDataEmissao' });
+
+  const prazoDias = useWatch({ control, name: 'contratoLicitacaoPrazo' });
+
+  useEffect(() => {
+    if (dataEmissao && prazoDias) {
+      const data = new Date(dataEmissao);
+      data.setDate(data.getDate() + parseInt(prazoDias));
+      const dataLimite = data.toISOString().split('T')[0];
+      setValue('contratoLicitacaoDataLimite', dataLimite);
+    }
+  }, [dataEmissao, prazoDias, setValue]);
 
   function onSubmit(data) { }
 
@@ -313,6 +326,17 @@ export function NovoEmpenhoDeLicitacao() {
   const handleRemoverAnexo = (id: number) => {
     setEmpenhoDocumentoAnexos(prev => prev.filter(anexo => anexo.id !== id));
   };
+
+  const handleDataLimite = (dataEmissao: string) => {
+    const prazoDias = getValues('contratoLicitacaoPrazo');
+
+    if (dataEmissao && prazoDias) {
+      const data = new Date(dataEmissao);
+      data.setDate(data.getDate() + parseInt(prazoDias));
+      const dataLimite = data.toISOString().split('T')[0];
+      setValue('contratoLicitacaoDataLimite', dataLimite);
+    }
+  }
 
   function renderClientOption(props, option) {
     return (
@@ -601,7 +625,6 @@ export function NovoEmpenhoDeLicitacao() {
             control={control}
             label='Data do recebimento do Empenho'
             name='contratoLicitacaoDataEmissao'
-            disabled
             type='date'
           />
         </Grid>
@@ -736,10 +759,7 @@ export function NovoEmpenhoDeLicitacao() {
       'contratoLicitacaoVigencia',
       item.contratoLicitacaoVigencia?.split('T')[0] ?? ''
     );
-    setValue(
-      'contratoLicitacaoDataEmissao',
-      item.contratoLicitacaoDataEmissao?.split('T')[0] ?? ''
-    );
+
     setValue('contratoLicitacaoBancario', item.contratoLicitacaoBancario);
     setValue('contratoLicitacaoPrazo', item.contratoLicitacaoPrazo);
     setValue('contratoLicitacaoDoctEfetivo', item.contratoLicitacaoDoctEfetivo);
