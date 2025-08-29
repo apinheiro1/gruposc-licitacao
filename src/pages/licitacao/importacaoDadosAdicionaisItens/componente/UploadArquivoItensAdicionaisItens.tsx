@@ -331,7 +331,7 @@ export function UploadArquivoItensAdicionaisItens() {
   return (
     <Stack>
       {dataJson.length > 0 ? (
-        <Stack>
+        <Stack gap={2}>
           <Card>
             <Stack
               direction="row"
