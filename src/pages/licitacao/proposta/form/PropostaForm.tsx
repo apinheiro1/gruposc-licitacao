@@ -455,6 +455,24 @@ export default function PropostaForm() {
           <Typography variant="h6" fontWeight={600}>
             Dados das Propostas
           </Typography>
+          <Stack direction="row" gap={2} alignItems="flex-end">
+            <Button
+              component={RouterLink}
+              href='/proposta'
+              variant='contained'
+              color='primary'
+            >
+              Novo
+            </Button>
+            <Button
+              component={RouterLink}
+              href='/proposta'
+              variant='outlined'
+              color='primary'
+            >
+              Voltar
+            </Button>
+          </Stack>
         </Box>
         <Tabs
           value={value} onChange={handleChange}
@@ -530,7 +548,7 @@ export default function PropostaForm() {
                               xs: 12,
                             }}
                           >
-                            <Stack direction="column" gap={5} alignItems="flex-start" mt={3}>
+                            <Stack direction="column" gap={5} alignItems="flex-start" mt={3} ml={20}>
                               Gerada em:  {new Date(p.dataProposta).toLocaleString("pt-BR", {
                                 day: "2-digit",
                                 month: "2-digit",
@@ -539,10 +557,10 @@ export default function PropostaForm() {
                                 minute: "2-digit"
                               }).replace(",", "")}
                             </Stack>
-                            <Stack direction="column" gap={5} alignItems="flex-start">
+                            <Stack direction="column" gap={5} alignItems="flex-start" ml={20}>
                               CheckList de Origem:  {p.checklistOrigem}
                             </Stack>
-                            <Stack direction="column" gap={5} alignItems="flex-start">
+                            <Stack direction="column" gap={5} alignItems="flex-start" ml={20}>
                               Contrato Gerado : {p.contratoLicitacao.contratoLicitacaoId}{" "}{p.contratoLicitacao.contratoStatusId ? `(${p.contratoLicitacao.contratoStatusId})` : ""}
                             </Stack>
                           </Grid>
@@ -551,11 +569,10 @@ export default function PropostaForm() {
                           <Grid
                             justifyContent={'flex-end'}
                             size={{
-                              lg: 12,
-                              md: 12,
+                              lg: 6,
+                              md: 6,
                               xs: 12,
                             }}
-                            mt={0}
                           >
                             <Stack
                               direction={'row'}
@@ -593,34 +610,21 @@ export default function PropostaForm() {
                                   >
                                     Salvar
                                   </Button>
-                                  <Button
-                                    component={RouterLink}
-                                    href='/proposta'
-                                    variant='contained'
-                                    color='primary'
-                                  >
-                                    Novo
-                                  </Button>
-                                  <Button
-                                    component={RouterLink}
-                                    href='/proposta'
-                                    variant='outlined'
-                                    color='primary'
-                                  >
-                                    Voltar
-                                  </Button>
+
                                 </Stack>
 
                                 {/* linha do checkbox centralizado */}
-                                <FormControlLabel
-                                  control={
-                                    <Checkbox
-                                      checked={timbrado}
-                                      onChange={(e) => setTimbrado(e.target.checked)}
-                                    />
-                                  }
-                                  label="Imprimir Timbrado"
-                                />
+                                <Stack ml={20}>
+                                  <FormControlLabel
+                                    control={
+                                      <Checkbox
+                                        checked={timbrado}
+                                        onChange={(e) => setTimbrado(e.target.checked)}
+                                      />
+                                    }
+                                    label="Imprimir Timbrado"
+                                  />
+                                </Stack>
                               </Stack>
                             </Stack>
                           </Grid>
@@ -723,7 +727,6 @@ export default function PropostaForm() {
                                   </Grid>
                                 </Card>
                               </Stack>
-
                               {/* Card: Proposta */}
                               <Grid size={{ lg: 12, md: 12, xs: 12 }}>
                                 <Stack spacing={2}>
