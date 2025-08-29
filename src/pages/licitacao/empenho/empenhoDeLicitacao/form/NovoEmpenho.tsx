@@ -827,7 +827,7 @@ export function NovoEmpenhoDeLicitacao() {
                     </Stack>
                     <Stack
                       justifyContent='center'
-                      sx={{ display: activeFields ? 'flex' : 'none' }}
+                      sx={{ display: 'flex' }}
                     >
                       <Button
                         variant='contained'
@@ -840,7 +840,7 @@ export function NovoEmpenhoDeLicitacao() {
                     <Stack
                       justifyContent='center'
                       alignItems='center'
-                      sx={{ display: activeFields ? 'flex' : 'none' }}
+                      sx={{ display: 'flex' }}
                     >
                       <Tooltip
                         title='Visualizar registros de ordem de compra'
