@@ -52,7 +52,7 @@ const checklistFixo: PropostaGetApi1[] = [
         "orgaoRazaoSocial": "MUNICIPIO DE BRAGANCA PAULISTA",
         "analistaResponsavel": "",
         "orgaoModalidadeId": "8",
-        "orgaoAcaoJudicial": false,
+        "orgaoAcaoJudicial": true,
         "orgaoUf": "SP",
         "orgaoTimbrado": false,
         "orgaoSignatario": "26905982806",

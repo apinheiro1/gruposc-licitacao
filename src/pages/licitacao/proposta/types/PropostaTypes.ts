@@ -4,14 +4,7 @@ import {
   ChecklistItemFormData,
 } from "../form/PropostaForm.Schema";
 import { ClienteApiList } from "./ClienteTypes";
-import {
-  PropostaStatus,
-  DescontoCap,
-  NivelImportancia,
-  PortalPago,
-} from "../constants/PropostaConstants";
 import { SelectOptionType } from "gruposc-ui";
-
 type Option<T = string> = {
   label: string;
   value: T;
@@ -329,50 +322,7 @@ function toSaveApi(
   itens: ChecklistItemFormData[],
   valorTotal: number
 ) {
-  let payload: any = {
-    Itens: itens.map((item) => {
-      let payloadItem: any = {
-        ItemId: item.itemId,
-        ItemNome: item.itemNome,
-        Laboratorio: item.laboratorio,
-        ValorUnitario: item.valorUnitario,
-        ValorTotal: Number(Number(item.valorTotal).toFixed(2)),
-        // estabelecimentoId: item.estabelecimentoId,
-        EstabelecimentoId: item.estabelecimentoId,
-        ItemRegistrado: item.itemRegistrado ?? "n",
-        Sequencia: item.sequencia,
-        QtdUNDCXA: Number(item.qtdUNDCXA),
-        QtdEdital: Number(item.qtdEdital),
-        Desconto: item.desconto,
-        Regime: item.regime,
-        ValorMinLance: item.valorMinLance,
-        Autorizado: item.autorizado,
-        AcaoJuridica: item.acaoJuridica ? "s" : "n",
-        DescontAcaoJurid: Number(item.descontAcaoJurid),
-        DataRetornoLab: item.dataRetornoLab,
-        CapAplicado: item.capAplicado ? "s" : "n",
-        ValorUnitDesc: item.valorUnitDesc,
-        LicitLab: item.licitLab,
-        FabricanteId: item.fabricanteId,
-        ValorCompraCx: item.valorCompraCx,
-        MeEpp: item.meEpp,
-        DataSolicitacao: item.dataSolicitacao,
-        CodigoSap: item.codigoSap ?? null,
-      };
 
-      if (item.checkListId != null) {
-        payloadItem = { ...payloadItem, CheckListId: item.checkListId };
-      }
-
-      if (item.itemLicitacaoId != null) {
-        payloadItem = { ...payloadItem, ItemLicitacaoId: item.itemLicitacaoId };
-      }
-
-      return payloadItem;
-    }),
-  };
-
-  return payload;
 }
 
 function loadDataForm(

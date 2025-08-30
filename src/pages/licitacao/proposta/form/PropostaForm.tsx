@@ -19,6 +19,7 @@ import {
   DialogConfirm,
   InputNumberControl,
   InputNumber,
+  CheckboxControl,
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -285,6 +286,20 @@ export default function PropostaForm() {
     }
   };
 
+
+
+  function formatDateTimeLocal(date: Date | string): string {
+    const d = typeof date === "string" ? new Date(date) : date;
+
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0"); // meses de 0 a 11
+    const year = d.getFullYear();
+    const hours = String(d.getHours()).padStart(2, "0");
+    const minutes = String(d.getMinutes()).padStart(2, "0");
+
+    return `${day}/${month}/${year} ${hours}:${minutes}`;
+  }
+
   function onSubmit(data: ChecklistFormData) {
     const gridErrors = checkErrosOnGrid();
 
@@ -407,31 +422,12 @@ export default function PropostaForm() {
         },
       },
       { field: 'itemId', headerName: 'item Id' },
-      { field: 'codigoSap', headerName: 'Produto' },
       { field: 'itemNome', headerName: 'Item', minWidth: 260 },
-      {
-        field: 'licitLab',
-        headerName: 'Licit. Lab',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'licitLab',
-            rowIndex,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['licitLab']);
-          return (
-            <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <Input error={hasError} {...inputProps} />
-            </Box>
-          );
-        },
-      },
+      { field: 'licitLab', headerName: 'licitLab', minWidth: 260 },
+      { field: 'principioAtivo', headerName: 'principioAtivo', minWidth: 260 },
+      { field: 'ean', headerName: 'EAN', minWidth: 260 },
+      { field: 'ean', headerName: 'EAN', minWidth: 260 },
+
 
 
       {
@@ -476,7 +472,7 @@ export default function PropostaForm() {
               variant='contained'
               color='primary'
             >
-              Novo
+              Nova Proposta
             </Button>
             <Button
               component={RouterLink}
@@ -586,8 +582,8 @@ export default function PropostaForm() {
                           <Grid
                             justifyContent={'flex-end'}
                             size={{
-                              lg: 4,
-                              md: 4,
+                              lg: 6,
+                              md: 6,
                               xs: 12,
                             }}
                           >
@@ -652,11 +648,8 @@ export default function PropostaForm() {
                               </Stack>
                             </Stack>
                           </Grid>
-
                         </Grid>
                       </Card>
-
-
                       <Card>
                         <Grid container spacing={2} alignItems="stretch" >
                           {/* Card: Dados do Órgão/Cliente */}
@@ -666,7 +659,7 @@ export default function PropostaForm() {
                                 <Typography sx={{ fontSize: 15 }} color="var(--mui-palette-primary-main)">
                                   <strong>Dados do Órgão/Cliente</strong>
                                 </Typography>
-                                <Card height={316}>
+                                <Card height={242}>
                                   <Grid container spacing={2} >
                                     {/* Coluna 1 */}
                                     <Grid size={{ lg: 6, md: 6, xs: 12 }}>
@@ -678,20 +671,15 @@ export default function PropostaForm() {
                                     <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                                       <InputControl control={control} label="ICMS" name="orgaoIcms" disabled />
                                       <AutocompleteControl control={control} label="Modalidade" name="orgaoModalidadeId" options={modalidades} disabled />
-                                      <InputControl control={control} label="Responsável Captação" name="orgaoRazaoSocial" disabled />
+                                      <InputControl control={control} label="Responsável Captação" name="responsCaptacao" disabled />
                                       <Stack spacing={500}></Stack>
                                     </Grid>
                                   </Grid>
                                 </Card>
                               </Stack>
-
-
-
                               {/* Card: Dados da Empresa/Estabelecimento */}
-
                               <Grid size={{ lg: 12, md: 12, xs: 12 }}>
                                 <Stack spacing={2}>
-
                                   <Stack spacing={2} >
                                     <Typography sx={{ fontSize: 15 }} color="var(--mui-palette-primary-main)">
                                       <strong>Dados da Empresa/Estabelecimento</strong>
@@ -700,21 +688,19 @@ export default function PropostaForm() {
                                       <Grid container spacing={2}>
                                         {/* Coluna 1 */}
                                         <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                          <InputControl control={control} label="CNPJ" name="orgaoRazaoSocial" disabled />
-                                          <InputControl control={control} label="I.E." name="orgaoRazaoSocial" disabled />
-                                          <InputControl control={control} label="Razão Social" name="orgaoRazaoSocial" disabled />
-                                          <AutocompleteControl control={control} label="Dados Bancários" name="orgaoRazaoSocial" options={modalidades} />
+                                          <InputControl control={control} label="CNPJ" name="empresaCnpj" disabled />
+                                          <InputControl control={control} label="I.E." name="empresaIe" disabled />
+                                          <InputControl control={control} label="Razão Social" name="empresaRazaoSocial" disabled />
+                                          <InputControl control={control} label="Dados Bancários" name="empresaDadosBancarios" />
                                         </Grid>
-
                                         {/* Coluna 2 */}
                                         <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                          <InputControl control={control} label="Telefone" name="orgaoRazaoSocial" disabled />
-                                          <InputControl control={control} label="Email" name="orgaoRazaoSocial" disabled />
-                                          <AutocompleteControl control={control} label="Endereço" name="orgaoRazaoSocial" options={modalidades} />
-                                          <AutocompleteControl control={control} label="Informações da loja" name="orgaoRazaoSocial" options={modalidades} />
+                                          <InputControl control={control} label="Telefone" name="empresaTelefone" disabled />
+                                          <InputControl control={control} label="Email" name="empresaEmail" disabled />
+                                          <InputControl control={control} label="Endereço" name="empresaEndereco" disabled />
+                                          <InputControl control={control} label="Informações da loja" name="orgaoRazaoSocial" />
                                         </Grid>
                                       </Grid>
-
                                       <Grid
                                         size={{
                                           lg: 12,
@@ -726,7 +712,7 @@ export default function PropostaForm() {
                                         <InputControl
                                           control={control}
                                           label="Observações"
-                                          name="orgaoRazaoSocial"
+                                          name="empresaObs"
                                           multiline
                                           minRows={3}
                                         />
@@ -734,18 +720,17 @@ export default function PropostaForm() {
                                     </Card>
                                   </Stack>
                                   <Card>
-                                    <InputControl control={control} label="Validade do Produto" name="orgaoRazaoSocial" multiline minRows={1} disabled />
+                                    <InputControl control={control} label="Validade do Produto" name="validadeProduto" multiline minRows={1} disabled />
                                   </Card>
                                   <Card>
                                     <Grid size={{ lg: 12, md: 12, xs: 12 }}>
-                                      <InputControl control={control} label="Link da Pasta" name="orgaoRazaoSocial" disabled />
+                                      <InputControl control={control} label="Link da Pasta" name="pathArquivos" disabled />
                                     </Grid>
                                   </Card>
                                 </Stack>
                               </Grid>
                             </Stack>
                           </Grid>
-
                           {/* Card: Edital */}
                           <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                             <Stack spacing={2}>
@@ -758,16 +743,16 @@ export default function PropostaForm() {
                                   <Grid container spacing={2}>
                                     {/* Coluna 1 */}
                                     <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                      <InputControl control={control} label="Edital" name="orgaoRazaoSocial" disabled />
-                                      <InputControl control={control} label="Processo" name="orgaoRazaoSocial" disabled />
-                                      <InputControl control={control} label="Ação Judicial" name="orgaoRazaoSocial" disabled />
-                                      <InputControl control={control} label="Timbrado" name="orgaoRazaoSocial" disabled />
+                                      <InputControl control={control} label="Edital" name="edital" disabled />
+                                      <InputControl control={control} label="Processo" name="processo" disabled />
+                                      <CheckboxControl control={control} label="Ação Judicial" name="orgaoAcaoJudicial" /> <br />
+                                      <CheckboxControl control={control} label="Timbrado" name="orgaoTimbrado" />
                                     </Grid>
                                     {/* Coluna 2 */}
                                     <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                                       <AutocompleteControl control={control} label="Signatário" name="orgaoRazaoSocial" options={modalidades} disabled />
                                       <InputControl control={control} label="Analista Responsável" name="orgaoRazaoSocial" disabled />
-                                      <InputControl control={control} label="Portal Pago" name="orgaoRazaoSocial" disabled />
+                                      <InputControl control={control} label="Portal Pago" name="portalPago" disabled />
                                     </Grid>
                                   </Grid>
                                 </Card>
@@ -782,26 +767,26 @@ export default function PropostaForm() {
                                     <Grid container spacing={2}>
                                       {/* Coluna 1 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                        <InputControl control={control} label="Data da Proposta" name="orgaoRazaoSocial" disabled />
-                                        <InputControl control={control} label="Data da Sessão" name="orgaoRazaoSocial" disabled />
-                                        <InputControl control={control} label="Data da Retomada" name="orgaoRazaoSocial" disabled />
-                                        <InputControl control={control} label="Data de Adjudicação" name="orgaoRazaoSocial" disabled />
-                                        <InputControl control={control} label="Data Homologação" name="orgaoRazaoSocial" disabled />
-                                        <AutocompleteControl control={control} label="Data Liberação do Contrato" name="orgaoRazaoSocial" options={modalidades} />
+                                        <InputControl control={control} label="Data da Proposta" name="dataProposta" disabled type="datetime-local" />
+                                        <InputControl control={control} label="Data da Sessão" name="dataSessao" disabled type="datetime-local" />
+                                        <InputControl control={control} label="Data da Retomada" name="dataRetomada" disabled type="datetime-local" />
+                                        <InputControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" disabled type="datetime-local" />
+                                        <InputControl control={control} label="Data Homologação" name="dataHomologacao" disabled type="datetime-local" />
+                                        <InputControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" type="datetime-local" />
                                       </Grid>
                                       {/* Coluna 2 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                        <InputControl control={control} label="Local de Entrega" name="orgaoRazaoSocial" disabled />
-                                        <InputControl control={control} label="Vigência de Contrato" name="orgaoRazaoSocial" disabled />
-                                        <InputControl control={control} label="Validade Proposta" name="orgaoRazaoSocial" disabled />
-                                        <InputControl control={control} label="PrazoEntrega" name="orgaoRazaoSocial" disabled />
-                                        <AutocompleteControl control={control} label="PrazoPagamento" name="orgaoRazaoSocial" options={modalidades} />
-                                        <AutocompleteControl control={control} label="Frete" name="orgaoRazaoSocial" options={modalidades} />
+                                        <InputControl control={control} label="Local de Entrega" name="localEntrega" disabled />
+                                        <InputControl control={control} label="Vigência de Contrato" name="vigenciaContrato" disabled />
+                                        <InputControl control={control} label="Validade Proposta" name="validadeProposta" disabled />
+                                        <InputControl control={control} label="PrazoEntrega" name="prazoEntrega" disabled />
+                                        <InputControl control={control} label="PrazoPagamento" name="prazoPagamento" />
+                                        <InputControl control={control} label="Frete" name="frete" />
                                       </Grid>
                                     </Grid>
                                   </Card>
-                                  <Card height={208}>
-                                    <InputControl control={control} label="Declarações" name="orgaoRazaoSocial" multiline minRows={5} disabled />
+                                  <Card height={210}>
+                                    <InputControl control={control} label="Declarações" name="declaracoes" multiline minRows={5} sx={{ "& .MuiInputBase-root": { height: 160, overflow: "auto" } }} />
                                   </Card>
                                 </Stack>
                               </Grid>
