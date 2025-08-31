@@ -457,7 +457,19 @@ const checklistFixo: PropostaGetApi1[] = [
                 "licitLab": null,
                 "statusLab": null,
                 "precoUnitMinimo": null,
-                "listConcorrentes": []
+                "listConcorrentes": [
+                    {
+                        "propostaId": 75,
+                        "sequencEdital": "056",
+                        "posicao": 1,
+                        "colocacao": 1,
+                        "nomeConcorrente": "114516",
+                        "marcaProduto": "1626W TEGADERM 10X12CM C 50  -  3 M",
+                        "notas": "",
+                        "valorInicial": 0,
+                        "valorFinal": 0
+                    }
+                ]
             },
             {
                 "propostaId": 76,

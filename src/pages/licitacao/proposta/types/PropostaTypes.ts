@@ -343,7 +343,27 @@ function loadDataForm(
 
   const prdItens: ChecklistItemFormData[] = checklistData.listPropostaItem.map((item) => ({
     sequencia: item.sequencia,
-    propostaId: item.propostaId
+    sequencEdital: item.sequencEdital,
+    propostaId: item.propostaId,
+    itemId: item.itemId,
+    itemNome: item.itemNome,
+    principioAtivo: item.principioAtivo,
+    licitLab: item.licitLab,
+    ean: item.ean,
+    codGGREM: item.codGGREM,
+    validade: item.validade,
+    procedencia: item.procedencia,
+    fabricante: item.fabricante,
+    unidade: item.unidade,
+    rms: item.rms,
+    valorUnitOfertado: item.valorUnitOfertado,
+    qtdeEdital: item.qtdeEdital,
+    qtdePorEmbalagem: item.qtdePorEmbalagem,
+    valorTotalItem: item.valorTotalItem,
+    statusItem: item.statusItem,
+    statusLab: item.statusLab,
+    resultado: item.resultado,
+    listConcorrentes: item.listConcorrentes
 
   }));
 
