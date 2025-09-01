@@ -165,6 +165,8 @@ export function LicitacaoList() {
       setCount(newCount);
     } catch (e) {
       console.log("erro handleGetData", e);
+      setData([]);
+
     } finally {
       setLoadingData(false);
     }
@@ -201,6 +203,14 @@ export function LicitacaoList() {
       data.modalidade.value !== undefined
     ) {
       data.modalidadeId = data.modalidade.value.toString();
+    }
+
+    if (
+      data.representante &&
+      data.representante !== null &&
+      data.representante !== undefined
+    ) {
+      data.representanteNome = data.representante.representanteNome;
     }
 
     setFilters(data);
@@ -417,7 +427,7 @@ export function LicitacaoList() {
           <AsyncAutocompleteControl
             control={control}
             label="Representante"
-            name="representanteNome"
+            name="representante"
             fetchOptions={fetchRepresentantes}
             getOptionLabel={(opt: RepresentanteApiList) => opt.representanteNome}
             getOptionKey={(opt: RepresentanteApiList) => opt.representanteId}

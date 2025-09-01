@@ -40,3 +40,49 @@ export interface EmpenhoFilterForm {
   usuarioId?: string;
 }
 
+export interface ItemEmpenho {
+  empenhoGradeSeq: string;
+  ordemCompraNumero: string;
+  contratoLicitacaoSeq: string;
+  ordemCompraUsuarioId: string | null;
+  ordemCompraData: string | null;
+  empenhoItemQtd: string;
+  itemId: string;
+  itemDescricao: string;
+  fabricanteNome: string;
+  quantidadeLiberada: string;
+  itemSaldoEmpenho: string;
+  empenhoItemSaldo: string;
+  empenhoItemQtdeValor: string;
+  itemSaldoContrato: string;
+  nfDevolucao: string;
+  enderecoDeEntrega: string;
+  empenhoSituacao: string;
+  codigoSap: string;
+  clienteEnderecoSeq: string;
+  empenhoItemValidado: "True" | "False";
+  acoes?: string;
+}
+
+export interface EmpenhoQuery {
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
+  contratoLicitacaoSeq: number;
+  empenhoCodigoId: string;
+  tipoPedidoId: string;
+  clienteIdFaturamento: number;
+}
+
+export interface EmpenhoColomnsTable {
+  empenhoGradeSeq: string | number;
+  ordemCompraNumero: string | number | null;
+  ocEmpenhoSeq?: string | number | null;
+  contratoLicitacaoSeq: string | number;
+  ordemCompraUsuarioId: string | number;
+  ordemCompraData: string;
+}
+
+
+
+

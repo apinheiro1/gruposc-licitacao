@@ -1,12 +1,12 @@
-import { AgColDef, AgTable, Modal } from "gruposc-ui";
-import { EmpenhoHistoricoItem } from "../../../types/EmpenhoHistoricoItemTypes";
-import { useRef, useState } from "react";
-import { IconButton, Stack, Tooltip } from "@mui/material";
-import AutoSizer from 'react-virtualized-auto-sizer'
-import dayjs from 'dayjs'
-import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
+import { IconButton, Stack, Tooltip } from "@mui/material"
+import dayjs from 'dayjs'
+import { AgColDef, AgTable, Modal } from "gruposc-ui"
+import { useRef, useState } from "react"
+import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
+import AutoSizer from 'react-virtualized-auto-sizer'
 import LogAprovarEmpenhoService from '../../../services/LogAprovarEmpenhoService'
+import { EmpenhoHistoricoItem } from "../../../types/EmpenhoHistoricoItemTypes"
 
 interface ProcessoAnexoProps {
   item: EmpenhoHistoricoItem | null;

@@ -55,7 +55,11 @@ export function ImportacaoDadosAdicionaisItensList() {
   async function handleGetData(page: number) {
     setLoadingData(true);
 
-    await ImportacaoDadosAdicionaisItensService.list(filters)
+    await ImportacaoDadosAdicionaisItensService.list({
+      ...filters,
+      pageNumber: page,
+      pageSize: pageSize,
+    })
       .then((response) => {
         const { data: rows, hasNextPage } = response;
 
@@ -87,8 +91,8 @@ export function ImportacaoDadosAdicionaisItensList() {
         return response;
       })
       .catch((e) => {
-        toast.error("Ocorreu um erro ao buscar dados");
-        return e;
+        console.log("Nenhum dado encontrado");
+        setData([]);
       })
       .finally(() => {
         setLoadingData(false);

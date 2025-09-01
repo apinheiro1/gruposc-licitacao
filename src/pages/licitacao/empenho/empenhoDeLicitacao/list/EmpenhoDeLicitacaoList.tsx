@@ -1,39 +1,41 @@
-import { Stack } from "@mui/system";
+import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
+import { Grid2 as Grid, IconButton } from '@mui/material';
+import { Stack } from '@mui/system';
+import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import {
+  AgColDef,
+  AgTable,
+  AsyncAutocompleteControl,
+  AsyncAutocompleteRef,
+  AutocompleteControl,
   Button,
   CardFilter,
   InputControl,
-  AutocompleteControl,
-  SelectOptionType,
-  AgTable,
-  AgColDef,
   SelectControl,
-  AsyncAutocompleteControl,
-  AsyncAutocompleteRef,
-} from "gruposc-ui";
-import { useForm } from "react-hook-form";
-import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
-import { PiDownloadSimple } from "react-icons/pi";
-import { RiAddFill } from "react-icons/ri";
-import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
-import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
-import { AprovarEmpenhoStatus } from "../../constants/AprovarEmpenhoConstants";
-import FabricanteService from "../../services/FabricanteService";
-import RepresentanteService from "../../services/RepresentanteService";
-import { EmpenhoApiList, EmpenhoFilterForm } from "../../types/EmpenhoTypes";
-import EmpenhosService from "../../services/EmpenhosService";
-import AutoSizer from "react-virtualized-auto-sizer";
-import { EmpenhoStatus, FinanceiroStatus } from "../../constants/EmpenhoConstants";
-import FilialService from "../../services/FilialService";
-import ModalidadesService from '../../services/ModalidadesService'
-import UfsFaturamentoService from '../../services/UfsFaturamentoService'
-import dayjs from 'dayjs'
-import { OcEmpenho } from './OcEmpenho'
-import { RepresentanteApiList } from "../../types/RepresentanteTypes";
-import { FabricanteApiList } from "../../types/FabricanteTypes";
+  SelectOptionType,
+} from 'gruposc-ui';
+import { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
+import { PiDownloadSimple } from 'react-icons/pi';
+import { RiAddFill } from 'react-icons/ri';
+import { Link, useNavigate } from 'react-router';
+import AutoSizer from 'react-virtualized-auto-sizer';
+import {
+  EmpenhoStatus,
+  FinanceiroStatus,
+} from '../../constants/EmpenhoConstants';
+import EmpenhosService from '../../services/EmpenhosService';
+import FabricanteService from '../../services/FabricanteService';
+import FilialService from '../../services/FilialService';
+import ModalidadesService from '../../services/ModalidadesService';
+import RepresentanteService from '../../services/RepresentanteService';
+import UfsFaturamentoService from '../../services/UfsFaturamentoService';
+import { EmpenhoApiList, EmpenhoFilterForm } from '../../types/EmpenhoTypes';
+import { FabricanteApiList } from '../../types/FabricanteTypes';
+import { RepresentanteApiList } from '../../types/RepresentanteTypes';
+import { OcEmpenho } from './OcEmpenho';
 
 const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
@@ -41,31 +43,33 @@ const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
 const defaultFilters: EmpenhoFilterForm = {
   dataInicio: dayjs().format('YYYY-MM-DD'),
   dataFim: dayjs().format('YYYY-MM-DD'),
-  contratoLicitacaoId: "",
-  empenhoCodigoId: "",
-  empenhoStatusId: "",
-  empenhoSituacao: "",
-  estabelecimentoId: "",
-  ufsFaturamento: "",
-  ordemCompraNumero: "",
-  clienteIdsERP: "",
-  clienteRazaoSocial: "",
-  clienteCNPJ: "",
+  contratoLicitacaoId: '',
+  empenhoCodigoId: '',
+  empenhoStatusId: '',
+  empenhoSituacao: '',
+  estabelecimentoId: '',
+  ufsFaturamento: '',
+  ordemCompraNumero: '',
+  clienteIdsERP: '',
+  clienteRazaoSocial: '',
+  clienteCNPJ: '',
   fabricanteId: {
-    fabricanteId: "",
-    fabricanteNome: "",
+    fabricanteId: '',
+    fabricanteNome: '',
   },
-  itemId: "",
+  itemId: '',
   representanteId: {
-    representanteId: "",
-    representanteNome: "",
+    representanteId: '',
+    representanteNome: '',
   },
-  modalidadeId: "",
-  usuarioId: "",
+  modalidadeId: '',
+  usuarioId: '',
 };
 
 export function EmpenhoDeLicitacaoList() {
-  useDispatchRouteChangeEvent({ data: { title: "Empenhos" } });
+  useDispatchRouteChangeEvent({ data: { title: 'Empenhos' } });
+
+  const navigate = useNavigate();
 
   const [data, setData] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -84,7 +88,7 @@ export function EmpenhoDeLicitacaoList() {
   const modalidadeRef = useRef<AsyncAutocompleteRef>(null);
 
   const { data: ufsFaturamento } = useQuery({
-    queryKey: ["ufsFaturamento"],
+    queryKey: ['ufsFaturamento'],
     queryFn: () =>
       UfsFaturamentoService.list().then((data) =>
         data.map((item) => ({
@@ -92,10 +96,10 @@ export function EmpenhoDeLicitacaoList() {
           value: item.ufId,
         }))
       ),
-  })
+  });
 
   const { data: modalidades } = useQuery({
-    queryKey: ["modalidades"],
+    queryKey: ['modalidades'],
     queryFn: () =>
       ModalidadesService.list().then((response) =>
         response.data.map((item) => ({
@@ -106,28 +110,27 @@ export function EmpenhoDeLicitacaoList() {
   });
 
   const { data: filiais } = useQuery<SelectOptionType[]>({
-      queryKey: ["filiais"],
-      queryFn: () =>
-        FilialService.list().then((data) =>
-          data.map((item) => {
-            const id = String(item.estabelecimentoId).padStart(2, "0");
-            return {
-              label: `${id} - ${item.estabelecimentoRazaoSocial}`,
-              value: `${item.estabelecimentoId}-${item.estabelecimentoRazaoSocial}`,
-            };
-          })
-        ),
-    });
+    queryKey: ['filiais'],
+    queryFn: () =>
+      FilialService.list().then((data) =>
+        data.map((item) => {
+          const id = String(item.estabelecimentoId).padStart(2, '0');
+          return {
+            label: `${id} - ${item.estabelecimentoRazaoSocial}`,
+            value: `${item.estabelecimentoId}-${item.estabelecimentoRazaoSocial}`,
+          };
+        })
+      ),
+  });
 
   function fetchRepresentantes(query: string, page: number) {
     return RepresentanteService.list({
       nome: query,
       pageNumber: page,
       pageSize: 50,
-    })
-      .then((response: any) => {
-        return response.data ?? [];
-      })
+    }).then((response: any) => {
+      return response.data ?? [];
+    });
   }
 
   function fetchLaboratorios(query: string, page: number) {
@@ -135,16 +138,13 @@ export function EmpenhoDeLicitacaoList() {
       nome: query,
       pageNumber: page,
       pageSize: 50,
-    })
-      .then((response: any) => {
-        return response.data ?? [];
-      })
+    }).then((response: any) => {
+      return response.data ?? [];
+    });
   }
 
-
-
   useEffect(() => {
-    handleGetData(1)
+    handleGetData(1);
   }, []);
 
   useEffect(() => {
@@ -185,7 +185,7 @@ export function EmpenhoDeLicitacaoList() {
       setCount(newCount);
       setLoadingData(false);
     } catch (e) {
-      console.log("erro handleGetData", e);
+      console.log('erro handleGetData', e);
     }
   }
 
@@ -199,73 +199,110 @@ export function EmpenhoDeLicitacaoList() {
 
   function getTableColumns() {
     const columns: AgColDef<EmpenhoApiList, any>[] = [
-      { field: "contratoLicitacaoFormatado", headerName: "Contrato/Licitação", minWidth: 200 },
-      { field: "empenhoDocumento", headerName: "Empenho/Documento", minWidth: 200 },
-      { field: "clienteCNPJFaturamento", headerName: "CNPJ de faturamento", minWidth: 200,
-        cellRenderer: ({ value }: { value: string }) => {
-          if (!value) return "";
-          return value.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
-        },
-       },
-      { field: "ufFaturamento", headerName: "UF faturamento", minWidth: 200 },
-      { field: "filial", headerName: "Filial", minWidth: 200 },
-      { field: "statusEmpenho", headerName: "Status do empenho", minWidth: 200 },
-      { field: "statusFinanceiro", headerName: "Status financeiro", minWidth: 200 },
-      { field: "empenhoData", headerName: "Data do empenho", minWidth: 200,
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.empenhoData).format("DD/MM/YYYY"),
-       },
-      { field: "empenhoDataEmissao", headerName: "Data de lançamento", minWidth: 200,
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.empenhoData).format("DD/MM/YYYY"),
-       },
-      { field: "empenhoDataLimiteEntrega", headerName: "Data limite entrega", minWidth: 200,
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.empenhoData).format("DD/MM/YYYY"),
-       },
-      { field: "emissor", headerName: "Emissor", minWidth: 200 },
       {
-        field: "ordemCompraNumero",
-        headerName: "OC",
-        cellRenderer: ({ data: row, node: { rowIndex }  }) => {
-            return (
-              <Stack
-                direction="row"
-                gap="4px"
-                justifyContent="center"
-                alignItems="center"
-              >
-                <IconButton>
-                  <HiOutlineMagnifyingGlass onClick={() => setOcIndex(rowIndex)} />
-                </IconButton>
-              </Stack>
-            );
-
+        field: 'contratoLicitacaoFormatado',
+        headerName: 'Contrato/Licitação',
+        minWidth: 200,
+      },
+      {
+        field: 'empenhoDocumento',
+        headerName: 'Empenho/Documento',
+        minWidth: 200,
+      },
+      {
+        field: 'clienteCNPJFaturamento',
+        headerName: 'CNPJ de faturamento',
+        minWidth: 200,
+        cellRenderer: ({ value }: { value: string }) => {
+          if (!value) return '';
+          return value.replace(
+            /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,
+            '$1.$2.$3/$4-$5'
+          );
+        },
+      },
+      { field: 'ufFaturamento', headerName: 'UF faturamento', minWidth: 200 },
+      { field: 'filial', headerName: 'Filial', minWidth: 200 },
+      {
+        field: 'statusEmpenho',
+        headerName: 'Status do empenho',
+        minWidth: 200,
+      },
+      {
+        field: 'statusFinanceiro',
+        headerName: 'Status financeiro',
+        minWidth: 200,
+      },
+      {
+        field: 'empenhoData',
+        headerName: 'Data do empenho',
+        minWidth: 200,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.empenhoData).format('DD/MM/YYYY'),
+      },
+      {
+        field: 'empenhoDataEmissao',
+        headerName: 'Data de lançamento',
+        minWidth: 200,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.empenhoData).format('DD/MM/YYYY'),
+      },
+      {
+        field: 'empenhoDataLimiteEntrega',
+        headerName: 'Data limite entrega',
+        minWidth: 200,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.empenhoData).format('DD/MM/YYYY'),
+      },
+      { field: 'emissor', headerName: 'Emissor', minWidth: 200 },
+      {
+        field: 'ordemCompraNumero',
+        headerName: 'OC',
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          return (
+            <Stack
+              direction='row'
+              gap='4px'
+              justifyContent='center'
+              alignItems='center'
+            >
+              <IconButton>
+                <HiOutlineMagnifyingGlass
+                  onClick={() => setOcIndex(rowIndex)}
+                />
+              </IconButton>
+            </Stack>
+          );
         },
       },
       {
-        field: "ordemCompraNumero",
-        headerName: "",
+        field: 'ordemCompraNumero',
+        headerName: '',
         cellRenderer: ({ data: row }) => {
           return (
             <Stack
-              direction="row"
-              gap="4px"
-              justifyContent="center"
-              alignItems="center"
+              direction='row'
+              gap='4px'
+              justifyContent='center'
+              alignItems='center'
             >
-              <IconButton>
+              <IconButton onClick={() => handleEdit(row)}>
                 <HiOutlineMagnifyingGlass />
               </IconButton>
             </Stack>
           );
-
-      },
+        },
       },
     ];
 
     return columns;
   }
+
+  const handleEdit = (dataEmpenhoList) => {
+    navigate(`/empenho/edit`, {
+      state: { dataEmpenhoList },
+    });
+  };
 
   function handleClear() {
     reset({ ...defaultFilters });
@@ -281,7 +318,7 @@ export function EmpenhoDeLicitacaoList() {
 
   function renderSingleFilter() {
     return (
-      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
         <Grid
           size={{
             lg: 3,
@@ -291,9 +328,9 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="Data de lançamento de"
-            name="dataInicio"
-            type="date"
+            label='Data de lançamento de'
+            name='dataInicio'
+            type='date'
           />
         </Grid>
         <Grid
@@ -305,9 +342,9 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="até"
-            name="dataFim"
-            type="date"
+            label='até'
+            name='dataFim'
+            type='date'
           />
         </Grid>
         <Grid
@@ -319,8 +356,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="Contrato"
-            name="contratoLicitacaoId"
+            label='Contrato'
+            name='contratoLicitacaoId'
           />
         </Grid>
         <Grid
@@ -332,8 +369,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="Empenho"
-            name="empenhoCodigoId"
+            label='Empenho'
+            name='empenhoCodigoId'
           />
         </Grid>
       </Grid>
@@ -342,7 +379,7 @@ export function EmpenhoDeLicitacaoList() {
 
   function renderAllFilters() {
     return (
-      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
+      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
         <Grid
           size={{
             lg: 3,
@@ -352,9 +389,9 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="Data de lançamento de"
-            name="dataInicio"
-            type="date"
+            label='Data de lançamento de'
+            name='dataInicio'
+            type='date'
           />
         </Grid>
         <Grid
@@ -366,9 +403,9 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="até"
-            name="dataFim"
-            type="date"
+            label='até'
+            name='dataFim'
+            type='date'
           />
         </Grid>
         <Grid
@@ -380,8 +417,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="Contrato"
-            name="contratoLicitacaoId"
+            label='Contrato'
+            name='contratoLicitacaoId'
           />
         </Grid>
         <Grid
@@ -393,8 +430,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="Empenho"
-            name="empenhoCodigoId"
+            label='Empenho'
+            name='empenhoCodigoId'
           />
         </Grid>
         <Grid
@@ -406,8 +443,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <SelectControl
             control={control}
-            label="Status do empenho"
-            name="empenhoStatusId"
+            label='Status do empenho'
+            name='empenhoStatusId'
             options={STATUS_EMPENHO}
           />
         </Grid>
@@ -420,8 +457,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <SelectControl
             control={control}
-            label="Status financeiro"
-            name="empenhoSituacao"
+            label='Status financeiro'
+            name='empenhoSituacao'
             options={STATUS_FINANCEIRO}
           />
         </Grid>
@@ -434,8 +471,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <AutocompleteControl
             control={control}
-            label="Filial"
-            name="estabelecimentoId"
+            label='Filial'
+            name='estabelecimentoId'
             options={filiais}
             ref={filialRef}
           />
@@ -450,8 +487,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <SelectControl
             control={control}
-            label="UF Faturamento"
-            name="ufsFaturamento"
+            label='UF Faturamento'
+            name='ufsFaturamento'
             options={ufsFaturamento}
           />
         </Grid>
@@ -462,10 +499,19 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
+          <InputControl control={control} label='OC' name='ordemCompraNumero' />
+        </Grid>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
           <InputControl
             control={control}
-            label="OC"
-            name="ordemCompraNumero"
+            label='ID ERP Cliente'
+            name='clienteIdsERP'
           />
         </Grid>
         <Grid
@@ -477,8 +523,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="ID ERP Cliente"
-            name="clienteIdsERP"
+            label='Razão Social'
+            name='clienteRazaoSocial'
           />
         </Grid>
         <Grid
@@ -490,21 +536,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <InputControl
             control={control}
-            label="Razão Social"
-            name="clienteRazaoSocial"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 3,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="CNPJ de Faturamento"
-            name="clienteCNPJ"
+            label='CNPJ de Faturamento'
+            name='clienteCNPJ'
           />
         </Grid>
         <Grid
@@ -516,8 +549,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <AsyncAutocompleteControl
             control={control}
-            label="Laboratório"
-            name="fabricanteId"
+            label='Laboratório'
+            name='fabricanteId'
             fetchOptions={fetchLaboratorios}
             getOptionLabel={(opt: FabricanteApiList) => opt.fabricanteNome}
             getOptionKey={(opt: FabricanteApiList) => opt.fabricanteId}
@@ -531,11 +564,7 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <InputControl
-            control={control}
-            label="Produto"
-            name="itemId"
-          />
+          <InputControl control={control} label='Produto' name='itemId' />
         </Grid>
         <Grid
           size={{
@@ -546,10 +575,12 @@ export function EmpenhoDeLicitacaoList() {
         >
           <AsyncAutocompleteControl
             control={control}
-            label="Representante"
-            name="representanteId"
+            label='Representante'
+            name='representanteId'
             fetchOptions={fetchRepresentantes}
-            getOptionLabel={(opt: RepresentanteApiList) => opt.representanteNome}
+            getOptionLabel={(opt: RepresentanteApiList) =>
+              opt.representanteNome
+            }
             getOptionKey={(opt: RepresentanteApiList) => opt.representanteId}
             paginated
           />
@@ -563,8 +594,8 @@ export function EmpenhoDeLicitacaoList() {
         >
           <AutocompleteControl
             control={control}
-            label="Modalidade"
-            name="modalidadeId"
+            label='Modalidade'
+            name='modalidadeId'
             options={modalidades ?? []}
             ref={modalidadeRef}
           />
@@ -577,14 +608,14 @@ export function EmpenhoDeLicitacaoList() {
     return (
       <>
         <Button
-          variant="contained"
-          color="secondary"
+          variant='contained'
+          color='secondary'
           startIcon={<PiDownloadSimple />}
         >
           Exportar
         </Button>
-        <Link to="/empenho/novo">
-          <Button variant="contained" color="primary" startIcon={<RiAddFill />}>
+        <Link to='/empenho/novo'>
+          <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
             Novo
           </Button>
         </Link>
@@ -594,14 +625,14 @@ export function EmpenhoDeLicitacaoList() {
 
   return (
     <Stack
-      direction="column"
+      direction='column'
       flexGrow={1}
       flexBasis={0}
-      gap={"14px"}
-      height="100%"
+      gap={'14px'}
+      height='100%'
     >
       <CardFilter
-        title="Filtros"
+        title='Filtros'
         onClear={handleClear}
         onSearch={handleSubmit(handleSearch)}
         headerButtons={renderHeaderButtons()}
@@ -616,7 +647,7 @@ export function EmpenhoDeLicitacaoList() {
               columnDefs={getTableColumns()}
               rowData={data}
               totalCount={count}
-              paginationType="infinite"
+              paginationType='infinite'
               onGetData={handleGetData}
               pageSize={pageSize}
               loading={loadingData}
@@ -629,10 +660,7 @@ export function EmpenhoDeLicitacaoList() {
           )}
         </AutoSizer>
 
-        <OcEmpenho
-            item={data[ocIndex]}
-            onClose={handleCloseOc}
-          />
+        <OcEmpenho item={data[ocIndex]} onClose={handleCloseOc} />
       </Stack>
     </Stack>
   );

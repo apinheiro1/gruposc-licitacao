@@ -152,9 +152,10 @@ export default function ChecklistForm() {
   const {
     control,
     watch,
-    handleSubmit,
     setValue,
     reset,
+    trigger: triggerForm,
+    getValues,
     formState: { errors },
   } = useForm<ChecklistFormData>({
     resolver: zodResolver(ChecklistSchema),
@@ -269,12 +270,16 @@ export default function ChecklistForm() {
     setTotal(newTotal);
   }
 
-  function onSubmit(data: ChecklistFormData) {
+  // ChecklistFormData
+  async function onSubmit() {
     const gridErrors = checkErrosOnGrid();
+  
+    const data = getValues();
+    const isValid = await triggerForm();
 
     setErrosNaGrid(gridErrors);
 
-    if (productItems.length > 0) {
+    if (productItems.length > 0 && !isValid) {
       if (gridErrors.length === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
           data,
@@ -1151,7 +1156,7 @@ export default function ChecklistForm() {
                         <Button
                           variant="contained"
                           color="primary"
-                          onClick={handleSubmit((data) => onSubmit(data))}
+                          onClick={onSubmit}
                         >
                           Salvar
                         </Button>

@@ -1,0 +1,1032 @@
+import { RouterLink } from "@/components"
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent"
+import { sumByField } from '@/utils/sumByField'
+import AttachFileIcon from "@mui/icons-material/AttachFile"
+import {
+  Checkbox,
+  Grid2 as Grid,
+  IconButton,
+  Popover,
+  TextField,
+  Tooltip,
+  Typography,
+} from "@mui/material"
+import { Box, Stack } from "@mui/system"
+import { useQuery } from "@tanstack/react-query"
+import {
+  AgColDef,
+  AgTable,
+  Button,
+  Card,
+  CardFilter,
+  formatCurrency,
+  InputControl,
+  SelectControl,
+  SelectOptionType,
+  SubHeader,
+} from "gruposc-ui"
+import { useEffect, useMemo, useState } from "react"
+import { useForm } from "react-hook-form"
+import { AiOutlineInfoCircle } from "react-icons/ai"
+import { BsTrashFill } from "react-icons/bs"
+import { FcCancel } from 'react-icons/fc'
+import { HiOutlineMagnifyingGlass } from "react-icons/hi2"
+import { PiDownloadSimple } from "react-icons/pi"
+import { useLocation } from "react-router"
+import { toast } from "react-toastify"
+import EmpenhosService from '../../services/EmpenhosService'
+import NaturezaEmpenhoService from "../../services/NaturezaEmpenhoService"
+import { ItemEmpenho } from "../../types/EmpenhoTypes"
+import { EmpenhoCNPJ } from "./components/EmpenhoCNPJ"
+import { EmpenhoContratoItem } from "./components/EmpenhoContratoItem"
+import { EmpenhoDocumentoAnexo } from "./components/EmpenhoDocumentoAnexo"
+import { EmpenhoHistorico } from "./components/EmpenhoHistorico"
+import { ProcessoAnexo } from "./components/ProcessoAnexo"
+import { VisualizarPedidos } from './components/VisualizarPedidos'
+
+const defaultFilters: any = {
+  dataInicio: undefined,
+};
+
+export function EditarEmpenhoDeLicitacao() {
+  useDispatchRouteChangeEvent({ data: { title: "Dados do Empenho" } });
+
+  const location = useLocation();
+  const dataEmpenhoList = location.state?.dataEmpenhoList;
+
+  const pageSize = 50;
+  const [anchorElDadosBancarios, setAnchorElDadosBancarios] =
+    useState<null | HTMLElement>(null);
+  const openDadosBancarios = Boolean(anchorElDadosBancarios);
+  const [anchorElDocumentos, setAnchorElDocumentos] =
+    useState<null | HTMLElement>(null);
+  const openDocumentos = Boolean(anchorElDocumentos);
+  const [data, setData] = useState([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [count, setCount] = useState(0);
+  const [observationsContract, setObservationsContract] = useState("");
+  const [observationsCommitment, setObservationsCommitment] = useState("");
+  const [activeFields, setActiveFields] = useState(true);
+  const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
+  const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
+    useState(-1);
+  const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(-1);
+  const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] =
+    useState(-1);
+  const [showModalHistorico, setShowModalHistorico] = useState(false);
+  const [showModalCNPJ, setShowModalCNPJ] = useState(false);
+  const [itemCnpjCliente, setItemCnpjCliente] = useState(false);
+  const [totalEmpenhoItemQtdeValor, setTotalEmpenhoItemQtdeValor] = useState(0);
+  const [itemSaldoEmpenho, setItemSaldoEmpenho] = useState(0);
+  const [canDelete, setCanDelete] = useState(true);
+  const [showModalVisualizarPedidos, setShowModalVisualizarPedidos] = useState(false);
+
+  const { control, handleSubmit, reset, setValue } = useForm({
+    defaultValues: defaultFilters,
+  });
+
+  const [filters, setFilters] = useState(defaultFilters);
+
+  useEffect(() => {
+    handleGetData(1);
+    setData([]);
+    setCount(0);
+  }, [filters]);
+
+  useEffect(() => {
+    if (dataEmpenhoList) {
+
+      if (dataEmpenhoList.statusFinanceiro === 'ENCERRADO') {
+        setCanDelete(false)
+      }
+
+      populateForm(dataEmpenhoList);
+      if (dataEmpenhoList.itens && Array.isArray(dataEmpenhoList.itens)) {
+        setData(dataEmpenhoList.itens);
+        setCount(dataEmpenhoList.itens.length);
+        setLoadingData(false);
+      }
+    }
+  }, [dataEmpenhoList]);
+
+  const { data: naturezaempenho } = useQuery<SelectOptionType[]>({
+    queryKey: ["naturezaempenho"],
+    queryFn: () =>
+      NaturezaEmpenhoService.list().then((res) =>
+        res.data.map((item) => ({
+          label: `${item.naturezaId} - ${item.descricao}`,
+          value: item.naturezaId,
+        }))
+      ),
+  });
+
+  function onSubmit(data) { }
+
+  function handleHistorico() {
+    if (activeFields) {
+      setShowModalHistorico(true);
+      return;
+    }
+
+    toast.error(
+      "Erro tentando mostrar historico da proposta"
+    );
+  }
+
+  const renderActions = useMemo(() => {
+    return (
+      <>
+        <Button
+          component={RouterLink}
+          href='/empenho/novo'
+          variant='outlined'
+          color='primary'
+        >
+          Limpar
+        </Button>
+        <Button
+          variant='contained'
+          color='primary'
+          onClick={() => handleHistorico()}
+        >
+          Histórico
+        </Button>
+        <Button
+          variant='contained'
+          color='primary'
+          onClick={handleSubmit((data) => onSubmit(data))}
+        >
+          Salvar
+        </Button>
+      </>
+    );
+  }, []);
+
+  async function handleGetData(page: number) {
+    setLoadingData(true);
+
+    try {
+      const response = await EmpenhosService.detalharItensEmpenho({
+        empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+        contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+        contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
+        estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+        clienteId: dataEmpenhoList.clienteId,
+        clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+        tipoPedidoId: dataEmpenhoList.tipoPedidoId,
+      });
+
+      const _totalEmpenhoItemQtdeValor = sumByField(response.data, "empenhoItemQtdeValor");
+      const _itemSaldoEmpenho = sumByField(response.data, "itemSaldoEmpenho");
+      setTotalEmpenhoItemQtdeValor(_totalEmpenhoItemQtdeValor)
+      setItemSaldoEmpenho(_itemSaldoEmpenho)
+
+      const { data: rows, hasNextPage } = response;
+
+      let newData = [...rows];
+
+      if (page > currentPage) {
+        newData = [...data, ...newData];
+      }
+
+      let newCount = 0;
+
+      if (hasNextPage) {
+        const rowWithFullPages = pageSize * page;
+        newCount = rowWithFullPages + 1;
+      } else {
+        if (page <= 1) {
+          newCount = rows.length;
+        } else {
+          const fullPages = page - 1;
+          const rowWithFullPages = fullPages * pageSize;
+          newCount = rowWithFullPages + rows.length;
+        }
+      }
+
+      setCurrentPage(page);
+      setData(newData);
+      setCount(newCount);
+      setLoadingData(false);
+    } catch (e) {
+      console.log("erro handleGetData", e);
+    }
+  }
+
+  function handleVisualizarPedidos(params) {
+    setShowModalVisualizarPedidos(true)
+  }
+
+  function getTableColumns() {
+    const columns: AgColDef<ItemEmpenho>[] = [
+      {
+        field: "empenhoItemValidado",
+        headerName: "Tavar Item",
+        minWidth: 110,
+        cellRenderer: ({ data: row }) => {
+          const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+            console.log("checkbox changed", row.empenhoGradeSeq);
+          };
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Checkbox
+                checked={row.empenhoItemValidado === "True"}
+                onChange={handleChange}
+              />
+            </Box>
+          );
+        },
+      },
+      { field: "codigoSap", headerName: "Código", minWidth: 120 },
+      { field: "itemDescricao", headerName: "Descrição", minWidth: 300 },
+      { field: "fabricanteNome", headerName: "Fabricante", minWidth: 250 },
+      { field: "empenhoItemQtd", headerName: "Qtde" },
+      { field: "quantidadeLiberada", headerName: "Qtde Liberada", minWidth: 150 },
+      { field: "itemSaldoEmpenho", headerName: "Saldo Empenho", minWidth: 150 },
+      {
+        field: "empenhoItemSaldo", headerName: "Valor",
+        cellRenderer: ({ value }) => {
+          const numberValue = Number(value);
+
+          if (isNaN(numberValue)) return "R$ 0,00";
+
+          return numberValue.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        },
+        minWidth: 150
+      },
+      {
+        field: "empenhoItemQtdeValor", headerName: "Valor Total", minWidth: 150,
+        cellRenderer: ({ value }) => {
+          const numberValue = Number(value);
+
+          if (isNaN(numberValue)) return "R$ 0,00";
+
+          return numberValue.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        },
+      },
+      { field: "itemSaldoContrato", headerName: "Saldo Contrato", minWidth: 150 },
+      { field: "nfDevolucao", headerName: "NF Devolução", minWidth: 150 },
+      {
+        field: "enderecoDeEntrega",
+        headerName: "Endereço de Entrega",
+        minWidth: 300,
+      },
+      { field: "empenhoSituacao", headerName: "Status", minWidth: 180 },
+      { field: "ordemCompraNumero", headerName: "OC", minWidth: 100 },
+      {
+        field: "acoes",
+        headerName: "",
+        cellRenderer: ({ data: row }) => {
+          return (
+            <Stack
+              direction="row"
+              gap="4px"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <IconButton>
+                <Tooltip title={'Visualizar pedidos'}>
+                  <HiOutlineMagnifyingGlass onClick={() => handleVisualizarPedidos(row)} />
+                </Tooltip>
+              </IconButton>
+            </Stack>
+          );
+        },
+      },
+      {
+        field: "acoes",
+        headerName: "",
+        cellRenderer: () => {
+          return (
+            <Stack
+              direction="row"
+              gap="4px"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <IconButton>
+                {!canDelete ? (
+                  <Tooltip title="Excluir">
+                    <FcCancel />
+                  </Tooltip>
+                ) : (
+                  <Tooltip title="Excluir">
+                    <BsTrashFill size={22} />
+                  </Tooltip>
+                )}
+              </IconButton>
+
+            </Stack>
+          );
+        },
+      },
+    ];
+
+    return columns;
+  }
+
+
+  function handleClear() {
+    reset({ ...defaultFilters });
+    setFilters(defaultFilters);
+  }
+
+  function handleSearch(data) {
+    setFilters(data);
+  }
+
+  const handleOpenDadosBancarios = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorElDadosBancarios(event.currentTarget);
+  };
+  const handleCloseDadosBancarios = () => {
+    setAnchorElDadosBancarios(null);
+  };
+
+  const handleOpenDocumentos = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorElDocumentos(event.currentTarget);
+  };
+  const handleCloseDocumentos = () => {
+    setAnchorElDocumentos(null);
+  };
+
+  const handleAdicionarAnexo = (novoAnexo: any) => {
+    setEmpenhoDocumentoAnexos(prev => [...prev, novoAnexo]);
+  };
+
+  const handleRemoverAnexo = (id: number) => {
+    setEmpenhoDocumentoAnexos(prev => prev.filter(anexo => anexo.id !== id));
+  };
+
+  function renderClientOption(props, option) {
+    return (
+      <li {...props} key={`${option.clienteId}-${option.ufId}`}>
+        <Stack direction='column' flexGrow={1}>
+          <Typography
+            sx={{ fontSize: 12, fontWeight: 600 }}
+            color='var(--mui-palette-primary-main)'
+          >
+            {option.clienteRazaoSocial}
+          </Typography>
+          <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color='var(--mui-palette-neutral-800)'
+              >
+                <strong>ERP ID:</strong> {option.clienteIdERP}
+              </Typography>
+            </Grid>
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color='var(--mui-palette-neutral-800)'
+              >
+                <strong>CNPJ:</strong> {option.clienteCNPJ}
+              </Typography>
+            </Grid>
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color='var(--mui-palette-neutral-800)'
+              >
+                <strong>TIPO DE CRÉDITO:</strong>
+                {option.clienteTipoCredito ?? ""}
+              </Typography>
+            </Grid>
+          </Grid>
+        </Stack>
+      </li>
+    );
+  }
+
+  function renderSingleFilter() {
+    return (
+      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
+        <Grid
+          size={{
+            lg: 3,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <Stack direction='row' spacing={1}>
+            <Typography fontWeight='bold'>CNPJ:</Typography>
+            {dataEmpenhoList.clienteCNPJFaturamento}
+          </Stack>
+        </Grid>
+        <Grid
+          size={{
+            lg: 5,
+            md: 5,
+            xs: 12,
+          }}
+        >
+          <Stack direction='column' spacing={1}>
+            <IconButton disabled>
+              <HiOutlineMagnifyingGlass />
+            </IconButton>
+          </Stack>
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <Stack direction='row' spacing={1}>
+            <Typography fontWeight='bold'>Status:</Typography>
+            {dataEmpenhoList.statusFinanceiro}
+          </Stack>
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Contrato/Licitação'
+            name='contratoLicitacaoId'
+            disabled
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl control={control} label='CD' name='filial' disabled />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <Stack direction='row' alignItems='center' spacing={1}>
+            <InputControl
+              control={control}
+              label='Empenho/Documento'
+              name='propostaIdOrigem'
+              disabled
+              fullWidth
+            />
+            <IconButton
+              size='small'
+              onClick={() => setShowModalEmpenhoDocumentoAnexo(0)}
+            >
+              <AttachFileIcon />
+            </IconButton>
+          </Stack>
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Modalidade'
+            name='modalidadeLicitacaoDescricao'
+            disabled
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Data do contrato'
+            name='contratoLicitacaoData'
+            disabled
+            type='date'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <SelectControl
+            control={control}
+            label='CNPJ de faturamento'
+            name='clienteIdERP'
+            options={[]}
+            disabled
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <Stack direction='row' alignItems='center' spacing={1}>
+            <InputControl
+              control={control}
+              label='Processo'
+              name='clienteCNPJFaturamento'
+              disabled
+              fullWidth
+            />
+            <IconButton
+              size='small'
+              onClick={() => setShowModalProcessoAnexo(0)}
+            >
+              <Tooltip title='Processo'>
+                <AttachFileIcon />
+              </Tooltip>
+            </IconButton>
+          </Stack>
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Validade'
+            name='contratoLicitacaoValidade'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <SelectControl
+            control={control}
+            label='Natureza do empenho'
+            name='naturezaempenho'
+            options={naturezaempenho}
+            onSelect={dataEmpenhoList.tipoPedidoId}
+          //disabled
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Representante'
+            name='emissor'
+            disabled
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Vigência'
+            name='contratoLicitacaoVigencia'
+            disabled
+            type='date'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Data do recebimento do Empenho'
+            name='contratoLicitacaoDataEmissao'
+            disabled
+            type='date'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 8,
+            md: 8,
+            xs: 12,
+          }}
+        >
+          <Stack direction='row' alignItems='center' spacing={1}>
+            <InputControl
+              control={control}
+              label='Dados bancários'
+              name='contratoLicitacaoBancario'
+              disabled
+              fullWidth
+            />
+            <IconButton size='small' onClick={handleOpenDadosBancarios}>
+              <Tooltip title='Dados bancários'>
+                <AiOutlineInfoCircle />
+              </Tooltip>
+            </IconButton>
+          </Stack>
+          <Popover
+            open={openDadosBancarios}
+            anchorEl={anchorElDadosBancarios}
+            onClose={handleCloseDadosBancarios}
+            anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+            transformOrigin={{ vertical: "top", horizontal: "left" }}
+          >
+            <Typography sx={{ p: 2, maxWidth: 220 }}>
+              {/* Informações dos dados bancários */}
+            </Typography>
+          </Popover>
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Prazo de entrega'
+            name='contratoLicitacaoPrazo'
+            disabled
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 8,
+            md: 8,
+            xs: 12,
+          }}
+        >
+          <Stack direction='row' alignItems='center' spacing={1}>
+            <InputControl
+              control={control}
+              label='Documentos'
+              name='contratoLicitacaoDoctEfetivo'
+              disabled
+              fullWidth
+            />
+            <IconButton size='small' onClick={handleOpenDocumentos}>
+              <Tooltip title='Documentos'>
+                <AiOutlineInfoCircle />
+              </Tooltip>
+            </IconButton>
+          </Stack>
+          <Popover
+            open={openDocumentos}
+            anchorEl={anchorElDocumentos}
+            onClose={handleCloseDocumentos}
+            anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+            transformOrigin={{ vertical: "top", horizontal: "left" }}
+          >
+            <Typography sx={{ p: 2, maxWidth: 220 }}>
+              {/* Informações dos documentos */}
+            </Typography>
+          </Popover>
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Data limite de entrega'
+            name='contratoLicitacaoDataLimite'
+            disabled
+            type='date'
+          />
+        </Grid>
+      </Grid>
+    );
+  }
+
+  function handleCloseEmpenhoDocumentoAnexo() {
+    setShowModalEmpenhoDocumentoAnexo(-1);
+  }
+
+  function handleCloseProcessoAnexo() {
+    setShowModalProcessoAnexo(-1);
+  }
+
+  function handleCloseEmpenhoContratoItem() {
+    setShowModalEmpenhoContratoItem(-1);
+  }
+
+  function populateForm(item) {
+    if (!item) return;
+
+    setItemCnpjCliente(item);
+
+    setValue("contratoLicitacaoId", item.contratoLicitacaoFormatado);
+    setValue("estabelecimentoId", item.estabelecimentoId);
+    setValue("propostaIdOrigem", item.empenhoDocumento);
+    setValue("modalidadeLicitacaoDescricao", item.contratoLicitacaoFormatado);
+    setValue("contratoLicitacaoData", item.empenhoData?.split("T")[0] ?? "");
+    setValue("clienteIdERP", item.clienteIdFaturamento);
+    setValue("contratoLicitacaoProcesso", item.empenhoCodigoId);
+    setValue("contratoLicitacaoValidade", "");
+    setValue("emissor", item.emissor);
+    setValue(
+      "contratoLicitacaoVigencia",
+      "" // não existe no payload
+    );
+    setValue(
+      "contratoLicitacaoDataEmissao",
+      item.empenhoDataEmissao?.split("T")[0] ?? ""
+    );
+    setValue("contratoLicitacaoBancario", ""); // não existe no payload
+    setValue("contratoLicitacaoPrazo", "");
+    setValue("filial", item.filial);
+    setValue("contratoLicitacaoDoctEfetivo", item.empenhoDocumento);
+    setValue("clienteCNPJFaturamento", item.clienteCNPJFaturamento);
+    setValue(
+      "contratoLicitacaoDataLimite",
+      item.empenhoDataLimiteEntrega?.split("T")[0] ?? ""
+    );
+  }
+
+  return (
+    <Stack
+      direction='column'
+      flexGrow={1}
+      flexBasis={0}
+      gap={"14px"}
+      height='100%'
+    >
+      <Stack>
+        <SubHeader
+          actions={renderActions}
+          goToBackLabel='Voltar'
+          goToBackHref='/empenho'
+          routerLink={RouterLink}
+        />
+      </Stack>
+
+      <Stack>
+        <CardFilter
+          title='Dados do empenho'
+          onClear={handleClear}
+          onSearch={handleSubmit(handleSearch)}
+          singleFilter={renderSingleFilter()}
+        />
+      </Stack>
+
+      <Stack direction='row' spacing={2}>
+        <TextField
+          label='Observações do contrato'
+          value={observationsContract}
+          onChange={(e) => setObservationsContract(e.target.value)}
+          multiline
+          rows={3}
+          fullWidth
+        />
+        <TextField
+          label='Observações do empenho'
+          value={observationsCommitment}
+          onChange={(e) => setObservationsCommitment(e.target.value)}
+          multiline
+          rows={3}
+          fullWidth
+        />
+      </Stack>
+
+      <Box>
+        <Card>
+          <Stack>
+            <Typography
+              sx={{ fontSize: 18 }}
+              color='var(--mui-palette-primary-main)'
+            >
+              Itens do empenho
+            </Typography>
+          </Stack>
+          <Stack>
+            <Stack>
+              <Grid
+                container
+                justifyContent={"center"}
+                alignItems={"center"}
+                columnSpacing={2}
+                flexGrow={1}
+                wrap='wrap'
+              >
+                <Grid
+                  size={{
+                    lg: 5,
+                    md: 5,
+                    xs: 12,
+                  }}
+                >
+                  <Stack direction='row' alignItems={"center"} gap={2}>
+                    Selecionar itens do Empenho:
+                    <IconButton
+                      onClick={() => setShowModalEmpenhoContratoItem(0)}
+                    >
+                      <HiOutlineMagnifyingGlass />
+                    </IconButton>
+                  </Stack>
+                </Grid>
+                <Grid
+                  size={{
+                    lg: 7,
+                    md: 7,
+                    xs: 12,
+                  }}
+                >
+                  <Stack
+                    flexBasis={0}
+                    flexGrow={1}
+                    direction='row'
+                    sx={{ height: "100%", paddingTop: "2px" }}
+                    gap={2}
+                  >
+                    <Stack sx={{ height: "100%" }} justifyContent='center'>
+                      <InputControl
+                        control={control}
+                        label='Total de itens'
+                        name='MUDAR'
+                        value={itemSaldoEmpenho}
+                        disabled
+                      />
+                    </Stack>
+                    <Stack justifyContent='center'>
+                      <Stack
+                        sx={{
+                          height: "34px",
+                          background: "var(--mui-palette-primary-main)",
+                          borderRadius: "8px",
+                          padding: "0 4px 0 10px",
+                        }}
+                        alignItems='center'
+                        direction='row'
+                      >
+                        <Stack
+                          sx={{
+                            color: "#fff",
+                            padding: "0 10px 0 0",
+                            textWrap: "nowrap",
+                          }}
+                          flexWrap='nowrap'
+                        >
+                          Empenho valor total:
+                        </Stack>
+                        <Stack
+                          sx={{
+                            background: "#fff",
+                            color: "var(--mui-palette-primary-main)",
+                            padding: "0px 10px",
+                            borderRadius: "0px 6px 6px 0px",
+                            height: "26px",
+                            textWrap: "nowrap",
+                          }}
+                        >
+                          {formatCurrency(totalEmpenhoItemQtdeValor)}
+                        </Stack>
+                      </Stack>
+                    </Stack>
+                    <Stack
+                      justifyContent='center'
+                      sx={{ display: activeFields ? "flex" : "none" }}
+                    >
+                      <Button
+                        variant='contained'
+                        color='secondary'
+                        startIcon={<PiDownloadSimple />}
+                      >
+                        Exportar
+                      </Button>
+                    </Stack>
+                    <Stack
+                      justifyContent='center'
+                      alignItems='center'
+                      sx={{ display: activeFields ? "flex" : "none" }}
+                    >
+                      <Tooltip
+                        title='Visualizar registros de ordem de compra'
+                        arrow
+                      >
+                        <Button variant='contained'>OC</Button>
+                      </Tooltip>
+                    </Stack>
+                  </Stack>
+                </Grid>
+              </Grid>
+            </Stack>
+            <Stack sx={{ marginTop: 2 }}>
+              <AgTable<ItemEmpenho>
+                columnDefs={getTableColumns()}
+                rowData={data}
+                totalCount={count}
+                paginationType='infinite'
+                onGetData={handleGetData}
+                pageSize={pageSize}
+                loading={loadingData}
+                page={currentPage}
+                autoFireFirstTime={false}
+                onSelectionChanged={(params) => {
+                  const selectedRows = params.api.getSelectedRows();
+                  console.log("Selecionados:", selectedRows);
+                }}
+              />
+            </Stack>
+          </Stack>
+        </Card>
+      </Box>
+
+      <EmpenhoCNPJ
+        open={showModalCNPJ}
+        onClose={() => setShowModalCNPJ(false)}
+        onSelect={(item) => populateForm(item)}
+      />
+
+      <VisualizarPedidos
+        open={showModalVisualizarPedidos}
+        onClose={() => setShowModalVisualizarPedidos(false)}
+        item={dataEmpenhoList}
+      />
+
+      <EmpenhoHistorico
+        open={showModalHistorico}
+        onClose={() => setShowModalHistorico(false)}
+        item={dataEmpenhoList}
+      />
+
+      <ProcessoAnexo
+        item={showModalProcessoAnexo >= 0 ? data[showModalProcessoAnexo] : null}
+        onClose={handleCloseProcessoAnexo}
+      />
+
+      <EmpenhoDocumentoAnexo
+        item={
+          showModalEmpenhoDocumentoAnexo >= 0
+            ? data[showModalEmpenhoDocumentoAnexo]
+            : null
+        }
+        onClose={handleCloseEmpenhoDocumentoAnexo}
+        anexos={empenhoDocumentoAnexos}
+        onAdicionarAnexo={handleAdicionarAnexo}
+        onRemoverAnexo={handleRemoverAnexo}
+      />
+
+      <EmpenhoContratoItem
+        item={
+          showModalEmpenhoContratoItem >= 0
+            ? data[showModalEmpenhoContratoItem]
+            : null
+        }
+        onClose={handleCloseEmpenhoContratoItem}
+        dataEmpenhoList={dataEmpenhoList}
+      />
+    </Stack>
+  );
+}
