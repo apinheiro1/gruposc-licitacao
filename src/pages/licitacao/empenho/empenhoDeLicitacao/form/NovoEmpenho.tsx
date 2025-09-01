@@ -1,6 +1,6 @@
-import { RouterLink } from '@/components';
-import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
+import { RouterLink } from '@/components'
+import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent'
+import AttachFileIcon from '@mui/icons-material/AttachFile'
 import {
   Checkbox,
   Grid2 as Grid,
@@ -9,9 +9,9 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from '@mui/material';
-import { Box, Stack } from '@mui/system';
-import { useQuery } from '@tanstack/react-query';
+} from '@mui/material'
+import { Box, Stack } from '@mui/system'
+import { useQuery } from '@tanstack/react-query'
 import {
   AgColDef,
   AgTable,
@@ -205,7 +205,7 @@ export function NovoEmpenhoDeLicitacao() {
   }
 
   function getTableColumns() {
-    const columns: AgColDef<ItemEmpenho>[] = [
+    const columns: AgColDef<any>[] = [
       {
         field: 'TavarItem',
         headerName: 'Tavar Item',
@@ -908,7 +908,7 @@ export function NovoEmpenhoDeLicitacao() {
                     </Stack>
                     <Stack
                       justifyContent='center'
-                      sx={{ display: activeFields ? 'flex' : 'none' }}
+                      sx={{ display: 'flex' }}
                     >
                       <Button
                         variant='contained'
@@ -921,7 +921,7 @@ export function NovoEmpenhoDeLicitacao() {
                     <Stack
                       justifyContent='center'
                       alignItems='center'
-                      sx={{ display: activeFields ? 'flex' : 'none' }}
+                      sx={{ display: 'flex' }}
                     >
                       <Tooltip
                         title='Visualizar registros de ordem de compra'
@@ -935,7 +935,7 @@ export function NovoEmpenhoDeLicitacao() {
               </Grid>
             </Stack>
             <Stack sx={{ marginTop: 2 }}>
-              <AgTable<ItemEmpenho>
+              <AgTable<any>
                 columnDefs={getTableColumns()}
                 rowData={data}
                 totalCount={count}

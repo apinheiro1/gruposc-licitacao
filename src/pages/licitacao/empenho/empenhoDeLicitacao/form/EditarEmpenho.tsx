@@ -1,6 +1,7 @@
-import { RouterLink } from '@/components';
-import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
+import { RouterLink } from "@/components"
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent"
+import { sumByField } from '@/utils/sumByField'
+import AttachFileIcon from "@mui/icons-material/AttachFile"
 import {
   Checkbox,
   Grid2 as Grid,
@@ -9,9 +10,9 @@ import {
   TextField,
   Tooltip,
   Typography,
-} from '@mui/material';
-import { Box, Stack } from '@mui/system';
-import { useQuery } from '@tanstack/react-query';
+} from "@mui/material"
+import { Box, Stack } from "@mui/system"
+import { useQuery } from "@tanstack/react-query"
 import {
   AgColDef,
   AgTable,
@@ -23,30 +24,32 @@ import {
   SelectControl,
   SelectOptionType,
   SubHeader,
-} from 'gruposc-ui';
-import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { AiOutlineInfoCircle } from 'react-icons/ai';
-import { BsTrashFill } from 'react-icons/bs';
-import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
-import { PiDownloadSimple } from 'react-icons/pi';
-import { useLocation } from 'react-router';
-import { toast } from 'react-toastify';
-import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService';
-import NovoEmpenhosService from '../../services/NovoEmpenhosService';
-import { ItemEmpenho } from '../../types/EmpenhoTypes';
-import { EmpenhoCNPJ } from './components/EmpenhoCNPJ';
-import { EmpenhoContratoItem } from './components/EmpenhoContratoItem';
-import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo';
-import { EmpenhoHistorico } from './components/EmpenhoHistorico';
-import { ProcessoAnexo } from './components/ProcessoAnexo';
+} from "gruposc-ui"
+import { useEffect, useMemo, useState } from "react"
+import { useForm } from "react-hook-form"
+import { AiOutlineInfoCircle } from "react-icons/ai"
+import { BsTrashFill } from "react-icons/bs"
+import { FcCancel } from 'react-icons/fc'
+import { HiOutlineMagnifyingGlass } from "react-icons/hi2"
+import { PiDownloadSimple } from "react-icons/pi"
+import { useLocation } from "react-router"
+import { toast } from "react-toastify"
+import EmpenhosService from '../../services/EmpenhosService'
+import NaturezaEmpenhoService from "../../services/NaturezaEmpenhoService"
+import { ItemEmpenho } from "../../types/EmpenhoTypes"
+import { EmpenhoCNPJ } from "./components/EmpenhoCNPJ"
+import { EmpenhoContratoItem } from "./components/EmpenhoContratoItem"
+import { EmpenhoDocumentoAnexo } from "./components/EmpenhoDocumentoAnexo"
+import { EmpenhoHistorico } from "./components/EmpenhoHistorico"
+import { ProcessoAnexo } from "./components/ProcessoAnexo"
+import { VisualizarPedidos } from './components/VisualizarPedidos'
 
 const defaultFilters: any = {
   dataInicio: undefined,
 };
 
 export function EditarEmpenhoDeLicitacao() {
-  useDispatchRouteChangeEvent({ data: { title: 'Dados do Empenho' } });
+  useDispatchRouteChangeEvent({ data: { title: "Dados do Empenho" } });
 
   const location = useLocation();
   const dataEmpenhoList = location.state?.dataEmpenhoList;
@@ -58,12 +61,12 @@ export function EditarEmpenhoDeLicitacao() {
   const [anchorElDocumentos, setAnchorElDocumentos] =
     useState<null | HTMLElement>(null);
   const openDocumentos = Boolean(anchorElDocumentos);
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [count, setCount] = useState(0);
-  const [observationsContract, setObservationsContract] = useState('');
-  const [observationsCommitment, setObservationsCommitment] = useState('');
+  const [observationsContract, setObservationsContract] = useState("");
+  const [observationsCommitment, setObservationsCommitment] = useState("");
   const [activeFields, setActiveFields] = useState(true);
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
   const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
@@ -74,12 +77,16 @@ export function EditarEmpenhoDeLicitacao() {
   const [showModalHistorico, setShowModalHistorico] = useState(false);
   const [showModalCNPJ, setShowModalCNPJ] = useState(false);
   const [itemCnpjCliente, setItemCnpjCliente] = useState(false);
+  const [totalEmpenhoItemQtdeValor, setTotalEmpenhoItemQtdeValor] = useState(0);
+  const [itemSaldoEmpenho, setItemSaldoEmpenho] = useState(0);
+  const [canDelete, setCanDelete] = useState(true);
+  const [showModalVisualizarPedidos, setShowModalVisualizarPedidos] = useState(false);
 
-  const { control, handleSubmit, reset, setValue } = useForm<any>({
+  const { control, handleSubmit, reset, setValue } = useForm({
     defaultValues: defaultFilters,
   });
 
-  const [filters, setFilters] = useState<any>(defaultFilters);
+  const [filters, setFilters] = useState(defaultFilters);
 
   useEffect(() => {
     handleGetData(1);
@@ -87,8 +94,24 @@ export function EditarEmpenhoDeLicitacao() {
     setCount(0);
   }, [filters]);
 
+  useEffect(() => {
+    if (dataEmpenhoList) {
+
+      if (dataEmpenhoList.statusFinanceiro === 'ENCERRADO') {
+        setCanDelete(false)
+      }
+
+      populateForm(dataEmpenhoList);
+      if (dataEmpenhoList.itens && Array.isArray(dataEmpenhoList.itens)) {
+        setData(dataEmpenhoList.itens);
+        setCount(dataEmpenhoList.itens.length);
+        setLoadingData(false);
+      }
+    }
+  }, [dataEmpenhoList]);
+
   const { data: naturezaempenho } = useQuery<SelectOptionType[]>({
-    queryKey: ['naturezaempenho'],
+    queryKey: ["naturezaempenho"],
     queryFn: () =>
       NaturezaEmpenhoService.list().then((res) =>
         res.data.map((item) => ({
@@ -107,7 +130,7 @@ export function EditarEmpenhoDeLicitacao() {
     }
 
     toast.error(
-      'Erro tentando mostrar historico da proposta: Index was outside the bounds of the array.'
+      "Erro tentando mostrar historico da proposta"
     );
   }
 
@@ -144,7 +167,20 @@ export function EditarEmpenhoDeLicitacao() {
     setLoadingData(true);
 
     try {
-      const response = await NovoEmpenhosService.new();
+      const response = await EmpenhosService.detalharItensEmpenho({
+        empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+        contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+        contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
+        estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+        clienteId: dataEmpenhoList.clienteId,
+        clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+        tipoPedidoId: dataEmpenhoList.tipoPedidoId,
+      });
+
+      const _totalEmpenhoItemQtdeValor = sumByField(response.data, "empenhoItemQtdeValor");
+      const _itemSaldoEmpenho = sumByField(response.data, "itemSaldoEmpenho");
+      setTotalEmpenhoItemQtdeValor(_totalEmpenhoItemQtdeValor)
+      setItemSaldoEmpenho(_itemSaldoEmpenho)
 
       const { data: rows, hasNextPage } = response;
 
@@ -174,80 +210,124 @@ export function EditarEmpenhoDeLicitacao() {
       setCount(newCount);
       setLoadingData(false);
     } catch (e) {
-      console.log('erro handleGetData', e);
+      console.log("erro handleGetData", e);
     }
+  }
+
+  function handleVisualizarPedidos(params) {
+    setShowModalVisualizarPedidos(true)
   }
 
   function getTableColumns() {
     const columns: AgColDef<ItemEmpenho>[] = [
       {
-        field: 'TavarItem',
-        headerName: 'Tavar Item',
+        field: "empenhoItemValidado",
+        headerName: "Tavar Item",
         minWidth: 110,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+        cellRenderer: ({ data: row }) => {
           const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-            console.log('checkbox changed');
+            console.log("checkbox changed", row.empenhoGradeSeq);
           };
           return (
             <Box
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              alignItems='center'
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
             >
-              <Checkbox onChange={handleChange} />
+              <Checkbox
+                checked={row.empenhoItemValidado === "True"}
+                onChange={handleChange}
+              />
             </Box>
           );
         },
       },
-      { field: 'Codigo', headerName: 'Código' },
-      { field: 'Descricao', headerName: 'Descrição', minWidth: 300 },
-      { field: 'Fabricante', headerName: 'Fabricante', minWidth: 300 },
-      { field: 'Qtde', headerName: 'Qtde' },
-      { field: 'QtdeLiberada', headerName: 'Qtde Liberada', minWidth: 150 },
-      { field: 'SaldoEmpenho', headerName: 'Saldo Empenho', minWidth: 200 },
-      { field: 'Valor', headerName: 'Valor', minWidth: 200 },
-      { field: 'ValorTotal', headerName: 'Valor Total', minWidth: 200 },
-      { field: 'SaldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
-      { field: 'NFDevolucao', headerName: 'NF Devolução' },
+      { field: "codigoSap", headerName: "Código", minWidth: 120 },
+      { field: "itemDescricao", headerName: "Descrição", minWidth: 300 },
+      { field: "fabricanteNome", headerName: "Fabricante", minWidth: 250 },
+      { field: "empenhoItemQtd", headerName: "Qtde" },
+      { field: "quantidadeLiberada", headerName: "Qtde Liberada", minWidth: 150 },
+      { field: "itemSaldoEmpenho", headerName: "Saldo Empenho", minWidth: 150 },
       {
-        field: 'EnderecoEntrega',
-        headerName: 'Endereço de Entrega',
+        field: "empenhoItemSaldo", headerName: "Valor",
+        cellRenderer: ({ value }) => {
+          const numberValue = Number(value);
+
+          if (isNaN(numberValue)) return "R$ 0,00";
+
+          return numberValue.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        },
+        minWidth: 150
+      },
+      {
+        field: "empenhoItemQtdeValor", headerName: "Valor Total", minWidth: 150,
+        cellRenderer: ({ value }) => {
+          const numberValue = Number(value);
+
+          if (isNaN(numberValue)) return "R$ 0,00";
+
+          return numberValue.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        },
+      },
+      { field: "itemSaldoContrato", headerName: "Saldo Contrato", minWidth: 150 },
+      { field: "nfDevolucao", headerName: "NF Devolução", minWidth: 150 },
+      {
+        field: "enderecoDeEntrega",
+        headerName: "Endereço de Entrega",
         minWidth: 300,
       },
-      { field: 'Status', headerName: 'Status' },
+      { field: "empenhoSituacao", headerName: "Status", minWidth: 180 },
+      { field: "ordemCompraNumero", headerName: "OC", minWidth: 100 },
       {
-        field: 'acoes',
-        headerName: '',
-        cellRenderer: () => {
+        field: "acoes",
+        headerName: "",
+        cellRenderer: ({ data: row }) => {
           return (
             <Stack
-              direction='row'
-              gap='4px'
-              justifyContent='center'
-              alignItems='center'
+              direction="row"
+              gap="4px"
+              justifyContent="center"
+              alignItems="center"
             >
               <IconButton>
-                <HiOutlineMagnifyingGlass onClick={() => { }} />
+                <Tooltip title={'Visualizar pedidos'}>
+                  <HiOutlineMagnifyingGlass onClick={() => handleVisualizarPedidos(row)} />
+                </Tooltip>
               </IconButton>
             </Stack>
           );
         },
       },
       {
-        field: 'acoes',
-        headerName: '',
+        field: "acoes",
+        headerName: "",
         cellRenderer: () => {
           return (
             <Stack
-              direction='row'
-              gap='4px'
-              justifyContent='center'
-              alignItems='center'
+              direction="row"
+              gap="4px"
+              justifyContent="center"
+              alignItems="center"
             >
               <IconButton>
-                <BsTrashFill size={25} />
+                {!canDelete ? (
+                  <Tooltip title="Excluir">
+                    <FcCancel />
+                  </Tooltip>
+                ) : (
+                  <Tooltip title="Excluir">
+                    <BsTrashFill size={22} />
+                  </Tooltip>
+                )}
               </IconButton>
+
             </Stack>
           );
         },
@@ -256,6 +336,7 @@ export function EditarEmpenhoDeLicitacao() {
 
     return columns;
   }
+
 
   function handleClear() {
     reset({ ...defaultFilters });
@@ -333,7 +414,7 @@ export function EditarEmpenhoDeLicitacao() {
                 color='var(--mui-palette-neutral-800)'
               >
                 <strong>TIPO DE CRÉDITO:</strong>
-                {option.clienteTipoCredito ?? ''}
+                {option.clienteTipoCredito ?? ""}
               </Typography>
             </Grid>
           </Grid>
@@ -347,19 +428,20 @@ export function EditarEmpenhoDeLicitacao() {
       <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
         <Grid
           size={{
-            lg: 2,
-            md: 2,
+            lg: 3,
+            md: 3,
             xs: 12,
           }}
         >
-          <Stack direction='column' spacing={1}>
+          <Stack direction='row' spacing={1}>
             <Typography fontWeight='bold'>CNPJ:</Typography>
+            {dataEmpenhoList.clienteCNPJFaturamento}
           </Stack>
         </Grid>
         <Grid
           size={{
-            lg: 6,
-            md: 6,
+            lg: 5,
+            md: 5,
             xs: 12,
           }}
         >
@@ -376,8 +458,9 @@ export function EditarEmpenhoDeLicitacao() {
             xs: 12,
           }}
         >
-          <Stack direction='column' spacing={1}>
+          <Stack direction='row' spacing={1}>
             <Typography fontWeight='bold'>Status:</Typography>
+            {dataEmpenhoList.statusFinanceiro}
           </Stack>
         </Grid>
         <Grid
@@ -401,12 +484,7 @@ export function EditarEmpenhoDeLicitacao() {
             xs: 12,
           }}
         >
-          <InputControl
-            control={control}
-            label='CD'
-            name='estabelecimentoId'
-            disabled
-          />
+          <InputControl control={control} label='CD' name='filial' disabled />
         </Grid>
         <Grid
           size={{
@@ -486,7 +564,7 @@ export function EditarEmpenhoDeLicitacao() {
             <InputControl
               control={control}
               label='Processo'
-              name='contratoLicitacaoProcesso'
+              name='clienteCNPJFaturamento'
               disabled
               fullWidth
             />
@@ -525,6 +603,7 @@ export function EditarEmpenhoDeLicitacao() {
             label='Natureza do empenho'
             name='naturezaempenho'
             options={naturezaempenho}
+            onSelect={dataEmpenhoList.tipoPedidoId}
           //disabled
           />
         </Grid>
@@ -538,7 +617,7 @@ export function EditarEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label='Representante'
-            name='representanteNome'
+            name='emissor'
             disabled
           />
         </Grid>
@@ -597,8 +676,8 @@ export function EditarEmpenhoDeLicitacao() {
             open={openDadosBancarios}
             anchorEl={anchorElDadosBancarios}
             onClose={handleCloseDadosBancarios}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+            anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+            transformOrigin={{ vertical: "top", horizontal: "left" }}
           >
             <Typography sx={{ p: 2, maxWidth: 220 }}>
               {/* Informações dos dados bancários */}
@@ -644,8 +723,8 @@ export function EditarEmpenhoDeLicitacao() {
             open={openDocumentos}
             anchorEl={anchorElDocumentos}
             onClose={handleCloseDocumentos}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+            anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+            transformOrigin={{ vertical: "top", horizontal: "left" }}
           >
             <Typography sx={{ p: 2, maxWidth: 220 }}>
               {/* Informações dos documentos */}
@@ -688,33 +767,31 @@ export function EditarEmpenhoDeLicitacao() {
 
     setItemCnpjCliente(item);
 
-    setValue('contratoLicitacaoId', item.contratoLicitacaoId);
-    setValue('estabelecimentoId', item.estabelecimentoId);
-    setValue('propostaIdOrigem', item.propostaIdOrigem);
-    setValue('modalidadeLicitacaoDescricao', item.modalidadeLicitacaoDescricao);
+    setValue("contratoLicitacaoId", item.contratoLicitacaoFormatado);
+    setValue("estabelecimentoId", item.estabelecimentoId);
+    setValue("propostaIdOrigem", item.empenhoDocumento);
+    setValue("modalidadeLicitacaoDescricao", item.contratoLicitacaoFormatado);
+    setValue("contratoLicitacaoData", item.empenhoData?.split("T")[0] ?? "");
+    setValue("clienteIdERP", item.clienteIdFaturamento);
+    setValue("contratoLicitacaoProcesso", item.empenhoCodigoId);
+    setValue("contratoLicitacaoValidade", "");
+    setValue("emissor", item.emissor);
     setValue(
-      'contratoLicitacaoData',
-      item.contratoLicitacaoData?.split('T')[0] ?? ''
-    );
-    setValue('clienteIdERP', item.clienteIdERP);
-    setValue('contratoLicitacaoProcesso', item.contratoLicitacaoProcesso);
-    setValue('contratoLicitacaoValidade', item.contratoLicitacaoValidade);
-    setValue('naturezaempenho', item.naturezaempenho);
-    setValue('representanteNome', item.representanteNome);
-    setValue(
-      'contratoLicitacaoVigencia',
-      item.contratoLicitacaoVigencia?.split('T')[0] ?? ''
+      "contratoLicitacaoVigencia",
+      "" // não existe no payload
     );
     setValue(
-      'contratoLicitacaoDataEmissao',
-      item.contratoLicitacaoDataEmissao?.split('T')[0] ?? ''
+      "contratoLicitacaoDataEmissao",
+      item.empenhoDataEmissao?.split("T")[0] ?? ""
     );
-    setValue('contratoLicitacaoBancario', item.contratoLicitacaoBancario);
-    setValue('contratoLicitacaoPrazo', item.contratoLicitacaoPrazo);
-    setValue('contratoLicitacaoDoctEfetivo', item.contratoLicitacaoDoctEfetivo);
+    setValue("contratoLicitacaoBancario", ""); // não existe no payload
+    setValue("contratoLicitacaoPrazo", "");
+    setValue("filial", item.filial);
+    setValue("contratoLicitacaoDoctEfetivo", item.empenhoDocumento);
+    setValue("clienteCNPJFaturamento", item.clienteCNPJFaturamento);
     setValue(
-      'contratoLicitacaoDataLimite',
-      item.contratoLicitacaoDataLimite?.split('T')[0] ?? ''
+      "contratoLicitacaoDataLimite",
+      item.empenhoDataLimiteEntrega?.split("T")[0] ?? ""
     );
   }
 
@@ -723,7 +800,7 @@ export function EditarEmpenhoDeLicitacao() {
       direction='column'
       flexGrow={1}
       flexBasis={0}
-      gap={'14px'}
+      gap={"14px"}
       height='100%'
     >
       <Stack>
@@ -777,8 +854,8 @@ export function EditarEmpenhoDeLicitacao() {
             <Stack>
               <Grid
                 container
-                justifyContent={'center'}
-                alignItems={'center'}
+                justifyContent={"center"}
+                alignItems={"center"}
                 columnSpacing={2}
                 flexGrow={1}
                 wrap='wrap'
@@ -790,7 +867,7 @@ export function EditarEmpenhoDeLicitacao() {
                     xs: 12,
                   }}
                 >
-                  <Stack direction='row' alignItems={'center'} gap={2}>
+                  <Stack direction='row' alignItems={"center"} gap={2}>
                     Selecionar itens do Empenho:
                     <IconButton
                       onClick={() => setShowModalEmpenhoContratoItem(0)}
@@ -810,32 +887,34 @@ export function EditarEmpenhoDeLicitacao() {
                     flexBasis={0}
                     flexGrow={1}
                     direction='row'
-                    sx={{ height: '100%', paddingTop: '2px' }}
+                    sx={{ height: "100%", paddingTop: "2px" }}
                     gap={2}
                   >
-                    <Stack sx={{ height: '100%' }} justifyContent='center'>
+                    <Stack sx={{ height: "100%" }} justifyContent='center'>
                       <InputControl
                         control={control}
                         label='Total de itens'
                         name='MUDAR'
+                        value={itemSaldoEmpenho}
+                        disabled
                       />
                     </Stack>
                     <Stack justifyContent='center'>
                       <Stack
                         sx={{
-                          height: '34px',
-                          background: 'var(--mui-palette-primary-main)',
-                          borderRadius: '8px',
-                          padding: '0 4px 0 10px',
+                          height: "34px",
+                          background: "var(--mui-palette-primary-main)",
+                          borderRadius: "8px",
+                          padding: "0 4px 0 10px",
                         }}
                         alignItems='center'
                         direction='row'
                       >
                         <Stack
                           sx={{
-                            color: '#fff',
-                            padding: '0 10px 0 0',
-                            textWrap: 'nowrap',
+                            color: "#fff",
+                            padding: "0 10px 0 0",
+                            textWrap: "nowrap",
                           }}
                           flexWrap='nowrap'
                         >
@@ -843,21 +922,21 @@ export function EditarEmpenhoDeLicitacao() {
                         </Stack>
                         <Stack
                           sx={{
-                            background: '#fff',
-                            color: 'var(--mui-palette-primary-main)',
-                            padding: '0px 10px',
-                            borderRadius: '0px 6px 6px 0px',
-                            height: '26px',
-                            textWrap: 'nowrap',
+                            background: "#fff",
+                            color: "var(--mui-palette-primary-main)",
+                            padding: "0px 10px",
+                            borderRadius: "0px 6px 6px 0px",
+                            height: "26px",
+                            textWrap: "nowrap",
                           }}
                         >
-                          {formatCurrency(230.0)}
+                          {formatCurrency(totalEmpenhoItemQtdeValor)}
                         </Stack>
                       </Stack>
                     </Stack>
                     <Stack
                       justifyContent='center'
-                      sx={{ display: activeFields ? 'flex' : 'none' }}
+                      sx={{ display: activeFields ? "flex" : "none" }}
                     >
                       <Button
                         variant='contained'
@@ -870,7 +949,7 @@ export function EditarEmpenhoDeLicitacao() {
                     <Stack
                       justifyContent='center'
                       alignItems='center'
-                      sx={{ display: activeFields ? 'flex' : 'none' }}
+                      sx={{ display: activeFields ? "flex" : "none" }}
                     >
                       <Tooltip
                         title='Visualizar registros de ordem de compra'
@@ -896,7 +975,7 @@ export function EditarEmpenhoDeLicitacao() {
                 autoFireFirstTime={false}
                 onSelectionChanged={(params) => {
                   const selectedRows = params.api.getSelectedRows();
-                  console.log('Selecionados:', selectedRows);
+                  console.log("Selecionados:", selectedRows);
                 }}
               />
             </Stack>
@@ -908,6 +987,12 @@ export function EditarEmpenhoDeLicitacao() {
         open={showModalCNPJ}
         onClose={() => setShowModalCNPJ(false)}
         onSelect={(item) => populateForm(item)}
+      />
+
+      <VisualizarPedidos
+        open={showModalVisualizarPedidos}
+        onClose={() => setShowModalVisualizarPedidos(false)}
+        item={dataEmpenhoList}
       />
 
       <EmpenhoHistorico
