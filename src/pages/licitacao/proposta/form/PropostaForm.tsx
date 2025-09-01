@@ -870,10 +870,9 @@ export default function PropostaForm() {
                           >
                             <AutocompleteControl
                               control={control}
-                              label='Status do Processo'
-                              name='status'
+                              name="statusProcesso"
+                              label="Status do Processo"
                               options={OPTIONS_STATUS}
-                              disabled
                             />
                           </Grid>
                           <Grid
@@ -985,7 +984,7 @@ export default function PropostaForm() {
                                           <InputControl control={control} label="CNPJ" name="empresaCnpj" disabled />
                                           <InputControl control={control} label="I.E." name="empresaIe" disabled />
                                           <InputControl control={control} label="Razão Social" name="empresaRazaoSocial" disabled />
-                                          <InputControl control={control} label="Dados Bancários" name="empresaDadosBancarios" />
+                                          <InputControl control={control} label="Dados Bancários" name="empresaDadosBancarios" disabled />
                                         </Grid>
                                         {/* Coluna 2 */}
                                         <Grid size={{ lg: 6, md: 6, xs: 12 }}>

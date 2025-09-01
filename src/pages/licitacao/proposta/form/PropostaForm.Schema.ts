@@ -81,7 +81,9 @@ export const ChecklistSchema = z.object({
   }),
   checklistOrigem: z.number().optional(),
   ksClienteId: z.number().optional(),
-  statusProcesso: z.string(),
+  statusProcesso: OptionSchema.nullable().refine((value) => value !== null, {
+    message: requiredFieldMessage,
+  }),
   orgaoAcaoJudicial: z.boolean(),
   orgaoTimbrado: z.boolean(),
   orgaoSignatario: z.string(),

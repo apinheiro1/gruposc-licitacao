@@ -3,6 +3,10 @@ import {
   ChecklistFormData,
   ChecklistItemFormData,
 } from "../form/PropostaForm.Schema";
+import {
+  PropostaStatus
+} from '../constants/PropostaConstants';
+
 import { ClienteApiList } from "./ClienteTypes";
 import { SelectOptionType } from "gruposc-ui";
 type Option<T = string> = {
@@ -339,6 +343,7 @@ function loadDataForm(
       modalidades.find(
         (item) => String(item.value) === String(checklistData.orgaoModalidadeId)
       ) ?? undefined,
+    statusProcesso: PropostaStatus[checklistData.statusProcesso] ?? undefined,
   };
 
   const prdItens: ChecklistItemFormData[] = checklistData.listPropostaItem.map((item) => ({
