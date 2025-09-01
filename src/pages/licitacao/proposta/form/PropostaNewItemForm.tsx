@@ -68,16 +68,16 @@ export function ChecklistNewItemForm({
 
   function handleSave(newItem: ChecklistNewItemFormData) {
     onSave({
-      ...newItem,
-      regime: String(newItem.regime.value),
-      laboratorio: String(newItem.laboratorio.label),
-      fabricanteId: String(newItem.laboratorio.value),
-      capAplicado: false,
-      codigoSap: "",
-      valorCompraCx: Number(newItem.valorUnitario),
-      valorUnitDesc: Number(newItem.valorUnitario),
-      valorUnitario: Number(newItem.valorUnitario),
-      valorTotal: 0,
+      //...newItem,
+      // regime: String(newItem.regime.value),
+      // laboratorio: String(newItem.laboratorio.label),
+      // fabricanteId: String(newItem.laboratorio.value),
+      // capAplicado: false,
+      // codigoSap: "",
+      //valorCompraCx: Number(newItem.valorUnitario),
+      // valorUnitDesc: Number(newItem.valorUnitario),
+      // valorUnitario: Number(newItem.valorUnitario),
+      // valorTotal: 0,
     });
 
     handleClose();

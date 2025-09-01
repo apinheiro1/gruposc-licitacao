@@ -256,8 +256,9 @@ export function UploadArquivoItensConcorrentes() {
   async function handleConfirmarImportacao() {
     try {
       setLoadingImport(true);
+      const filteredDataJson = dataJson.filter((item) => item.isValid);
       const response = await importacaoService.confirmarImportacaoConcorrentes(
-        dataJson
+        filteredDataJson
       );
       setDataJson((prev) => prev.map((item) => ({ ...item, resultado: "OK" })));
       setApiResult(response);
@@ -282,14 +283,11 @@ export function UploadArquivoItensConcorrentes() {
               width="100%"
             >
               <Button
-                disabled={
-                  validateStats.error > 0 ||
-                  dataJson.some((item) => item.resultado === "OK")
-                }
+                disabled={validateStats.ok === 0 || dataJson.some((item) => item.resultado === "OK")}
                 variant="contained"
                 color="primary"
                 onClick={() =>
-                  validateStats.error > 0
+                  validateStats.ok === 0
                     ? () => {}
                     : setOpenConfirmImportDialog(true)
                 }

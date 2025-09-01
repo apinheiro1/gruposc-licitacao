@@ -994,13 +994,14 @@ export function EditarEmpenhoDeLicitacao() {
       />
 
       <EmpenhoDocumentoAnexo
-        item={
-          showModalEmpenhoDocumentoAnexo >= 0
-            ? data[showModalEmpenhoDocumentoAnexo]
-            : null
-        }
-        onClose={handleCloseEmpenhoDocumentoAnexo}
-      />
+        item={showModalEmpenhoDocumentoAnexo >= 0
+          ? data[showModalEmpenhoDocumentoAnexo]
+          : null}
+        onClose={handleCloseEmpenhoDocumentoAnexo} anexos={[]} onAdicionarAnexo={function (anexo: any): void {
+          throw new Error('Function not implemented.')
+        } } onRemoverAnexo={function (id: number): void {
+          throw new Error('Function not implemented.')
+        } }      />
 
       <EmpenhoContratoItem
         item={

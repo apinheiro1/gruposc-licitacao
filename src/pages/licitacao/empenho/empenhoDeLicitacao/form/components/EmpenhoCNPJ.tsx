@@ -54,7 +54,7 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
   function getTableColumns(): AgColDef<EmpenhoCNPJItem>[] {
     const columns: AgColDef<EmpenhoCNPJItem>[] = [
       {
-        field: 'contratoLicitacaoProcesso',
+        field: 'contratoLicitacaoId',
         headerName: 'Contrato/Licitação',
       },
       {
@@ -66,11 +66,11 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
         headerName: 'Razão Social',
       },
       {
-        field: 'contratoStatusDescricao',
+        field: 'contratoStatusId',
         headerName: 'Status',
       },
       {
-        field: 'contratoStatusId',
+        field: 'lojaFormatada',
         headerName: 'CD',
       },
       {

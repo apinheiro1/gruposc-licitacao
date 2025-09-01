@@ -1,5 +1,6 @@
 import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
 import { apiBaseAprovarEmpenhoQuery } from '@/utils/Api'
+import { ContratosClienteFaturamentoApiList } from '../types/ContratosClienteFaturamentoTypes'
 import { EmpenhoQuery } from '../types/EmpenhoTypes'
 import { EmpenhosContratoItemApiList } from '../types/EmpenhosContratoItemTypes'
 import { EmpenhosHistoricoApiList } from '../types/EmpenhosHistoricoTypes'
@@ -63,7 +64,14 @@ class EmpenhosService {
       url: '/delete-grade-item',
       method: 'DELETE',
       params,
-    });
+    })
+  }
+  cnpjFaturamento = (params: any) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<ContratosClienteFaturamentoApiList>>({
+      url: "/contratos-cliente-faturamento",
+      method: "GET",
+      params
+    })
   };
 }
 

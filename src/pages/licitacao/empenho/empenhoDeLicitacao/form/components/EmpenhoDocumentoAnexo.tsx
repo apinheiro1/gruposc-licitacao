@@ -19,18 +19,23 @@ import { EmpenhoHistoricoItem } from '../../../types/EmpenhoHistoricoItemTypes';
 interface EmpenhoDocumentoAnexoProps {
   item: EmpenhoHistoricoItem | null;
   onClose: () => void;
+  anexos: any[];
+  onAdicionarAnexo: (anexo: any) => void;
+  onRemoverAnexo: (id: number) => void;
 }
 
 export function EmpenhoDocumentoAnexo({
   item,
   onClose,
+  anexos,
+  onAdicionarAnexo,
+  onRemoverAnexo,
 }: EmpenhoDocumentoAnexoProps) {
   const pageSize = 50;
   const [fileName, setFileName] = useState('');
   const [observations, setObservations] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [data, setData] = useState([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -39,7 +44,6 @@ export function EmpenhoDocumentoAnexo({
       setFileName('');
       setObservations('');
       setFile(null);
-      setData([]);
     }
   }, [item]);
 
@@ -58,20 +62,16 @@ export function EmpenhoDocumentoAnexo({
       observacoes: observations,
     };
 
-    setData((prev) => [...prev, newItem]);
+    onAdicionarAnexo(newItem);
+
     setFile(null);
     setFileName('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
-  function handleDelete(id: number) {
-    setData((prev) => prev.filter((item) => item.id !== id));
-  }
-
   function handleClear() {
     setFile(null);
     setFileName('');
-    setData([]);
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
@@ -107,8 +107,9 @@ export function EmpenhoDocumentoAnexo({
   }
 
   function handleDownloadFile(id: number) {
-    const item = data.find((d) => d.id === id);
-    downloadBlobFile(item.file, item.nome, item.file.type);
+    const item = anexos.find((d) => d.id === id);
+    if (item && item.file)
+      downloadBlobFile(item.file, item.nome, item.file.type);
   }
 
   function handleSave() {
@@ -124,16 +125,16 @@ export function EmpenhoDocumentoAnexo({
   }
 
   function handleDeleteFile(id: number) {
-    setData((prev) => prev.filter((item) => item.id !== id));
+    onRemoverAnexo(id);
   }
 
   function getTableColumns(): AgColDef<any>[] {
     return [
       {
-        field: 'empenhoDoctoDataInclusao',
+        field: 'dataCriacao',
         headerName: 'DATA',
         cellRenderer: ({ data: row }) =>
-          dayjs(row.empenhoDoctoDataInclusao).format('DD/MM/YYYY'),
+          dayjs(row.dataCriacao).format('DD/MM/YYYY'),
       },
       {
         field: 'nome',
@@ -195,7 +196,7 @@ export function EmpenhoDocumentoAnexo({
   }
 
   useEffect(() => {
-    (window as any).__deleteRow = handleDelete;
+    (window as any).__deleteRow = handleDeleteFile;
   }, []);
 
   function handleFileChange(e) {
@@ -305,7 +306,7 @@ export function EmpenhoDocumentoAnexo({
             {({ width, height }) => (
               <AgTable
                 columnDefs={getTableColumns()}
-                rowData={data}
+                rowData={anexos}
                 totalCount={1}
                 paginationType='infinite'
                 onGetData={handleGetData}
