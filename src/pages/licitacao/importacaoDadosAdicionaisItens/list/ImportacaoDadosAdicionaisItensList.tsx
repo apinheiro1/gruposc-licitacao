@@ -21,6 +21,7 @@ import { RiAddFill } from "react-icons/ri";
 import { Link } from "react-router";
 import { LuFileUp } from "react-icons/lu";
 import { toast } from "react-toastify";
+import { UploadArquivoItensAdicionaisItens } from "../componente/UploadArquivoItensAdicionaisItens";
 
 const defaultFilters = {
   itemId: "",
@@ -39,6 +40,7 @@ export function ImportacaoDadosAdicionaisItensList() {
   const [data, setData] = useState(null);
   const [showModalNovoItem, setShowModalNovoItem] = useState(false);
   const [itemIndex, setItemIndex] = useState(-1);
+  const [view, setView] = useState<"list" | "upload">("list");
 
   const { control, handleSubmit, reset } =
     useForm<ImportacaoDadosAdicionaisItensApiList>({
@@ -86,10 +88,11 @@ export function ImportacaoDadosAdicionaisItensList() {
       })
       .catch((e) => {
         toast.error("Ocorreu um erro ao buscar dados");
-        return e
-      }).finally(() => {
-        setLoadingData(false);
+        return e;
       })
+      .finally(() => {
+        setLoadingData(false);
+      });
   }
 
   function handleSearch(data) {
@@ -104,11 +107,6 @@ export function ImportacaoDadosAdicionaisItensList() {
   function renderHeaderButtons() {
     return (
       <Stack direction="row" gap={1}>
-        <Link to="/importacao-dados-adicionais-itens/import">
-          <Button variant="contained" color="primary" startIcon={<LuFileUp />}>
-            Importar
-          </Button>
-        </Link>
         <Button
           variant="contained"
           color="primary"
@@ -193,15 +191,13 @@ export function ImportacaoDadosAdicionaisItensList() {
     return columns;
   }
 
-  return (
-    <Stack
-      direction="column"
-      flexGrow={1}
-      flexBasis={0}
-      gap={"14px"}
-      height="100%"
-    >
-      <Stack direction="column" flexGrow={1} minHeight={0} gap={"14px"}>
+  function renderView() {
+    if (view === "upload") {
+      return <UploadArquivoItensAdicionaisItens />;
+    }
+
+    return (
+      <>
         <CardFilter
           title="Selecionar Itens"
           onClear={handleClear}
@@ -228,6 +224,46 @@ export function ImportacaoDadosAdicionaisItensList() {
             )}
           </AutoSizer>
         </Stack>
+      </>
+    );
+  }
+
+  return (
+    <Stack
+      direction="column"
+      flexGrow={1}
+      flexBasis={0}
+      gap={"14px"}
+      height="100%"
+    >
+      <Stack direction="column" flexGrow={1} minHeight={0} gap={"14px"}>
+        <Card>
+          <Stack
+            direction="row"
+            justifyContent="end"
+            alignItems="center"
+            flexWrap="wrap"
+            gap={1}
+            width="100%"
+          >
+            <Button
+              variant="outlined"
+              color="primary"
+              onClick={() => setView("upload")}
+            >
+              Envio de Arquivo
+            </Button>
+            <Button
+              variant="outlined"
+              color="primary"
+              onClick={() => setView("list")}
+            >
+              Visualizar Dados
+            </Button>
+          </Stack>
+        </Card>
+
+        {renderView()}
 
         {showModalNovoItem && (
           <ImportacaoDadosAdicionaisItensForm

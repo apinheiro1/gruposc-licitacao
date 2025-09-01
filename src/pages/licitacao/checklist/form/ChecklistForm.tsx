@@ -87,9 +87,9 @@ export default function ChecklistForm() {
   >([]);
 
   if (isEdit) {
-    useDispatchRouteChangeEvent({ data: { title: "Cadastro Checklist Licitação" } });
+    useDispatchRouteChangeEvent({ data: { title: "Cadastro de Check List Licitatório" } });
   } else {
-    useDispatchRouteChangeEvent({ data: { title: "Cadastro Checklist Licitação" } });
+    useDispatchRouteChangeEvent({ data: { title: "Cadastro de Check List Licitatório" } });
   }
 
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({
@@ -413,8 +413,7 @@ export default function ChecklistForm() {
   ): Promise<ProdutoApiList[]> {
     if (query?.length >= 3) {
       return ProdutoService.listItems({
-        // id: query,
-        descricao: query,
+        item: query,
         pageSize: 50,
         pageNumber: page,
       })
@@ -1489,7 +1488,7 @@ export default function ChecklistForm() {
                         name="cap"
                         options={OPTIONS_DESCONTO_CAP}
                       />
-                      {capitacao?.value === DescontoCap.s.value && (
+                      <Box sx={{ display: capitacao?.value === DescontoCap.s.value ? 'block' : 'none' }}>
                         <InputNumberControl
                           control={control}
                           label="Percent. desconto CAP"
@@ -1497,8 +1496,9 @@ export default function ChecklistForm() {
                           min={0}
                           max={100}
                           suffix="%"
+                          disabled={capitacao?.value !== DescontoCap.s.value}
                         />
-                      )}
+                        </Box>
                     </Card>
                   </Grid>
 

@@ -90,7 +90,7 @@ class ImportacaoService {
 
     validarLoteProdutosConcorrentes = (data: ValidarLote[]) => {
         return apiBaseimportacaoProdutosConcorrenteMutation<any>({
-            url: `/concorrente/validarLote/${USUARIO_AUTHENTICADO}`,
+            url: `/concorrenteProduto/validarLote/${USUARIO_AUTHENTICADO}`,
             method: "POST",
             data,
         })
@@ -98,7 +98,7 @@ class ImportacaoService {
 
     confirmarImportacaoProdutosConcorrentes = (data: ValidarLote[]) => {
         return apiBaseimportacaoProdutosConcorrenteMutation<any>({
-            url: `/concorrente/lote/${USUARIO_AUTHENTICADO}`,
+            url: `/concorrenteProduto/lote/${USUARIO_AUTHENTICADO}`,
             method: "POST",
             data,
         })

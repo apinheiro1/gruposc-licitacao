@@ -1,20 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
-import { Box, Stack, Typography } from '@mui/material';
-import { Button, Card } from 'gruposc-ui';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
-import { toast } from 'react-toastify';
-import { AgTable} from "gruposc-ui";
-import importacaoService from "../services/ImportacaoService";
+import UploadFileIcon from '@mui/icons-material/UploadFile'
+import { Box, Dialog, DialogContent, DialogTitle, IconButton, Stack, Typography } from '@mui/material'
+import { AgTable, Button, Card } from 'gruposc-ui'
+import { useEffect, useRef, useState } from 'react'
+import { toast } from 'react-toastify'
+import AutoSizer from 'react-virtualized-auto-sizer'
+import importacaoService from "../services/ImportacaoService"
 
 export function UploadArquivoItensProdutosConcorrentes({ onUploadSuccess }: any) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState('');
   const pageSize = 50;
-  const [count, setCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [dataJson, setDataJson] = useState([]);
+  const [totalList, setTotalList] = useState([]);
+  const [responseConfirmarImportacao, setResponseConfirmarImportacao] = useState([]);
   const [confirmarImportacao, setConfirmarImportacao] = useState(false);
+  const [btnEnvioImportacao, setBtnEnvioImportacao] = useState(true);
+  const [openDialog, setOpenDialog] = useState(false);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const selectedFile = e.target.files?.[0] || null;
@@ -54,7 +57,7 @@ export function UploadArquivoItensProdutosConcorrentes({ onUploadSuccess }: any)
              },
             { field: "descricao", headerName: "Nome Concorrente" },
             { field: "isValid", headerName: "Validação", cellRenderer: ({data: row}) => row.isValid?  "Ok": "Não OK" },
-            { field: "resultado", headerName: "Resultado" },
+            { field: "isValid", headerName: "Resultado", cellRenderer: ({data: row}) => row.isValid?  "Ok": "Não OK" },
         ];
 
         return columns;
@@ -90,9 +93,8 @@ export function UploadArquivoItensProdutosConcorrentes({ onUploadSuccess }: any)
               if (formattedData.length == 0)
                 return toast.error('Nenhum arquivo selecionado para envio!');
 
-              toast.success('Arquivo processado com sucesso!');
+              toast.success('Arquivo validado com sucesso!');
               setDataJson(response);
-              setCount(formattedData.length);
               onUploadSuccess?.(formattedData);
             })
             .catch((error) => {
@@ -113,67 +115,136 @@ export function UploadArquivoItensProdutosConcorrentes({ onUploadSuccess }: any)
     setFileName('');
   }
 
-  async function handleConfirmarImportacao() {
-    importacaoService.confirmarImportacaoProdutosConcorrentes(dataJson)
-            .then((response) => {
-              if (response.length > 0) {
-                toast.success(
-                  <div>
-                    <div>Resultado da Importação:</div>
-                    <div>Total: {dataJson.length}</div>
-                    <div>Importação Ok: {response.length}</div>
-                    <div>Erros de importação: {dataJson.length - response.length}</div>
-                  </div>
-                )
-              }
-            })
-            .catch((error) => {
-              toast.error('Erro confirmar importação.');
-            });
-
-    setDataJson([]);
-    setFile(null);
-    setFileName('');
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
+  function handleCloseDialog() {
+    setOpenDialog(false)
+    setBtnEnvioImportacao(false)
   }
 
+  function showDialog() {
+    return (
+      <Dialog fullWidth open={openDialog} onClose={handleCloseDialog}>
+        <DialogTitle sx={{ m: 0, p: 2 }}>
+          Resultado da Importação:
+          <IconButton
+            aria-label="close"
+            onClick={handleCloseDialog}
+            sx={{
+              position: 'absolute',
+              right: 8,
+              top: 8,
+            }}
+          >
+            x
+          </IconButton>
+        </DialogTitle>
+
+        <DialogContent sx={{ p: '16px 16px' }}>
+          <Stack direction={'column'}>
+            <strong>Total: {totalList.length}</strong>
+            <strong>Importação Ok: {responseConfirmarImportacao.filter(item => !item.isValid).length}</strong>
+            <strong>Erros de importação: {responseConfirmarImportacao.filter(item => item.isValid).length}</strong>
+            <Stack direction='row' justifyContent={'center'} padding={2}>
+              <Button
+                variant='contained'
+                color='primary'
+                onClick={handleCloseDialog}
+              > Ok </Button>
+            </Stack>
+          </Stack>
+
+
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
+  async function handleConfirmarImportacao() {
+      try {
+        const response = await importacaoService.confirmarImportacaoProdutosConcorrentes(dataJson);
+
+        setResponseConfirmarImportacao(response);
+        if (response.length > 0) {
+          setOpenDialog(true);
+        }
+      } catch (error) {
+        toast.error('Erro confirmar importação.');
+      }
+
+      setTotalList(dataJson)
+      setFile(null);
+      setFileName('');
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+
+  function numberIsInvalid() {
+    const apenasInvalidos = dataJson.filter(item => !item.isValid);
+    return apenasInvalidos.length
+  }
+
+  function numberIsValid() {
+    const apenasValidos = dataJson.filter(item => item.isValid);
+    return apenasValidos.length
+  }
 
   return (
     <Stack>
       {dataJson.length > 0 ? (
-        <Stack>
+        <Stack gap={2}>
           <Card>
-              <Stack
-                  direction='row'
-                  justifyContent='end'
-                  alignItems='center'
-                  flexWrap='wrap'
-                  gap={1}
-                  width='100%'
+            <Stack
+              direction='row'
+              justifyContent="space-between"
+              width='100%' gap={2}
               >
-                  <Button disabled={!confirmarImportacao} variant='contained' color='primary' onClick={handleConfirmarImportacao}>
-                      Confirmar Importação
-                  </Button>
-                  <Button
-                      variant='outlined'
-                      color='primary'
-                      onClick={() => clearList()}
-                  >
-                      Voltar
-                  </Button>
+              <Stack>
+                <strong>Resultado da Importação:</strong>
+                <strong>Total: {dataJson.length}</strong>
+                <strong>Importação Ok: {numberIsValid()}</strong>
+                <strong>Erros de importação: {numberIsInvalid()}</strong>
               </Stack>
+              <Stack
+                direction='row'
+                justifyContent='end'
+                alignItems='end'
+                gap={2}
+              >
+                {btnEnvioImportacao && (
+                  <Button
+                    disabled={!confirmarImportacao}
+                    variant='contained'
+                    color='primary'
+                    onClick={handleConfirmarImportacao}
+                  >
+                    Confirmar Importação
+                  </Button>
+                )}
+                <Button
+                  variant='outlined'
+                  color='primary'
+                  onClick={() => clearList()}
+                >
+                  Voltar
+                </Button>
+              </Stack>
+            </Stack>
           </Card>
-          <AgTable
-            columnDefs={getTableColumns()}
-            rowData={dataJson}
-            totalCount={dataJson.length}
-            paginationType="infinite"
-            pageSize={pageSize}
-            loading={false}
-            page={currentPage}
-            />
+          <AutoSizer>
+            {({ width, height }) => (
+              <AgTable
+                columnDefs={getTableColumns()}
+                rowData={dataJson}
+                totalCount={dataJson.length}
+                paginationType="infinite"
+                pageSize={pageSize}
+                loading={false}
+                page={currentPage}
+                minHeight={height}
+                width={width}
+                />
+              )}
+            </AutoSizer>
         </Stack>
       ) : (
         <Stack alignItems="center">
@@ -224,6 +295,7 @@ export function UploadArquivoItensProdutosConcorrentes({ onUploadSuccess }: any)
           </Button>
         </Stack>
       )}
+      {showDialog()}
     </Stack>
 
   );

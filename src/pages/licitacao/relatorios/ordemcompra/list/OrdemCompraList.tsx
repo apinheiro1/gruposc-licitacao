@@ -185,7 +185,7 @@ export function OrdemCompraList() {
         headerName: "Razão Social",
         minWidth: 220,
       },
-      { field: "clienteCNPJFAT", headerName: "Cliente Id Fat.", minWidth: 150 },
+      { field: "clienteIdFaturamento", headerName: "Cliente Id Fat.", minWidth: 150 },
       { field: "clienteCNPJFAT", headerName: "CNPJ Fat.", minWidth: 150 },
       {
         field: "clienteRazaoSocialFAT",
@@ -324,7 +324,7 @@ export function OrdemCompraList() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label="Cliente" name="clienteId" />
+          <InputControl control={control} label="Cliente" name="cliente" />
         </Grid>
         <Grid
           size={{
