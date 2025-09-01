@@ -23,23 +23,42 @@ import {
   SelectControl,
   SelectOptionType,
   SubHeader,
-} from 'gruposc-ui'
-import { useEffect, useMemo, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { AiOutlineInfoCircle } from 'react-icons/ai'
-import { BsTrashFill } from 'react-icons/bs'
-import { HiOutlineMagnifyingGlass } from 'react-icons/hi2'
-import { PiDownloadSimple } from 'react-icons/pi'
-import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
-import NovoEmpenhosService from '../../services/NovoEmpenhosService'
-import { EmpenhoCNPJ } from './components/EmpenhoCNPJ'
-import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
-import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
-import { EmpenhoHistorico } from './components/EmpenhoHistorico'
-import { ProcessoAnexo } from './components/ProcessoAnexo'
+} from 'gruposc-ui';
+import { useEffect, useMemo, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { AiOutlineInfoCircle } from 'react-icons/ai';
+import { BsTrashFill } from 'react-icons/bs';
+import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
+import { PiDownloadSimple } from 'react-icons/pi';
+import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService';
+import NovoEmpenhosService from '../../services/NovoEmpenhosService';
+import { ItemEmpenho } from '../../types/EmpenhoTypes';
+import { EmpenhoCNPJ } from './components/EmpenhoCNPJ';
+import { EmpenhoContratoItem } from './components/EmpenhoContratoItem';
+import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo';
+import { EmpenhoHistorico } from './components/EmpenhoHistorico';
+import { ProcessoAnexo } from './components/ProcessoAnexo';
+import { toast } from 'react-toastify';
+import EmpenhosService from '../../services/EmpenhosService';
 
 const defaultFilters: any = {
   dataInicio: undefined,
+  contratoLicitacaoId: '',
+  estabelecimentoId: '',
+  propostaIdOrigem: '',
+  modalidadeLicitacaoDescricao: '',
+  contratoLicitacaoData: '',
+  clienteIdERP: '',
+  contratoLicitacaoProcesso: '',
+  contratoLicitacaoValidade: '',
+  naturezaempenho: '',
+  representanteNome: '',
+  contratoLicitacaoVigencia: '',
+  contratoLicitacaoDataEmissao: '',
+  contratoLicitacaoBancario: '',
+  contratoLicitacaoPrazo: '',
+  contratoLicitacaoDoctEfetivo: '',
+  contratoLicitacaoDataLimite: '',
 };
 
 export function NovoEmpenhoDeLicitacao() {
@@ -61,14 +80,16 @@ export function NovoEmpenhoDeLicitacao() {
   const [activeFields, setActiveFields] = useState(true);
   const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
     useState(-1);
+  const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
   const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(-1);
   const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] =
     useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
   const [showModalCNPJ, setShowModalCNPJ] = useState(false);
-  const [itemCnpjCliente, setItemCnpjCliente] = useState(false);
+  const [itemCnpjCliente, setItemCnpjCliente] = useState<any>(null);
+  const [shouldFetchCnpjFaturamento, setShouldFetchCnpjFaturamento] = useState(false);
 
-  const { control, handleSubmit, reset, setValue } = useForm<any>({
+  const { control, handleSubmit, reset, setValue, getValues } = useForm<any>({
     defaultValues: defaultFilters,
   });
 
@@ -91,7 +112,37 @@ export function NovoEmpenhoDeLicitacao() {
       ),
   });
 
-  function onSubmit(data) {}
+  const { data: cnpjFaturemento } = useQuery<SelectOptionType[]>({
+    queryKey: ['cnpjFaturemento', itemCnpjCliente?.contratoLicitacaoId],
+    queryFn: () => {
+      return EmpenhosService.cnpjFaturamento({
+        clienteId: itemCnpjCliente.clienteId,
+        pageSize: 50,
+        pageNumber: 0,
+      }).then((res) =>
+        res.data.map((item) => ({
+          label: `${item.descricao}`,
+          value: item.clienteIdFaturamento,
+        }))
+      );
+    },
+    enabled: shouldFetchCnpjFaturamento && !!itemCnpjCliente
+  });
+
+  const dataEmissao = useWatch({ control, name: 'contratoLicitacaoDataEmissao' });
+
+  const prazoDias = useWatch({ control, name: 'contratoLicitacaoPrazo' });
+
+  useEffect(() => {
+    if (dataEmissao && prazoDias) {
+      const data = new Date(dataEmissao);
+      data.setDate(data.getDate() + parseInt(prazoDias));
+      const dataLimite = data.toISOString().split('T')[0];
+      setValue('contratoLicitacaoDataLimite', dataLimite);
+    }
+  }, [dataEmissao, prazoDias, setValue]);
+
+  function onSubmit(data) { }
 
   const renderActions = useMemo(() => {
     return (
@@ -203,7 +254,7 @@ export function NovoEmpenhoDeLicitacao() {
               alignItems='center'
             >
               <IconButton>
-                <HiOutlineMagnifyingGlass onClick={() => {}} />
+                <HiOutlineMagnifyingGlass onClick={() => { }} />
               </IconButton>
             </Stack>
           );
@@ -254,6 +305,38 @@ export function NovoEmpenhoDeLicitacao() {
   const handleCloseDocumentos = () => {
     setAnchorElDocumentos(null);
   };
+
+  const handleOpenEmpenhoDocumentoAnexoModal = () => {
+    const clienteIdERP = getValues('clienteIdERP');
+    const naturezaEmpenho = getValues('naturezaempenho');
+    const contratoLicitacaoId = getValues('contratoLicitacaoId');
+    const propostaIdOrigem = getValues('propostaIdOrigem');
+
+    if (clienteIdERP && naturezaEmpenho && contratoLicitacaoId && propostaIdOrigem) {
+      setShowModalEmpenhoDocumentoAnexo(0)
+    } else {
+      toast.error('Selecione um CNPJ de faturamento, natureza de empenho e contrato de licitação.');
+    }
+  }
+
+  const handleAdicionarAnexo = (novoAnexo: any) => {
+    setEmpenhoDocumentoAnexos(prev => [...prev, novoAnexo]);
+  };
+
+  const handleRemoverAnexo = (id: number) => {
+    setEmpenhoDocumentoAnexos(prev => prev.filter(anexo => anexo.id !== id));
+  };
+
+  const handleDataLimite = (dataEmissao: string) => {
+    const prazoDias = getValues('contratoLicitacaoPrazo');
+
+    if (dataEmissao && prazoDias) {
+      const data = new Date(dataEmissao);
+      data.setDate(data.getDate() + parseInt(prazoDias));
+      const dataLimite = data.toISOString().split('T')[0];
+      setValue('contratoLicitacaoDataLimite', dataLimite);
+    }
+  }
 
   function renderClientOption(props, option) {
     return (
@@ -391,12 +474,11 @@ export function NovoEmpenhoDeLicitacao() {
               control={control}
               label='Empenho/Documento'
               name='propostaIdOrigem'
-              disabled
               fullWidth
             />
             <IconButton
               size='small'
-              onClick={() => setShowModalEmpenhoDocumentoAnexo(0)}
+              onClick={handleOpenEmpenhoDocumentoAnexoModal}
             >
               <AttachFileIcon />
             </IconButton>
@@ -442,7 +524,12 @@ export function NovoEmpenhoDeLicitacao() {
             control={control}
             label='CNPJ de faturamento'
             name='clienteIdERP'
-            options={[]}
+            options={cnpjFaturemento || []}
+            onFocus={() => {
+              if (itemCnpjCliente && !shouldFetchCnpjFaturamento) {
+                setShouldFetchCnpjFaturamento(true);
+              }
+            }}
           />
         </Grid>
         <Grid
@@ -495,7 +582,7 @@ export function NovoEmpenhoDeLicitacao() {
             label='Natureza do empenho'
             name='naturezaempenho'
             options={naturezaempenho}
-            //disabled
+          //disabled
           />
         </Grid>
         <Grid
@@ -538,7 +625,6 @@ export function NovoEmpenhoDeLicitacao() {
             control={control}
             label='Data do recebimento do Empenho'
             name='contratoLicitacaoDataEmissao'
-            disabled
             type='date'
           />
         </Grid>
@@ -660,13 +746,11 @@ export function NovoEmpenhoDeLicitacao() {
 
     setValue('contratoLicitacaoId', item.contratoLicitacaoId);
     setValue('estabelecimentoId', item.estabelecimentoId);
-    setValue('propostaIdOrigem', item.propostaIdOrigem);
     setValue('modalidadeLicitacaoDescricao', item.modalidadeLicitacaoDescricao);
     setValue(
       'contratoLicitacaoData',
       item.contratoLicitacaoData?.split('T')[0] ?? ''
     );
-    setValue('clienteIdERP', item.clienteIdERP);
     setValue('contratoLicitacaoProcesso', item.contratoLicitacaoProcesso);
     setValue('contratoLicitacaoValidade', item.contratoLicitacaoValidade);
     setValue('naturezaempenho', item.naturezaempenho);
@@ -675,10 +759,7 @@ export function NovoEmpenhoDeLicitacao() {
       'contratoLicitacaoVigencia',
       item.contratoLicitacaoVigencia?.split('T')[0] ?? ''
     );
-    setValue(
-      'contratoLicitacaoDataEmissao',
-      item.contratoLicitacaoDataEmissao?.split('T')[0] ?? ''
-    );
+
     setValue('contratoLicitacaoBancario', item.contratoLicitacaoBancario);
     setValue('contratoLicitacaoPrazo', item.contratoLicitacaoPrazo);
     setValue('contratoLicitacaoDoctEfetivo', item.contratoLicitacaoDoctEfetivo);
@@ -897,6 +978,9 @@ export function NovoEmpenhoDeLicitacao() {
             : null
         }
         onClose={handleCloseEmpenhoDocumentoAnexo}
+        anexos={empenhoDocumentoAnexos}
+        onAdicionarAnexo={handleAdicionarAnexo}
+        onRemoverAnexo={handleRemoverAnexo}
       />
 
       <EmpenhoContratoItem

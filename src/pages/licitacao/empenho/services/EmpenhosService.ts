@@ -3,6 +3,7 @@ import { apiBaseAprovarEmpenhoQuery } from '@/utils/Api'
 import { EmpenhoQuery } from '../types/EmpenhoTypes'
 import { EmpenhosContratoItemApiList } from '../types/EmpenhosContratoItemTypes'
 import { EmpenhosHistoricoApiList } from '../types/EmpenhosHistoricoTypes'
+import { ContratosClienteFaturamentoApiList } from '../types/ContratosClienteFaturamentoTypes'
 
 class EmpenhosService {
   list = (params) => {
@@ -57,6 +58,13 @@ class EmpenhosService {
       method: 'GET',
       params,
     });
+  };
+  cnpjFaturamento = (params: any) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<ContratosClienteFaturamentoApiList>>({
+      url: "/contratos-cliente-faturamento",
+      method: "GET",
+      params
+    })
   };
 }
 
