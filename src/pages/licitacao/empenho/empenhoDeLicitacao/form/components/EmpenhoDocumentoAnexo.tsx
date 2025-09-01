@@ -1,20 +1,20 @@
-import { downloadBlobFile } from '@/utils/downloadBlobFile';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
+import { downloadBlobFile } from '@/utils/downloadBlobFile'
+import UploadFileIcon from '@mui/icons-material/UploadFile'
 import {
   IconButton,
   InputLabel,
   Stack,
   TextField,
   Tooltip,
-} from '@mui/material';
-import { Box, Grid } from '@mui/system';
-import dayjs from 'dayjs';
-import { AgColDef, AgTable, Button, Modal } from 'gruposc-ui';
-import { useEffect, useRef, useState } from 'react';
-import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs';
-import { toast } from 'react-toastify';
-import AutoSizer from 'react-virtualized-auto-sizer';
-import { EmpenhoHistoricoItem } from '../../../types/EmpenhoHistoricoItemTypes';
+} from '@mui/material'
+import { Box, Grid } from '@mui/system'
+import dayjs from 'dayjs'
+import { AgColDef, AgTable, Button, Modal } from 'gruposc-ui'
+import { useEffect, useRef, useState } from 'react'
+import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
+import { toast } from 'react-toastify'
+import AutoSizer from 'react-virtualized-auto-sizer'
+import { EmpenhoHistoricoItem } from '../../../types/EmpenhoHistoricoItemTypes'
 
 interface EmpenhoDocumentoAnexoProps {
   item: EmpenhoHistoricoItem | null;

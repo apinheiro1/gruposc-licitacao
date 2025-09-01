@@ -21,6 +21,7 @@ import {
   CardFilter,
   DialogConfirm,
   formatCurrency,
+  ICellRendererParams,
   InputControl,
   SelectControl,
   SelectOptionType,
@@ -274,7 +275,7 @@ export function EditarEmpenhoDeLicitacao() {
       field: "empenhoItemValidado",
       headerName: "Travar Item",
       minWidth: 110,
-      cellRenderer: (params) => {
+      cellRenderer: (params: ICellRendererParams) => {
         const { data: row } = params;
         const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
           const newValue = event.target.checked;
@@ -287,7 +288,7 @@ export function EditarEmpenhoDeLicitacao() {
             display="flex"
             justifyContent="center"
             alignItems="center"
-            marginTop={'10px'}
+            marginTop='10px'
           >
             <Checkbox
               checked={!!row.empenhoItemValidado}
@@ -782,6 +783,14 @@ export function EditarEmpenhoDeLicitacao() {
     );
   }
 
+  function onAdicionarAnexo() {
+    {/* Será implementado */}
+  }
+
+  function onRemoverAnexo() {
+    {/* Será implementado */}
+  }
+
   return (
     <Stack
       direction='column'
@@ -997,11 +1006,11 @@ export function EditarEmpenhoDeLicitacao() {
         item={showModalEmpenhoDocumentoAnexo >= 0
           ? data[showModalEmpenhoDocumentoAnexo]
           : null}
-        onClose={handleCloseEmpenhoDocumentoAnexo} anexos={[]} onAdicionarAnexo={function (anexo: any): void {
-          throw new Error('Function not implemented.')
-        } } onRemoverAnexo={function (id: number): void {
-          throw new Error('Function not implemented.')
-        } }      />
+        onClose={handleCloseEmpenhoDocumentoAnexo}
+        anexos={[]}
+        onAdicionarAnexo={onAdicionarAnexo}
+        onRemoverAnexo={onRemoverAnexo}
+        />
 
       <EmpenhoContratoItem
         item={
