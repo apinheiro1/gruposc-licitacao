@@ -276,10 +276,8 @@ export function EditarEmpenhoDeLicitacao() {
       minWidth: 110,
       cellRenderer: (params) => {
         const { data: row } = params;
-
         const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-          const newValue = event.target.checked ? "True" : "False";
-          console.log("checkbox changed", row.empenhoGradeSeq, newValue);
+          const newValue = event.target.checked;
           params.node.setDataValue("empenhoItemValidado", newValue);
         };
 
@@ -289,9 +287,10 @@ export function EditarEmpenhoDeLicitacao() {
             display="flex"
             justifyContent="center"
             alignItems="center"
+            marginTop={'10px'}
           >
             <Checkbox
-              checked={row.empenhoItemValidado === "True"}
+              checked={!!row.empenhoItemValidado}
               onChange={handleChange}
             />
           </Box>
