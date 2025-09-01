@@ -249,7 +249,7 @@ export function EditarEmpenhoDeLicitacao() {
 
   async function deleteItemEmpenho(item) {
     try {
-      const response = await EmpenhosService.deleteGradeItem({
+      await EmpenhosService.deleteGradeItem({
         contratoLicitacaoId : dataEmpenhoList.contratoLicitacaoId ,
         clienteId : dataEmpenhoList.clienteId,
         estabelecimentoId : dataEmpenhoList.estabelecimentoId ,
