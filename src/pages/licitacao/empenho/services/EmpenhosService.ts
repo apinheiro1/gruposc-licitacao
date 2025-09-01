@@ -58,6 +58,13 @@ class EmpenhosService {
       params,
     });
   };
+  deleteGradeItem = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/delete-grade-item',
+      method: 'DELETE',
+      params,
+    });
+  };
 }
 
 export default new EmpenhosService();

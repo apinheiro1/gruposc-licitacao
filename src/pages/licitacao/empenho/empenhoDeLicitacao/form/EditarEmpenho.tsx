@@ -19,6 +19,7 @@ import {
   Button,
   Card,
   CardFilter,
+  DialogConfirm,
   formatCurrency,
   InputControl,
   SelectControl,
@@ -80,6 +81,8 @@ export function EditarEmpenhoDeLicitacao() {
   const [itemSaldoEmpenho, setItemSaldoEmpenho] = useState(0);
   const [canDelete, setCanDelete] = useState(true);
   const [showModalVisualizarPedidos, setShowModalVisualizarPedidos] = useState(false);
+  const [openDialogConfirm, setOpenDialogConfirm] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<ItemEmpenho | null>(null);
 
   const { control, handleSubmit, reset, setValue } = useForm({
     defaultValues: defaultFilters,
@@ -95,7 +98,6 @@ export function EditarEmpenhoDeLicitacao() {
 
   useEffect(() => {
     if (dataEmpenhoList) {
-
       if (dataEmpenhoList.statusFinanceiro === 'ENCERRADO') {
         setCanDelete(false)
       }
@@ -217,16 +219,70 @@ export function EditarEmpenhoDeLicitacao() {
     setShowModalVisualizarPedidos(true)
   }
 
+  function hadleModalConfirmDeleteItem(item: ItemEmpenho) {
+    setItemToDelete(item);
+    setOpenDialogConfirm(true);
+  }
+
+  function renderModalConfirm() {
+    return (
+      <DialogConfirm
+        open={openDialogConfirm}
+        title="Confirmar"
+        description="Deseja realmente excluir este item?"
+        buttonCancelText="Cancelar"
+        buttonConfirmText="Confirmar"
+        onCancel={() => {
+          setOpenDialogConfirm(false);
+          setItemToDelete(null);
+        }}
+        onConfirm={() => {
+          if (itemToDelete) {
+            deleteItemEmpenho(itemToDelete);
+          }
+          setOpenDialogConfirm(false);
+          setItemToDelete(null);
+        }}
+      />
+    );
+  }
+
+  async function deleteItemEmpenho(item) {
+    try {
+      const response = await EmpenhosService.deleteGradeItem({
+        contratoLicitacaoId : dataEmpenhoList.contratoLicitacaoId ,
+        clienteId : dataEmpenhoList.clienteId,
+        estabelecimentoId : dataEmpenhoList.estabelecimentoId ,
+        contratoLicitacaoSeq : item.contratoLicitacaoSeq ,
+        empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+        tipoPedidoId : dataEmpenhoList.tipoPedidoId,
+        clienteIdFaturamento : dataEmpenhoList.clienteIdFaturamento ,
+        itemId : item.itemId ,
+        usuarioId : dataEmpenhoList.usuarioId ,
+      })
+
+      setData((prev) => prev.filter((row) => row.empenhoGradeSeq !== item.empenhoGradeSeq));
+
+      } catch (error) {
+        console.error("Erro ao excluir item:", error);
+      }
+  }
+
   function getTableColumns() {
   const columns: AgColDef<ItemEmpenho>[] = [
     {
       field: "empenhoItemValidado",
-      headerName: "Tavar Item",
+      headerName: "Travar Item",
       minWidth: 110,
-      cellRenderer: ({ data: row }) => {
+      cellRenderer: (params) => {
+        const { data: row } = params;
+
         const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-          console.log("checkbox changed", row.empenhoGradeSeq);
+          const newValue = event.target.checked ? "True" : "False";
+          console.log("checkbox changed", row.empenhoGradeSeq, newValue);
+          params.node.setDataValue("empenhoItemValidado", newValue);
         };
+
         return (
           <Box
             height="100%"
@@ -304,7 +360,7 @@ export function EditarEmpenhoDeLicitacao() {
     {
       field: "acoes",
       headerName: "",
-      cellRenderer: () => {
+      cellRenderer: ({ data: row }) => {
         return (
           <Stack
             direction="row"
@@ -319,7 +375,7 @@ export function EditarEmpenhoDeLicitacao() {
                 </Tooltip>
               ) : (
                 <Tooltip title="Excluir">
-                  <BsTrashFill size={22} />
+                  <BsTrashFill onClick={() => hadleModalConfirmDeleteItem(row)} size={22} />
                 </Tooltip>
               )}
             </IconButton>
@@ -356,60 +412,6 @@ export function EditarEmpenhoDeLicitacao() {
   const handleCloseDocumentos = () => {
     setAnchorElDocumentos(null);
   };
-
-  function renderClientOption(props, option) {
-    return (
-      <li {...props} key={`${option.clienteId}-${option.ufId}`}>
-        <Stack direction='column' flexGrow={1}>
-          <Typography
-            sx={{ fontSize: 12, fontWeight: 600 }}
-            color='var(--mui-palette-primary-main)'
-          >
-            {option.clienteRazaoSocial}
-          </Typography>
-          <Grid container columnSpacing={2} flexGrow={1} wrap='wrap'>
-            <Grid
-              size={{
-                xs: 12,
-              }}
-            >
-              <Typography
-                sx={{ fontSize: 11 }}
-                color='var(--mui-palette-neutral-800)'
-              >
-                <strong>ERP ID:</strong> {option.clienteIdERP}
-              </Typography>
-            </Grid>
-            <Grid
-              size={{
-                xs: 12,
-              }}
-            >
-              <Typography
-                sx={{ fontSize: 11 }}
-                color='var(--mui-palette-neutral-800)'
-              >
-                <strong>CNPJ:</strong> {option.clienteCNPJ}
-              </Typography>
-            </Grid>
-            <Grid
-              size={{
-                xs: 12,
-              }}
-            >
-              <Typography
-                sx={{ fontSize: 11 }}
-                color='var(--mui-palette-neutral-800)'
-              >
-                <strong>TIPO DE CRÉDITO:</strong>
-                {option.clienteTipoCredito ?? ""}
-              </Typography>
-            </Grid>
-          </Grid>
-        </Stack>
-      </li>
-    );
-  }
 
   function renderSingleFilter() {
     return (
@@ -765,14 +767,12 @@ export function EditarEmpenhoDeLicitacao() {
     setValue("contratoLicitacaoValidade", "");
     setValue("emissor", item.emissor);
     setValue(
-      "contratoLicitacaoVigencia",
-      "" // não existe no payload
-    );
+      "contratoLicitacaoVigencia", "");
     setValue(
       "contratoLicitacaoDataEmissao",
       item.empenhoDataEmissao?.split("T")[0] ?? ""
     );
-    setValue("contratoLicitacaoBancario", ""); // não existe no payload
+    setValue("contratoLicitacaoBancario", "");
     setValue("contratoLicitacaoPrazo", "");
     setValue("filial", item.filial);
     setValue("contratoLicitacaoDoctEfetivo", item.empenhoDocumento);
@@ -1012,6 +1012,8 @@ export function EditarEmpenhoDeLicitacao() {
         onClose={handleCloseEmpenhoContratoItem}
         dataEmpenhoList={dataEmpenhoList}
       />
+
+      {openDialogConfirm && renderModalConfirm()}
     </Stack>
   );
 }
