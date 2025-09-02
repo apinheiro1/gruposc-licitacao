@@ -228,6 +228,38 @@ export interface PropostaApiList {
   lojaDescr?: string;
 }
 
+
+export interface PropostaNovoApiList {
+  checkListId?: number;
+  status?: string;
+  clienteCNPJ?: string;
+  clienteId?: number;
+  razao?: string;
+  uf?: string;
+  icms?: number;
+  totalTitulo?: number;
+  responsCaptacao?: string;
+  valorTotal?: number;
+  dataCriacao?: string;
+  dtAbertura?: string;
+}
+
+export interface PropostaNovoApiList {
+  propostaId?: number;
+  dataSessao?: string;
+  dataProposta?: string;
+  dataRetomada?: string;
+  dataAdjudicacao?: string;
+  dataHomologacao?: string;
+  dataLiberacaoContrato?: string;
+  statusProcesso?: string;
+  checkListOrigem?: number;
+  orgaoRazaoSocial?: string;
+  orgaoUf?: string;
+  edital?: string;
+  lojaDescr?: string;
+}
+
 export interface PropostaGetParams {
 
   propostaId?: string;
@@ -254,26 +286,13 @@ export interface PropostaGetParams {
   pageNumber?: number;
   pageSize?: number;
   exportarComo?: string;
-}
+  checkListId?: string;
+  clienteNome?: string;
+  clienteCnpj?: string;
+  dataCriacaoDe?: string;
+  dataCriacaoAte?: string;
 
-export interface RelatorioGetParams {
-  propostaId?: number;
-  checkListOrigem?: string;
-  dataSessaoInicio?: string;
-  dataSessaoFim?: string;
-  statusProcesso?: string[];
-  analistasResponsaveis?: string[];
-  modalidadeId?: string[];
-  orgaoRazaoSocial?: string;
-  orgaoCnpj?: string;
-  orgaoUF?: string[];
-  edital?: string;
-  processo?: string;
-  itensId?: string[];
-  fabricantes?: string[];
-  statusItens?: string[];
-  pageNumber?: number;
-  pageSize?: number;
+
 }
 
 export interface ChecklistFilterForm
