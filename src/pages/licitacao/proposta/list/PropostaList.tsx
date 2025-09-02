@@ -172,7 +172,7 @@ export function PropostaList() {
   function getTableColumns() {
     const columns: AgColDef<PropostaApiList>[] = [
 
-      { field: 'propostaId', headerName: 'Cód. Proposta',minWidth: 140, },
+      { field: 'propostaId', headerName: 'Cód. Proposta', minWidth: 140, },
       {
         field: 'dataSessao',
         headerName: 'Data Sessão',
@@ -189,7 +189,7 @@ export function PropostaList() {
       },
       {
         field: 'dataAdjudicacao',
-        minWidth:140,
+        minWidth: 140,
         headerName: 'Data Adjudicação',
         cellRenderer: ({ data: row }) =>
           row?.dataAdjudicacao ? dayjs(row.dataAdjudicacao).format('DD/MM/YYYY') : ''
@@ -359,7 +359,7 @@ export function PropostaList() {
             <Chip icon={icon} label={label} size='small' variant='outlined' />
           );
         },
-      },      
+      },
       {
         field: 'checkListOrigem',
         headerName: 'Cod. Checklist',
@@ -679,8 +679,6 @@ export function PropostaList() {
           ...filtros,
         });
       }
-
-      console.log(response)
 
       downloadBlobFile(
         response as BlobPart,
