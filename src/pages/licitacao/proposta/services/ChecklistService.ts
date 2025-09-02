@@ -1,5 +1,5 @@
 import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBasePropostaQuery } from "@/utils/Api";
-import { PropostaApiList, PropostaGetApi, PropostaGetApi1, PropostaGetParams } from "../types/PropostaTypes";
+import { PropostaApiList, PropostaGetApi, PropostaGetApi1, PropostaGetParams, RelatorioGetParams } from "../types/PropostaTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
@@ -38,6 +38,16 @@ class ChecklistService {
             method: "GET",
         })
     };
+
+    gerarExcel = (params?: PropostaGetParams) => {
+        const cleanedParams = removeUndefined(params ?? {});
+        return apiBasePropostaQuery<Blob>({
+            url: "/proposta/relatorio",
+            method: "GET",
+            params: { ...cleanedParams, pageSize: 10000 },
+            responseType: "blob",
+        })
+    }
 }
 
 

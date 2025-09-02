@@ -179,7 +179,7 @@ export function PropostaList() {
         cellRenderer: ({ data: row }) => {
           const label = STATUS_PROCESSO[row.statusProcesso];
           let icon;
-          
+
           if (row.statusProcesso === PropostaStatus.pen.value) {
             icon = (
               <FaCircle
@@ -662,17 +662,16 @@ export function PropostaList() {
           exportarComo: 'Excel',
         });
       } else {
-        response = await ChecklistService.list({
+        response = await ChecklistService.gerarExcel({
           ...filtros,
-          exportarComo: 'Excel',
         });
       }
 
+      console.log(response)
+
       downloadBlobFile(
-        response.data,
-        tipo === 'resumido'
-          ? 'relatorio-proposta.xlsx'
-          : 'relatorio-proposta.xlsx',
+        response as BlobPart,
+        'SelecaoPropostas.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {
