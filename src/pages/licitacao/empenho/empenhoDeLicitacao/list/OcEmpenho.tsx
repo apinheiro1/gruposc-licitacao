@@ -102,7 +102,7 @@ export function OcEmpenho({ item, onClose }: OcEmpenhoProps) {
     <Modal
       maxWidth='xl'
       fullWidth
-      title='Oedem de Compra'
+      title='Ordem de Compra'
       open={item != null}
       onClose={handleClose}
     >
