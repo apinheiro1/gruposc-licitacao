@@ -5,6 +5,7 @@ import { EmpenhoQuery } from '../types/EmpenhoTypes'
 import { EmpenhosContratoItemApiList } from '../types/EmpenhosContratoItemTypes'
 import { EmpenhosHistoricoApiList } from '../types/EmpenhosHistoricoTypes'
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
+import { ExportarPageSize } from '@/constants/ExportarConstants'
 
 class EmpenhosService {
   list = (params) => {
@@ -18,9 +19,11 @@ class EmpenhosService {
     const response = await apiBaseAprovarEmpenhoQuery<Blob>({
       url: '/relatorio-empenhos',
       method: 'GET',
+      responseType: "blob",
       params: {
         ...params,
-        pageSize: 99999999,
+        pageSize: ExportarPageSize,
+        ExportarComo: "Excel",
       },
     });
 
