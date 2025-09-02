@@ -725,12 +725,11 @@ export default function PropostaForm() {
           </Stack>
         ),
       },
-
-
+      
       {
         field: 'itemId',
         headerName: 'Concorrentes',
-        minWidth: 150,
+        minWidth:160,
         cellRenderer: ({
           data: row,
           node: { rowIndex },
@@ -739,8 +738,7 @@ export default function PropostaForm() {
             justifyContent="flex-start"
             sx={{
               fontSize: 12,                            
-              cursor: 'default',
-              height: 28
+              cursor: 'default',              
             }}
           >
             <Button
