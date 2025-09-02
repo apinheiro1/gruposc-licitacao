@@ -174,12 +174,51 @@ export function PropostaList() {
 
       { field: 'propostaId', headerName: 'Cód. Proposta' },
       {
+        field: 'dataSessao',
+        headerName: 'Data Sessão',
+        minWidth: 200,
+        cellRenderer: ({ data: row }) =>
+          row?.dataSessao ? dayjs(row.dataSessao).format('DD/MM/YYYY') : ''
+      },
+      {
+        field: 'dataRetomada',
+        minWidth: 200,
+        headerName: 'Data Retomada',
+        cellRenderer: ({ data: row }) =>
+          row?.dataRetomada ? dayjs(row.dataRetomada).format('DD/MM/YYYY') : ''
+      },
+      {
+        field: 'dataAdjudicacao',
+        minWidth: 200,
+        headerName: 'Data Adjudicação',
+        cellRenderer: ({ data: row }) =>
+          row?.dataAdjudicacao ? dayjs(row.dataAdjudicacao).format('DD/MM/YYYY') : ''
+      },
+      {
+        field: 'dataHomologacao',
+        minWidth: 200,
+        headerName: 'Data Homolog',
+        cellRenderer: ({ data: row }) =>
+          row?.dataHomologacao ? dayjs(row.dataHomologacao).format('DD/MM/YYYY') : ''
+      },
+      {
+        field: 'dataLiberacaoContrato',
+        headerName: 'Data Liber. Contrato',
+        minWidth: 200,
+        cellRenderer: ({ data: row }) =>
+          row?.dataLiberacaoContrato
+            ? dayjs(row.dataLiberacaoContrato).format('DD/MM/YYYY')
+            : ''
+      },
+
+      {
         field: 'statusProcesso',
-        headerName: 'status Processo',
+        headerName: 'status',
+        minWidth: 200,
         cellRenderer: ({ data: row }) => {
           const label = STATUS_PROCESSO[row.statusProcesso];
           let icon;
-          
+
           if (row.statusProcesso === PropostaStatus.pen.value) {
             icon = (
               <FaCircle
@@ -320,39 +359,13 @@ export function PropostaList() {
             <Chip icon={icon} label={label} size='small' variant='outlined' />
           );
         },
-      },
-
-      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 150 },
-      {
-        field: 'dataSessao',
-        headerName: 'Data Sessão',
-        minWidth: 150,
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.dataSessao).format('DD/MM/YYYY'),
-      },
-      {
-        field: 'dataProposta',
-        headerName: 'Data Abertura',
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.dataProposta).format('DD/MM/YYYY'),
-      },
-      {
-        field: 'dataHomologacao',
-        headerName: 'Data Homologação',
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.dataHomologacao).format('DD/MM/YYYY'),
-      },
-      {
-        field: 'dataLiberacaoContrato',
-        headerName: 'Data Liber. Contrato',
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.dataHomologacao).format('DD/MM/YYYY'),
-      },
+      },      
       {
         field: 'checkListOrigem',
         headerName: 'Cod. Checklist',
         minWidth: 100
       },
+      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 200 },
       { field: 'orgaoUf', headerName: 'UF' },
       { field: 'edital', headerName: 'Edital' },
       { field: 'lojaDescr', headerName: 'Loja' },
