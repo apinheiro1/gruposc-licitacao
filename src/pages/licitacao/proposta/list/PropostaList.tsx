@@ -64,7 +64,7 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
 };
 
 export function PropostaList() {
-  useDispatchRouteChangeEvent({ data: { title: 'Propostas' } });
+  useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,
@@ -492,7 +492,7 @@ export function PropostaList() {
         >
           <AutocompleteControl
             control={control}
-            label='UF'
+            label='UF Cliente'
             name='uf'
             multiple
             options={Object.values(EstadosBrasil)}
