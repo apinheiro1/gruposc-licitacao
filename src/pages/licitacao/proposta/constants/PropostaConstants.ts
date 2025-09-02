@@ -112,6 +112,36 @@ export const PropostaStatus = {
   },
 } as const;
 
+export const ChecklistStatus = {
+  ini: {
+    value: "ini",
+    label: "Inicial",
+  },
+  sol: {
+    value: "sol",
+    label: "Solicitado",
+  },
+  lib: {
+    value: "lib",
+    label: "Liberado",
+  },
+  pro: {
+    value: "pro",
+    label: "Proposta",
+  },
+  sus: {
+    value: "sus",
+    label: "Suspenso",
+  },
+  neg: {
+    value: "neg",
+    label: "Negado",
+  },
+  npa: {
+    value: "npa",
+    label: "Não Participamos",
+  },
+} as const;
 
 export const PortalPago = {
   'Não Aplicável': { label: "Não aplicável", value: 'Não Aplicável'},
