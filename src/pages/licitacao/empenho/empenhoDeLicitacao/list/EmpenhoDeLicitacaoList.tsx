@@ -221,6 +221,7 @@ export function EmpenhoDeLicitacaoList() {
           );
         },
       },
+      { field: 'clienteRazaoSocialFaturamento', headerName: 'Razão Social faturamento', minWidth: 200 },
       { field: 'ufFaturamento', headerName: 'UF faturamento', minWidth: 200 },
       { field: 'filial', headerName: 'Filial', minWidth: 200 },
       {
