@@ -1,16 +1,36 @@
-import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBaseContratoQuery } from "@/utils/Api";
-import { ChecklistApiList, ChecklistGetApi, ChecklistGetParams } from "../types/ContratoTypes";
+import {
+  apiBaseLicitacoesMutation,
+  apiBaseLicitacoesQuery,
+  apiBaseContratoQuery,
+} from "@/utils/Api";
+import {
+  ContratoApiList,
+  ChecklistGetApi,
+  ContratoGetParams,
+  ContratoStatusApiList,
+  ContratoUfApiList,
+} from "../types/ContratoTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
-import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
+import { removeUndefined } from "@/hooks/RemoveUndefinedParams";
 
-class ChecklistService {
-  listTimeline = (params?: ChecklistGetParams) => {
+class ContratoService {
+  list = (params?: ContratoGetParams) => {
     const cleanedParams = removeUndefined(params ?? {});
-    return apiBaseContratoQuery<ResponseHasNextType<ChecklistApiList>>({
-      url: "/contrato",
+    return apiBaseContratoQuery<ResponseHasNextType<ContratoApiList>>({
+      url: "/contrato/getContratoByFiltro",
       method: "GET",
       params: cleanedParams,
-    })
+    });
+  };
+
+  getById = (id: number | string) => {
+    return apiBaseContratoQuery<any>({
+      url: "/contrato/dados-contrato",
+      method: "GET",
+      params: {
+        contratoLicitacaoSeq: Number(id)
+      },
+    });
   };
 
   create = (data?: any) => {
@@ -18,22 +38,36 @@ class ChecklistService {
       url: "/checklists",
       method: "POST",
       data,
-    })
+    });
   };
 
   delete = (id: string) => {
     return apiBaseLicitacoesQuery<ChecklistGetApi>({
       url: `/registros/${id}`,
       method: "DELETE",
-    })
+    });
   };
 
   getChecklist = (id: string) => {
     return apiBaseLicitacoesQuery<ChecklistGetApi>({
       url: `/registros/${id}`,
       method: "GET",
-    })
+    });
+  };
+
+  listStatus = () => {
+    return apiBaseContratoQuery<ContratoStatusApiList[]>({
+      url: "/status",
+      method: "GET",
+    });
+  };
+
+  listUf = () => {
+    return apiBaseContratoQuery<ContratoUfApiList[]>({
+      url: "/uf/uf",
+      method: "GET",
+    });
   };
 }
 
-export default new ChecklistService();
+export default new ContratoService();

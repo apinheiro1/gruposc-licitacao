@@ -1,37 +1,50 @@
 export interface ProdutoApiList {
   itemId: string;
   itemDescricao: string;
-  fabricanteNomeAbreviado: string;
-  familiaComercialDescricao: string;
+  fabricanteNome: string;
 }
 
-export interface ProdutoItemApiDetails {
-  capAplicado: boolean;
-  codigoSap: string;
+export interface ProdutoApiListParams {
+  item: string;
+  pageSize: number;
+  pageNumber: number;
+}
+
+export interface ItemApiParams {
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
+  itemId: string;
+  contratoLicitacaoSeq: number;
   fabricanteId: string;
-  fabricanteNomeAbreviado: string;
-  itemControlado: boolean;
-  itemConv118: boolean;
-  itemDescricao: string;
-  itemId: string;
-  tabelaPrecoVlrTabela: number;
-  ufDestino: string;
-  regime: string;
-  valorUnitDesc: number;
-  meEpp: "s" | "n";
-  autorizado: "s" | "n";
-  acaoJuridica: "s" | "n";
-  itemRegistrado: "s" | "n";
-  licitLab: string;
+  itemQuantidade: number;
+  itemValorNegociado: number;
+  itemPrecoFabrica: number;
+  itemValorDesconto: number;
+  itemQuantidadeFaturada?: number;
+  itemSaldoContrato?: number;
+  itemValorDescontoCAP?: number;
+  precoCompra?: number;
+  licitLab?: string;
+  statusLab?: string;
+  sequencEdital?: string;
 }
-
-export interface ProdutoItemsGetParams {
-  id?: string;
-  descricao?: string;
-  exigeFiltro?: boolean;
-}
-
-export interface ItemDetailsGetParams {
+export interface ItemApiList {
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
   itemId: string;
-  ufDestino: string;
+  contratoLicitacaoSeq: number;
+  fabricanteId: string;
+  itemQuantidade: number;
+  itemValorNegociado: number;
+  itemPrecoFabrica: number;
+  itemValorDesconto: number;
+  itemQuantidadeFaturada?: number;
+  itemSaldoContrato?: number;
+  itemValorDescontoCAP?: number;
+  precoCompra?: number;
+  licitLab?: string;
+  statusLab?: string;
+  sequencEdital?: string;
 }
