@@ -612,6 +612,7 @@ export function EmpenhoDeLicitacaoList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
+          onClick={handleSubmit(EmpenhosService.export)}
         >
           Exportar
         </Button>
