@@ -4,6 +4,7 @@ import { ContratosClienteFaturamentoApiList } from '../types/ContratosClienteFat
 import { EmpenhoQuery } from '../types/EmpenhoTypes'
 import { EmpenhosContratoItemApiList } from '../types/EmpenhosContratoItemTypes'
 import { EmpenhosHistoricoApiList } from '../types/EmpenhosHistoricoTypes'
+import { downloadBlobFile } from '@/utils/downloadBlobFile'
 
 class EmpenhosService {
   list = (params) => {
@@ -12,6 +13,22 @@ class EmpenhosService {
       method: 'GET',
       params,
     });
+  };
+  export = async (params) => {
+    const response = await apiBaseAprovarEmpenhoQuery<Blob>({
+      url: '/relatorio-empenhos',
+      method: 'GET',
+      params: {
+        ...params,
+        pageSize: 99999999,
+      },
+    });
+
+    downloadBlobFile(
+      response as BlobPart,
+      'Relatorio_Empenhos.xlsx',
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
   };
   getAllHistorico = (params: EmpenhoQuery) => {
     return apiBaseAprovarEmpenhoQuery<
