@@ -144,11 +144,8 @@ export function EmpenhoDeLicitacaoList() {
   }
 
   useEffect(() => {
-    handleGetData(1);
-  }, []);
-
-  useEffect(() => {
     setCount(0);
+    handleGetData(1);
   }, [filters]);
 
   async function handleGetData(page: number) {
@@ -313,7 +310,6 @@ export function EmpenhoDeLicitacaoList() {
   }
 
   function handleSearch(data: EmpenhoFilterForm) {
-    handleGetData(1);
     setFilters(data);
   }
 
