@@ -1,3 +1,46 @@
+export const StatusLab = {
+  ini: {
+    value: "ini",
+    label: "Resultado Pendente",
+  },
+  sol: {
+    value: "sol",
+    label: "Resultado Lançado",
+  },
+  lib: {
+    value: "lib",
+    label: "Não Se Aplica",
+  },
+  pro: {
+    value: "pro",
+    label: "Inabilitado",
+  },
+  sus: {
+    value: "sus",
+    label: "Resultado Aprovado",
+  },
+  neg: {
+    value: "neg",
+    label: "Resultado Recusado",
+  },
+  npa: {
+    value: "npa",
+    label: "Aceita Após Empenho",
+  },
+  npa1: {
+    value: "npa",
+    label: "Contrato Pendente",
+  },
+  npa2: {
+    value: "npa",
+    label: "Contrato Aprovação",
+  },
+  npa3: {
+    value: "npa",
+    label: "Vigente",
+  },
+} as const;
+
 export const ChecklistStatus = {
   ini: {
     value: "ini",
