@@ -123,7 +123,7 @@ export function PropostaNovoList() {
       {
         field: 'checkListId',
         headerName: 'Cod. Checklist',
-        minWidth: 100
+        minWidth: 140
       },
       {
         field: 'status',
@@ -145,13 +145,13 @@ export function PropostaNovoList() {
         },
       },
       { field: 'clienteCNPJ', headerName: 'CNPJ', minWidth: 150 },
-      { field: 'razao', headerName: 'RAZÃO SOCIAL', minWidth: 150 },
-      { field: 'uf', headerName: 'UF', minWidth: 50 },
-      { field: 'icms', headerName: 'ICMS', minWidth: 50 },
-      { field: 'totalTitulo', headerName: 'TOTAL TITULOS', minWidth: 50 },
-      { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 50 },
-      { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 50 },
-      { field: 'valorTotal', headerName: 'Valor Total R$', minWidth: 50 },
+      { field: 'razao', headerName: 'RAZÃO SOCIAL', minWidth: 200 },
+      { field: 'uf', headerName: 'UF', minWidth: 80 },
+      { field: 'icms', headerName: 'ICMS', minWidth: 80 },
+      { field: 'totalTitulo', headerName: 'TOTAL TITULOS', minWidth: 200 },
+      { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 200 },
+      { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 200 },
+      { field: 'valorTotal', headerName: 'Valor Total R$', minWidth: 200 },
       {
         field: 'dataCriacao',
         headerName: 'Data Lançamento',
@@ -203,7 +203,7 @@ export function PropostaNovoList() {
         >
           <InputControl
             control={control}
-            label='Data da Criação'
+            label='Data Criação de'
             name='dataCriacaoDe'
             type='date'
           />
@@ -292,7 +292,7 @@ export function PropostaNovoList() {
         >
           <InputControl
             control={control}
-            label='Data da Criação'
+            label='Data Criação de'
             name='dataCriacaoDe'
             type='date'
           />

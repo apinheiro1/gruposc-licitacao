@@ -172,31 +172,31 @@ export function PropostaList() {
   function getTableColumns() {
     const columns: AgColDef<PropostaApiList>[] = [
 
-      { field: 'propostaId', headerName: 'Cód. Proposta' },
+      { field: 'propostaId', headerName: 'Cód. Proposta',minWidth: 140, },
       {
         field: 'dataSessao',
         headerName: 'Data Sessão',
-        minWidth: 200,
+        minWidth: 140,
         cellRenderer: ({ data: row }) =>
           row?.dataSessao ? dayjs(row.dataSessao).format('DD/MM/YYYY') : ''
       },
       {
         field: 'dataRetomada',
-        minWidth: 200,
+        minWidth: 140,
         headerName: 'Data Retomada',
         cellRenderer: ({ data: row }) =>
           row?.dataRetomada ? dayjs(row.dataRetomada).format('DD/MM/YYYY') : ''
       },
       {
         field: 'dataAdjudicacao',
-        minWidth: 200,
+        minWidth:140,
         headerName: 'Data Adjudicação',
         cellRenderer: ({ data: row }) =>
           row?.dataAdjudicacao ? dayjs(row.dataAdjudicacao).format('DD/MM/YYYY') : ''
       },
       {
         field: 'dataHomologacao',
-        minWidth: 200,
+        minWidth: 140,
         headerName: 'Data Homolog',
         cellRenderer: ({ data: row }) =>
           row?.dataHomologacao ? dayjs(row.dataHomologacao).format('DD/MM/YYYY') : ''
@@ -204,7 +204,7 @@ export function PropostaList() {
       {
         field: 'dataLiberacaoContrato',
         headerName: 'Data Liber. Contrato',
-        minWidth: 200,
+        minWidth: 160,
         cellRenderer: ({ data: row }) =>
           row?.dataLiberacaoContrato
             ? dayjs(row.dataLiberacaoContrato).format('DD/MM/YYYY')
@@ -214,7 +214,7 @@ export function PropostaList() {
       {
         field: 'statusProcesso',
         headerName: 'status',
-        minWidth: 200,
+        minWidth: 140,
         cellRenderer: ({ data: row }) => {
           const label = STATUS_PROCESSO[row.statusProcesso];
           let icon;
@@ -363,9 +363,9 @@ export function PropostaList() {
       {
         field: 'checkListOrigem',
         headerName: 'Cod. Checklist',
-        minWidth: 100
+        minWidth: 140
       },
-      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 200 },
+      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 140 },
       { field: 'orgaoUf', headerName: 'UF' },
       { field: 'edital', headerName: 'Edital' },
       { field: 'lojaDescr', headerName: 'Loja' },
