@@ -1,35 +1,21 @@
-import { apiBaseLicitacoesQuery } from "@/utils/Api";
-import {
-  ItemDetailsGetParams,
-  ProdutoApiList,
-  ProdutoItemApiDetails,
-  ProdutoItemsGetParams,
-} from "../types/ProdutoTypes";
+import { apiBaseContratoQuery } from "@/utils/Api";
+import { ProdutoApiList, ProdutoApiListParams } from "../types/ProdutoTypes";
+import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 
 class ProdutoService {
-  list = () => {
-    return apiBaseLicitacoesQuery<ProdutoApiList[]>({
-      url: "/produtos",
-      method: "GET",
-    });
-  };
-
-  listItems = (params?: ProdutoItemsGetParams) => {
-    return apiBaseLicitacoesQuery<ProdutoApiList[]>({
-      url: "/produtos/itens",
+  list = (params: ProdutoApiListParams) => {
+    return apiBaseContratoQuery<ResponseHasNextType<ProdutoApiList>>({
+      url: "/produto",
       method: "GET",
       params,
     });
   };
 
-  getItemDetails = (params: ItemDetailsGetParams) => {
-    return apiBaseLicitacoesQuery<ProdutoItemApiDetails | null>({
-      url: "/produtos/grid",
+  listItem = () => {
+    return apiBaseContratoQuery<ResponseHasNextType<any>>({
+      url: "/licitacoes/item",
       method: "GET",
-      params,
-    }).then((response) =>
-      typeof response === "object" && response != null ? response : null
-    );
+    });
   };
 }
 

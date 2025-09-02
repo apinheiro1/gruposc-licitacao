@@ -1,10 +1,10 @@
-import { apiBaseLicitacoesQuery } from "@/utils/Api";
+import { apiBaseContratoQuery } from "@/utils/Api";
 import { ModalidadeApiList } from "../types/ModalidadeTypes";
 
 class ModalidadeService {
   list = () => {
-    return apiBaseLicitacoesQuery<ModalidadeApiList[]>({
-      url: "/modalidades",
+    return apiBaseContratoQuery<ModalidadeApiList[]>({
+      url: "/modalidade",
       method: "GET",
     });
   };
