@@ -75,7 +75,7 @@ export default function PropostaForm() {
   >([]);
 
 
-  useDispatchRouteChangeEvent({ data: { title: 'Licitação Proposta' } });
+  useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
 
   const getchecklistOrigem = async () => {    
     const response = await ChecklistService.getPropostabyId(id);
@@ -738,10 +738,9 @@ export default function PropostaForm() {
           <Stack direction='row'
             justifyContent="flex-start"
             sx={{
-              fontSize: 12,
-              py: 0.5,
+              fontSize: 12,                            
               cursor: 'default',
-              height: 26
+              height: 28
             }}
           >
             <Button
