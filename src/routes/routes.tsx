@@ -1,30 +1,31 @@
-import { createBrowserRouter, Navigate } from "react-router";
-import { ChecklistList } from "../pages/licitacao/checklist/list/ChecklistList";
-import ChecklistForm from "@/pages/licitacao/checklist/form/ChecklistForm";
-import { AprovarEmpenhoList } from "@/pages/licitacao/empenho/aprovarEmpenho/list/AprovarEmpenhoList";
-import { NovoEmpenhoDeLicitacao } from "@/pages/licitacao/empenho/empenhoDeLicitacao/form/NovoEmpenho";
-import { EmpenhoDeLicitacaoList } from "@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList";
-import { ImportacaoDadosAdicionaisItensList } from "@/pages/licitacao/importacaoDadosAdicionaisItens/list/ImportacaoDadosAdicionaisItensList";
-import { OrdemCompraList } from "@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList";
-import { LogEmpenhoList } from "../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList";
-import { LicitacaoList } from "../pages/licitacao/relatorios/licitacoes/list/LicitacaoList";
-import { ConcorrenteList } from "../pages/licitacao/importacao/concorrentes/list/ConcorrentesList";
-import { ProdutosConcorrenteList } from "../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList";
-import { ProdutosConcorrentesForm } from "../pages/licitacao/importacao/produtosConcorrentes/form/ProdutosConcorrentesForm";
-import { ConcorrentesForm } from "../pages/licitacao/importacao/concorrentes/form/ConcorrentesForm";
-import { AnalistaForm } from "../pages/licitacao/cadastro/analista/form/AnalistaForm";
-import { AnalistaList } from "../pages/licitacao/cadastro/analista/list/AnalistaList";
-import { ProcessoList } from "../pages/licitacao/cadastro/processo/list/ProcessoList";
-import { ProcessoForm } from "../pages/licitacao/cadastro/processo/form/ProcessoForm";
-import { SignatarioForm } from "../pages/licitacao/cadastro/signatario/form/SignatarioForm";
-import { SignatarioList } from "../pages/licitacao/cadastro/signatario/list/SignatarioList";
-import { DadosLojaList } from "../pages/licitacao/cadastro/dadosLoja/list/DadosLojaList";
-import { DadosLojaForm } from "../pages/licitacao/cadastro/dadosLoja/form/DadosLojaForm";
-import { ContratoList } from "../pages/licitacao/contrato/list/ContratoList";
-import { PropostaList } from "../pages/licitacao/proposta/list/PropostaList";
-import { PropostaNovoList } from "../pages/licitacao/proposta/list/PropostaNovoList";
-import PropostaForm from "@/pages/licitacao/proposta/form/PropostaForm";
-import ContratoForm from "@/pages/licitacao/contrato/form/ContratoForm";
+import ChecklistForm from "@/pages/licitacao/checklist/form/ChecklistForm"
+import ContratoForm from "@/pages/licitacao/contrato/form/ContratoForm"
+import { AprovarEmpenhoList } from "@/pages/licitacao/empenho/aprovarEmpenho/list/AprovarEmpenhoList"
+import { EditarEmpenhoDeLicitacao } from '@/pages/licitacao/empenho/empenhoDeLicitacao/form/EditarEmpenho'
+import { NovoEmpenhoDeLicitacao } from "@/pages/licitacao/empenho/empenhoDeLicitacao/form/NovoEmpenho"
+import { EmpenhoDeLicitacaoList } from "@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList"
+import { ImportacaoDadosAdicionaisItensList } from "@/pages/licitacao/importacaoDadosAdicionaisItens/list/ImportacaoDadosAdicionaisItensList"
+import PropostaForm from "@/pages/licitacao/proposta/form/PropostaForm"
+import { OrdemCompraList } from "@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList"
+import { createBrowserRouter, Navigate } from "react-router"
+import { AnalistaForm } from "../pages/licitacao/cadastro/analista/form/AnalistaForm"
+import { AnalistaList } from "../pages/licitacao/cadastro/analista/list/AnalistaList"
+import { DadosLojaForm } from "../pages/licitacao/cadastro/dadosLoja/form/DadosLojaForm"
+import { DadosLojaList } from "../pages/licitacao/cadastro/dadosLoja/list/DadosLojaList"
+import { ProcessoForm } from "../pages/licitacao/cadastro/processo/form/ProcessoForm"
+import { ProcessoList } from "../pages/licitacao/cadastro/processo/list/ProcessoList"
+import { SignatarioForm } from "../pages/licitacao/cadastro/signatario/form/SignatarioForm"
+import { SignatarioList } from "../pages/licitacao/cadastro/signatario/list/SignatarioList"
+import { ChecklistList } from "../pages/licitacao/checklist/list/ChecklistList"
+import { ContratoList } from "../pages/licitacao/contrato/list/ContratoList"
+import { ConcorrentesForm } from "../pages/licitacao/importacao/concorrentes/form/ConcorrentesForm"
+import { ConcorrenteList } from "../pages/licitacao/importacao/concorrentes/list/ConcorrentesList"
+import { ProdutosConcorrentesForm } from "../pages/licitacao/importacao/produtosConcorrentes/form/ProdutosConcorrentesForm"
+import { ProdutosConcorrenteList } from "../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList"
+import { PropostaList } from "../pages/licitacao/proposta/list/PropostaList"
+import { PropostaNovoList } from "../pages/licitacao/proposta/list/PropostaNovoList"
+import { LicitacaoList } from "../pages/licitacao/relatorios/licitacoes/list/LicitacaoList"
+import { LogEmpenhoList } from "../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList"
 
 const appRouter = createBrowserRouter(
   [
@@ -68,7 +69,10 @@ const appRouter = createBrowserRouter(
       path: "/empenho/novo",
       element: <NovoEmpenhoDeLicitacao />,
     },
-
+    {
+      path: "/empenho/edit",
+      element: <EditarEmpenhoDeLicitacao />,
+    },
     {
       path: "/importacao-produtos-concorrentes",
       element: <ProdutosConcorrenteList />,
