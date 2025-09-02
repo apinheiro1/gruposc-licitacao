@@ -73,6 +73,13 @@ class EmpenhosService {
       params
     })
   };
+  carregaDadosAnexoContrato = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/carrega-dados-anexo-contrato',
+      method: 'GET',
+      params,
+    });
+  };
 }
 
 export default new EmpenhosService();

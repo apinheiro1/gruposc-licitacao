@@ -14,9 +14,11 @@ import { useEffect, useRef, useState } from 'react'
 import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
 import { toast } from 'react-toastify'
 import AutoSizer from 'react-virtualized-auto-sizer'
+import EmpenhosService from '../../../services/EmpenhosService'
 import { EmpenhoHistoricoItem } from '../../../types/EmpenhoHistoricoItemTypes'
 
 interface EmpenhoDocumentoAnexoProps {
+  open: boolean;
   item: EmpenhoHistoricoItem | null;
   onClose: () => void;
   anexos: any[];
@@ -25,6 +27,7 @@ interface EmpenhoDocumentoAnexoProps {
 }
 
 export function EmpenhoDocumentoAnexo({
+  open,
   item,
   onClose,
   anexos,
@@ -36,16 +39,19 @@ export function EmpenhoDocumentoAnexo({
   const [observations, setObservations] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [data, setData] = useState([]);
+  const [count, setCount] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (item) {
+    if (open) {
       setFileName('');
       setObservations('');
+      handleGetData(1)
       setFile(null);
     }
-  }, [item]);
+  }, [open]);
 
   function handleAttach() {
     if (!file) {
@@ -77,30 +83,40 @@ export function EmpenhoDocumentoAnexo({
 
   async function handleGetData(page: number) {
     try {
-      /*const response = await LogAprovarEmpenhoService.listDataFiles({
+      const response = await EmpenhosService.carregaDadosAnexoContrato({
         contratoLicitacaoId: item.contratoLicitacaoId,
         clienteId: item.clienteId,
         estabelecimentoId: item.estabelecimentoId,
         contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-        tipoPedidoId: item.tipoPedidoId,
-        empenhoCodigoId: item.empenhoCodigoId,
-        clienteIdFaturamento: item.clienteIdFaturamento,
       });
+      const { data: rows, hasNextPage } = response;
 
-      const { data } = response;
+      console.log('response carregaDadosAnexoContrato EmpenhoDocumentoAnexo:', response)
 
-      const mapped = data.map((d: any) => ({
-        id: d.empenhoDoctoSeq,
-        nome: `${d.empenhoDoctoNomeArquivo}${d.empenhoDoctoExtensao}`,
-        dataCriacao: d.empenhoDoctoDataInclusao,
-        usuarioId: d.usuarioId,
-        isFromBackend: true,
-        file: null,
-        observacoes: d.observacoes || "",
-      }));
+      let newData = [...rows];
+
+      if (page > currentPage) {
+        newData = [...data, ...newData];
+      }
+
+      let newCount = 0;
+
+      if (hasNextPage) {
+        const rowWithFullPages = pageSize * page;
+        newCount = rowWithFullPages + 1;
+      } else {
+        if (page <= 1) {
+          newCount = rows.length;
+        } else {
+          const fullPages = page - 1;
+          const rowWithFullPages = fullPages * pageSize;
+          newCount = rowWithFullPages + rows.length;
+        }
+      }
 
       setCurrentPage(page);
-      setData(mapped);*/
+      setData(newData);
+      setCount(newCount);
     } catch (e) {
       console.log('erro handleGetData', e);
     }
@@ -236,7 +252,7 @@ export function EmpenhoDocumentoAnexo({
       fullWidth
       fullHeight
       title='Item divergente x Motivo aprovação'
-      open={item !== null}
+      open={open}
       onClose={handleClose}
       actions={
         <Stack
@@ -307,7 +323,7 @@ export function EmpenhoDocumentoAnexo({
               <AgTable
                 columnDefs={getTableColumns()}
                 rowData={anexos}
-                totalCount={1}
+                totalCount={count}
                 paginationType='infinite'
                 onGetData={handleGetData}
                 pageSize={pageSize}

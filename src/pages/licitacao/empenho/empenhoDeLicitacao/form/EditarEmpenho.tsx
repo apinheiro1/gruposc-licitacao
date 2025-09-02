@@ -71,7 +71,7 @@ export function EditarEmpenhoDeLicitacao() {
   const [observationsCommitment, setObservationsCommitment] = useState("");
   const [activeFields, setActiveFields] = useState(true);
   const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
-    useState(-1);
+    useState(false);
   const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(-1);
   const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] =
     useState(-1);
@@ -493,7 +493,7 @@ export function EditarEmpenhoDeLicitacao() {
             />
             <IconButton
               size='small'
-              onClick={() => setShowModalEmpenhoDocumentoAnexo(0)}
+              onClick={() => setShowModalEmpenhoDocumentoAnexo(true)}
             >
               <AttachFileIcon />
             </IconButton>
@@ -741,7 +741,7 @@ export function EditarEmpenhoDeLicitacao() {
   }
 
   function handleCloseEmpenhoDocumentoAnexo() {
-    setShowModalEmpenhoDocumentoAnexo(-1);
+    setShowModalEmpenhoDocumentoAnexo(false);
   }
 
   function handleCloseProcessoAnexo() {
@@ -1003,9 +1003,8 @@ export function EditarEmpenhoDeLicitacao() {
       />
 
       <EmpenhoDocumentoAnexo
-        item={showModalEmpenhoDocumentoAnexo >= 0
-          ? data[showModalEmpenhoDocumentoAnexo]
-          : null}
+        open={showModalEmpenhoDocumentoAnexo}
+        item={dataEmpenhoList}
         onClose={handleCloseEmpenhoDocumentoAnexo}
         anexos={[]}
         onAdicionarAnexo={onAdicionarAnexo}

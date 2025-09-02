@@ -23,23 +23,22 @@ import {
   SelectControl,
   SelectOptionType,
   SubHeader,
-} from 'gruposc-ui';
-import { useEffect, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { AiOutlineInfoCircle } from 'react-icons/ai';
-import { BsTrashFill } from 'react-icons/bs';
-import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
-import { PiDownloadSimple } from 'react-icons/pi';
-import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService';
-import NovoEmpenhosService from '../../services/NovoEmpenhosService';
-import { ItemEmpenho } from '../../types/EmpenhoTypes';
-import { EmpenhoCNPJ } from './components/EmpenhoCNPJ';
-import { EmpenhoContratoItem } from './components/EmpenhoContratoItem';
-import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo';
-import { EmpenhoHistorico } from './components/EmpenhoHistorico';
-import { ProcessoAnexo } from './components/ProcessoAnexo';
-import { toast } from 'react-toastify';
-import EmpenhosService from '../../services/EmpenhosService';
+} from 'gruposc-ui'
+import { useEffect, useMemo, useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { AiOutlineInfoCircle } from 'react-icons/ai'
+import { BsTrashFill } from 'react-icons/bs'
+import { HiOutlineMagnifyingGlass } from 'react-icons/hi2'
+import { PiDownloadSimple } from 'react-icons/pi'
+import { toast } from 'react-toastify'
+import EmpenhosService from '../../services/EmpenhosService'
+import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
+import NovoEmpenhosService from '../../services/NovoEmpenhosService'
+import { EmpenhoCNPJ } from './components/EmpenhoCNPJ'
+import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
+import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
+import { EmpenhoHistorico } from './components/EmpenhoHistorico'
+import { ProcessoAnexo } from './components/ProcessoAnexo'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -79,7 +78,7 @@ export function NovoEmpenhoDeLicitacao() {
   const [observationsCommitment, setObservationsCommitment] = useState('');
   const [activeFields, setActiveFields] = useState(true);
   const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
-    useState(-1);
+    useState(false);
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
   const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(-1);
   const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] =
@@ -313,7 +312,7 @@ export function NovoEmpenhoDeLicitacao() {
     const propostaIdOrigem = getValues('propostaIdOrigem');
 
     if (clienteIdERP && naturezaEmpenho && contratoLicitacaoId && propostaIdOrigem) {
-      setShowModalEmpenhoDocumentoAnexo(0)
+      setShowModalEmpenhoDocumentoAnexo(true)
     } else {
       toast.error('Selecione um CNPJ de faturamento, natureza de empenho e contrato de licitação.');
     }
@@ -728,7 +727,7 @@ export function NovoEmpenhoDeLicitacao() {
   }
 
   function handleCloseEmpenhoDocumentoAnexo() {
-    setShowModalEmpenhoDocumentoAnexo(-1);
+    setShowModalEmpenhoDocumentoAnexo(false);
   }
 
   function handleCloseProcessoAnexo() {
@@ -972,11 +971,8 @@ export function NovoEmpenhoDeLicitacao() {
       />
 
       <EmpenhoDocumentoAnexo
-        item={
-          showModalEmpenhoDocumentoAnexo >= 0
-            ? data[showModalEmpenhoDocumentoAnexo]
-            : null
-        }
+        open={showModalEmpenhoDocumentoAnexo}
+        item={null}
         onClose={handleCloseEmpenhoDocumentoAnexo}
         anexos={empenhoDocumentoAnexos}
         onAdicionarAnexo={handleAdicionarAnexo}
