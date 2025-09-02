@@ -1,9 +1,11 @@
 import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
 import { apiBaseAprovarEmpenhoQuery } from '@/utils/Api'
+import { ContratosClienteFaturamentoApiList } from '../types/ContratosClienteFaturamentoTypes'
 import { EmpenhoQuery } from '../types/EmpenhoTypes'
 import { EmpenhosContratoItemApiList } from '../types/EmpenhosContratoItemTypes'
 import { EmpenhosHistoricoApiList } from '../types/EmpenhosHistoricoTypes'
-import { ContratosClienteFaturamentoApiList } from '../types/ContratosClienteFaturamentoTypes'
+import { downloadBlobFile } from '@/utils/downloadBlobFile'
+import { ExportarPageSize } from '@/constants/ExportarConstants'
 
 class EmpenhosService {
   list = (params) => {
@@ -12,6 +14,24 @@ class EmpenhosService {
       method: 'GET',
       params,
     });
+  };
+  export = async (params) => {
+    const response = await apiBaseAprovarEmpenhoQuery<Blob>({
+      url: '/relatorio-empenhos',
+      method: 'GET',
+      responseType: "blob",
+      params: {
+        ...params,
+        pageSize: ExportarPageSize,
+        ExportarComo: "Excel",
+      },
+    });
+
+    downloadBlobFile(
+      response as BlobPart,
+      'Relatorio_Empenhos.xlsx',
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
   };
   getAllHistorico = (params: EmpenhoQuery) => {
     return apiBaseAprovarEmpenhoQuery<
@@ -59,6 +79,13 @@ class EmpenhosService {
       params,
     });
   };
+  deleteGradeItem = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/delete-grade-item',
+      method: 'DELETE',
+      params,
+    })
+  }
   cnpjFaturamento = (params: any) => {
     return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<ContratosClienteFaturamentoApiList>>({
       url: "/contratos-cliente-faturamento",

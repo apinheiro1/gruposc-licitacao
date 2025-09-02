@@ -144,11 +144,8 @@ export function EmpenhoDeLicitacaoList() {
   }
 
   useEffect(() => {
-    handleGetData(1);
-  }, []);
-
-  useEffect(() => {
     setCount(0);
+    handleGetData(1);
   }, [filters]);
 
   async function handleGetData(page: number) {
@@ -221,6 +218,7 @@ export function EmpenhoDeLicitacaoList() {
           );
         },
       },
+      { field: 'clienteRazaoSocialFaturamento', headerName: 'Razão Social faturamento', minWidth: 200 },
       { field: 'ufFaturamento', headerName: 'UF faturamento', minWidth: 200 },
       { field: 'filial', headerName: 'Filial', minWidth: 200 },
       {
@@ -312,7 +310,6 @@ export function EmpenhoDeLicitacaoList() {
   }
 
   function handleSearch(data: EmpenhoFilterForm) {
-    handleGetData(1);
     setFilters(data);
   }
 
@@ -611,6 +608,7 @@ export function EmpenhoDeLicitacaoList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
+          onClick={handleSubmit(EmpenhosService.export)}
         >
           Exportar
         </Button>

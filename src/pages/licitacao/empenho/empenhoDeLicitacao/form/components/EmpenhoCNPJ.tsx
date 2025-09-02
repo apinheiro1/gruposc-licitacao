@@ -89,16 +89,16 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
   }
 
   function handleSearch(values) {
-    handleGetData(1);
+    handleGetData(1, values);
     setCount(0);
     setFilters(values);
   }
 
-  async function handleGetData(page: number) {
+  async function handleGetData(page: number, filtersToUse?: any) {
     setLoadingData(true);
 
     try {
-      const _filters = cleanFiltersObjectKeys(filters);
+      const _filters = cleanFiltersObjectKeys(filtersToUse ?? filters);
       const response = await ClientesEmpenhoService.contratoCliente({
         ..._filters,
         page,
@@ -140,6 +140,7 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
   function handleClear() {
     reset({ ...defaultFilters });
     setFilters(defaultFilters);
+    handleGetData(1, defaultFilters)
   }
 
   function renderSingleFilter() {
