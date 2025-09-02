@@ -41,7 +41,7 @@ const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
 
 const defaultFilters: EmpenhoFilterForm = {
-  dataInicio: dayjs().format('YYYY-MM-DD'),
+  dataInicio: dayjs().subtract(1, "month").format('YYYY-MM-DD'),
   dataFim: dayjs().format('YYYY-MM-DD'),
   contratoLicitacaoId: '',
   empenhoCodigoId: '',
@@ -64,6 +64,12 @@ const defaultFilters: EmpenhoFilterForm = {
   },
   modalidadeId: '',
   usuarioId: '',
+};
+
+const emptyFilters: EmpenhoFilterForm = {
+  ...defaultFilters,
+  dataInicio: '',
+  dataFim: '',
 };
 
 export function EmpenhoDeLicitacaoList() {
@@ -306,8 +312,8 @@ export function EmpenhoDeLicitacaoList() {
   };
 
   function handleClear() {
-    reset({ ...defaultFilters });
-    setFilters(defaultFilters);
+    reset({ ...emptyFilters });
+    setFilters(emptyFilters);
     filialRef.current?.cleanInput();
     modalidadeRef.current?.cleanInput();
   }
