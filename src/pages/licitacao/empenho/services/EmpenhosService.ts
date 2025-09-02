@@ -4,6 +4,7 @@ import { ContratosClienteFaturamentoApiList } from '../types/ContratosClienteFat
 import { EmpenhoQuery } from '../types/EmpenhoTypes'
 import { EmpenhosContratoItemApiList } from '../types/EmpenhosContratoItemTypes'
 import { EmpenhosHistoricoApiList } from '../types/EmpenhosHistoricoTypes'
+import { TravarItemPayload } from '../types/TravaItemPayload'
 
 class EmpenhosService {
   list = (params) => {
@@ -78,6 +79,14 @@ class EmpenhosService {
       url: '/carrega-dados-anexo-contrato',
       method: 'GET',
       params,
+    });
+  };
+  travarItem = (item: TravarItemPayload) => {
+    console.log('item travarItem:', item)
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/aprovar-empenhos/travar-item',
+      method: 'POST',
+      data: item,
     });
   };
 }

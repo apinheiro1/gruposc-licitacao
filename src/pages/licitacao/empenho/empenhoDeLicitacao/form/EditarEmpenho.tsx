@@ -21,11 +21,10 @@ import {
   CardFilter,
   DialogConfirm,
   formatCurrency,
-  ICellRendererParams,
   InputControl,
   SelectControl,
   SelectOptionType,
-  SubHeader,
+  SubHeader
 } from "gruposc-ui"
 import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
@@ -99,6 +98,7 @@ export function EditarEmpenhoDeLicitacao() {
 
   useEffect(() => {
     if (dataEmpenhoList) {
+      console.log('dataEmpenhoList:', dataEmpenhoList)
       if (dataEmpenhoList.statusFinanceiro === 'ENCERRADO') {
         setCanDelete(false)
       }
@@ -275,11 +275,34 @@ export function EditarEmpenhoDeLicitacao() {
       field: "empenhoItemValidado",
       headerName: "Travar Item",
       minWidth: 110,
-      cellRenderer: (params: ICellRendererParams) => {
+      cellRenderer: (params) => {
         const { data: row } = params;
-        const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+
+        const handleChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
           const newValue = event.target.checked;
-          params.node.setDataValue("empenhoItemValidado", newValue);
+
+          const payload = {
+            contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+            clienteId: dataEmpenhoList.clienteId,
+            estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+            contratoLicitacaoSeq: row.contratoLicitacaoSeq,
+            empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+            tipoPedidoId: dataEmpenhoList.tipoPedidoId,
+            clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+            itemId: row.itemId,
+            tipoEnderecoId: row.tipoEnderecoId,
+            empenhoGradeSeq: row.empenhoGradeSeq,
+            travar: newValue,
+            usuarioId: "ADMINISTRADOR",
+            empenhoSituacao: row.empenhoSituacao,
+          };
+
+          try {
+            await EmpenhosService.travarItem(payload);
+            params.node.setDataValue("empenhoItemValidado", newValue);
+          } catch (error) {
+            console.error("Erro ao atualizar item:", error);
+          }
         };
 
         return (
@@ -288,7 +311,6 @@ export function EditarEmpenhoDeLicitacao() {
             display="flex"
             justifyContent="center"
             alignItems="center"
-            marginTop='10px'
           >
             <Checkbox
               checked={!!row.empenhoItemValidado}
@@ -535,11 +557,10 @@ export function EditarEmpenhoDeLicitacao() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <InputControl
             control={control}
-            label='CNPJ de faturamento'
-            name='clienteIdERP'
-            options={[]}
+            label="CNPJ de faturamento"
+            name="contratoLicitacaoFaturamento"
             disabled
           />
         </Grid>
@@ -780,6 +801,10 @@ export function EditarEmpenhoDeLicitacao() {
     setValue(
       "contratoLicitacaoDataLimite",
       item.empenhoDataLimiteEntrega?.split("T")[0] ?? ""
+    );
+     setValue(
+      "contratoLicitacaoFaturamento",
+      `CNPJ: ${dataEmpenhoList.clienteCNPJFaturamento}`
     );
   }
 
