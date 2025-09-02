@@ -172,7 +172,7 @@ export function PropostaList() {
   function getTableColumns() {
     const columns: AgColDef<PropostaApiList>[] = [
 
-      { field: 'propostaId', headerName: 'Cód. Proposta',minWidth: 140, },
+      { field: 'propostaId', headerName: 'Cód. Proposta', minWidth: 140, },
       {
         field: 'dataSessao',
         headerName: 'Data Sessão',
@@ -189,7 +189,7 @@ export function PropostaList() {
       },
       {
         field: 'dataAdjudicacao',
-        minWidth:140,
+        minWidth: 140,
         headerName: 'Data Adjudicação',
         cellRenderer: ({ data: row }) =>
           row?.dataAdjudicacao ? dayjs(row.dataAdjudicacao).format('DD/MM/YYYY') : ''
@@ -359,7 +359,7 @@ export function PropostaList() {
             <Chip icon={icon} label={label} size='small' variant='outlined' />
           );
         },
-      },      
+      },
       {
         field: 'checkListOrigem',
         headerName: 'Cod. Checklist',
@@ -675,17 +675,14 @@ export function PropostaList() {
           exportarComo: 'Excel',
         });
       } else {
-        response = await ChecklistService.list({
+        response = await ChecklistService.gerarExcel({
           ...filtros,
-          exportarComo: 'Excel',
         });
       }
 
       downloadBlobFile(
-        response.data,
-        tipo === 'resumido'
-          ? 'relatorio-proposta.xlsx'
-          : 'relatorio-proposta.xlsx',
+        response as BlobPart,
+        'SelecaoPropostas.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {
