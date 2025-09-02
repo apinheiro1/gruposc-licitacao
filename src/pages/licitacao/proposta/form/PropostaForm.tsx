@@ -77,9 +77,17 @@ export default function PropostaForm() {
 
   useDispatchRouteChangeEvent({ data: { title: 'Licitação Proposta' } });
 
+  const getchecklistOrigem = async () => {    
+    const response = await ChecklistService.getPropostabyId(id);
+    return response.checklistOrigem;
+  };
+
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({
-    queryKey: ['propostaId', id],
-    queryFn: () => ChecklistService.getChecklist1(id!),
+    queryKey: ['checklist', id],
+    queryFn: async () => {
+      const checklistId = await getchecklistOrigem();
+      return ChecklistService.getChecklistProposta(checklistId.toString());
+    },
     enabled: isEdit,
   });
 
@@ -253,15 +261,15 @@ export default function PropostaForm() {
 
 
   const [timbrado, setTimbrado] = useState(true);
-  const fetchHtmlFromAPI = async (propostaId: number) => {
-    const response = await fetch(`https://dev-onconext-bff.gruposc.local/licitacao-proposta/api/v1/proposta/GetPropostasHtmlAsync?propostaId=${propostaId}&timbrado=${timbrado}`);
-    const html = await response.text();
+  const fetchHtmlFromAPI = async (propostaId: number, timbrado: boolean) => {
+    const response = await ChecklistService.fetchHtmlFromAPI(propostaId, timbrado);
+    const html = await response.toString();
     return html;
   };
 
   const handleVisualizar = async (propostaId: number) => {
     try {
-      const html = await fetchHtmlFromAPI(propostaId);
+      const html = await fetchHtmlFromAPI(propostaId,timbrado);
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
@@ -272,7 +280,7 @@ export default function PropostaForm() {
 
   const handleDownload = async (propostaId: number) => {
     try {
-      const html = await fetchHtmlFromAPI(propostaId);
+      const html = await fetchHtmlFromAPI(propostaId,timbrado);
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
 
@@ -767,7 +775,7 @@ export default function PropostaForm() {
           <Stack direction="row" gap={2} alignItems="flex-end">
             <Button
               component={RouterLink}
-              href='/proposta'
+              href='/proposta/novo'
               variant='contained'
               color='primary'
             >
