@@ -15,24 +15,6 @@ class EmpenhosService {
       params,
     });
   };
-  export = async (params) => {
-    const response = await apiBaseAprovarEmpenhoQuery<Blob>({
-      url: '/relatorio-empenhos',
-      method: 'GET',
-      responseType: "blob",
-      params: {
-        ...params,
-        pageSize: ExportarPageSize,
-        ExportarComo: "Excel",
-      },
-    });
-
-    downloadBlobFile(
-      response as BlobPart,
-      'Relatorio_Empenhos.xlsx',
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    );
-  };
   getAllHistorico = (params: EmpenhoQuery) => {
     return apiBaseAprovarEmpenhoQuery<
       ResponseHasNextType<EmpenhosHistoricoApiList[]>
