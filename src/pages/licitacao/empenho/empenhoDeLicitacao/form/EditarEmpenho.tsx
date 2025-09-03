@@ -41,13 +41,28 @@ import NaturezaEmpenhoService from "../../services/NaturezaEmpenhoService"
 import { ItemEmpenho } from "../../types/EmpenhoTypes"
 import { EmpenhoCNPJ } from "./components/EmpenhoCNPJ"
 import { EmpenhoContratoItem } from "./components/EmpenhoContratoItem"
-import { EmpenhoDocumentoAnexo } from "./components/EmpenhoDocumentoAnexo"
+import { EmpenhoDocumentoAnexoDetalhar } from "./components/EmpenhoDocumentoAnexoDetalhar"
 import { EmpenhoHistorico } from "./components/EmpenhoHistorico"
-import { ProcessoAnexo } from "./components/ProcessoAnexo"
 import { VisualizarPedidos } from './components/VisualizarPedidos'
 
 const defaultFilters: any = {
   dataInicio: undefined,
+  contratoLicitacaoId: '',
+  lojaFormatada: '',
+  propostaIdOrigem: '',
+  modalidadeLicitacaoDescricao: '',
+  contratoLicitacaoData: '',
+  clienteIdERP: '',
+  contratoLicitacaoProcesso: '',
+  contratoLicitacaoValidade: '',
+  naturezaempenho: '',
+  representanteNome: '',
+  contratoLicitacaoVigencia: '',
+  contratoLicitacaoDataEmissao: '',
+  contratoLicitacaoBancario: '',
+  contratoLicitacaoPrazo: '',
+  contratoLicitacaoDoctEfetivo: '',
+  contratoLicitacaoDataLimite: '',
 };
 
 export function EditarEmpenhoDeLicitacao() {
@@ -496,7 +511,7 @@ export function EditarEmpenhoDeLicitacao() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label='CD' name='filial' disabled />
+          <InputControl control={control} label='CD' name='lojaFormatada' disabled />
         </Grid>
         <Grid
           size={{
@@ -1023,7 +1038,7 @@ export function EditarEmpenhoDeLicitacao() {
       <EmpenhoCNPJ
         open={showModalCNPJ}
         onClose={() => setShowModalCNPJ(false)}
-        onSelect={(item) => populateForm(item)}
+        onSelect={() => populateForm(dataEmpenhoList)}
       />
 
       <VisualizarPedidos
@@ -1043,13 +1058,10 @@ export function EditarEmpenhoDeLicitacao() {
         onClose={handleCloseProcessoAnexo}
       /> */}
 
-      <EmpenhoDocumentoAnexo
+      <EmpenhoDocumentoAnexoDetalhar
         open={showModalEmpenhoDocumentoAnexo}
         item={dataEmpenhoList}
         onClose={handleCloseEmpenhoDocumentoAnexo}
-        anexos={[]}
-        onAdicionarAnexo={onAdicionarAnexo}
-        onRemoverAnexo={onRemoverAnexo}
         />
 
       <EmpenhoContratoItem
