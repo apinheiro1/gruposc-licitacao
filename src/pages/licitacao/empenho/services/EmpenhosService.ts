@@ -13,6 +13,14 @@ class EmpenhosService {
       params,
     });
   };
+  selecionarItensDoEmpenho = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/selecionar-itens-empenho',
+      method: 'GET',
+      params,
+    });
+  };
+
   getAllHistorico = (params: EmpenhoQuery) => {
     return apiBaseAprovarEmpenhoQuery<
       ResponseHasNextType<EmpenhosHistoricoApiList[]>

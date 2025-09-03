@@ -1,129 +1,144 @@
-import { downloadBlobFile } from '@/utils/downloadBlobFile'
-import { IconButton, Stack, Tooltip } from "@mui/material"
-import dayjs from 'dayjs'
-import { AgColDef, AgTable, Modal } from "gruposc-ui"
-import { useRef, useState } from "react"
-import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
-import AutoSizer from 'react-virtualized-auto-sizer'
-import LogAprovarEmpenhoService from '../../../services/LogAprovarEmpenhoService'
-import { EmpenhoHistoricoItem } from "../../../types/EmpenhoHistoricoItemTypes"
+// form/components/ProcessoAnexo.tsx
+import { IconButton, Stack, Tooltip } from "@mui/material";
+import dayjs from "dayjs";
+import AutoSizer from "react-virtualized-auto-sizer";
+import { AgColDef, AgTable, Modal } from "gruposc-ui";
+import { useEffect, useState } from "react";
+import { BsFillCloudDownloadFill, BsTrashFill } from "react-icons/bs";
+import NovoEmpenhosService from "../../../services/NovoEmpenhosService";
+
+type ProcessoParams = {
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
+  contratoLicitacaoSeq: number;
+};
 
 interface ProcessoAnexoProps {
-  item: EmpenhoHistoricoItem | null;
+  open: boolean;
   onClose: () => void;
+  params?: ProcessoParams | null;
 }
 
-export function ProcessoAnexo({ item, onClose }: ProcessoAnexoProps) {
+type Row = {
+  id: number;
+  contratoDoctoNomeArquivo: string;
+  contratoDoctoExtensao: string;
+  contratoDoctoDataEmissao?: string | null;
+  usuarioId?: string;
+  contratoDoctoObservacoes?: string;
+};
+
+export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
   const pageSize = 50;
-  const [currentPage, setCurrentPage] = useState(1);
-  const [data, setData] = useState([]);
+  const [page, setPage] = useState(1);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [count, setCount] = useState(0);
+  const [loading, setLoading] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    setRows([]);
+    setCount(0);
+    setPage(1);
+    handleGetDataFiles(1);
+  }, [open, params?.contratoLicitacaoId, params?.contratoLicitacaoSeq]);
 
-  async function handleGetDataFiles(page: number) {
-
+  async function handleGetDataFiles(p: number) {
+    if (!open || !params) return;
+    setLoading(true);
     try {
-      const response = await LogAprovarEmpenhoService.listDataFiles({
-        contratoLicitacaoId: item.contratoLicitacaoId,
-        clienteId: item.clienteId,
-        estabelecimentoId: item.estabelecimentoId,
-        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-        tipoPedidoId: item.tipoPedidoId,
-        empenhoCodigoId: item.empenhoCodigoId,
-        clienteIdFaturamento: item.clienteIdFaturamento,
+      const resp = await NovoEmpenhosService.carregarDadosAnexo({
+        ...params,
+        pageNumber: Math.max(p - 1, 0),
+        pageSize,
       });
 
-      const { data } = response;
+      const raw = resp?.data;
+      const parsed =
+        typeof raw === "string" ? JSON.parse(raw) : raw ?? { data: [] };
 
-      const mapped = data.map((d: any) => ({
-        id: d.empenhoDoctoSeq,
-        nome: `${d.empenhoDoctoNomeArquivo}${d.empenhoDoctoExtensao}`,
-        dataCriacao: d.empenhoDoctoDataInclusao,
-        usuarioId: d.usuarioId,
-        isFromBackend: true,
-        file: null,
-        observacoes: d.observacoes || "",
+      const list = Array.isArray(parsed?.data) ? parsed.data : [];
+
+      const mapped: Row[] = list.map((r: any) => ({
+        id: Number(r?.contratoDoctoSeq ?? 0),
+        contratoDoctoNomeArquivo: String(r?.contratoDoctoNomeArquivo ?? ""),
+        contratoDoctoExtensao: String(r?.contratoDoctoExtensao ?? ""),
+        contratoDoctoDataEmissao: r?.contratoDoctoDataEmissao ?? null,
+        usuarioId: String(r?.usuarioId ?? ""),
+        contratoDoctoObservacoes: String(r?.contratoDoctoObservacoes ?? ""),
       }));
 
-      setCurrentPage(page);
-      setData(mapped);
+      const newData = p > page ? [...rows, ...mapped] : mapped;
+      const hasNext =
+        Boolean(parsed?.hasNextPage) || mapped.length === pageSize;
+      const newCount = hasNext
+        ? pageSize * p + 1
+        : (p - 1) * pageSize + mapped.length;
+
+      setRows(newData);
+      setCount(newCount);
+      setPage(p);
     } catch (e) {
-      console.log("erro handleGetDataFiles", e);
+      console.error("Erro ao carregar anexos do contrato", e);
+    } finally {
+      setLoading(false);
     }
   }
 
-  function handleDownloadFile(id: number) {
-    const item = data.find((d) => d.id === id);
-    downloadBlobFile(item.file, item.nome, item.file.type)
-  }
+  // function handleDownloadFile(id: number) {
+  //   // TODO: plugar endpoint de download quando disponível.
+  //   console.warn("Download não implementado. ID:", id);
+  // }
 
-  function handleClose() {
-    onClose?.();
-  }
+  // function handleDeleteFile(id: number) {
+  //   // Apenas local (sem endpoint de exclusão especificado)
+  //   setRows(prev => prev.filter(r => r.id !== id));
+  // }
 
-  function handleDeleteFile(id: number) {
-    setData((prev) => prev.filter((item) => item.id !== id));
-  }
-
-  function getTableColumns(): AgColDef<any>[] {
+  function getTableColumns(): AgColDef<Row>[] {
     return [
       {
-        field: "empenhoDoctoDataInclusao",
-        headerName: "DATA",
-        cellRenderer: ({ data: row }) => dayjs(row.empenhoDoctoDataInclusao).format("DD/MM/YYYY"),
+        field: "contratoDoctoDataEmissao",
+        headerName: "Data",
+        minWidth: 120,
+        cellRenderer: ({ value }) =>
+          value ? dayjs(value).format("DD/MM/YYYY") : "-",
       },
+      { field: "contratoDoctoNomeArquivo", headerName: "Nome", minWidth: 240 },
       {
-        field: "nome",
-        headerName: "NOME",
-      },
-      {
-        field: "observacoes",
-        headerName: "OBSERVAÇÕES",
+        field: "contratoDoctoObservacoes",
+        headerName: "Observações",
         flex: 1,
-        minWidth: 200,
-        cellRenderer: ({ data: row }) => row.observacoes || "-",
+        minWidth: 240,
+        cellRenderer: ({ value }) => value || "-",
       },
-      { field: "", headerName: "", maxWidth: 150, minWidth: 150,
-        cellRenderer: ({ data: row }) => (
-          <Tooltip title="Baixar arquivo">
-          <IconButton
-            onClick={() => handleDownloadFile(row.id)}
-            sx={{
-              transition: "transform 0.2s ease-in-out",
-              color: "text.secondary",
-              "&:hover": {
-                transform: "scale(1.2)",
-                color: "primary.main",
-              },
-            }}
-          >
-            <BsFillCloudDownloadFill size={25} />
-          </IconButton>
-        </Tooltip>
-        )
-      },
-      {
-        field: "id",
-        headerName: "",
-        maxWidth: 80,
-        cellRenderer: ({ data: row }) => (
-          <Tooltip title="Excluir">
-          <IconButton
-            onClick={() => handleDeleteFile(row.id)}
-            sx={{
-              transition: "transform 0.2s ease-in-out",
-              color: "text.secondary",
-              "&:hover": {
-                transform: "scale(1.2)",
-                color: "primary.main",
-              },
-            }}
-          >
-            <BsTrashFill size={25} />
-          </IconButton>
-        </Tooltip>
-        )
-      }
+      { field: "usuarioId", headerName: "Usuário", minWidth: 140 },
+      { field: "contratoDoctoExtensao", headerName: "Ext.", maxWidth: 90 },
+      // {
+      //   field: "download",
+      //   headerName: "",
+      //   maxWidth: 80,
+      //   cellRenderer: ({ data }) => (
+      //     <Tooltip title="Baixar arquivo">
+      //       <IconButton onClick={() => handleDownloadFile(data.id)}>
+      //         <BsFillCloudDownloadFill size={20} />
+      //       </IconButton>
+      //     </Tooltip>
+      //   ),
+      // },
+      // {
+      //   field: "delete",
+      //   headerName: "",
+      //   maxWidth: 80,
+      //   cellRenderer: ({ data }) => (
+      //     <Tooltip title="Excluir (local)">
+      //       <IconButton onClick={() => handleDeleteFile(data.id)}>
+      //         <BsTrashFill size={20} />
+      //       </IconButton>
+      //     </Tooltip>
+      //   ),
+      // },
     ];
   }
 
@@ -133,28 +148,32 @@ export function ProcessoAnexo({ item, onClose }: ProcessoAnexoProps) {
       fullWidth
       fullHeight
       title="Contrato X Documentos"
-      open={item !== null}
-      onClose={handleClose}
+      open={open}
+      onClose={onClose}
     >
-        <Stack style={{ flexGrow: 1, height: "100%" }}>
-          <AutoSizer>
-            {({ width, height }) => (
-              <AgTable
-                columnDefs={getTableColumns()}
-                rowData={data}
-                totalCount={1}
-                paginationType="infinite"
-                onGetData={handleGetDataFiles}
-                pageSize={pageSize}
-                page={currentPage}
-                autoFireFirstTime={false}
-                height={height}
-                minHeight={height}
-                width={width}
-              />
-            )}
-          </AutoSizer>
-        </Stack>
+      <Stack style={{ flexGrow: 1, height: "100%" }}>
+        <AutoSizer>
+          {({ width, height }) => (
+            <AgTable<Row>
+              columnDefs={getTableColumns()}
+              rowData={rows}
+              totalCount={count}
+              paginationType="infinite"
+              onGetData={handleGetDataFiles}
+              pageSize={pageSize}
+              page={page}
+              autoFireFirstTime={true}
+              height={height}
+              minHeight={height}
+              width={width}
+              loading={loading}
+              gridOptions={{ getRowId: p => String(p.data.id) }}
+            />
+          )}
+        </AutoSizer>
+      </Stack>
     </Modal>
   );
 }
+
+export default ProcessoAnexo;
