@@ -44,7 +44,7 @@ import { FaturamentoOption, resolveFaturamentoOption, toISO } from './utils/help
 const defaultFilters: any = {
   dataInicio: undefined,
   contratoLicitacaoId: '',
-  estabelecimentoId: '',
+  lojaFormatada: '',
   propostaIdOrigem: '',
   modalidadeLicitacaoDescricao: '',
   contratoLicitacaoData: '',
@@ -641,7 +641,7 @@ export function NovoEmpenhoDeLicitacao() {
           <InputControl
             control={control}
             label='CD'
-            name='estabelecimentoId'
+            name='lojaFormatada'
             disabled
           />
         </Grid>
@@ -975,7 +975,7 @@ export function NovoEmpenhoDeLicitacao() {
     setItemCnpjCliente({ ...item });
 
     setValue('contratoLicitacaoId', item.contratoLicitacaoId);
-    setValue('estabelecimentoId', item.estabelecimentoId);
+    setValue('lojaFormatada', item.lojaFormatada);
     setValue('modalidadeLicitacaoDescricao', item.modalidadeLicitacaoDescricao);
     setValue('contratoLicitacaoData', item.contratoLicitacaoData?.split('T')[0] ?? '');
     setValue('contratoLicitacaoProcesso', item.contratoLicitacaoProcesso);

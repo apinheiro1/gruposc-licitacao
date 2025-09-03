@@ -1,5 +1,6 @@
 import { convertToNumber, zod as z } from "gruposc-ui";
-
+import {  PropostaStatus} from '../constants/PropostaConstants';
+const requiredFieldMessage = "Campo obrigatório";
 const OptionSchema = z.object({
   label: z.union([z.string(), z.number()]),
   value: z.union([z.string(), z.number()]),
@@ -7,16 +8,31 @@ const OptionSchema = z.object({
 });
 
 export const ChecklistGridItemSchema = z.object({
-  sequencia: z.string(),
+  propostaId: z.number(),
+  sequencia: z.number(),
+  sequencEdital: z.string(),
+  itemId: z.string(),
+  itemNome: z.string(),
+  itemRegistrado: z.boolean().optional(),
+  principioAtivo: z.string(),
+  ean: z.string(),
+  rms: z.string(),
+  codGGREM: z.string(),
+  validade: z.string(),
+  procedencia: z.string(),
+  fabricante: z.string(),
+  unidade: z.string(),
+  qtdePorEmbalagem: z.number(),
+  qtdeEdital: z.number(),
+  valorUnitOfertado: z.number(),
+  valorTotalItem: z.number(),
+  statusItem: z.string(),
+  resultado: z.string(),
+  valorInicial: z.number().optional(),
+  valorFinal: z.number().optional(),
   licitLab: z.string(),
-  descontAcaoJurid: z.union([z.string(), z.number()]),
-  qtdUNDCXA: z.union([z.string(), z.number()]),
-  qtdEdital: z.union([z.string(), z.number()]),
-  meEpp: z.string(),
-  dataSolicitacao: z.string().length(10),
-  estabelecimentoId: z.string(),
-  autorizado: z.string(),
-  dataRetornoLab: z.string().length(10),
+  statusLab: z.string(),
+  precoUnitMinimo: z.number().optional(),
 });
 
 export const ListChecklistGridItemSchema = z.array(ChecklistGridItemSchema);
@@ -30,34 +46,35 @@ export const ChecklistNewItemSchema = z.object({
 });
 
 export const ChecklistItemSchema = z.object({
-  itemLicitacaoId: z.number(),
-  checkListId: z.number(),
-  itemNome: z.string(),
-  laboratorio: z.string(),
-  valorUnitario: z.number(),
-  valorTotal: z.number(),
-  estabelecimentoId: z.string().nullable(),
-  itemRegistrado: z.string(),
-  sequencia: z.string(),
+
+  propostaId: z.number(),
+  sequencia: z.number(),
+  sequencEdital: z.string(),
   itemId: z.string(),
-  qtdUNDCXA: z.number(),
-  qtdEdital: z.number(),
-  desconto: z.string(),
-  regime: z.string(),
-  valorMinLance: z.number(),
-  autorizado: z.string().nullable(),
-  acaoJuridica: z.boolean(),
-  descontAcaoJurid: z.number(),
-  dataRetornoLab: z.string(),
-  capAplicado: z.boolean(),
-  valorUnitDesc: z.number(),
+  itemNome: z.string(),
+  itemRegistrado: z.boolean(),
+  principioAtivo: z.string(),
+  ean: z.string(),
+  rms: z.string(),
+  codGGREM: z.string(),
+  validade: z.string(),
+  procedencia: z.string(),
+  fabricante: z.string(),
+  unidade: z.string(),
+  qtdePorEmbalagem: z.number(),
+  qtdeEdital: z.number(),
+  valorUnitOfertado: z.number(),
+  valorTotalItem: z.number(),
+  statusItem: z.string(),
+  resultado: z.string(),
+  valorInicial: z.number(),
+  valorFinal: z.number(),
   licitLab: z.string(),
-  fabricanteId: z.string(),
-  fabricanteName: z.string(),
-  valorCompraCx: z.number(),
-  meEpp: z.string().nullable(),
-  dataSolicitacao: z.string(),
-  codigoSap: z.string(),
+  statusLab: z.string(),
+  precoUnitMinimo: z.number(),
+
+
+
 });
 
 export const ChecklistProductItemSchema = z.object({
@@ -70,50 +87,88 @@ export const ChecklistProductItemSchema = z.object({
 });
 
 export const ChecklistSchema = z.object({
-  checkListId: z.number().optional(),
-  cnpj: z.string(),
-  clienteCNPJ: z.object({
-    clienteCNPJ: z.string(),
-    clienteId: z.string(),
-    clienteIdERP: z.string(),
-    clienteIdSap: z.string(),
-    clienteRazaoSocial: z.string(),
-    ufId: z.string(),
+  propostaId: z.number().optional(),
+  orgaoRazaoSocial: z.string(),
+  orgaoCnpj: z.string(),
+  orgaoUf: z.string(),
+  orgaoIcms: z.number(),
+  orgaoModalidadeId: OptionSchema.nullable().refine((value) => value !== null, {
+    message: requiredFieldMessage,
   }),
-  clienteId: z.string(),
-  razao: z.string(),
-  icms: z.preprocess(
-    convertToNumber,
-    z.number().min(0.01).positive()
-  ) as unknown as z.ZodOptional<z.ZodNullable<z.ZodNumber>>,
-  totalTitulo: z.string(),
-  titulosAcima: z.number().optional(), // é numerico
-  uf: z.string(),
-  vigencia: z.string(),
-  cod: z.string(),
-  dtAbertura: z.string(),
-  dtLimite: z.string(),
-  prazoEntregaDias: z.number(), // é numerico
-  dtCredenc: z.string(),
-  formaEnvioId: OptionSchema.optional(),
-  nivelImportanciaId: OptionSchema,
-  modalidadeId: OptionSchema,
-  cap: OptionSchema,
-  processo: z.string(),
+  checklistOrigem: z.number().optional(),
+  ksClienteId: z.number().optional(),
+  statusProcesso: OptionSchema.optional(),
+  analistaResponsavel: OptionSchema.optional(),
+  orgaoAcaoJudicial: z.boolean(),
+  orgaoTimbrado: z.boolean(),
+  orgaoSignatario: z.string(),
   edital: z.string(),
-  dtEnvioDoc: z.string(),
-  observacao: z.string().optional(),
+  processo: z.string(),
+  estabelecimentoId: z.string(),
+  empresaCnpj: z.string(),
+  empresaIe: z.string(),
+  empresaRazaoSocial: z.string(),
+  empresaUF: z.string(),
+  empresaTelefone: z.string(),
+  empresaEmail: z.string(),
+  empresaEndereco: z.string(),
+  empresaDadosBancarios: z.string(),
+  empresaObs: z.string(),
+  dataCriacao: z.string(),
+  dataProposta: z.string(),
+  dataSessao: z.string(),
+  dataRetomada: z.string().nullable(),
+  dataAdjudicacao: z.string().nullable(),
+  dataHomologacao: z.string().nullable(),
+  dataLiberacaoContrato: z.string().nullable(),
+  localEntrega: z.string(),
+  vigenciaContrato: z.string(),
+  validadeProposta: z.string(),
+  prazoEntrega: z.string(),
+  prazoPagamento: z.string(),
+  frete: z.string(),
   responsCaptacao: z.string(),
-  responsAutoriz: OptionSchema,
-  responsConferenc1: z.string().optional(),
-  responsConferenc2: z.string().optional(),
-  status: OptionSchema,
-  capPorcent: z.string().optional(), // é numerico
-  validadeExigida: z.string(),
-  portalPago: OptionSchema,
-  clienteIdSap: z.string(),
-  pathArquivos: z.string().optional(),
+  validadeProduto: z.string(),
+  declaracoes: z.string(),
+  portalPago: z.string(),
+  pathArquivos: z.string(),
+
 });
+
+
+type StatusType = keyof typeof PropostaStatus;
+
+const CAMPOS_INICIAIS = [
+  "validadeProduto", "pathArquivos", "orgaoSignatario", "responsCaptacao",
+  "empresaIe", "empresaDadosBancarios", "empresaObs", "orgaoAcaoJudicial",
+  "orgaoTimbrado", "empresaTelefone", "empresaEmail", "empresaEndereco",
+  "dataProposta", "dataRetomada", "dataAdjudicacao", "dataHomologacao",
+  "dataLiberacaoContrato", "localEntrega", "vigenciaContrato",
+  "validadeProposta", "prazoEntrega", "prazoPagamento", "declaracoes", "frete","orgaoSignatario","analistaResponsavel"
+];
+
+const CAMPOS_FINAIS = ["declaracoes", "pathArquivos", "empresaObs"];
+
+export const camposPorStatus: Partial<Record<StatusType, string[]>> = {
+  pen: CAMPOS_INICIAIS,
+  npa: CAMPOS_INICIAIS,
+  cad: CAMPOS_INICIAIS,
+  ses: CAMPOS_INICIAIS,
+  pre: CAMPOS_INICIAIS,
+  sus: CAMPOS_FINAIS,
+  aad: CAMPOS_FINAIS,
+  adp: CAMPOS_FINAIS,
+  adj: CAMPOS_FINAIS,
+  hop: CAMPOS_FINAIS,
+  hom: CAMPOS_FINAIS,
+  pco: CAMPOS_FINAIS,
+  rev: CAMPOS_FINAIS,
+};
+
+export function getCamposLiberados(status?: string | number): string[] {
+  if (!status || typeof status !== "string") return [];
+  return camposPorStatus[status as keyof typeof camposPorStatus] ?? [];
+}
 
 export type ChecklistNewItemFormData = z.infer<typeof ChecklistNewItemSchema>;
 export type ChecklistItemFormData = z.infer<typeof ChecklistItemSchema>;

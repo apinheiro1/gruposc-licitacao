@@ -1,4 +1,4 @@
-import { Stack } from '@mui/system';
+import { Stack } from "@mui/system";
 import {
   Button,
   CardFilter,
@@ -7,87 +7,183 @@ import {
   SelectOptionType,
   AgColDef,
   AgTable,
-  useDialogConfirm,
-  DialogConfirm,
-} from 'gruposc-ui';
-import AutoSizer from 'react-virtualized-auto-sizer';
-import { useForm } from 'react-hook-form';
-import { Chip, Grid2 as Grid, IconButton } from '@mui/material';
-import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { MdDelete } from 'react-icons/md';
-import { FaCircle } from 'react-icons/fa';
+  ICellRendererParams,
+  AsyncAutocompleteControl,
+} from "gruposc-ui";
+import AutoSizer from "react-virtualized-auto-sizer";
+import { useForm } from "react-hook-form";
+import {
+  Checkbox,
+  Grid2 as Grid,
+  IconButton,
+  Tooltip,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
+import { RiAddFill } from "react-icons/ri";
 
 import {
-  ChecklistApiList,
-  ChecklistFilterForm,
-  ChecklistTypesUtils,
-} from '../types/ContratoTypes';
-import { ChecklistStatus } from '../constants/ContratoConstants';
-import ProdutoService from '../services/ProdutoService';
-import ModalidadeService from '../services/ModalidadeService';
-import FabricanteService from '../services/FabricanteService';
-import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
-import ChecklistService from '../services/ContratoService';
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
-import dayjs from 'dayjs';
-import { Link } from 'react-router';
-import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
-import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
-import { downloadBlobFile } from '@/utils/downloadBlobFile';
+  ContratoApiList,
+  ContratoFilterForm,
+  ContratoTypesUtils,
+} from "../types/ContratoTypes";
+import { StatusLab } from "../constants/ContratoConstants";
+import ProdutoService from "../services/ProdutoService";
+import ModalidadeService from "../services/ModalidadeService";
+import FabricanteService from "../services/FabricanteService";
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import dayjs from "dayjs";
+import { Link } from "react-router";
+import RepresentanteService from "../services/RepresentanteService";
+import ContratoService from "../services/ContratoService";
+import FilialService from "../services/FilialService";
+import { PiPencilSimple } from "react-icons/pi";
+import { ProdutoApiList } from "../types/ProdutoTypes";
 
-const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
-  acc[item.value] = item.label;
-  return acc;
-}, {});
+const STATUS_LAB = Object.values(StatusLab);
 
-const defaultFilters: Partial<ChecklistFilterForm> = {
-  checkListId: '',
-  edital: '',
-  modalidade: [],
-  dataCriacaoDe: dayjs().subtract(3, 'month').format('YYYY-MM-DD'),
-  dataCriacaoAte: dayjs().format('YYYY-MM-DD'),
-  respCaptacao: '',
-  dataAberturaDe: '',
-  dataAberturaAte: '',
-  respProcessos: '',
-  status: [],
-  razaoSocial: '',
-  cnpj: '',
-  uf: [],
-  produto: null,
-  fabricante: null,
+const defaultFilters: Partial<ContratoFilterForm> = {
+  dataEmissaoInicio: dayjs().subtract(3, "month").format("YYYY-MM-DD"),
+  dataEmissaoFim: dayjs().format("YYYY-MM-DD"),
+  modalidadeId: [],
+  ufCliente: [],
+  statusLab: [],
+  itemId: [],
+  fabricanteId: [],
+  representanteId: [],
+  dataVigenciaIni: "",
+  dataVigenciaFim: "",
+  contratoLicitacaoId: "",
+  estabelecimentoId: null,
+  contratoStatusId: null,
+  clienteCNPJ: "",
+  clienteRazaoSocial: "",
+  propostaIdOrigem: "",
+  checklistOrigem: "",
+  licitLab: [],
+  exportarComo: "",
 };
 
 export function ContratoList() {
-  useDispatchRouteChangeEvent({ data: { title: 'Contratos' } });
+  useDispatchRouteChangeEvent({ data: { title: "Contrato/Licitação" } });
+  const theme = useTheme();
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down("lg"));
 
-  const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
+  const { control, handleSubmit, reset, watch } = useForm<ContratoFilterForm>({
     defaultValues: defaultFilters,
   });
 
   const [filters, setFilters] =
-    useState<Partial<ChecklistFilterForm>>(defaultFilters);
+    useState<Partial<ContratoFilterForm>>(defaultFilters);
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [dataChecklist, setDataChecklist] = useState<any[]>([]);
+  const [dataContratos, setDataContratos] = useState<ContratoApiList[]>([]);
   const [count, setCount] = useState(0);
-  const [loadingChecklist, setLoadingChecklist] = useState(true);
+  const [loadingContratos, setLoadingContratos] = useState(true);
   const pageSize = 50;
+
+  const { data: modalidades } = useQuery<SelectOptionType[]>({
+    queryKey: ["modalidades"],
+    queryFn: () =>
+      ModalidadeService.list().then((data) =>
+        data.map((item) => ({
+          label: item.modalidadeLicitacaoDescricao,
+          value: item.modalidadeLicitacaoId,
+        }))
+      ),
+  });
+
+  const { data: fabricantes } = useQuery<SelectOptionType[]>({
+    queryKey: ["fabricantes"],
+    queryFn: () =>
+      FabricanteService.list().then((data) =>
+        data.map((item) => ({
+          label: item.fabricanteNome,
+          value: item.fabricanteId,
+        }))
+      ),
+  });
+
+  const { data: filiais } = useQuery<SelectOptionType[]>({
+    queryKey: ["filiais"],
+    queryFn: () =>
+      FilialService.list().then((data) =>
+        data.map((item) => ({
+          label: `${item.id} - ${item.estabelecimentoRazaoSocial} | ${item.ufId}`,
+          value: item.id,
+        }))
+      ),
+  });
+
+  const { data: representantes } = useQuery<SelectOptionType[]>({
+    queryKey: ["representantes"],
+    queryFn: () =>
+      RepresentanteService.list().then((data) =>
+        data.map((item) => ({
+          label: item.representanteNome,
+          value: item.representanteId,
+        }))
+      ),
+  });
+
+  const { data: contratoStatus } = useQuery<SelectOptionType[]>({
+    queryKey: ["contratoStatus"],
+    queryFn: () =>
+      ContratoService.listStatus().then((data) =>
+        data.map((item) => ({
+          label: item.contratoStatusDescricao,
+          value: item.contratoStatusId,
+        }))
+      ),
+  });
+
+  const { data: ufsCliente } = useQuery<SelectOptionType[]>({
+    queryKey: ["ufsCliente"],
+    queryFn: () =>
+      ContratoService.listUf().then((data) =>
+        data.map((item) => ({
+          label: item.ufId,
+          value: item.ufId,
+        }))
+      ),
+  });
+
+  const fabricantesSelecionados = watch("fabricanteId");
+  const modalidadesSelecionadas = watch("modalidadeId");
+  const representantesSelecionados = watch("representanteId");
+  const ufClienteSelecionados = watch("ufCliente");
+  const statusLabSelecionadas = watch("statusLab");
 
   useEffect(() => {
     handleGetData(1);
-    setDataChecklist([]);
+    setDataContratos([]);
     setCount(0);
   }, [filters]);
 
+  function fetchProdutos(
+    query: string,
+    page: number
+  ): Promise<ProdutoApiList[]> {
+    if (query?.length >= 3) {
+      return ProdutoService.list({
+        item: query,
+        pageNumber: page,
+        pageSize: 50,
+      }).then((response) => response.data ?? []);
+    }
+
+    return Promise.resolve([]);
+  }
+
   async function handleGetData(page: number) {
-    setLoadingChecklist(true);
+    setLoadingContratos(true);
 
     try {
-      const response = await ChecklistService.listTimeline(
-        ChecklistTypesUtils.toApiFilter(filters, {
+      const response = await ContratoService.list(
+        ContratoTypesUtils.toApiFilter(filters, {
           pageNumber: page,
           pageSize,
         })
@@ -98,7 +194,7 @@ export function ContratoList() {
       let newData = [...rows];
 
       if (page > currentPage) {
-        newData = [...dataChecklist, ...newData];
+        newData = [...dataContratos, ...newData];
       }
 
       let newCount = 0;
@@ -117,68 +213,86 @@ export function ContratoList() {
       }
 
       setCurrentPage(page);
-      setDataChecklist(newData);
+      setDataContratos(newData);
       setCount(newCount);
-      setLoadingChecklist(false);
+      setLoadingContratos(false);
     } catch (e) {
-      console.log('erro handleGetData', e);
+      console.log("erro handleGetData", e);
     }
   }
 
-  const { data: produtos } = useQuery<SelectOptionType[]>({
-    queryKey: ['produtos'],
-    queryFn: () =>
-      ProdutoService.list().then((data) =>
-        data.map((item) => ({ label: item.itemDescricao, value: item.itemId }))
-      ),
-  });
-
-  const { data: modalidades } = useQuery<SelectOptionType[]>({
-    queryKey: ['modalidades'],
-    queryFn: () =>
-      ModalidadeService.list().then((data) =>
-        data.map((item) => ({
-          label: item.modalidadeLicitacaoDescricao,
-          value: item.modalidadeLicitacaoId,
-        }))
-      ),
-  });
-
-  const { data: fabricantes } = useQuery<SelectOptionType[]>({
-    queryKey: ['fabricantes'],
-    queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.fabricanteNome,
-          value: item.fabricanteId,
-        }))
-      ),
-  });
-
-
-
   function getTableColumns() {
-    const columns: AgColDef<ChecklistApiList, any>[] = [
-      { field: 'checkListId', headerName: 'Contrato Licitacao' },
-      { field: 'clienteId', headerName: 'CD' },
-      { field: 'razao', headerName: 'CPNJ', minWidth: 150 },
-      { field: 'uf', headerName: 'Razao Social' },
-      { field: 'icms', headerName: 'status' },
-      { field: 'totalTitulo', headerName: 'Data Contrato' },
-      { field: 'responsCaptacao', headerName: 'Data Lancamento', minWidth: 100 },
-      { field: 'valorTotal', headerName: 'Usuario' },
-
+    const columns: AgColDef<ContratoApiList>[] = [
       {
-        field: 'checkListId',
-        headerName: 'Actions',
-        width: 120,
-         cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction='row' gap='4px'>
-            <Link to={`/contrato/${row.checkListId}/edit`}>
-              <IconButton>
-                <PiPencilSimple />
-              </IconButton>
-            </Link>
+        field: "contratoLicitacaoId",
+        headerName: "Contrato Licitação",
+        minWidth: 100,
+        width: 100,
+        wrapHeaderText: true,
+        flex: 0,
+      },
+      {
+        field: "estabelecimentoId",
+        headerName: "CD",
+        flex: 1,
+        cellRenderer: ({ data }: ICellRendererParams) =>
+          `${data.estabelecimentoId} - ${data.estabelecimentoRazaoSocial}`,
+      },
+      {
+        field: "clienteCNPJ",
+        headerName: "CNPJ",
+        minWidth: 150,
+        width: 150,
+        flex: 0,
+      },
+      { field: "clienteRazaoSocial", headerName: "Razão Social", flex: 1 },
+      {
+        field: "contratoStatusId",
+        headerName: "Status",
+        minWidth: 150,
+        width: 150,
+        flex: 0,
+      },
+      {
+        field: "contratoLicitacaoData",
+        headerName: "Data Contrato",
+        minWidth: 150,
+        width: 150,
+        flex: 0,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.contratoLicitacaoData).format("DD/MM/YYYY"),
+      },
+      {
+        field: "contratoLicitacaoDataEmissao",
+        headerName: "Data Lançamento",
+        minWidth: 150,
+        width: 150,
+        flex: 0,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.contratoLicitacaoDataEmissao).format("DD/MM/YYYY"),
+      },
+      {
+        field: "usuarioId",
+        headerName: "Usuário",
+        minWidth: 150,
+        width: 150,
+        flex: 0,
+      },
+      {
+        field: "contratoLicitacaoSeq",
+        headerName: "Ações",
+        minWidth: 90,
+        width: 90,
+        flex: 0,
+        cellRenderer: ({ data: row }): React.JSX.Element => (
+          <Stack direction="row" gap="4px">
+            <Tooltip title="Editar">
+              <Link to={`/contrato/${row.contratoLicitacaoSeq}/edit`}>
+                <IconButton>
+                  <PiPencilSimple />
+                </IconButton>
+              </Link>
+            </Tooltip>
           </Stack>
         ),
       },
@@ -192,220 +306,311 @@ export function ContratoList() {
     setFilters(defaultFilters);
   }
 
-  function handleSearch(data: ChecklistFilterForm) {
+  function handleSearch(data: ContratoFilterForm) {
     setFilters(data);
+  }
+
+  function renderGenericOption(
+    props: any,
+    option: SelectOptionType,
+    selecteds: SelectOptionType[]
+  ) {
+    const checked =
+      selecteds.find((item) => item.value === option.value) != null;
+
+    return (
+      <li {...props} key={option.value}>
+        <Stack direction="row" flexGrow={1} gap="8px" alignItems="center">
+          <Stack>
+            <Checkbox sx={{ width: 16, height: 16 }} checked={checked} />
+          </Stack>
+          <Typography
+            sx={{ fontSize: 12, fontWeight: 600 }}
+            color="var(--mui-palette-primary-main)"
+          >
+            {option.label}
+          </Typography>
+        </Stack>
+      </li>
+    );
   }
 
   function renderAllFilters() {
     return (
-      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
+      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <InputControl
             control={control}
-            label='Data de lancamento'
-            name='dataCriacaoDe'
-            type='date'
+            label="Data de lancamento de"
+            name="dataEmissaoInicio"
+            type="date"
           />
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <InputControl
             control={control}
-            label='até'
-            name='dataCriacaoAte'
-            type='date'
+            label="até"
+            name="dataEmissaoFim"
+            type="date"
           />
         </Grid>
 
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <InputControl
             control={control}
-            label='Licit. Lab:'
-            name='checkListId'
+            label="Data de Vigência de"
+            name="dataVigenciaIni"
+            type="date"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 2,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="até"
+            name="dataVigenciaFim"
+            type="date"
           />
         </Grid>
 
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <InputControl
             control={control}
-            label='Data de Vigência'
-            name='edital'
-             type='date'
+            label="Contrato/Licitação"
+            name="contratoLicitacaoId"
           />
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <AutocompleteControl
             control={control}
-            label='até'
-            name='modalidade'
-            multiple
-            options={modalidades}
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label='Contrato/Licitação:'
-            name='respCaptacao'
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label='Data de abertura de'
-            name='dataAberturaDe'
-            type='date'
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label='até'
-            name='dataAberturaAte'
-            type='date'
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-                    label='Checklist Origem:'
-            name='respProcessos'
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label='Status'
-            name='status'
-            multiple
-            options={Object.values(ChecklistStatus)}
+            label="Status do Contrato"
+            name="contratoStatusId"
+            options={contratoStatus}
           />
         </Grid>
 
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <InputControl
             control={control}
-            label='Cliente/Razão Social'
-            name='razaoSocial'
+            label="Proposta Origem"
+            name="propostaIdOrigem"
           />
         </Grid>
-
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
-          <InputControl control={control} label='Cliente/CNPJ' name='cnpj' />
+          <InputControl
+            control={control}
+            label="Checklist Origem"
+            name="checklistOrigem"
+          />
         </Grid>
-
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <AutocompleteControl
             control={control}
-            label='UF'
-            name='uf'
-            multiple
-            options={Object.values(EstadosBrasil)}
+            label="Filial"
+            name="estabelecimentoId"
+            options={filiais}
+            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
           />
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl control={control} label="Licit. Lab" name="licitLab" />
+        </Grid>
+        <Grid
+          size={{
+            lg: 2,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl control={control} label="CNPJ" name="clienteCNPJ" />
+        </Grid>
+        <Grid
+          size={{
+            lg: 2,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="Razão Social"
+            name="clienteRazaoSocial"
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <AutocompleteControl
             control={control}
-            label='Produto'
-            name='produto'
-            options={produtos}
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 4,
-            md: 4,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label='Fabricante'
-            name='fabricante'
+            label="Laboratório"
+            name="fabricanteId"
             options={fabricantes}
+            alwaysSelectedAtTheTop
+            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+            renderOption={(props, option) =>
+              renderGenericOption(props, option, fabricantesSelecionados)
+            }
+            multiple
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 2,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <AutocompleteControl
+            control={control}
+            label="Modalidade"
+            name="modalidadeId"
+            options={modalidades}
+            alwaysSelectedAtTheTop
+            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+            renderOption={(props, option) =>
+              renderGenericOption(props, option, modalidadesSelecionadas)
+            }
+            multiple
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 2,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <AutocompleteControl
+            control={control}
+            label="Status Lab"
+            name="statusLab"
+            options={STATUS_LAB}
+            alwaysSelectedAtTheTop
+            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+            renderOption={(props, option) =>
+              renderGenericOption(props, option, statusLabSelecionadas)
+            }
+            multiple
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 2,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <AsyncAutocompleteControl<ProdutoApiList>
+            control={control}
+            name="itemId"
+            label="Produto"
+            fetchOptions={fetchProdutos}
+            getOptionLabel={(opt) => opt?.itemDescricao ?? ""}
+            getOptionKey={(opt) => opt.itemId}
+            paginated
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 2,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <AutocompleteControl
+            control={control}
+            label="UF do Cliente"
+            name="ufCliente"
+            options={ufsCliente}
+            alwaysSelectedAtTheTop
+            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+            renderOption={(props, option) =>
+              renderGenericOption(props, option, ufClienteSelecionados)
+            }
+            multiple
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 2,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <AutocompleteControl
+            control={control}
+            label="Representante"
+            name="representanteId"
+            options={representantes}
+            alwaysSelectedAtTheTop
+            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+            renderOption={(props, option) =>
+              renderGenericOption(props, option, representantesSelecionados)
+            }
+            multiple
           />
         </Grid>
       </Grid>
@@ -414,88 +619,105 @@ export function ContratoList() {
 
   function renderSingleFilter() {
     return (
-      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
+      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <InputControl
             control={control}
-            label='Data de criação de'
-            name='dataCriacaoDe'
-            type='date'
+            label="Data de lancamento de"
+            name="dataEmissaoInicio"
+            type="date"
           />
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <InputControl
             control={control}
-            label='até'
-            name='dataCriacaoAte'
-            type='date'
+            label="até"
+            name="dataEmissaoFim"
+            type="date"
           />
         </Grid>
 
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 2,
+            md: 3,
             xs: 12,
           }}
         >
           <InputControl
             control={control}
-            label='Contrato/Licitação:'
-            name='checkListId'
+            label="Data de Vigência de"
+            name="dataVigenciaIni"
+            type="date"
           />
         </Grid>
+        <Grid
+          size={{
+            lg: 2,
+            md: 3,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label="até"
+            name="dataVigenciaFim"
+            type="date"
+          />
+        </Grid>
+
+        {!isSmallScreen && (
+          <>
+            <Grid
+              size={{
+                lg: 2,
+                md: 3,
+                xs: 12,
+              }}
+            >
+              <InputControl
+                control={control}
+                label="Contrato/Licitação"
+                name="contratoLicitacaoId"
+              />
+            </Grid>
+            <Grid
+              size={{
+                lg: 2,
+                md: 3,
+                xs: 12,
+              }}
+            >
+              <AutocompleteControl
+                control={control}
+                label="Status do Contrato"
+                name="contratoStatusId"
+                options={contratoStatus}
+              />
+            </Grid>
+          </>
+        )}
       </Grid>
     );
-  }
-
-  async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
-    const filtros = ChecklistTypesUtils.toApiFilter(filters);
-
-    try {
-      let response;
-
-      if (tipo === 'detalhado') {
-        response = await RelatorioSimplificadoService.excelSimplificado({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      } else {
-        response = await ChecklistService.listTimeline({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      }
-
-      downloadBlobFile(
-        response.data,
-        tipo === 'resumido'
-          ? 'relatorio-resumido.xlsx'
-          : 'relatorio-detalhado.xlsx',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      );
-    } catch (e) {
-      console.error('Erro ao exportar:', e);
-    }
   }
 
   function renderHeaderButtons() {
     return (
       <>
-        <Link to='/contrato/novo'>
-          <Button variant='contained' color='primary' startIcon={<RiAddFill />}>
+        <Link to="/contrato/novo">
+          <Button variant="contained" color="primary" startIcon={<RiAddFill />}>
             Novo
           </Button>
         </Link>
@@ -505,14 +727,14 @@ export function ContratoList() {
 
   return (
     <Stack
-      direction='column'
+      direction="column"
       flexGrow={1}
       flexBasis={0}
-      gap={'14px'}
-      height='100%'
+      gap={"14px"}
+      height="100%"
     >
       <CardFilter
-        title='Filtros'
+        title="Filtros"
         onClear={handleClear}
         onSearch={handleSubmit(handleSearch)}
         headerButtons={renderHeaderButtons()}
@@ -522,14 +744,14 @@ export function ContratoList() {
       <Stack flexGrow={1}>
         <AutoSizer>
           {({ height, width }) => (
-            <AgTable<ChecklistApiList>
+            <AgTable<ContratoApiList>
               columnDefs={getTableColumns()}
-              rowData={dataChecklist}
+              rowData={dataContratos}
               totalCount={count}
-              paginationType='infinite'
+              paginationType="infinite"
               onGetData={handleGetData}
               pageSize={pageSize}
-              loading={loadingChecklist}
+              loading={loadingContratos}
               page={currentPage}
               autoFireFirstTime={false}
               height={height}
@@ -539,7 +761,6 @@ export function ContratoList() {
           )}
         </AutoSizer>
       </Stack>
-      
     </Stack>
   );
 }

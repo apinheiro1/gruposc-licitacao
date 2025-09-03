@@ -3,21 +3,147 @@ import {
   ChecklistFormData,
   ChecklistItemFormData,
 } from "../form/PropostaForm.Schema";
-import { ClienteApiList } from "./ClienteTypes";
 import {
-  PropostaStatus,
-  DescontoCap,
-  NivelImportancia,
-  PortalPago,
-} from "../constants/PropostaConstants";
-import { SelectOptionType } from "gruposc-ui";
+  PropostaStatus
+} from '../constants/PropostaConstants';
 
+import { ClienteApiList } from "./ClienteTypes";
+import { SelectOptionType } from "gruposc-ui";
 type Option<T = string> = {
   label: string;
   value: T;
 };
 
 type NullableOption<T = string> = Option<T> | null;
+
+
+export interface PropostaGetApi1 {
+  propostaId: number;
+  checklistOrigem: number;
+  ksClienteId: number;
+  statusProcesso: string;
+  orgaoCnpj: string;
+  orgaoRazaoSocial: string;
+  analistaResponsavel: string;
+  orgaoModalidadeId: string;
+  orgaoAcaoJudicial: boolean;
+  orgaoUf: string;
+  orgaoTimbrado: boolean;
+  orgaoSignatario: string;
+  orgaoIcms: number;
+  edital: string;
+  processo: string;
+  estabelecimentoId: string;
+  empresaCnpj: string;
+  empresaIe: string;
+  empresaRazaoSocial: string;
+  empresaUF: string;
+  empresaTelefone: string;
+  empresaEmail: string;
+  empresaEndereco: string;
+  empresaDadosBancarios: string;
+  empresaObs: string;
+  dataCriacao: string; // ISO datetime
+  dataProposta: string; // ISO datetime
+  dataSessao: string; // ISO datetime
+  dataRetomada: string | null;
+  dataAdjudicacao: string | null;
+  dataHomologacao: string | null;
+  dataLiberacaoContrato: string | null;
+  localEntrega: string;
+  vigenciaContrato: string;
+  validadeProposta: string;
+  prazoEntrega: string;
+  prazoPagamento: string;
+  frete: string;
+  responsCaptacao: string;
+  validadeProduto: string;
+  declaracoes: string;
+  portalPago: string | null;
+  pathArquivos: string | null;
+  author_LoginId: string;
+  listPropostaItem: {
+    propostaId: number;
+    sequencia: number;
+    sequencEdital: string;
+    itemId: string;
+    itemNome: string;
+    itemRegistrado: boolean;
+    principioAtivo: string;
+    ean: string;
+    rms: string;
+    codGGREM: string;
+    validade: string;
+    procedencia: string;
+    fabricante: string;
+    unidade: string;
+    qtdePorEmbalagem: number;
+    qtdeEdital: number;
+    valorUnitOfertado: number;
+    valorTotalItem: number;
+    statusItem: string;
+    resultado: string;
+    valorInicial: number | null;
+    valorFinal: number | null;
+    licitLab: string | null;
+    statusLab: string | null;
+    precoUnitMinimo: number | null;
+    listConcorrentes: {
+      propostaId: number;
+      sequencEdital: string;
+      posicao: number;
+      colocacao: number;
+      nomeConcorrente: string;
+      marcaProduto: string;
+      notas: string;
+      valorInicial: number;
+      valorFinal: number;
+    }[];
+  }[];
+  contratoLicitacao: ContratoLicitacao;
+}
+
+export interface PropostaItem {
+
+}
+
+export interface Concorrente {
+
+}
+
+export interface ContratoLicitacao {
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
+  contratoLicitacaoSeq: number;
+  representanteId: string;
+  modalidadeLicitacaoId: number;
+  contratoLicitacaoData: string;
+  contratoLicitacaoVigencia: string;
+  contratoLicitacaoValidade: string;
+  contratoLicitacaoPrazo: number;
+  contratoLicitacaoBancario: string;
+  contratoLicitacaoDoctEfetivo: string;
+  contratoLicitacaoObservacoes: string;
+  usuarioId: string;
+  contratoLicitacaoDataEmissao: string;
+  contratoStatusId: string;
+  contratoLicitacaoProcesso: string;
+  usuarioIdAlteracao: string;
+  contratoLicitacaoDataAlteracao: string;
+  usuarioIdCancelamento: string;
+  contratoLicitacaoDataCancelamento: string;
+  contratoLicitacaoMotivoCancelamento: string;
+  contratoLicitacaoDataEncerramento: string;
+  acaoJudicial: boolean;
+  propostaIdOrigem: number;
+  ataRecebida: boolean;
+  multa: boolean;
+  pathArquivos: string;
+  contratoSubStatusId: string;
+}
+
+
 
 export interface PropostaGetApi {
   checkListId: number;
@@ -102,12 +228,44 @@ export interface PropostaApiList {
   lojaDescr?: string;
 }
 
-export interface PropostaGetParams {  
-  
+
+export interface PropostaNovoApiList {
+  checkListId?: number;
+  status?: string;
+  clienteCNPJ?: string;
+  clienteId?: number;
+  razao?: string;
+  uf?: string;
+  icms?: number;
+  totalTitulo?: number;
+  responsCaptacao?: string;
+  valorTotal?: number;
+  dataCriacao?: string;
+  dtAbertura?: string;
+}
+
+export interface PropostaNovoApiList {
+  propostaId?: number;
+  dataSessao?: string;
+  dataProposta?: string;
+  dataRetomada?: string;
+  dataAdjudicacao?: string;
+  dataHomologacao?: string;
+  dataLiberacaoContrato?: string;
+  statusProcesso?: string;
+  checkListOrigem?: number;
+  orgaoRazaoSocial?: string;
+  orgaoUf?: string;
+  edital?: string;
+  lojaDescr?: string;
+}
+
+export interface PropostaGetParams {
+
   propostaId?: string;
   checkListOrigem?: string;
   dataSessaoInicio?: string;
-  dataSessaoFim?: string;  
+  dataSessaoFim?: string;
   modalidadeId?: string[];
   orgaoRazaoSocial?: string;
   orgaoCnpj?: string;
@@ -121,13 +279,20 @@ export interface PropostaGetParams {
   modalidade?: string;
   status?: string;
   statusProcesso?: string;
-  uf?: string;  
+  uf?: string;
   produto?: string;
   fabricante?: string;
   aplicarPaginacao?: boolean;
   pageNumber?: number;
   pageSize?: number;
   exportarComo?: string;
+  checkListId?: string;
+  clienteNome?: string;
+  clienteCnpj?: string;
+  dataCriacaoDe?: string;
+  dataCriacaoAte?: string;
+
+
 }
 
 export interface ChecklistFilterForm
@@ -146,13 +311,13 @@ export interface ChecklistFilterForm
     | "pageNumber"
   > {
 
-  modalidade: Option<number>[];          
-  status: Option[];                      
+  modalidade: Option<number>[];
+  status: Option[];
   statusItens: Option[];
   statusProcesso: Option[];
   uf: Option[];
-  produto: NullableOption;
-  fabricante: NullableOption;
+  produto: Option[];
+  fabricante: Option[];
   analistasResponsaveis: Option[];
 }
 
@@ -188,8 +353,8 @@ function toApiFilter(
     statusItens: cleaned.statusItens?.map?.((item) => item.value).join(','),
     statusProcesso: cleaned.statusProcesso?.map?.((item) => item.value).join(','),
     uf: cleaned.uf?.map?.((item) => item.value).join(','),
-    produto: cleaned.produto?.value,
-    fabricante: cleaned.fabricante?.value,
+    produto: cleaned.produto?.map?.((item) => item.value).join(','),
+    fabricante: cleaned.fabricante?.map?.((item) => item.value).join(','),
     analistasResponsaveis: cleaned.analistasResponsaveis?.map?.((item) => item.value).join(','),
     ...pagntion,
   };
@@ -198,187 +363,138 @@ function toApiFilter(
 function toSaveApi(
   data: ChecklistFormData,
   itens: ChecklistItemFormData[],
-  valorTotal: number
+
 ) {
-  let payload: any = {
-    clienteCNPJ: data.clienteCNPJ.clienteCNPJ,
-    clienteId: Number(data.clienteCNPJ.clienteId),
-    razao: data.clienteCNPJ.clienteRazaoSocial,
-    UF: data.clienteCNPJ.ufId,
-    PrazoEntregaDias: Number(data.prazoEntregaDias),
-    NivelImportanciaId: data.nivelImportanciaId.value,
-    ModalidadeId: String(data.modalidadeId.value),
-    ValorTotal: Number(valorTotal.toFixed(2)),
-    ICMS: data.icms,
-    TotalTitulo: Number(data.totalTitulo),
-    TitulosAcima: Number(data.titulosAcima),
-    Vigencia: data.vigencia,
-    // TipoCliente: "",
-    COD: data.cod,
-    DtAbertura: data.dtAbertura,
-    DtLimite: data.dtLimite,
-    DtCredenc: data.dtCredenc,
-    FormaEnvioId: String(data.formaEnvioId.value),
-    CAP: data.cap.value,
-    Processo: data.processo,
-    Edital: data.edital,
-    DtEnvioDoc: data.dtEnvioDoc,
-    Observacao: data.observacao,
-    ResponsCaptacao: data.responsCaptacao,
-    ResponsAutoriz: data.responsAutoriz.value,
-    ResponsConferenc1: data.responsConferenc1,
-    ResponsConferenc2: data.responsConferenc2,
-    Status: data.status.value,
-    CAPPorcent: Number(data.capPorcent) ?? 0,
-    // "ObsSupervisor": null,
-    ValidadeExigida: data.validadeExigida,
-    PortalPago: data.portalPago.value,
-    PathArquivos: data.pathArquivos,
-    Itens: itens.map((item) => {
-      let payloadItem: any = {
-        ItemId: item.itemId,
-        ItemNome: item.itemNome,
-        Laboratorio: item.laboratorio,
-        ValorUnitario: item.valorUnitario,
-        ValorTotal: Number(Number(item.valorTotal).toFixed(2)),
-        // estabelecimentoId: item.estabelecimentoId,
-        EstabelecimentoId: item.estabelecimentoId,
-        ItemRegistrado: item.itemRegistrado ?? "n",
-        Sequencia: item.sequencia,
-        QtdUNDCXA: Number(item.qtdUNDCXA),
-        QtdEdital: Number(item.qtdEdital),
-        Desconto: item.desconto,
-        Regime: item.regime,
-        ValorMinLance: item.valorMinLance,
-        Autorizado: item.autorizado,
-        AcaoJuridica: item.acaoJuridica ? "s" : "n",
-        DescontAcaoJurid: Number(item.descontAcaoJurid),
-        DataRetornoLab: item.dataRetornoLab,
-        CapAplicado: item.capAplicado ? "s" : "n",
-        ValorUnitDesc: item.valorUnitDesc,
-        LicitLab: item.licitLab,
-        FabricanteId: item.fabricanteId,
-        ValorCompraCx: item.valorCompraCx,
-        MeEpp: item.meEpp,
-        DataSolicitacao: item.dataSolicitacao,
-        CodigoSap: item.codigoSap ?? null,
-      };
+ const payload = {
+    propostaId: data.propostaId ?? null,
+    checklistOrigem: data.checklistOrigem ?? null,
+    ksClienteId: data.ksClienteId ?? null,
+    statusProcesso: data.statusProcesso?.value ?? null,
+    orgaoCnpj: data.orgaoCnpj ?? "",
+    orgaoRazaoSocial: data.orgaoRazaoSocial ?? "",
+    analistaResponsavel: data.analistaResponsavel ?? "",
+    orgaoModalidadeId: data.orgaoModalidadeId?.value ?? null,
+    orgaoAcaoJudicial: data.orgaoAcaoJudicial ?? false,
+    orgaoUf: data.orgaoUf ?? "",
+    orgaoTimbrado: data.orgaoTimbrado ?? false,
+    orgaoSignatario: data.orgaoSignatario ?? "",
+    orgaoIcms: Number(data.orgaoIcms ?? 0),
+    edital: data.edital ?? "",
+    processo: data.processo ?? "",
+    estabelecimentoId: data.estabelecimentoId ?? "",
+    empresaCnpj: data.empresaCnpj ?? "",
+    empresaIe: data.empresaIe ?? "",
+    empresaRazaoSocial: data.empresaRazaoSocial ?? "",
+    empresaUF: data.empresaUF ?? "",
+    empresaTelefone: data.empresaTelefone ?? "",
+    empresaEmail: data.empresaEmail ?? "",
+    empresaEndereco: data.empresaEndereco ?? "",
+    empresaDadosBancarios: data.empresaDadosBancarios ?? "",
+    empresaObs: data.empresaObs ?? "",
+    dataCriacao: dayjs(data.dataCriacao).isValid() ? data.dataCriacao : null,
+    dataProposta: dayjs(data.dataProposta).isValid() ? data.dataProposta : null,
+    dataSessao: dayjs(data.dataSessao).isValid() ? data.dataSessao : null,
+    dataRetomada: dayjs(data.dataRetomada).isValid() ? data.dataRetomada : null,
+    dataAdjudicacao: dayjs(data.dataAdjudicacao).isValid()
+      ? data.dataAdjudicacao
+      : null,
+    dataHomologacao: dayjs(data.dataHomologacao).isValid()
+      ? data.dataHomologacao
+      : null,
+    dataLiberacaoContrato: dayjs(data.dataLiberacaoContrato).isValid()
+      ? data.dataLiberacaoContrato
+      : null,
+    localEntrega: data.localEntrega ?? "",
+    vigenciaContrato: data.vigenciaContrato ?? "",
+    validadeProposta: data.validadeProposta ?? "",
+    prazoEntrega: data.prazoEntrega ?? "",
+    prazoPagamento: data.prazoPagamento ?? "",
+    frete: data.frete ?? "",
+    validadeProduto: data.validadeProduto ?? "",
+    declaracoes: data.declaracoes ?? "",
+    portalPago: data.portalPago ?? "",
+    pathArquivos: data.pathArquivos ?? "",
 
-      if (item.checkListId != null) {
-        payloadItem = { ...payloadItem, CheckListId: item.checkListId };
-      }
-
-      if (item.itemLicitacaoId != null) {
-        payloadItem = { ...payloadItem, ItemLicitacaoId: item.itemLicitacaoId };
-      }
-
-      return payloadItem;
-    }),
+    // Lista de Itens no novo formato
+    listPropostaItem: itens.map((item) => ({
+      propostaId: item.propostaId ?? null,
+      sequencia: item.sequencia ?? null,
+      sequencEdital: item.sequencEdital ?? "",
+      itemId: item.itemId ?? "",
+      itemNome: item.itemNome ?? "",
+      itemRegistrado: item.itemRegistrado ?? false,
+      principioAtivo: item.principioAtivo ?? "",
+      ean: item.ean ?? "",
+      rms: item.rms ?? "",
+      codGGREM: item.codGGREM ?? "",
+      validade: item.validade ?? "",
+      procedencia: item.procedencia ?? "",
+      fabricante: item.fabricante ?? "",
+      unidade: item.unidade ?? "",
+      qtdePorEmbalagem: Number(item.qtdePorEmbalagem ?? 0),
+      qtdeEdital: Number(item.qtdeEdital ?? 0),
+      valorUnitOfertado: Number(item.valorUnitOfertado ?? 0),
+      valorTotalItem: Number(item.valorTotalItem ?? 0),
+      statusItem: item.statusItem ?? "",
+      resultado: item.resultado ?? "",
+      valorInicial: Number(item.valorInicial ?? 0),
+      valorFinal: Number(item.valorFinal ?? 0),
+      licitLab: item.licitLab ?? "",
+      statusLab: item.statusLab ?? "",
+      precoUnitMinimo: Number(item.precoUnitMinimo ?? 0),      
+      listConcorrentes:[],
+    })),
   };
-
-  if (data.checkListId != null) {
-    payload = {
-      ...payload,
-      checkListId: data.checkListId,
-    };
-  }
 
   return payload;
 }
 
+
 function loadDataForm(
-  checklistData: PropostaGetApi,
+  checklistData: PropostaGetApi1,
   dataCnpj: ClienteApiList[],
   formasEnvio: SelectOptionType[],
   modalidades: SelectOptionType[],
-  responsaveis: SelectOptionType[]
+  responsaveis: SelectOptionType[],
+ 
 ) {
-  let clieCnpj: {
-    clienteCNPJ: string;
-    clienteId: string;
-    clienteIdERP: string;
-    clienteIdSap: string;
-    clienteRazaoSocial: string;
-    ufId: string;
-  } | null = dataCnpj?.[0] ?? null;
-
-  if (clieCnpj == null) {
-    clieCnpj = {
-      clienteCNPJ: checklistData.clienteCNPJ,
-      clienteId: String(checklistData.clienteId),
-      clienteIdERP: "",
-      clienteIdSap: "",
-      clienteRazaoSocial: checklistData.razao,
-      ufId: checklistData.uf,
-    };
-  }
 
   const formData = {
     ...checklistData,
-    cap: DescontoCap[checklistData.cap] ?? null,
-    capPorcent: String(checklistData.capPorcent),
-    clienteCNPJ: clieCnpj,
-    clienteIdSap: clieCnpj.clienteIdSap,
-    formaEnvioId:
-      formasEnvio.find(
-        (item) => String(item.value) === String(checklistData.formaEnvioId)
-      ) ?? null,
-    icms: checklistData.icms,
-    modalidadeId:
+    orgaoModalidadeId:
       modalidades.find(
-        (item) => String(item.value) === String(checklistData.modalidadeId)
-      ) ?? null,
-    nivelImportanciaId:
-      NivelImportancia[checklistData.nivelImportanciaId] ?? null,
-    portalPago: PortalPago[checklistData.portalPago] ?? null,
-    prazoEntregaDias: String(checklistData.prazoEntregaDias),
-    responsAutoriz:
-      responsaveis.find(
-        (item) => String(item.value) === String(checklistData.responsAutoriz)
-      ) ?? null,
-    status: PropostaStatus[checklistData.status] ?? null,
-    totalTitulo: String(checklistData.totalTitulo),
-    titulosAcima: Number(checklistData.titulosAcima),
-
-    
-    clienteId: clieCnpj.clienteId, 
-    observacao: checklistData.observacao ?? "",
-    pathArquivos: checklistData.pathArquivos ?? "",
-  
-    razao: clieCnpj.clienteRazaoSocial,
-    uf: clieCnpj.ufId,
+        (item) => String(item.value) === String(checklistData.orgaoModalidadeId)
+      ) ?? undefined,
+    statusProcesso: PropostaStatus[checklistData.statusProcesso] ?? undefined,
+    analistaResponsavel:responsaveis.find(
+        (item) => String(item.value) === String(checklistData.orgaoModalidadeId)
+      ) ?? undefined,
   };
 
-  const prdItens: ChecklistItemFormData[] = checklistData.itens.map((item) => ({
-    desconto: String(item.desconto),
+  const prdItens: ChecklistItemFormData[] = checklistData.listPropostaItem.map((item) => ({
+    sequencia: item.sequencia,
+    sequencEdital: item.sequencEdital,
+    propostaId: item.propostaId,
     itemId: item.itemId,
     itemNome: item.itemNome,
-    capAplicado: item.capAplicado === "s", // boolean ou s n
-    codigoSap: item.codigoSap,
-    fabricanteId: item.fabricanteId,
-    laboratorio: item.laboratorio,
-    valorCompraCx: item.valorCompraCx,
-    valorUnitDesc: item.valorUnitDesc,
-    valorUnitario: item.valorUnitario,
-    itemRegistrado: item.itemRegistrado,
-    meEpp: item.meEpp,
-    autorizado: item.autorizado,
-    acaoJuridica: item.acaoJuridica === "s",
+    principioAtivo: item.principioAtivo,
     licitLab: item.licitLab,
-    valorTotal: item.valorTotal,
-    regime: item.regime,
+    ean: item.ean,
+    codGGREM: item.codGGREM,
+    validade: item.validade,
+    procedencia: item.procedencia,
+    fabricante: item.fabricante,
+    unidade: item.unidade,
+    rms: item.rms,
+    valorUnitOfertado: item.valorUnitOfertado,
+    qtdeEdital: item.qtdeEdital,
+    qtdePorEmbalagem: item.qtdePorEmbalagem,
+    valorTotalItem: item.valorTotalItem,
+    statusItem: item.statusItem,
+    statusLab: item.statusLab,
+    resultado: item.resultado,
+    listConcorrentes: item.listConcorrentes
 
-    checkListId: item.checkListId,
-    dataRetornoLab: dayjs(item.dataRetornoLab).format("YYYY-MM-DD"),
-
-    dataSolicitacao: dayjs(item.dataSolicitacao).format("YYYY-MM-DD"),
-    descontAcaoJurid: Number(item.descontAcaoJurid),
-    estabelecimentoId: item.estabelecimentoId,
-    itemLicitacaoId: item.itemLicitacaoId,
-    qtdEdital: Number(item.qtdEdital),
-    qtdUNDCXA: Number(item.qtdUNDCXA),
-    sequencia: item.sequencia,
-    valorMinLance: item.valorMinLance,
   }));
 
   return { formData, prdItens };

@@ -1,4 +1,6 @@
-import { convertToNumber, zod as z } from "gruposc-ui";
+import { zod as z } from "gruposc-ui";
+
+const requiredFieldMessage = "Campo obrigatório";
 
 const OptionSchema = z.object({
   label: z.union([z.string(), z.number()]),
@@ -21,103 +23,142 @@ export const ChecklistGridItemSchema = z.object({
 
 export const ListChecklistGridItemSchema = z.array(ChecklistGridItemSchema);
 
-
-export const ChecklistNewItemSchema = z.object({
-  itemNome: z.string(),
-  laboratorio: OptionSchema,
-  valorUnitario: z.number(),
-  regime: OptionSchema,
+export const ContratoLicitacaoFaturamentoSchema = z.object({
+  descricao: z.string(),
+  contratoLicitacaoId: z.string(),
+  clienteId: z.number(),
+  estabelecimentoId: z.string(),
+  clienteIdFaturamento: z.number(),
+  clienteCNPJ: z.string(),
+  clienteIdERP: z.string(),
+  clienteRazaoSocial: z.string(),
+  representanteId: z.string(),
+  representanteNome: z.string(),
+  contratoLicitacaoFaturamentoSeq: z.number(),
+  vinculado: z.boolean(),
+  contratoLicitacaoFaturamentoSeqColection: z.string(),
+  clienteIdCollection: z.string(),
+  contratoLicitacaoSeq: z.number(),
 });
 
-export const ChecklistItemSchema = z.object({
-  itemLicitacaoId: z.number(),
-  checkListId: z.number(),
-  itemNome: z.string(),
-  laboratorio: z.string(),
-  valorUnitario: z.number(),
-  valorTotal: z.number(),
-  estabelecimentoId: z.string().nullable(),
-  itemRegistrado: z.string(),
-  sequencia: z.string(),
+export const ContratoLicitacaoEnderecoSchema = z.object({
+  contratoLicitacaoId: z.string(),
+  clienteId: z.number(),
+  estabelecimentoId: z.string(),
+  contratoLicitacaoSeq: z.number(),
+  clienteIdFaturamento: z.number(),
+  tipoEnderecoId: z.string(),
+  clienteEnderecoSeq: z.number(),
+});
+
+export const ContratoLicitacaoItemSchema = z.object({
+  contratoLicitacaoId: z.string(),
+  clienteId: z.number(),
+  estabelecimentoId: z.string(),
   itemId: z.string(),
-  qtdUNDCXA: z.number(),
-  qtdEdital: z.number(),
-  desconto: z.string(),
-  regime: z.string(),
-  valorMinLance: z.number(),
-  autorizado: z.string().nullable(),
-  acaoJuridica: z.boolean(),
-  descontAcaoJurid: z.number(),
-  dataRetornoLab: z.string(),
-  capAplicado: z.boolean(),
-  valorUnitDesc: z.number(),
-  licitLab: z.string(),
+  contratoLicitacaoSeq: z.number(),
   fabricanteId: z.string(),
-  fabricanteName: z.string(),
-  valorCompraCx: z.number(),
-  meEpp: z.string().nullable(),
-  dataSolicitacao: z.string(),
-  codigoSap: z.string(),
+  itemQuantidade: z.number(),
+  itemValorNegociado: z.number(),
+  itemPrecoFabrica: z.number(),
+  itemValorDesconto: z.number(),
+  itemQuantidadeFaturada: z.number(),
+  itemSaldoContrato: z.number(),
+  itemValorDescontoCAP: z.number(),
+  precoCompra: z.number(),
+  licitLab: z.string(),
+  statusLab: z.string(),
+  sequencEdital: z.string(),
 });
 
-export const ChecklistProductItemSchema = z.object({
-  item: z.object({
-    itemId: z.string(),
-    itemDescricao: z.string(),
-    fabricanteNomeAbreviado: z.string(),
-    familiaComercialDescricao: z.string(),
-  }),
-});
-
-export const ChecklistSchema = z.object({
-  checkListId: z.number().optional(),
-  cnpj: z.string(),
-  clienteCNPJ: z.object({
-    clienteCNPJ: z.string(),
-    clienteId: z.string(),
-    clienteIdERP: z.string(),
-    clienteIdSap: z.string(),
-    clienteRazaoSocial: z.string(),
-    ufId: z.string(),
-  }),
-  clienteId: z.string(),
-  razao: z.string(),
-  icms: z.preprocess(
-    convertToNumber,
-    z.number().min(0.01).positive()
-  ) as unknown as z.ZodOptional<z.ZodNullable<z.ZodNumber>>,
-  totalTitulo: z.string(),
-  titulosAcima: z.number().optional(), // é numerico
-  uf: z.string(),
-  vigencia: z.string(),
-  cod: z.string(),
-  dtAbertura: z.string(),
-  dtLimite: z.string(),
-  prazoEntregaDias: z.number(), // é numerico
-  dtCredenc: z.string(),
-  formaEnvioId: OptionSchema.optional(),
-  nivelImportanciaId: OptionSchema,
-  modalidadeId: OptionSchema,
-  cap: OptionSchema,
-  processo: z.string(),
-  edital: z.string(),
-  dtEnvioDoc: z.string(),
-  observacao: z.string().optional(),
-  responsCaptacao: z.string(),
-  responsAutoriz: OptionSchema,
-  responsConferenc1: z.string().optional(),
-  responsConferenc2: z.string().optional(),
-  status: OptionSchema,
-  capPorcent: z.string().optional(), // é numerico
-  validadeExigida: z.string(),
-  portalPago: OptionSchema,
+export const ContratoClienteIdSchema = z.object({
+  clienteCNPJ: z.string(),
+  clienteId: z.number(),
+  clienteIdERP: z.string().nullable(),
   clienteIdSap: z.string(),
-  pathArquivos: z.string().optional(),
+  clienteRazaoSocial: z.string(),
+  representanteId: z.string(),
+  representanteNome: z.string(),
+  ufId: z.string(),
+  clienteTipoCredito: z.string(),
 });
 
-export type ChecklistNewItemFormData = z.infer<typeof ChecklistNewItemSchema>;
-export type ChecklistItemFormData = z.infer<typeof ChecklistItemSchema>;
-export type ChecklistFormData = z.infer<typeof ChecklistSchema>;
-export type ChecklistProductItemData = z.infer<
-  typeof ChecklistProductItemSchema
+export type ClienteApiList = z.infer<typeof ContratoClienteIdSchema>
+
+export const ContratoSchema = z.object({
+  contratoLicitacaoId: z.string(),
+  clienteId: ContratoClienteIdSchema,
+  estabelecimentoId: OptionSchema.nullable(),
+  contratoLicitacaoSeq: z.number().nullable().optional(),
+  representanteId: z.string(),
+  modalidadeLicitacaoId: OptionSchema.nullable(),
+  contratoLicitacaoVigencia: z.string().datetime(),
+  contratoLicitacaoValidade: z.string(),
+  contratoLicitacaoPrazo: z.number(),
+  contratoLicitacaoBancario: z.string(),
+  contratoLicitacaoDoctEfetivo: z.string(),
+  contratoLicitacaoObservacoes: z.string(),
+  contratoLicitacaoDataEmissao: z.string().datetime(),
+  contratoStatusId: z.string(),
+  contratoLicitacaoProcesso: z.string(),
+  contratoLicitacaoDataEncerramento: z.string().datetime(),
+  acaoJudicial: z.boolean(),
+  propostaIdOrigem: z.number(),
+  ataRecebida: z.boolean(),
+  multa: z.boolean(),
+  contratoStatusDescricao: z.string(),
+  pathArquivos: z.string(),
+  contratoSubStatusId: OptionSchema.nullable(),
+});
+
+export type ContratoFormData = z.infer<typeof ContratoSchema>;
+
+export type ContratoLicitacaoFaturamentoFormData = z.infer<
+  typeof ContratoLicitacaoFaturamentoSchema
 >;
+export type ContratoLicitacaoEnderecoFormData = z.infer<
+  typeof ContratoLicitacaoEnderecoSchema
+>;
+
+export const ContratoItemSchema = z.object({
+  seq: z.string().optional(),
+  codigo: z.string(),
+  produto: z.string(),
+  fabricante: z.string(),
+  qtd: z.number(),
+  valNegociado: z.number(),
+  valFabrica: z.number(),
+  percDesconto: z.number(),
+  percDescontoCap: z.number(),
+  valCompra: z.number(),
+  faturados: z.number(),
+  saldo: z.number(),
+  tipoProduto: z.string(),
+  controlado: z.string(),
+  licitLab: z.string().optional(),
+  statusLab: OptionSchema.nullable().optional(),
+});
+
+export const ContratoEnderecoSchema = z.object({
+  tipo: z.string(),
+  obs: z.string(),
+  endereco: z.string(),
+  status: z.string(),
+  cep: z.string(),
+  bairro: z.string(),
+  cidade: OptionSchema.nullable().optional(),
+  uf: OptionSchema.nullable().optional(),
+  pais: OptionSchema.nullable().optional(),
+  representante: z.string(),
+});
+
+export const ContratoDocumentoSchema = z.object({
+  obs: z.string().optional(),
+  nome: z.string().min(1, requiredFieldMessage),
+});
+
+export const ListContratoItemSchema = z.array(ContratoItemSchema);
+
+export type ContratoItemFormData = z.infer<typeof ContratoItemSchema>;
+export type ContratoDocumentoFormData = z.infer<typeof ContratoDocumentoSchema>;
+export type ContratoEnderecoFormData = z.infer<typeof ContratoEnderecoSchema>;

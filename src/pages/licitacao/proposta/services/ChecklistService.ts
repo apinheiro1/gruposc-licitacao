@@ -1,39 +1,73 @@
-import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBasePropostaQuery } from "@/utils/Api";
-import { PropostaApiList, PropostaGetApi, PropostaGetParams } from "../types/PropostaTypes";
+import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBasePropostaQuery ,apiBasePropostaMutation} from "@/utils/Api";
+import { PropostaApiList, PropostaNovoApiList, PropostaGetApi, PropostaGetApi1, PropostaGetParams } from "../types/PropostaTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
 class ChecklistService {
-  list = (params?: PropostaGetParams) => {
-    const cleanedParams = removeUndefined(params ?? {});
-    return apiBasePropostaQuery<ResponseHasNextType<PropostaApiList>>({
-      url: "/proposta",
-      method: "GET",
-      params: cleanedParams,
-    })
-  };
+    list = (params?: PropostaGetParams) => {
+        const cleanedParams = removeUndefined(params ?? {});
+        return apiBasePropostaQuery<ResponseHasNextType<PropostaApiList>>({
+            url: "/proposta",
+            method: "GET",
+            params: cleanedParams,
+        })
+    };
 
-  create = (data?: any) => {
-    return apiBaseLicitacoesMutation<any>({
-      url: "/checklists",
-      method: "POST",
-      data,
-    })
-  };
+    listNovo = (params?: PropostaGetParams) => {
+        const cleanedParams = removeUndefined(params ?? {});
+        return apiBasePropostaQuery<ResponseHasNextType<PropostaNovoApiList>>({
+            url: "/checklist/nova-proposta",
+            method: "GET",
+            params: cleanedParams,
+        })
+    };
 
-  delete = (id: number) => {
-    return apiBaseLicitacoesQuery<PropostaGetApi>({
-      url: `/registros/${id}`,
-      method: "DELETE",
-    })
-  };
+    create = (data?: any) => {
+        return apiBasePropostaMutation<any>({
+            url: `/proposta/${data.propostaId}`,
+            method: "POST",
+            data,
+        })
+    };
 
-  getChecklist = (id: string) => {
-    return apiBaseLicitacoesQuery<PropostaGetApi>({
-      url: `/registros/${id}`,
-      method: "GET",
-    })
-  };
+    delete = (id: number) => {
+        return apiBaseLicitacoesQuery<PropostaGetApi>({
+            url: `/registros/${id}`,
+            method: "DELETE",
+        })
+    };
+
+    getChecklistProposta = (id: string) => {
+        return apiBasePropostaQuery<PropostaGetApi1[]>({
+            url: `/proposta/${id}/proposta`,
+            method: "GET",
+        })
+    };
+
+    getPropostabyId = (id: string) => {
+        return apiBasePropostaQuery<PropostaGetApi1>({
+            url: `/proposta/${id}`,
+            method: "GET",
+        })
+    };
+
+    gerarExcel = (params?: PropostaGetParams) => {
+        const cleanedParams = removeUndefined(params ?? {});
+        return apiBasePropostaQuery<Blob>({
+            url: "/proposta/relatorio",
+            method: "GET",
+            params: { ...cleanedParams, pageSize: 10000 },
+            responseType: "blob",
+        })
+    }
+
+    fetchHtmlFromAPI = (propostaId: number, timbrado: boolean) => {
+        return apiBasePropostaQuery<string>({
+            url: `/proposta/GetPropostasHtmlAsync?propostaId=${propostaId}&timbrado=${timbrado}`,
+            method: "GET",
+        });
+    };
+
 }
 
 export default new ChecklistService();
