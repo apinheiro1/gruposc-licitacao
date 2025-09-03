@@ -231,17 +231,17 @@ export interface PropostaApiList {
 
 export interface PropostaNovoApiList {
   checkListId?: number;
-  status?: string;               
-  clienteCNPJ?: string;          
-  clienteId?: number;           
-  razao?: string;               
-  uf?: string;                   
-  icms?: number;                
-  totalTitulo?: number;          
-  responsCaptacao?: string;     
-  valorTotal?: number;           
-  dataCriacao?: string;          
-  dtAbertura?: string;           
+  status?: string;
+  clienteCNPJ?: string;
+  clienteId?: number;
+  razao?: string;
+  uf?: string;
+  icms?: number;
+  totalTitulo?: number;
+  responsCaptacao?: string;
+  valorTotal?: number;
+  dataCriacao?: string;
+  dtAbertura?: string;
 }
 
 export interface PropostaNovoApiList {
@@ -291,7 +291,7 @@ export interface PropostaGetParams {
   clienteCnpj?: string;
   dataCriacaoDe?: string;
   dataCriacaoAte?: string;
-  
+
 
 }
 

@@ -51,6 +51,16 @@ class ChecklistService {
         })
     };
 
+    gerarExcel = (params?: PropostaGetParams) => {
+        const cleanedParams = removeUndefined(params ?? {});
+        return apiBasePropostaQuery<Blob>({
+            url: "/proposta/relatorio",
+            method: "GET",
+            params: { ...cleanedParams, pageSize: 10000 },
+            responseType: "blob",
+        })
+    }
+
     fetchHtmlFromAPI = (propostaId: number, timbrado: boolean) => {
         return apiBasePropostaQuery<string>({
             url: `/proposta/GetPropostasHtmlAsync?propostaId=${propostaId}&timbrado=${timbrado}`,
