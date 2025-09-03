@@ -1,4 +1,3 @@
-import { PedidosVinculadosParams } from './../empenhoDeLicitacao/form/components/PedidosVinculadosModal';
 import { apiBaseAprovarEmpenhoQuery } from '@/utils/Api'
 
 class NovoEmpenhosService {
