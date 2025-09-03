@@ -363,17 +363,100 @@ function toApiFilter(
 function toSaveApi(
   data: ChecklistFormData,
   itens: ChecklistItemFormData[],
-  valorTotal: number
-) {
 
+) {
+ const payload = {
+    propostaId: data.propostaId ?? null,
+    checklistOrigem: data.checklistOrigem ?? null,
+    ksClienteId: data.ksClienteId ?? null,
+    statusProcesso: data.statusProcesso?.value ?? null,
+    orgaoCnpj: data.orgaoCnpj ?? "",
+    orgaoRazaoSocial: data.orgaoRazaoSocial ?? "",
+    analistaResponsavel: data.analistaResponsavel ?? "",
+    orgaoModalidadeId: data.orgaoModalidadeId?.value ?? null,
+    orgaoAcaoJudicial: data.orgaoAcaoJudicial ?? false,
+    orgaoUf: data.orgaoUf ?? "",
+    orgaoTimbrado: data.orgaoTimbrado ?? false,
+    orgaoSignatario: data.orgaoSignatario ?? "",
+    orgaoIcms: Number(data.orgaoIcms ?? 0),
+    edital: data.edital ?? "",
+    processo: data.processo ?? "",
+    estabelecimentoId: data.estabelecimentoId ?? "",
+    empresaCnpj: data.empresaCnpj ?? "",
+    empresaIe: data.empresaIe ?? "",
+    empresaRazaoSocial: data.empresaRazaoSocial ?? "",
+    empresaUF: data.empresaUF ?? "",
+    empresaTelefone: data.empresaTelefone ?? "",
+    empresaEmail: data.empresaEmail ?? "",
+    empresaEndereco: data.empresaEndereco ?? "",
+    empresaDadosBancarios: data.empresaDadosBancarios ?? "",
+    empresaObs: data.empresaObs ?? "",
+    dataCriacao: dayjs(data.dataCriacao).isValid() ? data.dataCriacao : null,
+    dataProposta: dayjs(data.dataProposta).isValid() ? data.dataProposta : null,
+    dataSessao: dayjs(data.dataSessao).isValid() ? data.dataSessao : null,
+    dataRetomada: dayjs(data.dataRetomada).isValid() ? data.dataRetomada : null,
+    dataAdjudicacao: dayjs(data.dataAdjudicacao).isValid()
+      ? data.dataAdjudicacao
+      : null,
+    dataHomologacao: dayjs(data.dataHomologacao).isValid()
+      ? data.dataHomologacao
+      : null,
+    dataLiberacaoContrato: dayjs(data.dataLiberacaoContrato).isValid()
+      ? data.dataLiberacaoContrato
+      : null,
+    localEntrega: data.localEntrega ?? "",
+    vigenciaContrato: data.vigenciaContrato ?? "",
+    validadeProposta: data.validadeProposta ?? "",
+    prazoEntrega: data.prazoEntrega ?? "",
+    prazoPagamento: data.prazoPagamento ?? "",
+    frete: data.frete ?? "",
+    validadeProduto: data.validadeProduto ?? "",
+    declaracoes: data.declaracoes ?? "",
+    portalPago: data.portalPago ?? "",
+    pathArquivos: data.pathArquivos ?? "",
+
+    // Lista de Itens no novo formato
+    listPropostaItem: itens.map((item) => ({
+      propostaId: item.propostaId ?? null,
+      sequencia: item.sequencia ?? null,
+      sequencEdital: item.sequencEdital ?? "",
+      itemId: item.itemId ?? "",
+      itemNome: item.itemNome ?? "",
+      itemRegistrado: item.itemRegistrado ?? false,
+      principioAtivo: item.principioAtivo ?? "",
+      ean: item.ean ?? "",
+      rms: item.rms ?? "",
+      codGGREM: item.codGGREM ?? "",
+      validade: item.validade ?? "",
+      procedencia: item.procedencia ?? "",
+      fabricante: item.fabricante ?? "",
+      unidade: item.unidade ?? "",
+      qtdePorEmbalagem: Number(item.qtdePorEmbalagem ?? 0),
+      qtdeEdital: Number(item.qtdeEdital ?? 0),
+      valorUnitOfertado: Number(item.valorUnitOfertado ?? 0),
+      valorTotalItem: Number(item.valorTotalItem ?? 0),
+      statusItem: item.statusItem ?? "",
+      resultado: item.resultado ?? "",
+      valorInicial: Number(item.valorInicial ?? 0),
+      valorFinal: Number(item.valorFinal ?? 0),
+      licitLab: item.licitLab ?? "",
+      statusLab: item.statusLab ?? "",
+      precoUnitMinimo: Number(item.precoUnitMinimo ?? 0),      
+      listConcorrentes:[],
+    })),
+  };
+
+  return payload;
 }
+
 
 function loadDataForm(
   checklistData: PropostaGetApi1,
   dataCnpj: ClienteApiList[],
   formasEnvio: SelectOptionType[],
   modalidades: SelectOptionType[],
-  responsaveis: SelectOptionType[]
+  responsaveis: SelectOptionType[],
+ 
 ) {
 
   const formData = {
@@ -383,6 +466,9 @@ function loadDataForm(
         (item) => String(item.value) === String(checklistData.orgaoModalidadeId)
       ) ?? undefined,
     statusProcesso: PropostaStatus[checklistData.statusProcesso] ?? undefined,
+    analistaResponsavel:responsaveis.find(
+        (item) => String(item.value) === String(checklistData.orgaoModalidadeId)
+      ) ?? undefined,
   };
 
   const prdItens: ChecklistItemFormData[] = checklistData.listPropostaItem.map((item) => ({

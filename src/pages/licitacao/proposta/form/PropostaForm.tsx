@@ -21,7 +21,7 @@ import {
   InputNumber,
   CheckboxControl,
 } from 'gruposc-ui';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useParams } from 'react-router';
@@ -36,6 +36,7 @@ import {
   ChecklistItemFormData,
   ChecklistProductItemData,
   ChecklistSchema,
+  getCamposLiberados,
   ListChecklistGridItemSchema,
 } from './PropostaForm.Schema';
 
@@ -74,10 +75,9 @@ export default function PropostaForm() {
     }[]
   >([]);
 
-
   useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
 
-  const getchecklistOrigem = async () => {    
+  const getchecklistOrigem = async () => {
     const response = await ChecklistService.getPropostabyId(id);
     return response.checklistOrigem;
   };
@@ -166,6 +166,8 @@ export default function PropostaForm() {
   const orgaoRazaoSocial = watch('orgaoRazaoSocial');
   const estabelecimentoId = watch('estabelecimentoId');
   const empresaUF = watch('empresaUF');
+  const [camposLiberados, setCamposLiberados] = useState<string[]>([]);
+  const initCamposLiberadosRef = useRef(false);
   const {
     control: controlItem,
     handleSubmit: handleSubmitItem,
@@ -193,16 +195,21 @@ export default function PropostaForm() {
           null,
           formasEnvio,
           modalidades,
-          responsaveis
+          responsaveis,
         );
 
         reset(formData);
 
         setProductItems(prdItens);
+        if (!initCamposLiberadosRef.current) {
+          const raw = formData?.statusProcesso?.value ?? formData?.statusProcesso;
+          const status = typeof raw === "string" ? raw : "";
+          setCamposLiberados(getCamposLiberados(status));
+          initCamposLiberadosRef.current = true;
+        }
       };
     }
   }, [isEdit, checklistData, formasEnvio, modalidades, responsaveis]);
-
 
   const initialTab = useMemo(() => {
     if (!id || !Array.isArray(checklistData)) return 0;
@@ -217,6 +224,11 @@ export default function PropostaForm() {
       setValue1(idx);
     }
   }, [id, checklistData]);
+
+
+  const mostrarBotao = productItems.some(
+    (item) => item.statusItem === "gan"
+  ) && watch("statusProcesso")?.value === "adj";
 
   const [value, setValue1] = useState(initialTab);
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
@@ -269,7 +281,7 @@ export default function PropostaForm() {
 
   const handleVisualizar = async (propostaId: number) => {
     try {
-      const html = await fetchHtmlFromAPI(propostaId,timbrado);
+      const html = await fetchHtmlFromAPI(propostaId, timbrado);
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
@@ -280,7 +292,7 @@ export default function PropostaForm() {
 
   const handleDownload = async (propostaId: number) => {
     try {
-      const html = await fetchHtmlFromAPI(propostaId,timbrado);
+      const html = await fetchHtmlFromAPI(propostaId, timbrado);
       const blob = new Blob([html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
 
@@ -305,8 +317,7 @@ export default function PropostaForm() {
       if (gridErrors.length === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
           data,
-          productItems,
-          total
+          productItems          
         );
         ChecklistService.create(payload)
           .then((response) => {
@@ -725,11 +736,11 @@ export default function PropostaForm() {
           </Stack>
         ),
       },
-      
+
       {
         field: 'itemId',
         headerName: 'Concorrentes',
-        minWidth:160,
+        minWidth: 160,
         cellRenderer: ({
           data: row,
           node: { rowIndex },
@@ -737,8 +748,8 @@ export default function PropostaForm() {
           <Stack direction='row'
             justifyContent="flex-start"
             sx={{
-              fontSize: 12,                            
-              cursor: 'default',              
+              fontSize: 12,
+              cursor: 'default',
             }}
           >
             <Button
@@ -897,7 +908,7 @@ export default function PropostaForm() {
                               <Stack spacing={1} alignItems="center">
                                 <Stack direction="row" spacing={2}>
 
-                                  {id && (
+                                  {mostrarBotao && (
                                     <Button variant='contained' color='primary'>
                                       Gerar Contrato
                                     </Button>
@@ -987,15 +998,15 @@ export default function PropostaForm() {
                                         {/* Coluna 1 */}
                                         <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                                           <InputControl control={control} label="CNPJ" name="empresaCnpj" disabled />
-                                          <InputControl control={control} label="I.E." name="empresaIe" disabled />
+                                          <InputControl control={control} label="I.E." name="empresaIe" disabled={!camposLiberados.includes("empresaIe")} />
                                           <InputControl control={control} label="Razão Social" name="empresaRazaoSocial" disabled />
-                                          <InputControl control={control} label="Dados Bancários" name="empresaDadosBancarios" disabled />
+                                          <InputControl control={control} label="Dados Bancários" name="empresaDadosBancarios" disabled={!camposLiberados.includes("empresaDadosBancarios")} />
                                         </Grid>
                                         {/* Coluna 2 */}
                                         <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                          <InputControl control={control} label="Telefone" name="empresaTelefone" disabled />
-                                          <InputControl control={control} label="Email" name="empresaEmail" disabled />
-                                          <InputControl control={control} label="Endereço" name="empresaEndereco" disabled />
+                                          <InputControl control={control} label="Telefone" name="empresaTelefone" disabled={!camposLiberados.includes("empresaTelefone")} />
+                                          <InputControl control={control} label="Email" name="empresaEmail" disabled={!camposLiberados.includes("empresaEmail")} />
+                                          <InputControl control={control} label="Endereço" name="empresaEndereco" disabled={!camposLiberados.includes("empresaEndereco")} />
                                           <Input label="Informações da loja" value={`Loja ${estabelecimentoId ?? ''} - ${empresaUF ?? ''}`} disabled sx={{ width: '100%' }} />
                                         </Grid>
                                       </Grid>
@@ -1018,11 +1029,11 @@ export default function PropostaForm() {
                                     </Card>
                                   </Stack>
                                   <Card>
-                                    <InputControl control={control} label="Validade do Produto" name="validadeProduto" multiline minRows={1} disabled />
+                                    <InputControl control={control} label="Validade do Produto" name="validadeProduto" multiline minRows={1} />
                                   </Card>
                                   <Card>
                                     <Grid size={{ lg: 12, md: 12, xs: 12 }}>
-                                      <InputControl control={control} label="Link da Pasta" name="pathArquivos" disabled />
+                                      <InputControl control={control} label="Link da Pasta" name="pathArquivos" />
                                     </Grid>
                                   </Card>
                                 </Stack>
@@ -1052,7 +1063,7 @@ export default function PropostaForm() {
                                               <Checkbox
                                                 {...field}
                                                 checked={field.value || false}
-                                                disabled
+                                                disabled={!camposLiberados.includes("orgaoAcaoJudicial")}
                                               />
                                             }
                                             label="Ação Judicial"
@@ -1068,7 +1079,7 @@ export default function PropostaForm() {
                                               <Checkbox
                                                 {...field}
                                                 checked={field.value || false}
-                                                disabled
+                                                disabled={!camposLiberados.includes("orgaoTimbrado")}
                                               />
                                             }
                                             label="Timbrado"
@@ -1078,9 +1089,9 @@ export default function PropostaForm() {
                                     </Grid>
                                     {/* Coluna 2 */}
                                     <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                      <AutocompleteControl control={control} label="Signatário" name="orgaoRazaoSocial" options={modalidades} disabled />
-                                      <InputControl control={control} label="Analista Responsável" name="orgaoRazaoSocial" disabled />
-                                      <InputControl control={control} label="Portal Pago" name="portalPago" disabled />
+                                      <AutocompleteControl control={control} label="Signatário" name="orgaoSignatario" options={responsaveis} disabled={!camposLiberados.includes("orgaoSignatario")} />
+                                      <AutocompleteControl control={control} label="Analista Responsável" name="analistaResponsavel" options={responsaveis} disabled={!camposLiberados.includes("analistaResponsavel")} />
+                                      <InputControl control={control} label="Portal Pago" name="portalPago" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
                                     </Grid>
                                   </Grid>
                                 </Card>
@@ -1095,21 +1106,21 @@ export default function PropostaForm() {
                                     <Grid container spacing={2}>
                                       {/* Coluna 1 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                        <InputControl control={control} label="Data da Proposta" name="dataProposta" disabled type="datetime-local" />
-                                        <InputControl control={control} label="Data da Sessão" name="dataSessao" disabled type="datetime-local" />
-                                        <InputControl control={control} label="Data da Retomada" name="dataRetomada" disabled type="datetime-local" />
-                                        <InputControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" disabled type="datetime-local" />
-                                        <InputControl control={control} label="Data Homologação" name="dataHomologacao" disabled type="datetime-local" />
-                                        <InputControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" type="datetime-local" />
+                                        <InputControl control={control} label="Data da Proposta" name="dataProposta" type="datetime-local" disabled={!camposLiberados.includes("dataProposta")} />
+                                        <InputControl control={control} label="Data da Sessão" name="dataSessao" type="datetime-local" disabled />
+                                        <InputControl control={control} label="Data da Retomada" name="dataRetomada" type="datetime-local" disabled={!camposLiberados.includes("dataRetomada")} />
+                                        <InputControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" type="datetime-local" disabled={!camposLiberados.includes("dataAdjudicacao")} />
+                                        <InputControl control={control} label="Data Homologação" name="dataHomologacao" type="datetime-local" disabled={!camposLiberados.includes("dataHomologacao")} />
+                                        <InputControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" type="datetime-local" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
                                       </Grid>
                                       {/* Coluna 2 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                        <InputControl control={control} label="Local de Entrega" name="localEntrega" disabled />
-                                        <InputControl control={control} label="Vigência de Contrato" name="vigenciaContrato" disabled />
-                                        <InputControl control={control} label="Validade Proposta" name="validadeProposta" disabled />
-                                        <InputControl control={control} label="PrazoEntrega" name="prazoEntrega" disabled />
-                                        <InputControl control={control} label="PrazoPagamento" name="prazoPagamento" />
-                                        <InputControl control={control} label="Frete" name="frete" />
+                                        <InputControl control={control} label="Local de Entrega" name="localEntrega" disabled={!camposLiberados.includes("localEntrega")} />
+                                        <InputControl control={control} label="Vigência de Contrato" name="vigenciaContrato" disabled={!camposLiberados.includes("vigenciaContrato")} />
+                                        <InputControl control={control} label="Validade Proposta" name="validadeProposta" disabled={!camposLiberados.includes("validadeProposta")} />
+                                        <InputControl control={control} label="PrazoEntrega" name="prazoEntrega" disabled={!camposLiberados.includes("prazoEntrega")} />
+                                        <InputControl control={control} label="PrazoPagamento" name="prazoPagamento" disabled={!camposLiberados.includes("prazoPagamento")} />
+                                        <InputControl control={control} label="Frete" name="frete" disabled={!camposLiberados.includes("frete")} />
                                       </Grid>
                                     </Grid>
                                   </Card>

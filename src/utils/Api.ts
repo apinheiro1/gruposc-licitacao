@@ -9,6 +9,8 @@ export const licitacaoApi = axios.create({
   },
 });
 
+
+
 export const propostaApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-proposta/api/v1`,
   headers: {
@@ -38,6 +40,18 @@ export const apiBaseLicitacoesMutation = async <
   const response = await licitacaoApi.request<TResponse>(requestConfig);
   return response?.data;
 };
+
+export const apiBasePropostaMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
+  requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+  const response = await propostaApi.request<TResponse>(requestConfig);
+  return response?.data;
+};
+
+
 
 /** aprovar empenho apis */
 export const aprovarEmpenhoApi = axios.create({
