@@ -53,27 +53,40 @@ export function EmpenhoDocumentoAnexo({
     }
   }, [open]);
 
-  function handleAttach() {
-    if (!file) {
-      toast.error('Informe o arquivo a ser anexado!');
-      return;
-    }
-
-    const newItem = {
-      id: Date.now(),
-      dataCriacao: new Date(),
-      nome: fileName,
-      preview: URL.createObjectURL(file),
-      file: file,
-      observacoes: observations,
-    };
-
-    onAdicionarAnexo(newItem);
-
-    setFile(null);
-    setFileName('');
-    if (fileInputRef.current) fileInputRef.current.value = '';
+function handleAttach() {
+  if (!file && !fileName) {
+    toast.error('Informe o arquivo a ser anexado!');
+    return;
   }
+
+    if (!observations.trim()) {
+    toast.error('Informe o motivo de aprovação em observações.');
+    return;
+  }
+
+
+  const finalName = (fileName || file?.name || '').trim();
+  const dot = finalName.lastIndexOf('.');
+  const extFromName =
+    dot > 0 && dot < finalName.length - 1 ? finalName.slice(dot + 1) : '';
+  const ext = (extFromName || (file?.name?.split('.').pop() ?? '')).replace(/^\./, '');
+
+  const newItem = {
+    id: Date.now(),
+    dataCriacao: new Date(),
+    nome: finalName,
+    ext,
+    preview: file ? URL.createObjectURL(file) : undefined,
+    file: file ?? null,
+    observacoes: observations.trim(),
+  };
+  console.log(newItem);
+  onAdicionarAnexo(newItem);
+
+  setFile(null);
+  setFileName('');
+  if (fileInputRef.current) fileInputRef.current.value = '';
+}
 
   function handleClear() {
     setFile(null);

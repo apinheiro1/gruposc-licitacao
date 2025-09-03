@@ -12,10 +12,12 @@ import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
 import { Chip, Grid2 as Grid, IconButton } from '@mui/material';
 import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
+import { RiAddFill, } from 'react-icons/ri';
+import { FaCircle } from 'react-icons/fa';
 import { RouterLink } from '@/components';
 import {
   PropostaApiList,
+  PropostaNovoApiList,
   ChecklistFilterForm,
   ChecklistTypesUtils,
 } from '../types/PropostaTypes';
@@ -33,25 +35,20 @@ import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
 import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
 import { toast } from 'react-toastify'
+import { ChecklistStatus } from '../constants/PropostaConstants';
 
-const STATUS_CHECKLIST = Object.values(PropostaStatus).reduce((acc, item) => {
+const STATUS_CHECKLIST_STATUS = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
 
 const defaultFilters: Partial<ChecklistFilterForm> = {
-  propostaId: '',
-  edital: '',
-  modalidade: [],
-  dataSessaoInicio: dayjs().subtract(3, 'month').format('YYYY-MM-DD'),
-  dataSessaoFim: dayjs().format('YYYY-MM-DD'),
-  orgaoRazaoSocial: '',
-  processo: '',
+  checkListId: '',
+  dataCriacaoDe: dayjs().subtract(3, 'month').format('YYYY-MM-DD'),
+  dataCriacaoAte: dayjs().format('YYYY-MM-DD'),
+  clienteNome: '',
   status: [],
-  orgaoCnpj: '',
-  uf: [],
-  produto: null,
-  fabricante: null
+  clienteCnpj: '',
 };
 
 export function PropostaNovoList() {
@@ -80,7 +77,7 @@ export function PropostaNovoList() {
     setLoadingChecklist(true);
 
     try {
-      const response = await ChecklistService.list(
+      const response = await ChecklistService.listNovo(
         ChecklistTypesUtils.toApiFilter(filters, {
           pageNumber: page,
           pageSize,
@@ -119,68 +116,67 @@ export function PropostaNovoList() {
     }
   }
 
-  const { data: produtos } = useQuery<SelectOptionType[]>({
-    queryKey: ['produtos'],
-    queryFn: () =>
-      ProdutoService.list().then((data) =>
-        data.map((item) => ({ label: item.itemDescricao, value: item.itemId }))
-      ),
-  });
 
-  const { data: modalidades } = useQuery<SelectOptionType[]>({
-    queryKey: ['modalidades'],
-    queryFn: () =>
-      ModalidadeService.list().then((data) =>
-        data.map((item) => ({
-          label: item.modalidadeLicitacaoDescricao,
-          value: item.modalidadeLicitacaoId,
-        }))
-      ),
-  });
-
-  const { data: fabricantes } = useQuery<SelectOptionType[]>({
-    queryKey: ['fabricantes'],
-    queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.fabricanteNome,
-          value: item.fabricanteId,
-        }))
-      ),
-  });
 
   function getTableColumns() {
-    const columns: AgColDef<PropostaApiList>[] = [
+    const columns: AgColDef<PropostaNovoApiList>[] = [
       {
-        field: 'checkListOrigem',
+        field: 'checkListId',
         headerName: 'Cod. Checklist',
-        minWidth: 100
-      },  
-      {
-        field: 'statusProcesso',
-        headerName: 'statusProcesso'
+        minWidth: 140
       },
-      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 150 },
       {
-        field: 'dataSessao',
-        headerName: 'Data Sessão',
+        field: 'status',
+        headerName: 'status',
+        cellRenderer: ({ data: row }) => {
+          const label = STATUS_CHECKLIST_STATUS[row.status];
+          let icon;
+          icon = (
+            <FaCircle
+              size={14}
+              color="var(--mui-palette-neutral-800)"
+              height="fill"
+            />
+          );
+
+          return (
+            <Chip icon={icon} label={label} size='small' variant='outlined' />
+          );
+        },
+      },
+      { field: 'clienteCNPJ', headerName: 'CNPJ', minWidth: 150 },
+      { field: 'razao', headerName: 'RAZÃO SOCIAL', minWidth: 200 },
+      { field: 'uf', headerName: 'UF', minWidth: 80 },
+      { field: 'icms', headerName: 'ICMS', minWidth: 80 },
+      { field: 'totalTitulo', headerName: 'TOTAL TITULOS', minWidth: 200 },
+      { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 200 },
+      { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 200 },
+      { field: 'valorTotal', headerName: 'Valor Total R$', minWidth: 200 },
+      {
+        field: 'dataCriacao',
+        headerName: 'Data Lançamento',
         minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataSessao).format('DD/MM/YYYY'),
       },
+      {
+        field: 'dtAbertura',
+        headerName: 'Data Lançamento',
+        minWidth: 150,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.dataSessao).format('DD/MM/YYYY'),
+      },     
 
       {
         field: 'propostaId',
         headerName: 'Actions',
         width: 120,
         cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction='row' gap='4px'>            
-              <IconButton>
-                <PiPencilSimple />
-              </IconButton>            
+          <Stack direction='row' gap='4px'>
           </Stack>
         ),
       },
+
     ];
 
     return columns;
@@ -207,8 +203,8 @@ export function PropostaNovoList() {
         >
           <InputControl
             control={control}
-            label='Data da Sessão'
-            name='dataSessaoInicio'
+            label='Data Criação de'
+            name='dataCriacaoDe'
             type='date'
           />
         </Grid>
@@ -222,7 +218,7 @@ export function PropostaNovoList() {
           <InputControl
             control={control}
             label='Até'
-            name='dataSessaoFim'
+            name='dataCriacaoAte'
             type='date'
           />
         </Grid>
@@ -236,8 +232,17 @@ export function PropostaNovoList() {
           <InputControl
             control={control}
             label='Código CheckList Origem:'
-            name='checkListOrigem'
+            name='checkListId'
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl control={control} label='Cliente/CNPJ' name='clienteCnpj' />
         </Grid>
         <Grid
           size={{
@@ -249,9 +254,10 @@ export function PropostaNovoList() {
           <InputControl
             control={control}
             label='Cliente/Razão Social'
-            name='orgaoRazaoSocial'
+            name='clienteNome'
           />
         </Grid>
+
         <Grid
           size={{
             lg: 4,
@@ -259,8 +265,17 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label='Cliente/CNPJ' name='orgaoCnpj' />
+          <AutocompleteControl
+            control={control}
+            label='Status '
+            name='status'
+            options={Object.values(ChecklistStatus)}
+            getOptionLabel={(option) =>
+              typeof option === "string" ? option : option?.label ?? ""
+            }
+          />
         </Grid>
+
       </Grid>
     );
   }
@@ -277,8 +292,8 @@ export function PropostaNovoList() {
         >
           <InputControl
             control={control}
-            label='Data da Sessão'
-            name='dataSessaoFim'
+            label='Data Criação de'
+            name='dataCriacaoDe'
             type='date'
           />
         </Grid>
@@ -292,7 +307,7 @@ export function PropostaNovoList() {
           <InputControl
             control={control}
             label='até'
-            name='dataSessaoFim'
+            name='dataCriacaoAte'
             type='date'
           />
         </Grid>
@@ -304,10 +319,10 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-           <InputControl
+          <InputControl
             control={control}
             label='Código CheckList Origem:'
-            name='checkListOrigem'
+            name='checkListId'
           />
         </Grid>
       </Grid>
@@ -386,7 +401,7 @@ export function PropostaNovoList() {
       <Stack flexGrow={1}>
         <AutoSizer>
           {({ height, width }) => (
-            <AgTable<PropostaApiList>
+            <AgTable<PropostaNovoApiList>
               columnDefs={getTableColumns()}
               rowData={dataChecklist}
               totalCount={count}

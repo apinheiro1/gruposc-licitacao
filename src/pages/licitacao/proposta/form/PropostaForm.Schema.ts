@@ -1,4 +1,5 @@
 import { convertToNumber, zod as z } from "gruposc-ui";
+import {  PropostaStatus} from '../constants/PropostaConstants';
 const requiredFieldMessage = "Campo obrigatório";
 const OptionSchema = z.object({
   label: z.union([z.string(), z.number()]),
@@ -7,16 +8,31 @@ const OptionSchema = z.object({
 });
 
 export const ChecklistGridItemSchema = z.object({
-  sequencia: z.string(),
+  propostaId: z.number(),
+  sequencia: z.number(),
+  sequencEdital: z.string(),
+  itemId: z.string(),
+  itemNome: z.string(),
+  itemRegistrado: z.boolean().optional(),
+  principioAtivo: z.string(),
+  ean: z.string(),
+  rms: z.string(),
+  codGGREM: z.string(),
+  validade: z.string(),
+  procedencia: z.string(),
+  fabricante: z.string(),
+  unidade: z.string(),
+  qtdePorEmbalagem: z.number(),
+  qtdeEdital: z.number(),
+  valorUnitOfertado: z.number(),
+  valorTotalItem: z.number(),
+  statusItem: z.string(),
+  resultado: z.string(),
+  valorInicial: z.number().optional(),
+  valorFinal: z.number().optional(),
   licitLab: z.string(),
-  descontAcaoJurid: z.union([z.string(), z.number()]),
-  qtdUNDCXA: z.union([z.string(), z.number()]),
-  qtdEdital: z.union([z.string(), z.number()]),
-  meEpp: z.string(),
-  dataSolicitacao: z.string().length(10),
-  estabelecimentoId: z.string(),
-  autorizado: z.string(),
-  dataRetornoLab: z.string().length(10),
+  statusLab: z.string(),
+  precoUnitMinimo: z.number().optional(),
 });
 
 export const ListChecklistGridItemSchema = z.array(ChecklistGridItemSchema);
@@ -81,9 +97,8 @@ export const ChecklistSchema = z.object({
   }),
   checklistOrigem: z.number().optional(),
   ksClienteId: z.number().optional(),
-  statusProcesso: OptionSchema.nullable().refine((value) => value !== null, {
-    message: requiredFieldMessage,
-  }),
+  statusProcesso: OptionSchema.optional(),
+  analistaResponsavel: OptionSchema.optional(),
   orgaoAcaoJudicial: z.boolean(),
   orgaoTimbrado: z.boolean(),
   orgaoSignatario: z.string(),
@@ -102,10 +117,10 @@ export const ChecklistSchema = z.object({
   dataCriacao: z.string(),
   dataProposta: z.string(),
   dataSessao: z.string(),
-  dataRetomada: z.string(),
-  dataAdjudicacao: z.string(),
-  dataHomologacao: z.string(),
-  dataLiberacaoContrato: z.string(),
+  dataRetomada: z.string().nullable(),
+  dataAdjudicacao: z.string().nullable(),
+  dataHomologacao: z.string().nullable(),
+  dataLiberacaoContrato: z.string().nullable(),
   localEntrega: z.string(),
   vigenciaContrato: z.string(),
   validadeProposta: z.string(),
@@ -119,6 +134,41 @@ export const ChecklistSchema = z.object({
   pathArquivos: z.string(),
 
 });
+
+
+type StatusType = keyof typeof PropostaStatus;
+
+const CAMPOS_INICIAIS = [
+  "validadeProduto", "pathArquivos", "orgaoSignatario", "responsCaptacao",
+  "empresaIe", "empresaDadosBancarios", "empresaObs", "orgaoAcaoJudicial",
+  "orgaoTimbrado", "empresaTelefone", "empresaEmail", "empresaEndereco",
+  "dataProposta", "dataRetomada", "dataAdjudicacao", "dataHomologacao",
+  "dataLiberacaoContrato", "localEntrega", "vigenciaContrato",
+  "validadeProposta", "prazoEntrega", "prazoPagamento", "declaracoes", "frete","orgaoSignatario","analistaResponsavel"
+];
+
+const CAMPOS_FINAIS = ["declaracoes", "pathArquivos", "empresaObs"];
+
+export const camposPorStatus: Partial<Record<StatusType, string[]>> = {
+  pen: CAMPOS_INICIAIS,
+  npa: CAMPOS_INICIAIS,
+  cad: CAMPOS_INICIAIS,
+  ses: CAMPOS_INICIAIS,
+  pre: CAMPOS_INICIAIS,
+  sus: CAMPOS_FINAIS,
+  aad: CAMPOS_FINAIS,
+  adp: CAMPOS_FINAIS,
+  adj: CAMPOS_FINAIS,
+  hop: CAMPOS_FINAIS,
+  hom: CAMPOS_FINAIS,
+  pco: CAMPOS_FINAIS,
+  rev: CAMPOS_FINAIS,
+};
+
+export function getCamposLiberados(status?: string | number): string[] {
+  if (!status || typeof status !== "string") return [];
+  return camposPorStatus[status as keyof typeof camposPorStatus] ?? [];
+}
 
 export type ChecklistNewItemFormData = z.infer<typeof ChecklistNewItemSchema>;
 export type ChecklistItemFormData = z.infer<typeof ChecklistItemSchema>;

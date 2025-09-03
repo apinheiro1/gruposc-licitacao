@@ -64,7 +64,7 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
 };
 
 export function PropostaList() {
-  useDispatchRouteChangeEvent({ data: { title: 'Propostas' } });
+  useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,
@@ -172,14 +172,53 @@ export function PropostaList() {
   function getTableColumns() {
     const columns: AgColDef<PropostaApiList>[] = [
 
-      { field: 'propostaId', headerName: 'Cód. Proposta' },
+      { field: 'propostaId', headerName: 'Cód. Proposta', minWidth: 140, },
+      {
+        field: 'dataSessao',
+        headerName: 'Data Sessão',
+        minWidth: 140,
+        cellRenderer: ({ data: row }) =>
+          row?.dataSessao ? dayjs(row.dataSessao).format('DD/MM/YYYY') : ''
+      },
+      {
+        field: 'dataRetomada',
+        minWidth: 140,
+        headerName: 'Data Retomada',
+        cellRenderer: ({ data: row }) =>
+          row?.dataRetomada ? dayjs(row.dataRetomada).format('DD/MM/YYYY') : ''
+      },
+      {
+        field: 'dataAdjudicacao',
+        minWidth: 140,
+        headerName: 'Data Adjudicação',
+        cellRenderer: ({ data: row }) =>
+          row?.dataAdjudicacao ? dayjs(row.dataAdjudicacao).format('DD/MM/YYYY') : ''
+      },
+      {
+        field: 'dataHomologacao',
+        minWidth: 140,
+        headerName: 'Data Homolog',
+        cellRenderer: ({ data: row }) =>
+          row?.dataHomologacao ? dayjs(row.dataHomologacao).format('DD/MM/YYYY') : ''
+      },
+      {
+        field: 'dataLiberacaoContrato',
+        headerName: 'Data Liber. Contrato',
+        minWidth: 160,
+        cellRenderer: ({ data: row }) =>
+          row?.dataLiberacaoContrato
+            ? dayjs(row.dataLiberacaoContrato).format('DD/MM/YYYY')
+            : ''
+      },
+
       {
         field: 'statusProcesso',
-        headerName: 'status Processo',
+        headerName: 'status',
+        minWidth: 140,
         cellRenderer: ({ data: row }) => {
           const label = STATUS_PROCESSO[row.statusProcesso];
           let icon;
-          
+
           if (row.statusProcesso === PropostaStatus.pen.value) {
             icon = (
               <FaCircle
@@ -321,38 +360,12 @@ export function PropostaList() {
           );
         },
       },
-
-      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 150 },
-      {
-        field: 'dataSessao',
-        headerName: 'Data Sessão',
-        minWidth: 150,
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.dataSessao).format('DD/MM/YYYY'),
-      },
-      {
-        field: 'dataProposta',
-        headerName: 'Data Abertura',
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.dataProposta).format('DD/MM/YYYY'),
-      },
-      {
-        field: 'dataHomologacao',
-        headerName: 'Data Homologação',
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.dataHomologacao).format('DD/MM/YYYY'),
-      },
-      {
-        field: 'dataLiberacaoContrato',
-        headerName: 'Data Liber. Contrato',
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.dataHomologacao).format('DD/MM/YYYY'),
-      },
       {
         field: 'checkListOrigem',
         headerName: 'Cod. Checklist',
-        minWidth: 100
+        minWidth: 140
       },
+      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 140 },
       { field: 'orgaoUf', headerName: 'UF' },
       { field: 'edital', headerName: 'Edital' },
       { field: 'lojaDescr', headerName: 'Loja' },
@@ -492,7 +505,7 @@ export function PropostaList() {
         >
           <AutocompleteControl
             control={control}
-            label='UF'
+            label='UF Cliente'
             name='uf'
             multiple
             options={Object.values(EstadosBrasil)}
@@ -662,17 +675,14 @@ export function PropostaList() {
           exportarComo: 'Excel',
         });
       } else {
-        response = await ChecklistService.list({
+        response = await ChecklistService.gerarExcel({
           ...filtros,
-          exportarComo: 'Excel',
         });
       }
 
       downloadBlobFile(
-        response.data,
-        tipo === 'resumido'
-          ? 'relatorio-proposta.xlsx'
-          : 'relatorio-proposta.xlsx',
+        response as BlobPart,
+        'SelecaoPropostas.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {

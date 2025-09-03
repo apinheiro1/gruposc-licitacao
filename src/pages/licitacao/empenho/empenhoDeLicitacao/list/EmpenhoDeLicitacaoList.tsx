@@ -41,7 +41,7 @@ const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
 
 const defaultFilters: EmpenhoFilterForm = {
-  dataInicio: dayjs().format('YYYY-MM-DD'),
+  dataInicio: dayjs().subtract(1, "month").format('YYYY-MM-DD'),
   dataFim: dayjs().format('YYYY-MM-DD'),
   contratoLicitacaoId: '',
   empenhoCodigoId: '',
@@ -64,6 +64,12 @@ const defaultFilters: EmpenhoFilterForm = {
   },
   modalidadeId: '',
   usuarioId: '',
+};
+
+const emptyFilters: EmpenhoFilterForm = {
+  ...defaultFilters,
+  dataInicio: '',
+  dataFim: '',
 };
 
 export function EmpenhoDeLicitacaoList() {
@@ -144,11 +150,8 @@ export function EmpenhoDeLicitacaoList() {
   }
 
   useEffect(() => {
-    handleGetData(1);
-  }, []);
-
-  useEffect(() => {
     setCount(0);
+    handleGetData(1);
   }, [filters]);
 
   async function handleGetData(page: number) {
@@ -221,6 +224,7 @@ export function EmpenhoDeLicitacaoList() {
           );
         },
       },
+      { field: 'clienteRazaoSocialFaturamento', headerName: 'Razão Social faturamento', minWidth: 200 },
       { field: 'ufFaturamento', headerName: 'UF faturamento', minWidth: 200 },
       { field: 'filial', headerName: 'Filial', minWidth: 200 },
       {
@@ -305,14 +309,13 @@ export function EmpenhoDeLicitacaoList() {
   };
 
   function handleClear() {
-    reset({ ...defaultFilters });
-    setFilters(defaultFilters);
+    reset({ ...emptyFilters });
+    setFilters(emptyFilters);
     filialRef.current?.cleanInput();
     modalidadeRef.current?.cleanInput();
   }
 
   function handleSearch(data: EmpenhoFilterForm) {
-    handleGetData(1);
     setFilters(data);
   }
 
@@ -611,6 +614,7 @@ export function EmpenhoDeLicitacaoList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
+          onClick={handleSubmit(EmpenhosService.export)}
         >
           Exportar
         </Button>

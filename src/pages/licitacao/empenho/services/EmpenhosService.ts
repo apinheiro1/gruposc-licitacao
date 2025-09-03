@@ -1,6 +1,7 @@
 import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 import { apiBaseAprovarEmpenhoQuery } from '@/utils/Api'
+import { downloadBlobFile } from '@/utils/downloadBlobFile'
 import { ContratosClienteFaturamentoApiList } from '../types/ContratosClienteFaturamentoTypes'
 import { EmpenhoQuery } from '../types/EmpenhoTypes'
 import { EmpenhosContratoItemApiList } from '../types/EmpenhosContratoItemTypes'
@@ -14,6 +15,22 @@ class EmpenhosService {
       method: 'GET',
       params,
     });
+  };
+  export = async (params) => {
+    const response = await apiBaseAprovarEmpenhoQuery<Blob>({
+      url: '/relatorio-empenhos',
+      method: 'GET',
+      params: {
+        ...params,
+        pageSize: 99999999,
+      },
+    });
+
+    downloadBlobFile(
+      response as BlobPart,
+      'Relatorio_Empenhos.xlsx',
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
   };
   getAllHistorico = (params: EmpenhoQuery) => {
     return apiBaseAprovarEmpenhoQuery<
@@ -45,6 +62,13 @@ class EmpenhosService {
   pesquisaEmpenhoGrade = (params: EmpenhoQuery) => {
     return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
       url: '/pesquisa-ordem-compra',
+      method: 'GET',
+      params,
+    });
+  };
+  selecionarItensDoEmpenho = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/selecionar-itens-empenho',
       method: 'GET',
       params,
     });

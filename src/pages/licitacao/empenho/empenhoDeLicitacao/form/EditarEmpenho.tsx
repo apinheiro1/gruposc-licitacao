@@ -1038,10 +1038,10 @@ export function EditarEmpenhoDeLicitacao() {
         item={dataEmpenhoList}
       />
 
-      <ProcessoAnexo
+      {/* <ProcessoAnexo
         item={showModalProcessoAnexo >= 0 ? data[showModalProcessoAnexo] : null}
         onClose={handleCloseProcessoAnexo}
-      />
+      /> */}
 
       <EmpenhoDocumentoAnexo
         open={showModalEmpenhoDocumentoAnexo}
