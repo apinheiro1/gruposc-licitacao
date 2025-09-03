@@ -1,5 +1,6 @@
 import { RouterLink } from "@/components"
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent"
+import { downloadBlobFile } from '@/utils/downloadBlobFile'
 import { sumByField } from '@/utils/sumByField'
 import AttachFileIcon from "@mui/icons-material/AttachFile"
 import {
@@ -76,7 +77,6 @@ export function EditarEmpenhoDeLicitacao() {
     useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
   const [showModalCNPJ, setShowModalCNPJ] = useState(false);
-  const [itemCnpjCliente, setItemCnpjCliente] = useState(false);
   const [totalEmpenhoItemQtdeValor, setTotalEmpenhoItemQtdeValor] = useState(0);
   const [itemSaldoEmpenho, setItemSaldoEmpenho] = useState(0);
   const [canDelete, setCanDelete] = useState(true);
@@ -290,7 +290,7 @@ export function EditarEmpenhoDeLicitacao() {
             tipoPedidoId: dataEmpenhoList.tipoPedidoId,
             clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
             itemId: row.itemId,
-            tipoEnderecoId: row.tipoEnderecoId,
+            tipoEnderecoId: dataEmpenhoList.tipoEnderecoId,
             empenhoGradeSeq: row.empenhoGradeSeq,
             travar: newValue,
             usuarioId: "ADMINISTRADOR",
@@ -776,8 +776,6 @@ export function EditarEmpenhoDeLicitacao() {
   function populateForm(item) {
     if (!item) return;
 
-    setItemCnpjCliente(item);
-
     setValue("contratoLicitacaoId", item.contratoLicitacaoFormatado);
     setValue("estabelecimentoId", item.estabelecimentoId);
     setValue("propostaIdOrigem", item.empenhoDocumento);
@@ -814,6 +812,23 @@ export function EditarEmpenhoDeLicitacao() {
 
   function onRemoverAnexo() {
     {/* Será implementado */}
+  }
+
+  async function handleExportarSelecionarItens() {
+      try {
+        const response = await EmpenhosService.itensContratoVinculoExcel({
+          ...filters,
+          exportarComo: "Excel",
+        });
+
+        downloadBlobFile(
+          response,
+          "itens-contrato.xlsx",
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        );
+      } catch (error) {
+        console.error("Erro ao exportar:", error);
+      }
   }
 
   return (
@@ -963,6 +978,7 @@ export function EditarEmpenhoDeLicitacao() {
                         variant='contained'
                         color='secondary'
                         startIcon={<PiDownloadSimple />}
+                        onClick={() => handleExportarSelecionarItens()}
                       >
                         Exportar
                       </Button>

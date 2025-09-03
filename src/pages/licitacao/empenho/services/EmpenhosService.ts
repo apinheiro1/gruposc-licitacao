@@ -1,4 +1,5 @@
 import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
+import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 import { apiBaseAprovarEmpenhoQuery } from '@/utils/Api'
 import { ContratosClienteFaturamentoApiList } from '../types/ContratosClienteFaturamentoTypes'
 import { EmpenhoQuery } from '../types/EmpenhoTypes'
@@ -30,6 +31,15 @@ class EmpenhosService {
       url: '/itens-contrato-para-vinculo',
       method: 'GET',
       params,
+    });
+  };
+  itensContratoVinculoExcel = (params) => {
+      const cleanedParams = removeUndefined(params ?? {});
+      return apiBaseAprovarEmpenhoQuery<Blob>({
+        url: '/itens-contrato-para-vinculo',
+        method: 'GET',
+        params: cleanedParams,
+        responseType: 'blob',
     });
   };
   pesquisaEmpenhoGrade = (params: EmpenhoQuery) => {
