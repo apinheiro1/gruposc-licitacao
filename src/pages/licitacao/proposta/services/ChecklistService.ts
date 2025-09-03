@@ -1,4 +1,4 @@
-import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBasePropostaQuery } from "@/utils/Api";
+import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBasePropostaQuery ,apiBasePropostaMutation} from "@/utils/Api";
 import { PropostaApiList, PropostaNovoApiList, PropostaGetApi, PropostaGetApi1, PropostaGetParams } from "../types/PropostaTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
@@ -23,8 +23,8 @@ class ChecklistService {
     };
 
     create = (data?: any) => {
-        return apiBaseLicitacoesMutation<any>({
-            url: "/checklists",
+        return apiBasePropostaMutation<any>({
+            url: `/proposta/${data.propostaId}`,
             method: "POST",
             data,
         })
