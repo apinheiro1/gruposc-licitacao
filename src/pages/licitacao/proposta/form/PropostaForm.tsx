@@ -37,6 +37,7 @@ import {
   ChecklistProductItemData,
   ChecklistSchema,
   getCamposLiberados,
+  createDynamicSchema,
   ListChecklistGridItemSchema,
 } from './PropostaForm.Schema';
 
@@ -56,6 +57,7 @@ import ChecklistService from '../services/ChecklistService';
 import { useCellSelectOnChange } from './useCellSelectOnChange';
 import EstabelecimentosService from '../services/EstabelecimentosService';
 import { useCellInputNumberOnBlur } from './useCellInputNumberOnBlur';
+import AnalistaService from '../services/AnalistaService';
 
 
 
@@ -144,6 +146,32 @@ export default function PropostaForm() {
       ),
   });
 
+  const { data: analistas, isLoading: loadingAnalistas } = useQuery<
+    SelectOptionType[]
+  >({
+    queryKey: ['analistas'],
+    queryFn: () =>
+      AnalistaService.list().then((data) =>
+        data.map((item) => ({
+          label: item.nome,
+          value: item.nome,
+        }))
+      ),
+  });
+
+  const { data: signatários, isLoading: loadingSignatários } = useQuery<
+    SelectOptionType[]
+  >({
+    queryKey: ['signatários'],
+    queryFn: () =>
+      ResponsavelProcessoService.list().then((data) =>
+        data.map((item) => ({
+          label: item.nome,
+          value: item.nome,
+        }))
+      ),
+  });
+
 
   const {
     control,
@@ -187,7 +215,8 @@ export default function PropostaForm() {
       Array.isArray(responsaveis) &&
       formasEnvio.length > 0 &&
       modalidades.length > 0 &&
-      responsaveis.length > 0
+      signatários.length > 0 &&
+      analistas.length > 0
     ) {
       {
         const { formData, prdItens } = ChecklistTypesUtils.loadDataForm(
@@ -196,6 +225,8 @@ export default function PropostaForm() {
           formasEnvio,
           modalidades,
           responsaveis,
+          signatários,
+          analistas
         );
 
         reset(formData);
@@ -240,7 +271,9 @@ export default function PropostaForm() {
           null,
           formasEnvio,
           modalidades,
-          responsaveis
+          responsaveis,
+          signatários,
+          analistas,
         );
 
         reset(formData);
@@ -310,9 +343,7 @@ export default function PropostaForm() {
 
   function onSubmit(data: ChecklistFormData) {
     const gridErrors = checkErrosOnGrid();
-
     setErrosNaGrid(gridErrors);
-
     if (productItems.length > 0) {
       if (gridErrors.length === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
@@ -399,6 +430,9 @@ export default function PropostaForm() {
 
     return [];
   }
+
+
+
 
   function handleOnConfirmDelete() {
     setProductItems(productItems.filter((_, idx) => idx !== dialog.data.index));
@@ -1096,8 +1130,8 @@ export default function PropostaForm() {
                                     </Grid>
                                     {/* Coluna 2 */}
                                     <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                      <AutocompleteControl control={control} label="Signatário" name="orgaoSignatario" options={responsaveis} disabled={!camposLiberados.includes("orgaoSignatario")} />
-                                      <AutocompleteControl control={control} label="Analista Responsável" name="analistaResponsavel" options={responsaveis} disabled={!camposLiberados.includes("analistaResponsavel")} />
+                                      <AutocompleteControl control={control} label="Signatário" name="orgaoSignatario" options={signatários} disabled={!camposLiberados.includes("orgaoSignatario")} />
+                                      <AutocompleteControl control={control} label="Analista Responsável" name="analistaResponsavel" options={analistas} disabled={!camposLiberados.includes("analistaResponsavel")} />
                                       <InputControl control={control} label="Portal Pago" name="portalPago" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
                                     </Grid>
                                   </Grid>

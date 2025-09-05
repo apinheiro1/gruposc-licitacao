@@ -165,7 +165,7 @@ export function PropostaNovoList() {
         minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataSessao).format('DD/MM/YYYY'),
-      },     
+      },
 
       {
         field: 'propostaId',
@@ -267,12 +267,16 @@ export function PropostaNovoList() {
         >
           <AutocompleteControl
             control={control}
-            label='Status '
+            label='Status'
             name='status'
             options={Object.values(ChecklistStatus)}
-            getOptionLabel={(option) =>
-              typeof option === "string" ? option : option?.label ?? ""
-            }
+            getOptionLabel={(option) => {
+              if (option == null) return '';
+              if (typeof option === 'string') return option;
+              return option.label || '';
+            }}
+            isOptionEqualToValue={(option, value) => option.value === value.value}
+            multiple
           />
         </Grid>
 
@@ -329,29 +333,19 @@ export function PropostaNovoList() {
     );
   }
 
-  async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
+  async function handleExportarRelatorio() {
     const filtros = ChecklistTypesUtils.toApiFilter(filters);
-
     try {
       let response;
 
-      if (tipo === 'detalhado') {
-        response = await RelatorioSimplificadoService.excelSimplificado({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      } else {
-        response = await ChecklistService.list({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      }
+      response = await ChecklistService.gerarExcelchecklist({
+        ...filtros,
+        exportarComo: 'Excel',
+      });
 
       downloadBlobFile(
-        response.data,
-        tipo === 'resumido'
-          ? 'relatorio-proposta.xlsx'
-          : 'relatorio-proposta.xlsx',
+        response as BlobPart,
+        'SelecaoCheckList.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {
@@ -366,7 +360,7 @@ export function PropostaNovoList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
-          onClick={() => handleExportarRelatorio('resumido')}
+          onClick={() => handleExportarRelatorio()}
         >
           Exportar
         </Button>
