@@ -74,28 +74,17 @@ function handleAttach() {
   }
 
   async function handleGetData(page: number) {
-    console.log('asdds:',{
-        contratoLicitacaoId: item.contratoLicitacaoId,
-        clienteId: item.clienteId,
-        estabelecimentoId: item.estabelecimentoId,
-        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-        tipoPedidoId : item.tipoPedidoId,
-        empenhoCodigoId  : item.empenhoCodigoId,
-        clienteIdFaturamento   : item.clienteIdFaturamento ,
-      } )
     try {
       const response = await EmpenhosService.carregaDadosAnexoEmpenho({
         contratoLicitacaoId: item.contratoLicitacaoId,
         clienteId: item.clienteId,
         estabelecimentoId: item.estabelecimentoId,
         contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-        tipoPedidoId : item.tipoPedidoId,
+        tipoPedidoId : Number(item.tipoPedidoId),
         empenhoCodigoId  : item.empenhoCodigoId,
         clienteIdFaturamento   : item.clienteIdFaturamento ,
       });
       const { data: rows, hasNextPage } = response;
-
-      console.log('response carregaDadosAnexoEmpenho EmpenhoDocumentoAnexo:', response)
 
       let newData = [...rows];
 

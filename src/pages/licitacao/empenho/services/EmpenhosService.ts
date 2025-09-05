@@ -122,11 +122,11 @@ class EmpenhosService {
       data: item,
     });
   };
-  carregaDadosAnexoEmpenho = (item) => {
+  carregaDadosAnexoEmpenho = (params) => {
     return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
       url: '/carrega-dados-anexo-empenho',
       method: 'GET',
-      data: item,
+      params,
     });
   };
 }
