@@ -25,7 +25,7 @@ class ChecklistService {
     create = (data?: any) => {
         return apiBasePropostaMutation<any>({
             url: `/proposta/${data.propostaId}`,
-            method: "POST",
+            method: "PUT",
             data,
         })
     };

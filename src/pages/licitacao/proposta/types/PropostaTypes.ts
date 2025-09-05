@@ -266,7 +266,7 @@ export interface PropostaGetParams {
   checkListOrigem?: string;
   dataSessaoInicio?: string;
   dataSessaoFim?: string;
-  modalidadeId?: string[];
+  modalidadeId?: string;
   orgaoRazaoSocial?: string;
   orgaoCnpj?: string;
   orgaoUF?: string[];
@@ -279,7 +279,7 @@ export interface PropostaGetParams {
   modalidade?: string;
   status?: string;
   statusProcesso?: string;
-  uf?: string;
+  orgaoUf?: string;
   produto?: string;
   fabricante?: string;
   aplicarPaginacao?: boolean;
@@ -298,11 +298,12 @@ export interface PropostaGetParams {
 export interface ChecklistFilterForm
   extends Omit<
     PropostaGetParams,
+    | "modalidadeId"
     | "modalidade"
     | "status"
     | "statusItens"
     | "statusProcesso"
-    | "uf"
+    | "orgaoUf"
     | "produto"
     | "fabricante"
     | "analistasResponsaveis"
@@ -312,10 +313,11 @@ export interface ChecklistFilterForm
   > {
 
   modalidade: Option<number>[];
+  modalidadeId: Option<number>[];
   status: Option[];
   statusItens: Option[];
   statusProcesso: Option[];
-  uf: Option[];
+  orgaoUf: Option[];
   produto: Option[];
   fabricante: Option[];
   analistasResponsaveis: Option[];
@@ -349,10 +351,11 @@ function toApiFilter(
   return {
     ...cleaned,
     modalidade: cleaned.modalidade?.map?.((item) => item.value).join(','),
+    modalidadeId: cleaned.modalidadeId?.map?.((item) => item.value).join(','),
     status: cleaned.status?.map?.((item) => item.value).join(','),
     statusItens: cleaned.statusItens?.map?.((item) => item.value).join(','),
     statusProcesso: cleaned.statusProcesso?.map?.((item) => item.value).join(','),
-    uf: cleaned.uf?.map?.((item) => item.value).join(','),
+    orgaoUf: cleaned.orgaoUf?.map?.((item) => item.value).join(','),
     produto: cleaned.produto?.map?.((item) => item.value).join(','),
     fabricante: cleaned.fabricante?.map?.((item) => item.value).join(','),
     analistasResponsaveis: cleaned.analistasResponsaveis?.map?.((item) => item.value).join(','),
@@ -372,8 +375,8 @@ function toSaveApi(
     statusProcesso: data.statusProcesso?.value ?? null,
     orgaoCnpj: data.orgaoCnpj ?? "",
     orgaoRazaoSocial: data.orgaoRazaoSocial ?? "",
-    analistaResponsavel: data.analistaResponsavel ?? "",
-    orgaoModalidadeId: data.orgaoModalidadeId?.value ?? null,
+    analistaResponsavel: data.analistaResponsavel.value.toString() ?? "",
+    orgaoModalidadeId: data.orgaoModalidadeId?.value.toString() ?? "",
     orgaoAcaoJudicial: data.orgaoAcaoJudicial ?? false,
     orgaoUf: data.orgaoUf ?? "",
     orgaoTimbrado: data.orgaoTimbrado ?? false,

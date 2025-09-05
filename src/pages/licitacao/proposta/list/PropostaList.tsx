@@ -57,10 +57,10 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   statusItens: [],
   statusProcesso: [],
   orgaoCnpj: '',
-  uf: [],
+  orgaoUf : [],
   produto: [],
-  fabricante: [],
-
+  fabricante: [],  
+  checkListOrigem:''
 };
 
 export function PropostaList() {
@@ -132,7 +132,10 @@ export function PropostaList() {
     queryKey: ['produtos'],
     queryFn: () =>
       ProdutoService.list().then((data) =>
-        data.map((item) => ({ label: item.itemDescricao, value: item.itemId }))
+        data.map((item) => ({
+          label: `${item.itemDescricao} (${item.itemId})`,
+          value: item.itemId
+        }))
       ),
   });
 
@@ -506,7 +509,7 @@ export function PropostaList() {
           <AutocompleteControl
             control={control}
             label='UF Cliente'
-            name='uf'
+            name='orgaoUf'
             multiple
             options={Object.values(EstadosBrasil)}
           />
@@ -534,7 +537,7 @@ export function PropostaList() {
           <InputControl
             control={control}
             label='Processo'
-            name='processo'
+            name='statusProcesso'
           />
         </Grid>
         <Grid
@@ -547,7 +550,7 @@ export function PropostaList() {
           <AutocompleteControl
             control={control}
             label='Modalidade'
-            name='modalidade'
+            name='modalidadeId'
             multiple
             options={modalidades}
           />
@@ -577,7 +580,7 @@ export function PropostaList() {
           <AutocompleteControl
             control={control}
             label='Produto'
-            name='produto'
+            name='itensId'
             multiple
             options={produtos}
           />
@@ -591,7 +594,7 @@ export function PropostaList() {
         >
           <AutocompleteControl
             control={control}
-            label='Fabricante'
+            label='Fabricantes'
             name='fabricante'
             multiple
             options={fabricantes}
@@ -749,6 +752,7 @@ export function PropostaList() {
               height={height}
               width={width}
               minHeight={height}
+              localeText={{ noRowsToShow: 'Nenhum registro encontrado' }}
             />
           )}
         </AutoSizer>

@@ -413,6 +413,7 @@ export function PropostaNovoList() {
               autoFireFirstTime={false}
               height={height}
               width={width}
+              localeText={{ noRowsToShow: 'Nenhum registro encontrado' }}
             />
           )}
         </AutoSizer>

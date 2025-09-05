@@ -317,15 +317,14 @@ export default function PropostaForm() {
       if (gridErrors.length === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
           data,
-          productItems          
+          productItems
         );
         ChecklistService.create(payload)
           .then((response) => {
-            if (response.success) {
+            if (response.propostaId != null) {
               toast.success('Salvo com sucesso!');
-
-              if (!isEdit && response?.data?.id != null) {
-                navigate(`/proposta/${response?.data?.id}/edit`);
+              if (response?.propostaId != null) {
+                navigate(`/proposta/${response?.propostaId}/edit`);
               }
             } else {
               toast.error('Algo impediu de salvar o registro!');
@@ -333,21 +332,29 @@ export default function PropostaForm() {
             return response;
           })
           .catch(({ response }) => {
-            if (
-              Array.isArray(response?.data?.errors) &&
-              response.data.errors.length > 0
-            ) {
-              const messages = [];
+            if (response?.data) {
+              let messages: string[] = [];
 
-              response.data.errors.forEach((item) => {
-                messages.push(...item.split(';'));
-              });
+              // Se vier como string única com "\n"
+              if (typeof response.data.error === "string") {
+                messages = response.data.error
+                  .split("\n")
+                  .map((msg: string) => msg.trim())
+                  .filter((msg: string) => msg.length > 0); // remove vazios
+              }
+
+              // Se também quiser exibir o "message" do backend
+              if (response.data.message) {
+                messages.unshift(response.data.message);
+              }
 
               if (messages.length > 0) {
                 toast.error(() => (
                   <Stack>
-                    {messages.map((msg) => (
-                      <Typography fontSize='0.8rem'>- {msg}</Typography>
+                    {messages.map((msg, idx) => (
+                      <Typography key={idx} fontSize="0.8rem">
+                        {msg}
+                      </Typography>
                     ))}
                   </Stack>
                 ));
