@@ -116,10 +116,16 @@ class EmpenhosService {
     });
   };
   travarItem = (item: TravarItemPayload) => {
-    console.log('item travarItem:', item)
     return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
       url: '/aprovar-empenhos/travar-item',
       method: 'POST',
+      data: item,
+    });
+  };
+  carregaDadosAnexoEmpenho = (item) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/carrega-dados-anexo-empenho',
+      method: 'GET',
       data: item,
     });
   };
