@@ -98,10 +98,10 @@ export const ChecklistSchema = z.object({
   checklistOrigem: z.number().optional(),
   ksClienteId: z.number().optional(),
   statusProcesso: OptionSchema.optional(),
-  analistaResponsavel: OptionSchema.nullable().optional(),
+  analistaResponsavel: OptionSchema.optional().nullable(),
   orgaoAcaoJudicial: z.boolean(),
   orgaoTimbrado: z.boolean(),
-  orgaoSignatario: OptionSchema.nullable().optional(),
+  orgaoSignatario: OptionSchema.optional().nullable(),
   edital: z.string(),
   processo: z.string(),
   estabelecimentoId: z.string(),
@@ -135,35 +135,6 @@ export const ChecklistSchema = z.object({
 
 });
 
-
-export function createDynamicSchema(apiErrors: { field: string; message: string; code: string }[]) {
-
-
-  for (const [key, value] of Object.entries(ChecklistSchema)) {
-    if (!(value as any)?._def) {
-      console.error("⚠️ Campo inválido no baseSchema:", key, value);
-    }
-  }
-  const schemaShape: Record<string, z.ZodTypeAny> = {};
-
-  for (const [key, value] of Object.entries(ChecklistSchema)) {
-    const apiError = apiErrors.find(
-      (e) => e.code === "Required" && e.field.toLowerCase() === key.toLowerCase()
-    );
-
-    if (apiError) {
-      // Mantemos o tipo real, mas adicionamos refine para obrigatoriedade
-      schemaShape[key] = (value as z.ZodTypeAny).refine(
-        (val) => val !== null && val !== undefined && val !== "",
-        { message: apiError.message }
-      );
-    } else {
-      schemaShape[key] = value;
-    }
-  }
-
-  return z.object(schemaShape);
-}
 
 type StatusType = keyof typeof PropostaStatus;
 

@@ -20,6 +20,8 @@ import {
   InputNumberControl,
   InputNumber,
   CheckboxControl,
+  useCellInputWithDebounce,
+  ICellRendererParams,
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
@@ -37,7 +39,6 @@ import {
   ChecklistProductItemData,
   ChecklistSchema,
   getCamposLiberados,
-  createDynamicSchema,
   ListChecklistGridItemSchema,
 } from './PropostaForm.Schema';
 
@@ -178,6 +179,7 @@ export default function PropostaForm() {
     watch,
     handleSubmit,
     setValue,
+    setError,
     reset,
     formState: { errors },
   } = useForm<ChecklistFormData>({
@@ -364,8 +366,13 @@ export default function PropostaForm() {
           })
           .catch(({ response }) => {
             if (response?.data) {
-              let messages: string[] = [];
 
+              if (response?.data) {
+                const apiErrors = response.data as { field: string; message: string }[];
+                applyApiErrors<ChecklistFormData>(apiErrors, setError);
+              }
+
+              let messages: string[] = [];
               // Se vier como string única com "\n"
               if (typeof response.data.error === "string") {
                 messages = response.data.error
@@ -400,7 +407,6 @@ export default function PropostaForm() {
     }
   }
 
-
   function handleClose() {
     setOpenFormItem(false);
   }
@@ -408,7 +414,6 @@ export default function PropostaForm() {
   function handleAddNewItem(newItem: ChecklistItemFormData) {
     setProductItems([...productItems, newItem]);
   }
-
 
   function checkErrosOnGrid() {
     const resultado = ListChecklistGridItemSchema.safeParse(productItems);
@@ -431,8 +436,15 @@ export default function PropostaForm() {
     return [];
   }
 
-
-
+  function applyApiErrors<T extends Record<string, any>>(
+    errors: { field: string; message: string }[],
+    setError: (name: keyof T, error: { type: string; message: string }) => void
+  ) {
+    errors.forEach(({ field, message }) => {
+      const camel = field.charAt(0).toLowerCase() + field.slice(1);
+      setError(camel as keyof T, { type: "api", message });
+    });
+  }
 
   function handleOnConfirmDelete() {
     setProductItems(productItems.filter((_, idx) => idx !== dialog.data.index));
@@ -441,117 +453,23 @@ export default function PropostaForm() {
 
   function getTableColumns() {
     const columns: AgColDef<ChecklistItemFormData, any>[] = [
-      { field: 'sequencEdital', headerName: 'Seq.' },
-      { field: 'itemId', headerName: 'item Id' },
+      { field: "sequencEdital", headerName: "Seq." },
+      { field: "itemId", headerName: "item Id" },
 
       {
-        field: 'itemNome',
-        headerName: 'Produto',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'itemNome',
-            rowIndex,
+        field: "itemNome",
+        headerName: "Produto",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
             setProductItems
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['itemNome']);
-
-          return (
-            <Box
-              height="100%"
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-            >
-              <Input error={hasError} {...inputProps} />
-            </Box>
-          );
-        },
-      },
-      {
-        field: 'licitLab',
-        headerName: 'Licit. Lab',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'licitLab',
-            rowIndex,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['licitLab']);
-
-          return (
-            <Box
-              height="100%"
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-            >
-              <Input error={hasError} {...inputProps} />
-            </Box>
-          );
-        },
-      },
-      {
-        field: 'principioAtivo',
-        headerName: 'Princípio Ativo',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'principioAtivo',
-            rowIndex,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['principioAtivo']);
-
-          return (
-            <Box
-              height="100%"
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-            >
-              <Input error={hasError} {...inputProps} />
-            </Box>
-          );
-        },
-      },
-      {
-        field: 'ean',
-        headerName: 'EAN',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'ean',
-            rowIndex,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['ean']);
-
-          return (
-            <Box
-              height="100%"
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-            >
-              <Input error={hasError} {...inputProps} />
-            </Box>
-          );
-        },
-      },
-
-      {
-        field: 'rms',
-        headerName: 'RMS',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'rms',
-            rowIndex,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['rms']);
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
@@ -561,16 +479,19 @@ export default function PropostaForm() {
         },
       },
       {
-        field: 'codGGREM',
-        headerName: 'Cod. GGREM',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'codGGREM',
-            rowIndex,
+        field: "licitLab",
+        headerName: "Licit. Lab",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
             setProductItems
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['codGGREM']);
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
@@ -580,16 +501,19 @@ export default function PropostaForm() {
         },
       },
       {
-        field: 'validade',
-        headerName: 'Validade',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'validade',
-            rowIndex,
+        field: "principioAtivo",
+        headerName: "Princípio Ativo",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
             setProductItems
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['validade']);
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
@@ -599,16 +523,19 @@ export default function PropostaForm() {
         },
       },
       {
-        field: 'procedencia',
-        headerName: 'Procedência',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'procedencia',
-            rowIndex,
+        field: "ean",
+        headerName: "EAN",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
             setProductItems
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['procedencia']);
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
@@ -618,16 +545,19 @@ export default function PropostaForm() {
         },
       },
       {
-        field: 'fabricante',
-        headerName: 'Fabricante',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'fabricante',
-            rowIndex,
+        field: "rms",
+        headerName: "RMS",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
             setProductItems
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['fabricante']);
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
@@ -637,16 +567,19 @@ export default function PropostaForm() {
         },
       },
       {
-        field: 'unidade',
-        headerName: 'Unidade Medida',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'unidade',
-            rowIndex,
+        field: "codGGREM",
+        headerName: "Cod. GGREM",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
             setProductItems
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['unidade']);
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
@@ -655,19 +588,20 @@ export default function PropostaForm() {
           );
         },
       },
-      { field: 'qtdePorEmbalagem', headerName: 'Qtde/ Embalagem' },
-      { field: 'qtdeEdital', headerName: 'Qtde Edital' },
       {
-        field: 'valorUnitOfertado',
-        headerName: 'Valor Unitário',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          const inputProps = useCellInputOnBlur<ChecklistItemFormData>(
-            row!,
-            'valorUnitOfertado',
-            rowIndex,
+        field: "validade",
+        headerName: "Validade",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
             setProductItems
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.['valorUnitOfertado']);
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
@@ -676,7 +610,97 @@ export default function PropostaForm() {
           );
         },
       },
-      { field: 'valorTotalItem', headerName: 'Valor Total' },
+      {
+        field: "procedencia",
+        headerName: "Procedência",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
+            setProductItems
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
+
+          return (
+            <Box height="100%" display="flex" justifyContent="center" alignItems="center">
+              <Input error={hasError} {...inputProps} />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "fabricante",
+        headerName: "Fabricante",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
+            setProductItems
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
+
+          return (
+            <Box height="100%" display="flex" justifyContent="center" alignItems="center">
+              <Input error={hasError} {...inputProps} />
+            </Box>
+          );
+        },
+      },
+      {
+        field: "unidade",
+        headerName: "Unidade Medida",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
+            setProductItems
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
+
+          return (
+            <Box height="100%" display="flex" justifyContent="center" alignItems="center">
+              <Input error={hasError} {...inputProps} />
+            </Box>
+          );
+        },
+      },
+      { field: "qtdePorEmbalagem", headerName: "Qtde/ Embalagem" },
+      { field: "qtdeEdital", headerName: "Qtde Edital" },
+      {
+        field: "valorUnitOfertado",
+        headerName: "Valor Unitário",
+        cellRenderer: (params) => {
+          const {
+            node: { rowIndex },
+            colDef: { field },
+          } = params;
+          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
+            "string",
+            params,
+            setProductItems
+          );
+          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
+
+          return (
+            <Box height="100%" display="flex" justifyContent="center" alignItems="center">
+              <Input error={hasError} {...inputProps} />
+            </Box>
+          );
+        },
+      },
+      { field: "valorTotalItem", headerName: "Valor Total", cellRenderer: ({ data: row }) => formatCurrency(row.valorTotalItem) },
       {
         field: "statusItem",
         minWidth: 110,
@@ -758,19 +782,11 @@ export default function PropostaForm() {
         },
       },
       {
-        field: 'itemId',
-        headerName: '',
+        field: "itemId",
+        headerName: "",
         maxWidth: 50,
-        cellRenderer: ({
-          data: row,
-          node: { rowIndex },
-        }): React.JSX.Element => (
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="center"
-            height="100%"
-          >
+        cellRenderer: ({ data: row, node: { rowIndex } }): React.JSX.Element => (
+          <Stack direction="row" alignItems="center" justifyContent="center" height="100%">
             <IconButton>
               <MdAddBox />
             </IconButton>
@@ -779,27 +795,21 @@ export default function PropostaForm() {
       },
 
       {
-        field: 'itemId',
-        headerName: 'Concorrentes',
+        field: "itemId",
+        headerName: "Concorrentes",
         minWidth: 160,
-        cellRenderer: ({
-          data: row,
-          node: { rowIndex },
-        }): React.JSX.Element => (
-          <Stack direction='row'
+        cellRenderer: ({ data: row }): React.JSX.Element => (
+          <Stack
+            direction="row"
             justifyContent="flex-start"
             sx={{
               fontSize: 12,
-              cursor: 'default',
+              cursor: "default",
             }}
           >
-            <Button
-              variant='outlined'
-              color='primary'
-            >
+            <Button variant="outlined" color="primary">
               {row?.listConcorrentes?.length} Concorrentes
             </Button>
-
           </Stack>
         ),
       },
@@ -807,6 +817,7 @@ export default function PropostaForm() {
 
     return columns;
   }
+
 
   return (
     <>
