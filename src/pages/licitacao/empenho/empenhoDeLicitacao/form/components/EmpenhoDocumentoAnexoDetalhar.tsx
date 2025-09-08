@@ -21,12 +21,14 @@ interface EmpenhoDocumentoDetalharAnexoProps {
   open: boolean;
   item: EmpenhoHistoricoItem | null;
   onClose: () => void;
+  onSave?: (docs: any[]) => void;
 }
 
 export function EmpenhoDocumentoAnexoDetalhar({
   open,
   item,
   onClose,
+  onSave,
 }: EmpenhoDocumentoDetalharAnexoProps) {
   const pageSize = 50;
   const [fileName, setFileName] = useState('');
@@ -120,13 +122,25 @@ function handleAttach() {
     downloadBlobFile(item.file, item.nome, item.file.type);
   }
 
-  function handleSave() {
-    if (observations === '') {
-      toast.error('Informe o motivo de aprovação!');
-      return;
-    }
-    handleClose();
+function handleSave() {
+  if (observations.trim() === '') {
+    toast.error('Informe o motivo de aprovação!');
+    return;
   }
+
+  const payload = data.map(d => ({
+    id: d.id,
+    nome: d.nome,
+    observacoes: d.observacoes ?? observations,
+    file: d.file,
+    dataCriacao: d.dataCriacao,
+  }));
+
+  onSave?.(payload);
+
+  handleClose();
+}
+
 
   function handleClose() {
     onClose?.();
@@ -278,7 +292,14 @@ function handleAttach() {
             <TextField
               label='Nome Arquivo'
               value={fileName}
-              onChange={(e) => setFileName(e.target.value)}
+                onChange={(e) => {
+    setFileName(e.target.value);
+
+  
+    setData(prev =>
+      prev.map(d => d.id === file?.name ? { ...d, nome: e.target.value } : d)
+    );
+  }}
               fullWidth
             />
           </Grid>
