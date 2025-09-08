@@ -39,8 +39,8 @@ import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
 import { EmpenhoHistorico } from './components/EmpenhoHistorico'
 import PedidosVinculadosModal, { PedidosVinculadosParams } from './components/PedidosVinculadosModal'
 import { EmpenhoSaveButton } from './components/SaveButton'
-import { FaturamentoOption, resolveFaturamentoOption, toISO } from './utils/helper'
 import { useProcessoAnexoModal } from './hooks/useProcessoAnexoModal'
+import { FaturamentoOption, resolveFaturamentoOption, toISO } from './utils/helper'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -377,7 +377,15 @@ export function NovoEmpenhoDeLicitacao() {
   function getTableColumns() {
     const columns: AgColDef<any>[] = [
       {
-        field: 'TavarItem',
+        checkboxSelection: true,
+        headerCheckboxSelection: true,
+        field: 'itemId',
+        headerName: '',
+        maxWidth: 50,
+        minWidth: 50,
+      },
+      {
+        field: 'TravarItem',
         headerName: 'Tavar Item',
         minWidth: 110,
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
@@ -1044,6 +1052,15 @@ export function NovoEmpenhoDeLicitacao() {
                 autoFireFirstTime={false}
                 onSelectionChanged={(params) => {
                   const selectedRows = params.api.getSelectedRows();
+                }}
+                gridOptions={{
+                  rowSelection: "multiple",
+                  suppressRowClickSelection: true,
+                  getRowId: (p) => String(p.data.itemId),
+                  onSelectionChanged: (params) => {
+                    const selected = params.api.getSelectedRows();
+                    console.log("Selecionados:", selected);
+                  },
                 }}
               />
             </Stack>
