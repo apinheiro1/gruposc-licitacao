@@ -445,8 +445,9 @@ export function NovoEmpenhoDeLicitacao() {
       },
     ];
 
-    return columns;
-  }
+  return columns;
+}
+
 
   function handleClear() {
     reset({ ...defaultFilters });
