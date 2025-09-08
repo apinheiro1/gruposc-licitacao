@@ -38,9 +38,9 @@ import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
 import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
 import { EmpenhoHistorico } from './components/EmpenhoHistorico'
 import PedidosVinculadosModal, { PedidosVinculadosParams } from './components/PedidosVinculadosModal'
-import { ProcessoAnexo } from './components/ProcessoAnexo'
 import { EmpenhoSaveButton } from './components/SaveButton'
 import { FaturamentoOption, resolveFaturamentoOption, toISO } from './utils/helper'
+import { useProcessoAnexoModal } from './hooks/useProcessoAnexoModal'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -84,13 +84,7 @@ export function NovoEmpenhoDeLicitacao() {
     useState(false);
   const [empenho, setEmpenho] = useState<Empenho>()
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
-  const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(false);
-  const [procParams, setProcParams] = useState<{
-    contratoLicitacaoId: string;
-    clienteId: number;
-    estabelecimentoId: string;
-    contratoLicitacaoSeq: number;
-  } | null>(null);
+  const { openProcessoAnexo, ProcessoAnexoModal } = useProcessoAnexoModal();
   const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] =
     useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
@@ -243,19 +237,18 @@ export function NovoEmpenhoDeLicitacao() {
     />
   )
   function handleOpenProcessoAnexo() {
-    if (!itemCnpjCliente) {
-      toast.error('Selecione um CNPJ/Contrato antes de abrir os documentos.');
-      return;
-    }
-    setProcParams({
-      contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
-      clienteId: Number(itemCnpjCliente.clienteId),
-      estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
-      contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
-    });
-    setShowModalProcessoAnexo(true);
+  if (!itemCnpjCliente) {
+    toast.error('Selecione um CNPJ/Contrato antes de abrir os documentos.');
+    return;
   }
 
+  openProcessoAnexo({
+    contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
+    clienteId: Number(itemCnpjCliente.clienteId),
+    estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
+    contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
+  });
+}
   function handleRemoveEmpenhoItem(row: any) {
     setData((prev) => {
       const next = prev.filter((r: any) => String(r.Codigo) !== String(row.Codigo));
@@ -883,9 +876,9 @@ export function NovoEmpenhoDeLicitacao() {
     setShowModalEmpenhoDocumentoAnexo(false);
   }
 
-  function handleCloseProcessoAnexo() {
-    setShowModalProcessoAnexo(false);
-  }
+  // function handleCloseProcessoAnexo() {
+  //   setShowModalProcessoAnexo(false);
+  // }
 
   function handleCloseEmpenhoContratoItem() {
     setShowModalEmpenhoContratoItem(-1);
@@ -1069,12 +1062,6 @@ export function NovoEmpenhoDeLicitacao() {
         onClose={() => setShowModalHistorico(false)}
       />
 
-      <ProcessoAnexo
-        open={showModalProcessoAnexo}
-        onClose={handleCloseProcessoAnexo}
-        params={procParams}
-      />
-
 
       <EmpenhoDocumentoAnexo
         open={showModalEmpenhoDocumentoAnexo}
@@ -1084,6 +1071,8 @@ export function NovoEmpenhoDeLicitacao() {
         onAdicionarAnexo={handleAdicionarAnexo}
         onRemoverAnexo={handleRemoverAnexo}
       />
+
+      {ProcessoAnexoModal}
 
       <EmpenhoContratoItem
         item={
