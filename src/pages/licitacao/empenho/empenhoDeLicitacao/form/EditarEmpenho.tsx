@@ -998,18 +998,6 @@ export function EditarEmpenhoDeLicitacao() {
                         Exportar
                       </Button>
                     </Stack>
-                    <Stack
-                      justifyContent='center'
-                      alignItems='center'
-                      sx={{ display: activeFields ? "flex" : "none" }}
-                    >
-                      <Tooltip
-                        title='Visualizar registros de ordem de compra'
-                        arrow
-                      >
-                        <Button variant='contained'>OC</Button>
-                      </Tooltip>
-                    </Stack>
                   </Stack>
                 </Grid>
               </Grid>

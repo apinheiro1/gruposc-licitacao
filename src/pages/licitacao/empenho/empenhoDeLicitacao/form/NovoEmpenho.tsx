@@ -15,14 +15,13 @@ import { useQuery } from '@tanstack/react-query'
 import {
   AgColDef,
   AgTable,
-  Button,
   Card,
   CardFilter,
   formatCurrency,
   InputControl,
   SelectControl,
   SelectOptionType,
-  SubHeader,
+  SubHeader
 } from 'gruposc-ui'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -33,15 +32,15 @@ import { toast } from 'react-toastify'
 import EmpenhosService from '../../services/EmpenhosService'
 import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
 import NovoEmpenhosService from '../../services/NovoEmpenhosService'
+import { Empenho } from '../../types/SaveEmpenho'
 import { EmpenhoCNPJ } from './components/EmpenhoCNPJ'
 import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
 import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
 import { EmpenhoHistorico } from './components/EmpenhoHistorico'
 import PedidosVinculadosModal, { PedidosVinculadosParams } from './components/PedidosVinculadosModal'
 import { ProcessoAnexo } from './components/ProcessoAnexo'
-import { FaturamentoOption, resolveFaturamentoOption, toISO } from './utils/helper'
 import { EmpenhoSaveButton } from './components/SaveButton'
-import { Empenho } from '../../types/SaveEmpenho'
+import { FaturamentoOption, resolveFaturamentoOption, toISO } from './utils/helper'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -1035,27 +1034,6 @@ export function NovoEmpenhoDeLicitacao() {
                     </Stack>
                     <Stack justifyContent='center'>
                       <TotalPill label='Empenho valor total' value={totals.totalValor} money />
-                    </Stack>
-
-                    <Stack
-                      justifyContent='center'
-                      alignItems='center'
-                      sx={{ display: 'flex' }}
-                    >
-                      <Tooltip
-                        title='Visualizar registros de ordem de compra'
-                        arrow
-                      >
-                        <span>
-                          <Button
-                            variant='contained'
-                            disabled={loadingOC}
-                            onClick={handleGerarOC}
-                          >
-                            {loadingOC ? 'Gerando...' : 'OC'}
-                          </Button>
-                        </span>
-                      </Tooltip>
                     </Stack>
                   </Stack>
                 </Grid>
