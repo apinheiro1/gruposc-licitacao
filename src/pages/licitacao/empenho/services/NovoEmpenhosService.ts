@@ -26,7 +26,7 @@ class NovoEmpenhosService {
   };
   carregarDadosAnexo = (params) => {
     return apiBaseAprovarEmpenhoQuery<any>({
-      url: '/carrega-dados-anexo-contrato',
+      url: '/contrato-licitacao/carrega-contratos-licitacao-documentos',
       method: 'GET',
       params: params,
     });
