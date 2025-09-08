@@ -146,7 +146,7 @@ export function EditarEmpenhoDeLicitacao() {
 
   function onSubmit(data) {
     console.log("empenho", dataEmpenhoList);
-    console.log("itens", items[0]); 
+    console.log("itens", items[0]);
   }
 
   function handleHistorico() {
@@ -186,17 +186,17 @@ export function EditarEmpenhoDeLicitacao() {
           TESTE
         </Button>
         <EmpenhoSaveButton
-         empenho={dataEmpenhoList}
-              itens={items}
-              documentos={empenhoDocumentoAnexos}
-              saveLabel="Salvar"
-              onSuccess={() => {
-                reset(defaultFilters)
-              }}
-              onError={(err) => {
-                console.error(err)
-                toast.error('Erro ao salvar empenho')
-              }}
+          empenho={dataEmpenhoList}
+          itens={items}
+          documentos={empenhoDocumentoAnexos}
+          saveLabel="Salvar"
+          onSuccess={() => {
+            reset(defaultFilters)
+          }}
+          onError={(err) => {
+            console.error(err)
+            toast.error('Erro ao salvar empenho')
+          }}
         />
       </>
     );
@@ -208,12 +208,12 @@ export function EditarEmpenhoDeLicitacao() {
     try {
       const response = await EmpenhosService.detalharItensEmpenho({
         empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
-        contratoLicitacaoId : dataEmpenhoList.contratoLicitacaoId ,
-        contratoLicitacaoSeq : dataEmpenhoList.contratoLicitacaoSeq ,
-        estabelecimentoId : dataEmpenhoList.estabelecimentoId ,
-        clienteId : dataEmpenhoList.clienteId,
-        clienteIdFaturamento : dataEmpenhoList.clienteIdFaturamento ,
-        tipoPedidoId : dataEmpenhoList.tipoPedidoId,
+        contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+        contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
+        estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+        clienteId: dataEmpenhoList.clienteId,
+        clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+        tipoPedidoId: dataEmpenhoList.tipoPedidoId,
       });
 
       const _totalEmpenhoItemQtdeValor = sumByField(response.data, "empenhoItemQtdeValor");
@@ -288,108 +288,108 @@ export function EditarEmpenhoDeLicitacao() {
   async function deleteItemEmpenho(item) {
     try {
       await EmpenhosService.deleteGradeItem({
-        contratoLicitacaoId : dataEmpenhoList.contratoLicitacaoId ,
-        clienteId : dataEmpenhoList.clienteId,
-        estabelecimentoId : dataEmpenhoList.estabelecimentoId ,
-        contratoLicitacaoSeq : item.contratoLicitacaoSeq ,
+        contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+        clienteId: dataEmpenhoList.clienteId,
+        estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
         empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
-        tipoPedidoId : dataEmpenhoList.tipoPedidoId,
-        clienteIdFaturamento : dataEmpenhoList.clienteIdFaturamento ,
-        itemId : item.itemId ,
-        usuarioId : dataEmpenhoList.usuarioId ,
+        tipoPedidoId: dataEmpenhoList.tipoPedidoId,
+        clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+        itemId: item.itemId,
+        usuarioId: dataEmpenhoList.usuarioId,
       })
 
       setData((prev) => prev.filter((row) => row.empenhoGradeSeq !== item.empenhoGradeSeq));
 
-      } catch (error) {
-        console.error("Erro ao excluir item:", error);
-      }
+    } catch (error) {
+      console.error("Erro ao excluir item:", error);
+    }
   }
 
-  
 
-function getTableColumns() {
-  const columns: AgColDef<any>[] = [
-    {
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      field: 'itemId',
-      headerName: '',
-      maxWidth: 50,
-      minWidth: 50,
-    },
-    {
-      field: 'TravarItem',
-      headerName: 'Travar Item',
-      minWidth: 110,
-      cellRenderer: ({ data: row }) => (
-        <Box
-          height="100%"
-          display="flex"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <Checkbox checked={!!row.TravarItem} />
-        </Box>
-      ),
-    },
-    { field: 'Codigo', headerName: 'Código', minWidth: 120 },
-    { field: 'Descricao', headerName: 'Descrição', minWidth: 300 },
-    { field: 'Fabricante', headerName: 'Fabricante', minWidth: 250 },
-    { field: 'Qtde', headerName: 'Qtde', minWidth: 120 },
-    { field: 'QtdeLiberada', headerName: 'Qtde Liberada', minWidth: 150 },
-    { field: 'SaldoEmpenho', headerName: 'Saldo Empenho', minWidth: 200 },
 
-    {
-      field: 'Valor',
-      headerName: 'Valor',
-      minWidth: 150,
-      cellRenderer: ({ value }) => formatCurrency(Number(value) || 0),
-    },
-    {
-      field: 'ValorTotal',
-      headerName: 'Valor Total',
-      minWidth: 180,
-      cellRenderer: ({ value }) => formatCurrency(Number(value) || 0),
-    },
+  function getTableColumns() {
+    const columns: AgColDef<any>[] = [
+      {
+        checkboxSelection: true,
+        headerCheckboxSelection: true,
+        field: 'itemId',
+        headerName: '',
+        maxWidth: 50,
+        minWidth: 50,
+      },
+      {
+        field: 'TravarItem',
+        headerName: 'Travar Item',
+        minWidth: 110,
+        cellRenderer: ({ data: row }) => (
+          <Box
+            height="100%"
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Checkbox checked={!!row.TravarItem} />
+          </Box>
+        ),
+      },
+      { field: 'Codigo', headerName: 'Código', minWidth: 120 },
+      { field: 'Descricao', headerName: 'Descrição', minWidth: 300 },
+      { field: 'Fabricante', headerName: 'Fabricante', minWidth: 250 },
+      { field: 'Qtde', headerName: 'Qtde', minWidth: 120 },
+      { field: 'QtdeLiberada', headerName: 'Qtde Liberada', minWidth: 150 },
+      { field: 'SaldoEmpenho', headerName: 'Saldo Empenho', minWidth: 200 },
 
-    { field: 'SaldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
-    { field: 'NFDevolucao', headerName: 'NF Devolução', minWidth: 150 },
-    {
-      field: 'EnderecoEntrega',
-      headerName: 'Endereço de Entrega',
-      minWidth: 300,
-    },
-    { field: 'Status', headerName: 'Status', minWidth: 180 },
+      {
+        field: 'Valor',
+        headerName: 'Valor',
+        minWidth: 150,
+        cellRenderer: ({ value }) => formatCurrency(Number(value) || 0),
+      },
+      {
+        field: 'ValorTotal',
+        headerName: 'Valor Total',
+        minWidth: 180,
+        cellRenderer: ({ value }) => formatCurrency(Number(value) || 0),
+      },
 
-    {
-      colId: 'acaoPedidos',
-      headerName: '',
-      maxWidth: 80,
-      cellRenderer: ({ data: row }) => (
-        <Stack direction="row" justifyContent="center" alignItems="center">
-          <IconButton onClick={() => handleVisualizarPedidos(row)}>
-            <HiOutlineMagnifyingGlass />
-          </IconButton>
-        </Stack>
-      ),
-    },
-    {
-      colId: 'acaoRemover',
-      headerName: '',
-      maxWidth: 80,
-      cellRenderer: ({ data: row }) => (
-        <Stack direction="row" justifyContent="center" alignItems="center">
-          <IconButton onClick={() => deleteItemEmpenho(row)} aria-label="Remover">
-            <BsTrashFill size={22} />
-          </IconButton>
-        </Stack>
-      ),
-    },
-  ];
+      { field: 'SaldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
+      { field: 'NFDevolucao', headerName: 'NF Devolução', minWidth: 150 },
+      {
+        field: 'EnderecoEntrega',
+        headerName: 'Endereço de Entrega',
+        minWidth: 300,
+      },
+      { field: 'Status', headerName: 'Status', minWidth: 180 },
 
-  return columns;
-}
+      {
+        colId: 'acaoPedidos',
+        headerName: '',
+        maxWidth: 80,
+        cellRenderer: ({ data: row }) => (
+          <Stack direction="row" justifyContent="center" alignItems="center">
+            <IconButton onClick={() => handleVisualizarPedidos(row)}>
+              <HiOutlineMagnifyingGlass />
+            </IconButton>
+          </Stack>
+        ),
+      },
+      {
+        colId: 'acaoRemover',
+        headerName: '',
+        maxWidth: 80,
+        cellRenderer: ({ data: row }) => (
+          <Stack direction="row" justifyContent="center" alignItems="center">
+            <IconButton onClick={() => deleteItemEmpenho(row)} aria-label="Remover">
+              <BsTrashFill size={22} />
+            </IconButton>
+          </Stack>
+        ),
+      },
+    ];
+
+    return columns;
+  }
 
 
   function handleClear() {
@@ -595,7 +595,7 @@ function getTableColumns() {
             name='naturezaempenho'
             options={naturezaempenho}
             onSelect={dataEmpenhoList.tipoPedidoId}
-            //disabled
+          //disabled
           />
         </Grid>
         <Grid
@@ -772,7 +772,6 @@ function getTableColumns() {
       item.empenhoDataEmissao?.split("T")[0] ?? ""
     );
     setValue("contratoLicitacaoBancario", "");
-    setValue("contratoLicitacaoPrazo", "");
     setValue("filial", item.filial);
     setValue("contratoLicitacaoDoctEfetivo", item.empenhoDocumento);
     setValue("clienteCNPJFaturamento", item.clienteCNPJFaturamento);
@@ -780,35 +779,60 @@ function getTableColumns() {
       "contratoLicitacaoDataLimite",
       item.empenhoDataLimiteEntrega?.split("T")[0] ?? ""
     );
-     setValue(
+    setValue(
       "contratoLicitacaoFaturamento",
       `CNPJ: ${dataEmpenhoList.clienteCNPJFaturamento}`
     );
+
+    if (item.empenhoDataEmissao && item.empenhoDataLimiteEntrega) {
+      try {
+        const dias = calcularDiferencaDias(
+          item.empenhoDataEmissao,
+          item.empenhoDataLimiteEntrega
+        );
+        setValue("contratoLicitacaoPrazo", `${dias} dias`);
+      } catch (error) {
+        setValue("contratoLicitacaoPrazo", "");
+      }
+    } else {
+      setValue("contratoLicitacaoPrazo", "Datas não informadas");
+    }
   }
 
   function onAdicionarAnexo() {
-    {/* Será implementado */}
+    {/* Será implementado */ }
   }
 
   function onRemoverAnexo() {
-    {/* Será implementado */}
+    {/* Será implementado */ }
   }
 
-  async function handleExportarSelecionarItens() {
-      try {
-        const response = await EmpenhosService.itensContratoVinculoExcel({
-          ...filters,
-          exportarComo: "Excel",
-        });
+  const calcularDiferencaDias = (dataInicio: string, dataFim: string): number => {
+    const inicio = new Date(dataInicio);
+    const fim = new Date(dataFim);
 
-        downloadBlobFile(
-          response,
-          "itens-contrato.xlsx",
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        );
-      } catch (error) {
-        console.error("Erro ao exportar:", error);
-      }
+    // Calcula a diferença em milissegundos
+    const diffMs = fim.getTime() - inicio.getTime();
+
+    // Converte milissegundos para dias (1000 ms * 60 seg * 60 min * 24 horas)
+    return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  };
+
+  async function handleExportarSelecionarItens() {
+    try {
+      const response = await EmpenhosService.itensContratoVinculoExcel({
+        ...filters,
+        exportarComo: "Excel",
+      });
+
+      downloadBlobFile(
+        response,
+        "itens-contrato.xlsx",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      );
+    } catch (error) {
+      console.error("Erro ao exportar:", error);
+    }
   }
 
   return (
@@ -1021,7 +1045,7 @@ function getTableColumns() {
         item={dataEmpenhoList}
         onClose={handleCloseEmpenhoDocumentoAnexo}
         onSave={(docs) => setEmpenhoDocumentoAnexos(docs)}
-        />
+      />
 
       <EmpenhoContratoItem
         item={
@@ -1031,14 +1055,14 @@ function getTableColumns() {
         }
         onClose={handleCloseEmpenhoContratoItem}
         dataEmpenhoList={dataEmpenhoList}
-         onAddItems={(newItems) => {
-    // se quiser adicionar junto com os que já estavam:
-    console.log('newItems:', newItems)
-    setItems((prev) => [...prev, ...newItems]);
+        onAddItems={(newItems) => {
+          // se quiser adicionar junto com os que já estavam:
+          console.log('newItems:', newItems)
+          setItems((prev) => [...prev, ...newItems]);
 
-    // se quiser substituir de vez:
-    // setData(newItems);
-  }}
+          // se quiser substituir de vez:
+          // setData(newItems);
+        }}
       />
 
       {openDialogConfirm && renderModalConfirm()}
