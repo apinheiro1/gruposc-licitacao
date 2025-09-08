@@ -161,9 +161,8 @@ export function EmpenhoContratoItem({
     const end = endNorm ?? row.__enderecoSelecionado ?? null;
 
     row.__enderecoSelecionado = end;
-
     return {
-      TavarItem: false,
+      TravarItem: false,
       Codigo: row.itemId,
       Descricao: row.itemDescricao,
       Fabricante: row.fabricanteNome,
