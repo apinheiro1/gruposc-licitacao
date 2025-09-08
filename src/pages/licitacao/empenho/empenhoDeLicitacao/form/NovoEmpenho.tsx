@@ -15,14 +15,13 @@ import { useQuery } from '@tanstack/react-query'
 import {
   AgColDef,
   AgTable,
-  Button,
   Card,
   CardFilter,
   formatCurrency,
   InputControl,
   SelectControl,
   SelectOptionType,
-  SubHeader,
+  SubHeader
 } from 'gruposc-ui'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -33,11 +32,13 @@ import { toast } from 'react-toastify'
 import EmpenhosService from '../../services/EmpenhosService'
 import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
 import NovoEmpenhosService from '../../services/NovoEmpenhosService'
+import { Empenho } from '../../types/SaveEmpenho'
 import { EmpenhoCNPJ } from './components/EmpenhoCNPJ'
 import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
 import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
 import { EmpenhoHistorico } from './components/EmpenhoHistorico'
 import PedidosVinculadosModal, { PedidosVinculadosParams } from './components/PedidosVinculadosModal'
+import { EmpenhoSaveButton } from './components/SaveButton'
 import { FaturamentoOption, resolveFaturamentoOption, toISO } from './utils/helper'
 import { useProcessoAnexoModal } from './hooks/useProcessoAnexoModal'
 
@@ -81,15 +82,9 @@ export function NovoEmpenhoDeLicitacao() {
   const [activeFields, setActiveFields] = useState(true);
   const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
     useState(false);
+  const [empenho, setEmpenho] = useState<Empenho>()
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
-  // const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(false);
   const { openProcessoAnexo, ProcessoAnexoModal } = useProcessoAnexoModal();
-  // const [procParams, setProcParams] = useState<{
-  //   contratoLicitacaoId: string;
-  //   clienteId: number;
-  //   estabelecimentoId: string;
-  //   contratoLicitacaoSeq: number;
-  // } | null>(null);
   const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] =
     useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
@@ -223,104 +218,24 @@ export function NovoEmpenhoDeLicitacao() {
   }, [dataEmissao, prazoDias, setValue]);
 
 
-  const onSubmit = async (form: any) => {
-    if (!itemCnpjCliente) {
-      toast.error('Selecione um CNPJ/Contrato antes de salvar.');
-      return;
-    }
-    if (!data?.length) {
-      toast.error('Adicione itens do empenho.');
-      return;
-    }
-    const selectedFaturamento = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdERP'));
-
-    const empenho = {
-      contratoLicitacaoId: String(form.contratoLicitacaoId || itemCnpjCliente.contratoLicitacaoId),
-      clienteId: Number(itemCnpjCliente.clienteId),
-      estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
-      contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
-      empenhoCodigoId: String(form.propostaIdOrigem || ''),
-      tipoPedidoId: String(itemCnpjCliente.tipoPedidoId || '1'),
-      clienteIdFaturamento: Number(selectedFaturamento?.value ?? 0),
-      empenhoStatusId: String(itemCnpjCliente.contratoStatusId || 'EmAndamento'),
-      empenhoData: new Date().toISOString(),
-      empenhoObservacao: String(observationsCommitment || ''),
-      usuarioId: String(itemCnpjCliente.usuarioId || 'ADMINISTRADOR'),
-      empenhoDataEmissao: toISO(form.contratoLicitacaoDataEmissao),
-      empenhoDataLimiteEntrega: toISO(form.contratoLicitacaoDataLimite),
-      empenhoOCGerada: false,
-      clienteCNPJFaturamento: String(itemCnpjCliente.clienteCNPJ || ''),
-    };
-
-
-    const itens = data.map((r: any) => {
-      const end = r.__enderecoSelecionado || {};
-      return {
-        itemId: String(r.Codigo),
-
-        tipoEnderecoId: end.tipoEnderecoId ?? undefined,
-        empenhoGradeSeq: end.clienteEnderecoSeq ?? undefined,
-        clienteEnderecoSeq: end.clienteEnderecoSeq ?? undefined,
-
-        empenhoItemQtd: Number(r.Qtde ?? 0),
-        empenhoItemQtdeValor: Number(r.Valor ?? 0),
-
-        usuarioIdAprovacao: undefined,
-        empenhoMotivoAprovacao: undefined,
-        empenhoDataAprovacao: undefined,
-        empenhoItemValidado: false,
-
-        ordemCompraNumero: undefined,
-        ordemCompraData: undefined,
-        ordemCompraUsuarioId: undefined,
-        ordemCompraGerada: false,
-
-        empenhoSituacao: undefined,
-
-        aproFinUsuarioIdAprovacao: undefined,
-        aproFinMotivoAprovacao: undefined,
-        aproFinDataAprovacao: undefined,
-
-        empenhoItemTravado: false,
-
-        nfDevolucao: String(r.NFDevolucao || ''),
-        precoCompra: Number(r.precoCompra ?? 0),
-        descontoCap: Number(r.descontoCap ?? 0),
-
-        contratoLicitacaoId: empenho.contratoLicitacaoId,
-        clienteId: empenho.clienteId,
-        estabelecimentoId: empenho.estabelecimentoId,
-        contratoLicitacaoSeq: empenho.contratoLicitacaoSeq,
-        empenhoCodigoId: empenho.empenhoCodigoId || '',
-        tipoPedidoId: empenho.tipoPedidoId || '',
-        clienteIdFaturamento: empenho.clienteIdFaturamento || 0,
-        empenhoStatusId: empenho.empenhoStatusId || 'EmAndamento',
-      };
-    });
-
-
-    const documentos = (empenhoDocumentoAnexos || []).map(a => ({
-      empenhoDoctoNomeArquivo: a.nome || a.empenhoDoctoNomeArquivo || '',
-      empenhoDoctoExtensao: (a.ext || a.empenhoDoctoExtensao || '').replace(/^\./, ''),
-      empenhoDoctObservacoes: a.observacoes ?? a.empenhoDoctObservacoes ?? '',
-    }));
-
-    await NovoEmpenhosService.salvarEmpenho({ empenho, itens, documentos });
-    toast.success('Empenho salvo com sucesso!');
-  };
-
-
   const actions = (
-    <>
-      <Button component={RouterLink} href='/empenho' variant='outlined' color='primary'>
-        Cancelar
-      </Button>
-      <Button variant='contained' color='primary' onClick={handleSubmit(onSubmit)}>
-        Salvar
-      </Button>
-    </>
-  );
-
+    <EmpenhoSaveButton
+      empenho={empenho}
+      itens={data}
+      documentos={empenhoDocumentoAnexos}
+      cancelHref="/empenho"
+      saveLabel="Salvar"
+      onSuccess={() => {
+        reset(defaultFilters)
+        setData([])
+        toast.success('Empenho salvo com sucesso!')
+      }}
+      onError={(err) => {
+        console.error(err)
+        toast.error('Erro ao salvar empenho')
+      }}
+    />
+  )
   function handleOpenProcessoAnexo() {
   if (!itemCnpjCliente) {
     toast.error('Selecione um CNPJ/Contrato antes de abrir os documentos.');
@@ -987,6 +902,24 @@ export function NovoEmpenhoDeLicitacao() {
     setValue('contratoLicitacaoDoctEfetivo', item.contratoLicitacaoDoctEfetivo);
     setValue('contratoLicitacaoDataLimite', item.contratoLicitacaoDataLimite?.split('T')[0] ?? '');
 
+    setEmpenho({
+      contratoLicitacaoId: String(item.contratoLicitacaoId),
+      clienteId: Number(item.clienteId),
+      estabelecimentoId: String(item.estabelecimentoId),
+      contratoLicitacaoSeq: Number(item.contratoLicitacaoSeq),
+      empenhoCodigoId: '',
+      tipoPedidoId: String(item.tipoPedidoId || '1'),
+      clienteIdFaturamento: Number(item.clienteIdFaturamento ?? 0),
+      empenhoStatusId: String(item.contratoStatusId || 'EmAndamento'),
+      empenhoData: new Date().toISOString(),
+      empenhoObservacao: observationsCommitment,
+      usuarioId: String(item.usuarioId || 'ADMINISTRADOR'),
+      empenhoDataEmissao: toISO(item.contratoLicitacaoDataEmissao),
+      empenhoDataLimiteEntrega: toISO(item.contratoLicitacaoDataLimite),
+      empenhoOCGerada: false,
+      clienteCNPJFaturamento: String(item.clienteCNPJ || ''),
+    });
+
 
     const naturezaValue =
       item.naturezaId ?? item.naturezaempenho ?? null;
@@ -1094,27 +1027,6 @@ export function NovoEmpenhoDeLicitacao() {
                     </Stack>
                     <Stack justifyContent='center'>
                       <TotalPill label='Empenho valor total' value={totals.totalValor} money />
-                    </Stack>
-
-                    <Stack
-                      justifyContent='center'
-                      alignItems='center'
-                      sx={{ display: 'flex' }}
-                    >
-                      <Tooltip
-                        title='Visualizar registros de ordem de compra'
-                        arrow
-                      >
-                        <span>
-                          <Button
-                            variant='contained'
-                            disabled={loadingOC}
-                            onClick={handleGerarOC}
-                          >
-                            {loadingOC ? 'Gerando...' : 'OC'}
-                          </Button>
-                        </span>
-                      </Tooltip>
                     </Stack>
                   </Stack>
                 </Grid>
