@@ -311,6 +311,14 @@ export function EditarEmpenhoDeLicitacao() {
 function getTableColumns() {
   const columns: AgColDef<any>[] = [
     {
+      checkboxSelection: true,
+      headerCheckboxSelection: true,
+      field: 'itemId',
+      headerName: '',
+      maxWidth: 50,
+      minWidth: 50,
+    },
+    {
       field: 'TravarItem',
       headerName: 'Travar Item',
       minWidth: 110,
@@ -970,9 +978,14 @@ function getTableColumns() {
                 loading={loadingData}
                 page={currentPage}
                 autoFireFirstTime={false}
-                onSelectionChanged={(params) => {
-                  const selectedRows = params.api.getSelectedRows();
-                  console.log("Selecionados:", selectedRows);
+                gridOptions={{
+                  rowSelection: "multiple",
+                  suppressRowClickSelection: true,
+                  getRowId: (p) => String(p.data.itemId),
+                  onSelectionChanged: (params) => {
+                    const selected = params.api.getSelectedRows();
+                    console.log("Selecionados:", selected);
+                  },
                 }}
               />
             </Stack>

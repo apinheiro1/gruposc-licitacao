@@ -38,8 +38,8 @@ import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
 import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
 import { EmpenhoHistorico } from './components/EmpenhoHistorico'
 import PedidosVinculadosModal, { PedidosVinculadosParams } from './components/PedidosVinculadosModal'
-import { ProcessoAnexo } from './components/ProcessoAnexo'
 import { EmpenhoSaveButton } from './components/SaveButton'
+import { useProcessoAnexoModal } from './hooks/useProcessoAnexoModal'
 import { FaturamentoOption, resolveFaturamentoOption, toISO } from './utils/helper'
 
 const defaultFilters: any = {
@@ -84,13 +84,7 @@ export function NovoEmpenhoDeLicitacao() {
     useState(false);
   const [empenho, setEmpenho] = useState<Empenho>()
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
-  const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(false);
-  const [procParams, setProcParams] = useState<{
-    contratoLicitacaoId: string;
-    clienteId: number;
-    estabelecimentoId: string;
-    contratoLicitacaoSeq: number;
-  } | null>(null);
+  const { openProcessoAnexo, ProcessoAnexoModal } = useProcessoAnexoModal();
   const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] =
     useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
@@ -243,19 +237,18 @@ export function NovoEmpenhoDeLicitacao() {
     />
   )
   function handleOpenProcessoAnexo() {
-    if (!itemCnpjCliente) {
-      toast.error('Selecione um CNPJ/Contrato antes de abrir os documentos.');
-      return;
-    }
-    setProcParams({
-      contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
-      clienteId: Number(itemCnpjCliente.clienteId),
-      estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
-      contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
-    });
-    setShowModalProcessoAnexo(true);
+  if (!itemCnpjCliente) {
+    toast.error('Selecione um CNPJ/Contrato antes de abrir os documentos.');
+    return;
   }
 
+  openProcessoAnexo({
+    contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
+    clienteId: Number(itemCnpjCliente.clienteId),
+    estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
+    contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
+  });
+}
   function handleRemoveEmpenhoItem(row: any) {
     setData((prev) => {
       const next = prev.filter((r: any) => String(r.Codigo) !== String(row.Codigo));
@@ -381,77 +374,76 @@ export function NovoEmpenhoDeLicitacao() {
 
 
 
-function getTableColumns() {
-  const columns: AgColDef<any>[] = [
-    {
-      field: 'TravarItem',
-      headerName: 'Travar Item',
-      minWidth: 110,
-      cellRenderer: ({ data: row }) => (
-        <Box
-          height="100%"
-          display="flex"
-          justifyContent="center"
-          alignItems="center"
-        >
-          <Checkbox checked={!!row.TravarItem} />
-        </Box>
-      ),
-    },
-    { field: 'Codigo', headerName: 'Código', minWidth: 120 },
-    { field: 'Descricao', headerName: 'Descrição', minWidth: 300 },
-    { field: 'Fabricante', headerName: 'Fabricante', minWidth: 250 },
-    { field: 'Qtde', headerName: 'Qtde', minWidth: 120 },
-    { field: 'QtdeLiberada', headerName: 'Qtde Liberada', minWidth: 150 },
-    { field: 'SaldoEmpenho', headerName: 'Saldo Empenho', minWidth: 200 },
+  function getTableColumns() {
+    const columns: AgColDef<any>[] = [
+      {
+        checkboxSelection: true,
+        headerCheckboxSelection: true,
+        field: 'itemId',
+        headerName: '',
+        maxWidth: 50,
+        minWidth: 50,
+      },
+      {
+        field: 'TravarItem',
+        headerName: 'Tavar Item',
+        minWidth: 110,
+        cellRenderer: ({ data: row, node: { rowIndex } }) => {
+          const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+            console.log('checkbox changed');
+          };
+          return (
+            <Box
+              height='100%'
+              display='flex'
+              justifyContent='center'
+              alignItems='center'
+            >
+              <Checkbox onChange={handleChange} />
+            </Box>
+          );
+        },
+      },
+      { field: 'Codigo', headerName: 'Código' },
+      { field: 'Descricao', headerName: 'Descrição', minWidth: 300 },
+      { field: 'Fabricante', headerName: 'Fabricante', minWidth: 300 },
+      { field: 'Qtde', headerName: 'Qtde' },
+      { field: 'QtdeLiberada', headerName: 'Qtde Liberada', minWidth: 150 },
+      { field: 'SaldoEmpenho', headerName: 'Saldo Empenho', minWidth: 200 },
+      { field: 'Valor', headerName: 'Valor', minWidth: 200 },
+      { field: 'ValorTotal', headerName: 'Valor Total', minWidth: 200 },
+      { field: 'SaldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
+      { field: 'NFDevolucao', headerName: 'NF Devolução' },
+      {
+        field: 'EnderecoEntrega',
+        headerName: 'Endereço de Entrega',
+        minWidth: 300,
+      },
+      { field: 'Status', headerName: 'Status' },
+      {
+        field: 'acoes',
+        headerName: '',
+        cellRenderer: ({ data: row }) => (
+          <Stack direction="row" gap="4px" justifyContent="center" alignItems="center">
+            <IconButton onClick={() => handleOpenPedidosVinculados(row)}>
+              <HiOutlineMagnifyingGlass />
+            </IconButton>
+          </Stack>
+        ),
+      },
 
-    {
-      field: 'Valor',
-      headerName: 'Valor',
-      minWidth: 150,
-      cellRenderer: ({ value }) => formatCurrency(Number(value) || 0),
-    },
-    {
-      field: 'ValorTotal',
-      headerName: 'Valor Total',
-      minWidth: 180,
-      cellRenderer: ({ value }) => formatCurrency(Number(value) || 0),
-    },
-
-    { field: 'SaldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
-    { field: 'NFDevolucao', headerName: 'NF Devolução', minWidth: 150 },
-    {
-      field: 'EnderecoEntrega',
-      headerName: 'Endereço de Entrega',
-      minWidth: 300,
-    },
-    { field: 'Status', headerName: 'Status', minWidth: 180 },
-
-    {
-      colId: 'acaoPedidos',
-      headerName: '',
-      maxWidth: 80,
-      cellRenderer: ({ data: row }) => (
-        <Stack direction="row" justifyContent="center" alignItems="center">
-          <IconButton onClick={() => handleOpenPedidosVinculados(row)}>
-            <HiOutlineMagnifyingGlass />
-          </IconButton>
-        </Stack>
-      ),
-    },
-    {
-      colId: 'acaoRemover',
-      headerName: '',
-      maxWidth: 80,
-      cellRenderer: ({ data: row }) => (
-        <Stack direction="row" justifyContent="center" alignItems="center">
-          <IconButton onClick={() => handleRemoveEmpenhoItem(row)} aria-label="Remover">
-            <BsTrashFill size={22} />
-          </IconButton>
-        </Stack>
-      ),
-    },
-  ];
+      {
+        colId: 'acaoRemover',
+        headerName: '',
+        cellRenderer: ({ data: row }) => (
+          <Stack direction="row" gap="4px" justifyContent="center" alignItems="center">
+            <IconButton onClick={() => handleRemoveEmpenhoItem(row)} aria-label="Remover">
+              <BsTrashFill size={25} />
+            </IconButton>
+          </Stack>
+        ),
+      },
+    ];
 
   return columns;
 }
@@ -893,9 +885,9 @@ function getTableColumns() {
     setShowModalEmpenhoDocumentoAnexo(false);
   }
 
-  function handleCloseProcessoAnexo() {
-    setShowModalProcessoAnexo(false);
-  }
+  // function handleCloseProcessoAnexo() {
+  //   setShowModalProcessoAnexo(false);
+  // }
 
   function handleCloseEmpenhoContratoItem() {
     setShowModalEmpenhoContratoItem(-1);
@@ -1062,6 +1054,15 @@ function getTableColumns() {
                 onSelectionChanged={(params) => {
                   const selectedRows = params.api.getSelectedRows();
                 }}
+                gridOptions={{
+                  rowSelection: "multiple",
+                  suppressRowClickSelection: true,
+                  getRowId: (p) => String(p.data.itemId),
+                  onSelectionChanged: (params) => {
+                    const selected = params.api.getSelectedRows();
+                    console.log("Selecionados:", selected);
+                  },
+                }}
               />
             </Stack>
           </Stack>
@@ -1079,12 +1080,6 @@ function getTableColumns() {
         onClose={() => setShowModalHistorico(false)}
       />
 
-      <ProcessoAnexo
-        open={showModalProcessoAnexo}
-        onClose={handleCloseProcessoAnexo}
-        params={procParams}
-      />
-
 
       <EmpenhoDocumentoAnexo
         open={showModalEmpenhoDocumentoAnexo}
@@ -1094,6 +1089,8 @@ function getTableColumns() {
         onAdicionarAnexo={handleAdicionarAnexo}
         onRemoverAnexo={handleRemoverAnexo}
       />
+
+      {ProcessoAnexoModal}
 
       <EmpenhoContratoItem
         item={
