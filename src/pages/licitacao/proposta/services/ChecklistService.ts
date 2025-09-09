@@ -30,6 +30,14 @@ class ChecklistService {
         })
     };
 
+    createProposta = (data?: any) => {
+        return apiBasePropostaMutation<any>({
+            url: `/proposta/${data}`,
+            method: "Post",
+            data,
+        })
+    };
+
     delete = (id: number) => {
         return apiBaseLicitacoesQuery<PropostaGetApi>({
             url: `/registros/${id}`,

@@ -6,6 +6,7 @@ import {
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { Grid2 as Grid } from "@mui/material";
+import { toast } from 'react-toastify';
 import React, { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import ChecklistService from '../services/ChecklistService';
@@ -39,8 +40,41 @@ export function PropostaGeradorForm({
   const handleConfirm = (data: string) => {
     if (item) {
       onSave(item);
+      ChecklistService.createProposta(item)
+        .then((response) => {
+          toast.success('Proposta Gerada!');
+        })
+        .catch(({ response }) => {
+          if (response?.data) {
+
+            let messages: string[] = [];
+
+            if (typeof response.data.error === "string") {
+              messages = response.data.error
+                .split("\n")
+                .map((msg: string) => msg.trim())
+                .filter((msg: string) => msg.length > 0); // remove vazios
+            }
+
+            // Se também quiser exibir o "message" do backend
+            if (response.data.message) {
+              messages.unshift(response.data.message);
+            }
+
+            if (messages.length > 0) {
+              toast.error(() => (
+                <Stack>
+                  {messages.map((msg, idx) => (
+                    <Typography key={idx} fontSize="0.8rem">
+                      {msg}
+                    </Typography>
+                  ))}
+                </Stack>
+              ));
+            }
+          }
+        });
     }
-    onClose();
   };
 
 
