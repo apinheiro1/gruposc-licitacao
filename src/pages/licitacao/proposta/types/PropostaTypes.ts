@@ -505,6 +505,9 @@ function loadDataForm(
     statusItem: item.statusItem,
     statusLab: item.statusLab,
     resultado: item.resultado,
+    valorFinal: item.valorFinal,
+    valorInicial: item.valorInicial,
+    precoUnitMinimo: item.precoUnitMinimo,
     listConcorrentes: item.listConcorrentes
 
   }));

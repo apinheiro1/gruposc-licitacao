@@ -90,7 +90,7 @@ export default function PropostaForm() {
   };
 
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({
-    queryKey: ['checklist', id],
+    queryKey: ['checklistData', id],
     queryFn: async () => {
       const checklistId = (await getProposta()).checklistOrigem;
       return ChecklistService.getChecklistProposta(checklistId.toString());
@@ -217,31 +217,20 @@ export default function PropostaForm() {
 
   const { data: dadosbancarios = [], isLoading: loadingdadosbancarios } = useQuery<SelectOptionType[]>({
     queryKey: ['dadosbancarios'],
-    queryFn: async () => {
-      const est = (await getProposta()).estabelecimentoId;
-      console.log(est);
-
-      return DadosBancarioService.list(est).then((data) =>
-        (data || []).map((item) => ({
-          label: item.dadosBancarios,
-          value: item.dadosBancarios,
-        }))
-      );
-    },
+    queryFn: () =>
+      getProposta().then((proposta) =>
+        DadosBancarioService.list(proposta.estabelecimentoId).then((data) =>
+          (data || []).map((item) => ({
+            label: item.dadosBancarios,
+            value: item.dadosBancarios,
+          }))
+        )
+      ),
   });
 
   useEffect(() => {
     if (
-      isEdit &&
-      checklistData != null &&
-      Array.isArray(formasEnvio) &&
-      Array.isArray(modalidades) &&
-      Array.isArray(responsaveis) &&
-      formasEnvio.length > 0 &&
-      modalidades.length > 0 &&
-      signatários.length > 0 &&
-      analistas.length > 0 &&
-      dadosbancarios.length > 0
+      checklistData != null
     ) {
       {
         const { formData, prdItens } = ChecklistTypesUtils.loadDataForm(
@@ -253,11 +242,9 @@ export default function PropostaForm() {
           signatários,
           analistas,
           dadosbancarios
-
         );
 
         reset(formData);
-
         setProductItems(prdItens);
         if (!initCamposLiberadosRef.current) {
           const raw = formData?.statusProcesso?.value ?? formData?.statusProcesso;
@@ -367,9 +354,8 @@ export default function PropostaForm() {
           .then((response) => {
             if (response.propostaId != null) {
               toast.success('Salvo com sucesso!');
-              if (response?.propostaId != null) {
-                navigate(`/proposta/${response?.propostaId}/edit`);
-              }
+              navigate(`/proposta/${response?.propostaId}/edit`);
+
             } else {
               toast.error('Algo impediu de salvar o registro!');
             }
@@ -424,7 +410,7 @@ export default function PropostaForm() {
 
   function handleNewItem(item: any) {
     if (item) {
-      const itemSequencia = checklistData.find((i) => i.propostaId === item.propostaId).listPropostaItem.find((i) => i.sequencia === item.sequencia);
+      const itemSequencia = productItems.find((i) => i.propostaId === item.propostaId && i.sequencia === item.sequencia);
       setSelectedItem(itemSequencia);
       setOpenFormItem(true);
     }
