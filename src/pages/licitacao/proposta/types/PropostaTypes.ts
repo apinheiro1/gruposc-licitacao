@@ -83,11 +83,11 @@ export interface PropostaGetApi1 {
     valorTotalItem: number;
     statusItem: string;
     resultado: string;
-    valorInicial: number | null;
-    valorFinal: number | null;
+    valorInicial: number;
+    valorFinal: number;
     licitLab: string | null;
     statusLab: string | null;
-    precoUnitMinimo: number | null;
+    precoUnitMinimo: number;
     listConcorrentes: {
       propostaId: number;
       sequencEdital: string;

@@ -14,7 +14,6 @@ import {
   SelectOptionType,
   formatCurrency,
   useDialogConfirm,
-  DialogConfirm,
   useCellInputWithDebounce,
 
 } from 'gruposc-ui';
@@ -24,10 +23,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate, useParams } from 'react-router';
 import { RouterLink } from '@/components';
 import { Checkbox, Grid2 as Grid, IconButton } from '@mui/material';
-import { RiAddFill } from 'react-icons/ri';
 import { Box, color, height } from '@mui/system';
-import { MdAddBox, MdCheck, MdDelete, MdEdit, MdMenuOpen } from 'react-icons/md';
-
+import { MdAddBox } from 'react-icons/md';
 import {
   ChecklistFormData,
   ChecklistItemFormData,
@@ -47,32 +44,28 @@ import {
   PropostaStatusItemResultado
 } from '../constants/PropostaConstants';
 import FormaEnvioService from '../services/FormaEnvioService';
-import { PropostaNewItemForm } from './PropostaNewItemForm';;
+import { PropostaNewItemForm } from './PropostaNewItemForm';
+import { PropostaNewItemFormConcorrente } from './PropostaNewItemFormConcorrente';
 import { toast } from 'react-toastify';
-import { useCellInputOnBlur } from './useCellInputOnBlur';
-import { useCellCheckboxOnChange } from './useCellCheckboxOnChange';
 import { ChecklistTypesUtils, PropostaApiList } from '../types/PropostaTypes';
 import ChecklistService from '../services/ChecklistService';
 import { useCellSelectOnChange } from './useCellSelectOnChange';
 import EstabelecimentosService from '../services/EstabelecimentosService';
-import { useCellInputNumberOnBlur } from './useCellInputNumberOnBlur';
 import AnalistaService from '../services/AnalistaService';
 import SignatarioService from '../services/SignatarioService';
-import DadosbancariosService from '../services/DadosBancarioService';
 import DadosBancarioService from '../services/DadosBancarioService';
-
 
 const OPTIONS_STATUS = Object.values(PropostaStatus);
 const OPTIONS_PROPOSTA_ITEM = Object.values(PropostaStatusItem);
 const OPTIONS_PROPOSTA_ITEM_RESULTADO = Object.values(PropostaStatusItemResultado);
 const OPTIONS_PROPOSTA_SATATUS_LAB = Object.values(PropostaStatuslab);
 
-
 export default function PropostaForm() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
   const [openFormItem, setOpenFormItem] = useState(false);
+  const [openFormConcorrente, setOpenFormConcorrente] = useState(false);
   const [productItems, setProductItems] = useState<ChecklistItemFormData[]>([]);
   const [selectedItemId, setSelectedItem] = useState<ChecklistItemFormData | null>(null);
   const [total, setTotal] = useState<number>(0);
@@ -271,9 +264,10 @@ export default function PropostaForm() {
   }, [id, checklistData]);
 
 
-  const mostrarBotao = productItems.some(
-    (item) => item.statusItem === "gan"
-  ) && watch("statusProcesso")?.value === "adj";
+  const proposta = checklistData?.find((p) => String(p.propostaId) === id);
+  const mostrarBotao =
+    proposta?.listPropostaItem?.some((item) => item.statusItem === "gan") &&
+    watch("statusProcesso")?.value === "adj";
 
   const [value, setValue1] = useState(initialTab);
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
@@ -404,9 +398,6 @@ export default function PropostaForm() {
     }
   }
 
-  function handleClose() {
-    setOpenFormItem(false);
-  }
 
   function handleNewItem(item: any) {
     if (item) {
@@ -415,6 +406,32 @@ export default function PropostaForm() {
       setOpenFormItem(true);
     }
   }
+
+  function handleNewItemConcorrente(item: any) {
+    if (item) {
+      const itemSequencia = productItems.find((i) => i.propostaId === item.propostaId && i.sequencia === item.sequencia);
+      setSelectedItem(itemSequencia);
+      setOpenFormConcorrente(true);
+    }
+  }
+
+  const handleCloseModalConcorrentes = () => {
+    setOpenFormConcorrente(false);
+    setSelectedItem(null);
+  };
+
+  const handleSaveItemConcorrentes = (
+    itemId: number,
+    valores: { precoUnitMinimo: number; valorInicial: number; valorFinal: number }
+  ) => {
+    setProductItems((prev) =>
+      prev.map((item) =>
+        item.sequencia === itemId ? { ...item, ...valores } : item
+      )
+    );
+    handleCloseModalConcorrentes();
+  };
+
 
   function updateTotal() {
     const newTotal = productItems.reduce(
@@ -843,7 +860,7 @@ export default function PropostaForm() {
       {
         field: "itemId",
         headerName: "Concorrentes",
-        minWidth: 160,
+        minWidth: 180,
         cellRenderer: ({ data: row }): React.JSX.Element => (
           <Stack
             direction="row"
@@ -853,7 +870,7 @@ export default function PropostaForm() {
               cursor: "default",
             }}
           >
-            <Button variant="outlined" color="primary">
+            <Button variant="outlined" color="primary" onClick={() => handleNewItemConcorrente(row)}>
               {row?.listConcorrentes?.length} Concorrentes
             </Button>
           </Stack>
@@ -1269,6 +1286,13 @@ export default function PropostaForm() {
         onSave={handleSaveItem}
         onClose={handleCloseModal}
       />
+      <PropostaNewItemFormConcorrente
+        open={openFormConcorrente}
+        item={selectedItemId}
+        onSave={handleSaveItemConcorrentes}
+        onClose={handleCloseModalConcorrentes}
+      />
+
     </>
   );
 }
