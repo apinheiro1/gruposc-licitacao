@@ -44,6 +44,15 @@ class ChecklistService {
         })
     };
 
+
+    getChecklistPropostaConfirmacao = (id: string) => {
+        return apiBasePropostaQuery<PropostaGetApi1[]>({
+            url: `/proposta/${id}/confirmacao`,
+            method: "GET",
+        })
+    };
+
+
     getPropostabyId = (id: string) => {
         return apiBasePropostaQuery<PropostaGetApi1>({
             url: `/proposta/${id}`,
