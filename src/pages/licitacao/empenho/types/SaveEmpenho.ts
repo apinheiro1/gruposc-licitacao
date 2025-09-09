@@ -1,4 +1,6 @@
 export type Empenho = {
+  itemId?: string
+  tipoEnderecoId?: string
   contratoLicitacaoId: string
   clienteId: number
   estabelecimentoId: string

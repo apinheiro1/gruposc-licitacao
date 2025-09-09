@@ -20,6 +20,7 @@ import { EmpenhoHistoricoItem } from '../../../types/EmpenhoHistoricoItemTypes'
 interface EmpenhoDocumentoDetalharAnexoProps {
   open: boolean;
   item: EmpenhoHistoricoItem | null;
+  documentos?: any[];
   onClose: () => void;
   onSave?: (docs: any[]) => void;
 }
@@ -27,6 +28,7 @@ interface EmpenhoDocumentoDetalharAnexoProps {
 export function EmpenhoDocumentoAnexoDetalhar({
   open,
   item,
+  documentos = [],
   onClose,
   onSave,
 }: EmpenhoDocumentoDetalharAnexoProps) {
@@ -42,12 +44,13 @@ export function EmpenhoDocumentoAnexoDetalhar({
 
   useEffect(() => {
     if (open) {
+      setData(documentos ?? []);
       setFileName('');
       setObservations('');
-      handleGetData(1)
       setFile(null);
+      // handleGetData(1)
     }
-  }, [open]);
+  }, [open, documentos]);
 
 function handleAttach() {
     if (!file) {
@@ -75,47 +78,46 @@ function handleAttach() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
-  async function handleGetData(page: number) {
-    try {
-      const response = await EmpenhosService.carregaDadosAnexoEmpenho({
-        contratoLicitacaoId: item.contratoLicitacaoId,
-        clienteId: item.clienteId,
-        estabelecimentoId: item.estabelecimentoId,
-        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-        tipoPedidoId : Number(item.tipoPedidoId),
-        empenhoCodigoId  : item.empenhoCodigoId,
-        clienteIdFaturamento   : item.clienteIdFaturamento ,
-      });
-      const { data: rows, hasNextPage } = response;
+async function handleGetData(page: number) {
+  try {
+    const response = await EmpenhosService.carregaDadosAnexoEmpenho({
+      contratoLicitacaoId: item.contratoLicitacaoId,
+      clienteId: item.clienteId,
+      estabelecimentoId: item.estabelecimentoId,
+      contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+      tipoPedidoId: Number(item.tipoPedidoId),
+      empenhoCodigoId: item.empenhoCodigoId,
+      clienteIdFaturamento: item.clienteIdFaturamento,
+    });
 
-      let newData = [...rows];
+    // 👇 transforma a resposta para o formato esperado
+    const rows = (response.data ?? []).map((r: any) => ({
+      id: r.id ?? Date.now(), // garante sempre um id
+      dataCriacao: r.dataCriacao ? new Date(r.dataCriacao) : new Date(),
+      nome: r.nome ?? "sem_nome",
+      observacoes: r.observacoes ?? "",
+      file: null, // anexos do servidor não têm file local
+    }));
 
-      if (page > currentPage) {
-        newData = [...data, ...newData];
-      }
+    const hasNextPage = response.hasNextPage ?? false;
 
-      let newCount = 0;
+    let newData = page > currentPage ? [...data, ...rows] : rows;
 
-      if (hasNextPage) {
-        const rowWithFullPages = pageSize * page;
-        newCount = rowWithFullPages + 1;
-      } else {
-        if (page <= 1) {
-          newCount = rows.length;
-        } else {
-          const fullPages = page - 1;
-          const rowWithFullPages = fullPages * pageSize;
-          newCount = rowWithFullPages + rows.length;
-        }
-      }
-
-      setCurrentPage(page);
-      setData(newData);
-      setCount(newCount);
-    } catch (e) {
-      console.log('erro handleGetData', e);
+    let newCount = 0;
+    if (hasNextPage) {
+      newCount = pageSize * page + 1;
+    } else {
+      newCount = page <= 1 ? rows.length : (page - 1) * pageSize + rows.length;
     }
+
+    setCurrentPage(page);
+    setData(newData);
+    setCount(newCount);
+  } catch (e) {
+    console.log('erro handleGetData', e);
   }
+}
+
 
   function handleDownloadFile(id: number) {
     const item = data.find((d) => d.id === id);

@@ -118,7 +118,6 @@ export function EditarEmpenhoDeLicitacao() {
 
   useEffect(() => {
     if (dataEmpenhoList) {
-      console.log('dataEmpenhoList:', dataEmpenhoList)
       if (dataEmpenhoList.statusFinanceiro === 'ENCERRADO') {
         setCanDelete(false)
       }
@@ -132,6 +131,24 @@ export function EditarEmpenhoDeLicitacao() {
       }
     }
   }, [dataEmpenhoList]);
+
+  useEffect(() => {
+  if (dataEmpenhoList) {
+    EmpenhosService.carregaDadosAnexoEmpenho({
+      contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+      clienteId: dataEmpenhoList.clienteId,
+      estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+      contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
+      tipoPedidoId: Number(dataEmpenhoList.tipoPedidoId),
+      empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+      clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+    }).then(res => {
+      setEmpenhoDocumentoAnexos(res.data ?? []);
+    }).catch(err => {
+      console.error("Erro ao carregar anexos:", err);
+    });
+  }
+}, [dataEmpenhoList]);
 
   const { data: naturezaempenho } = useQuery<SelectOptionType[]>({
     queryKey: ["naturezaempenho"],
@@ -147,6 +164,7 @@ export function EditarEmpenhoDeLicitacao() {
   function onSubmit(data) {
     console.log("empenho", dataEmpenhoList);
     console.log("itens", items[0]);
+    console.log("documentos", empenhoDocumentoAnexos);
   }
 
   function handleHistorico() {
@@ -186,7 +204,11 @@ export function EditarEmpenhoDeLicitacao() {
           TESTE
         </Button>
         <EmpenhoSaveButton
-          empenho={dataEmpenhoList}
+          empenho={{
+            ...dataEmpenhoList,
+            usuarioId: String(dataEmpenhoList?.emissor),
+            empenhoStatusId: String(dataEmpenhoList?.statusEmpenho),
+          }}
           itens={items}
           documentos={empenhoDocumentoAnexos}
           saveLabel="Salvar"
@@ -333,30 +355,20 @@ export function EditarEmpenhoDeLicitacao() {
           </Box>
         ),
       },
-      { field: 'Codigo', headerName: 'Código', minWidth: 120 },
-      { field: 'Descricao', headerName: 'Descrição', minWidth: 300 },
+      { field: 'itemId', headerName: 'Código', minWidth: 120 },
+      { field: 'descricao', headerName: 'Descrição', minWidth: 300 },
       { field: 'Fabricante', headerName: 'Fabricante', minWidth: 250 },
-      { field: 'Qtde', headerName: 'Qtde', minWidth: 120 },
+      { field: 'empenhoItemQtd', headerName: 'Qtde', minWidth: 120 },
       { field: 'QtdeLiberada', headerName: 'Qtde Liberada', minWidth: 150 },
       { field: 'SaldoEmpenho', headerName: 'Saldo Empenho', minWidth: 200 },
 
-      {
-        field: 'Valor',
-        headerName: 'Valor',
-        minWidth: 150,
-        cellRenderer: ({ value }) => formatCurrency(Number(value) || 0),
-      },
-      {
-        field: 'ValorTotal',
-        headerName: 'Valor Total',
-        minWidth: 180,
-        cellRenderer: ({ value }) => formatCurrency(Number(value) || 0),
-      },
+      { field: 'valorUnitario', headerName: 'Valor', minWidth: 200 },
+      { field: 'empenhoItemQtdeValor', headerName: 'Valor Total', minWidth: 200 },
 
       { field: 'SaldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
       { field: 'NFDevolucao', headerName: 'NF Devolução', minWidth: 150 },
-      {
-        field: 'EnderecoEntrega',
+       {
+        field: 'enderecoEntregaDescricao',
         headerName: 'Endereço de Entrega',
         minWidth: 300,
       },
@@ -1043,6 +1055,7 @@ export function EditarEmpenhoDeLicitacao() {
       <EmpenhoDocumentoAnexoDetalhar
         open={showModalEmpenhoDocumentoAnexo}
         item={dataEmpenhoList}
+        documentos={empenhoDocumentoAnexos}
         onClose={handleCloseEmpenhoDocumentoAnexo}
         onSave={(docs) => setEmpenhoDocumentoAnexos(docs)}
       />
