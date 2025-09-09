@@ -1,4 +1,4 @@
-import { apiBaseAprovarEmpenhoQuery } from '@/utils/Api'
+import { apiBaseAprovarEmpenhoQuery, apiBaseimportacaoProdutosConcorrentesMutation } from '@/utils/Api'
 
 class NovoEmpenhosService {
   salvarEmpenho = (params) => {
@@ -26,9 +26,16 @@ class NovoEmpenhosService {
   };
   carregarDadosAnexo = (params) => {
     return apiBaseAprovarEmpenhoQuery<any>({
-      url: '/carrega-dados-anexo-contrato',
+      url: '/contrato-licitacao/carrega-contratos-licitacao-documentos',
       method: 'GET',
       params: params,
+    });
+  };
+  reenvioOrdemCompra = (data) => {
+    return apiBaseimportacaoProdutosConcorrentesMutation<any>({
+      url: '/reenvio-ordem-compra',
+      method: 'POST',
+      data: data,
     });
   };
 }

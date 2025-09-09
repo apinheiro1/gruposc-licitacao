@@ -1,11 +1,12 @@
 import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
+import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 import { apiBaseAprovarEmpenhoQuery } from '@/utils/Api'
+import { downloadBlobFile } from '@/utils/downloadBlobFile'
 import { ContratosClienteFaturamentoApiList } from '../types/ContratosClienteFaturamentoTypes'
 import { EmpenhoQuery } from '../types/EmpenhoTypes'
 import { EmpenhosContratoItemApiList } from '../types/EmpenhosContratoItemTypes'
 import { EmpenhosHistoricoApiList } from '../types/EmpenhosHistoricoTypes'
-import { downloadBlobFile } from '@/utils/downloadBlobFile'
-import { ExportarPageSize } from '@/constants/ExportarConstants'
+import { TravarItemPayload } from '../types/TravaItemPayload'
 
 class EmpenhosService {
   list = (params) => {
@@ -47,6 +48,15 @@ class EmpenhosService {
       url: '/itens-contrato-para-vinculo',
       method: 'GET',
       params,
+    });
+  };
+  itensContratoVinculoExcel = (params) => {
+      const cleanedParams = removeUndefined(params ?? {});
+      return apiBaseAprovarEmpenhoQuery<Blob>({
+        url: '/itens-contrato-para-vinculo',
+        method: 'GET',
+        params: cleanedParams,
+        responseType: 'blob',
     });
   };
   pesquisaEmpenhoGrade = (params: EmpenhoQuery) => {
@@ -97,6 +107,27 @@ class EmpenhosService {
       method: "GET",
       params
     })
+  };
+  carregaDadosAnexoContrato = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/carrega-dados-anexo-contrato',
+      method: 'GET',
+      params,
+    });
+  };
+  travarItem = (item: TravarItemPayload) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/aprovar-empenhos/travar-item',
+      method: 'POST',
+      data: item,
+    });
+  };
+  carregaDadosAnexoEmpenho = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/carrega-dados-anexo-empenho',
+      method: 'GET',
+      params,
+    });
   };
 }
 

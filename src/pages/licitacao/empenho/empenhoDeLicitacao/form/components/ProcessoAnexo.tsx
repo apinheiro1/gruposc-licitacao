@@ -1,33 +1,12 @@
 // form/components/ProcessoAnexo.tsx
-import { IconButton, Stack, Tooltip } from "@mui/material";
+import { Stack } from "@mui/material";
 import dayjs from "dayjs";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { AgColDef, AgTable, Modal } from "gruposc-ui";
 import { useEffect, useState } from "react";
-import { BsFillCloudDownloadFill, BsTrashFill } from "react-icons/bs";
 import NovoEmpenhosService from "../../../services/NovoEmpenhosService";
+import { ProcessoAnexoProps, Row } from "../../../types/ProcessoTypes";
 
-type ProcessoParams = {
-  contratoLicitacaoId: string;
-  clienteId: number;
-  estabelecimentoId: string;
-  contratoLicitacaoSeq: number;
-};
-
-interface ProcessoAnexoProps {
-  open: boolean;
-  onClose: () => void;
-  params?: ProcessoParams | null;
-}
-
-type Row = {
-  id: number;
-  contratoDoctoNomeArquivo: string;
-  contratoDoctoExtensao: string;
-  contratoDoctoDataEmissao?: string | null;
-  usuarioId?: string;
-  contratoDoctoObservacoes?: string;
-};
 
 export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
   const pageSize = 50;
@@ -98,14 +77,33 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
 
   function getTableColumns(): AgColDef<Row>[] {
     return [
+      { field: "contratoLicitacaoId", headerName: "Licitação", minWidth: 150 },
+      { field: "clienteId", headerName: "Cliente ID", minWidth: 120 },
+      { field: "estabelecimentoId", headerName: "Estabelecimento", minWidth: 150 },
+      { field: "contratoLicitacaoSeq", headerName: "Seq. Licitação", minWidth: 120 },
+      { field: "contratoDoctoSeq", headerName: "Seq. Documento", minWidth: 120 },
+      {
+        field: "contratoDoctoNomeArquivo",
+        headerName: "Nome do Arquivo",
+        minWidth: 240,
+      },
+      {
+        field: "contratoDoctoExtensao",
+        headerName: "Extensão",
+        maxWidth: 90,
+      },
       {
         field: "contratoDoctoDataEmissao",
-        headerName: "Data",
-        minWidth: 120,
+        headerName: "Data Emissão",
+        minWidth: 140,
         cellRenderer: ({ value }) =>
           value ? dayjs(value).format("DD/MM/YYYY") : "-",
       },
-      { field: "contratoDoctoNomeArquivo", headerName: "Nome", minWidth: 240 },
+      {
+        field: "usuarioId",
+        headerName: "Usuário",
+        minWidth: 140,
+      },
       {
         field: "contratoDoctoObservacoes",
         headerName: "Observações",
@@ -113,34 +111,9 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
         minWidth: 240,
         cellRenderer: ({ value }) => value || "-",
       },
-      { field: "usuarioId", headerName: "Usuário", minWidth: 140 },
-      { field: "contratoDoctoExtensao", headerName: "Ext.", maxWidth: 90 },
-      // {
-      //   field: "download",
-      //   headerName: "",
-      //   maxWidth: 80,
-      //   cellRenderer: ({ data }) => (
-      //     <Tooltip title="Baixar arquivo">
-      //       <IconButton onClick={() => handleDownloadFile(data.id)}>
-      //         <BsFillCloudDownloadFill size={20} />
-      //       </IconButton>
-      //     </Tooltip>
-      //   ),
-      // },
-      // {
-      //   field: "delete",
-      //   headerName: "",
-      //   maxWidth: 80,
-      //   cellRenderer: ({ data }) => (
-      //     <Tooltip title="Excluir (local)">
-      //       <IconButton onClick={() => handleDeleteFile(data.id)}>
-      //         <BsTrashFill size={20} />
-      //       </IconButton>
-      //     </Tooltip>
-      //   ),
-      // },
     ];
   }
+
 
   return (
     <Modal
@@ -167,7 +140,7 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
               minHeight={height}
               width={width}
               loading={loading}
-              gridOptions={{ getRowId: p => String(p.data.id) }}
+              gridOptions={{ getRowId: p => String(p.data.clienteId) }}
             />
           )}
         </AutoSizer>
