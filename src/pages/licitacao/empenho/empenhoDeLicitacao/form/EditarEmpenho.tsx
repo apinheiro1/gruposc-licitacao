@@ -31,7 +31,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { AiOutlineInfoCircle } from "react-icons/ai"
 import { BsTrashFill } from "react-icons/bs"
-import { FcCancel } from 'react-icons/fc'
+import { FaRegThumbsUp } from 'react-icons/fa'
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2"
 import { PiDownloadSimple } from "react-icons/pi"
 import { useLocation } from "react-router"
@@ -43,9 +43,8 @@ import { EmpenhoCNPJ } from "./components/EmpenhoCNPJ"
 import { EmpenhoContratoItem } from "./components/EmpenhoContratoItem"
 import { EmpenhoDocumentoAnexoDetalhar } from "./components/EmpenhoDocumentoAnexoDetalhar"
 import { EmpenhoHistorico } from "./components/EmpenhoHistorico"
-import { VisualizarPedidos } from './components/VisualizarPedidos'
-import { Empenho } from "../../types/SaveEmpenho"
 import { EmpenhoSaveButton } from "./components/SaveButton"
+import { VisualizarPedidos } from './components/VisualizarPedidos'
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -100,6 +99,7 @@ export function EditarEmpenhoDeLicitacao() {
   const [showModalVisualizarPedidos, setShowModalVisualizarPedidos] = useState(false);
   const [openDialogConfirm, setOpenDialogConfirm] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<ItemEmpenho | null>(null);
+  const [itensEmpenhoAprovar, setItensEmpenhoAprovar]  = useState([]);
 
   const [items, setItems] = useState<any[]>([]);
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
@@ -328,7 +328,23 @@ export function EditarEmpenhoDeLicitacao() {
     }
   }
 
+  function hadleAprovarTudo() {
+    console.log('itensEmpenhoAprovar:', itensEmpenhoAprovar)
+  }
 
+  const AprovadorItensHeader = () => (
+    <Stack direction="row" alignItems="center" spacing={1}>
+      <IconButton onClick={() => hadleAprovarTudo()}>
+        <Tooltip title='Aprovar tudo'>
+          <FaRegThumbsUp />
+        </Tooltip>
+      </IconButton>
+    </Stack>
+  );
+
+  function handleAprovadorItenmEmpenho(item) {
+    console.log(item)
+  }
 
   function getTableColumns() {
     const columns: AgColDef<any>[] = [
@@ -1020,7 +1036,7 @@ export function EditarEmpenhoDeLicitacao() {
                   getRowId: (p) => String(p.data.itemId),
                   onSelectionChanged: (params) => {
                     const selected = params.api.getSelectedRows();
-                    console.log("Selecionados:", selected);
+                    setItensEmpenhoAprovar(selected)
                   },
                 }}
               />

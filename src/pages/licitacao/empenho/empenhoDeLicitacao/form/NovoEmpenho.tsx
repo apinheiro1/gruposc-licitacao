@@ -92,6 +92,7 @@ export function NovoEmpenhoDeLicitacao() {
   const [itemCnpjCliente, setItemCnpjCliente] = useState<any>(null);
   const [shouldFetchCnpjFaturamento, setShouldFetchCnpjFaturamento] = useState(false);
   const [loadingOC, setLoadingOC] = useState(false);
+  const [itensEmpenhoAprovar, setItensEmpenhoAprovar]  = useState([]);
 
   const { control, handleSubmit, reset, setValue, getValues } = useForm<any>({
     defaultValues: defaultFilters,
@@ -1084,7 +1085,7 @@ export function NovoEmpenhoDeLicitacao() {
                   getRowId: (p) => String(p.data.itemId),
                   onSelectionChanged: (params) => {
                     const selected = params.api.getSelectedRows();
-                    console.log("Selecionados:", selected);
+                    setItensEmpenhoAprovar(selected)
                   },
                 }}
               />

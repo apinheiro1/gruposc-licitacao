@@ -145,12 +145,12 @@ function buildItemForParent(row: any) {
     throw new Error("Preencha quantidade, valor e endereço do item!");
   }
 
-  let endFromForm: any = null;
-  if (typeof endVal === "string") {
-    try { endFromForm = JSON.parse(endVal); } catch { }
-  } else if (typeof endVal === "object") {
-    endFromForm = endVal;
-  }
+    let endFromForm: any = null;
+    if (typeof endVal === 'string') {
+      try { endFromForm = JSON.parse(endVal); } catch { }
+    } else if (endVal && typeof endVal === 'object') {
+      endFromForm = endVal;
+    }
 
   const end = normalizeEndereco(endFromForm);
 
@@ -336,10 +336,21 @@ function buildItemForParent(row: any) {
   }
 
   function handleClear() {
-    reset({ ...defaultFilters });
-    setFilters(defaultFilters);
+    reset({
+      ...getValues(),
+      itemCodigo: '',
+      itemDescricao: '',
+    });
+
+    setFilters({
+      ...filters,
+      itemCodigo: '',
+      itemDescricao: '',
+    });
+
     setData([]);
     setCount(0);
+    handleGetSelecionarItensEmpenho(1);
   }
 
   function handleConfirmRow(row: any) {
