@@ -1,3 +1,45 @@
+export const PropostaStatuslab = {
+  pendente: {
+    value: "Resultado Pendente",
+    label: "Resultado Pendente",
+  },
+  lancado: {
+    value: "Resultado Lançado",
+    label: "Resultado Lançado",
+  },
+  naoSeAplica: {
+    value: "Não Se Aplica",
+    label: "Não Se Aplica",
+  },
+  inabilitado: {
+    value: "Inabilitado",
+    label: "Inabilitado",
+  },
+  aprovado: {
+    value: "Resultado Aprovado",
+    label: "Resultado Aprovado",
+  },
+  recusado: {
+    value: "Resultado Recusado",
+    label: "Resultado Recusado",
+  },
+  aceitaAposEmpenho: {
+    value: "Aceita Após Empenho",
+    label: "Aceita Após Empenho",
+  },
+  contratoPendente: {
+    value: "Contrato Pendente",
+    label: "Contrato Pendente",
+  },
+  contratoAprovacao: {
+    value: "Contrato Aprovação",
+    label: "Contrato Aprovação",
+  },
+  vigente: {
+    value: "Vigente",
+    label: "Vigente",
+  },
+} as const;
 export const PropostaStatusItem = {
   cad: {
     value: "cad",
@@ -47,6 +89,17 @@ export const PropostaStatusItem = {
     value: "des",
     label: "Desclassificado",
   },
+} as const;
+
+export const PropostaStatusItemResultado = {
+  gan: {
+    value: "gan",
+    label: "Ganho",
+  },
+  per: {
+    value: "per",
+    label: "Perdido",
+  }
 } as const;
 
 export const PropostaStatus = {
@@ -144,15 +197,15 @@ export const ChecklistStatus = {
 } as const;
 
 export const PortalPago = {
-  'Não Aplicável': { label: "Não aplicável", value: 'Não Aplicável'},
+  'Não Aplicável': { label: "Não aplicável", value: 'Não Aplicável' },
   'Por Participação': { label: "Por participação", value: 'Por Participação' },
-  Anual:  { label: "Anual", value: 'Anual' }
+  Anual: { label: "Anual", value: 'Anual' }
 } as const;
 
 export const NivelImportancia = {
   Moderado: { label: "Moderado", value: 'Moderado' },
   Alto: { label: "Alto", value: 'Alto' },
-  MuitoAlto:  { label: "Muito Alto", value: 'MuitoAlto' }
+  MuitoAlto: { label: "Muito Alto", value: 'MuitoAlto' }
 } as const;
 
 export const DescontoCap = {

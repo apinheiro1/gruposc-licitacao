@@ -15,30 +15,31 @@ import { useQuery } from '@tanstack/react-query'
 import {
   AgColDef,
   AgTable,
-  Button,
   Card,
   CardFilter,
   formatCurrency,
   InputControl,
   SelectControl,
   SelectOptionType,
-  SubHeader,
-} from 'gruposc-ui';
-import { useEffect, useMemo, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { AiOutlineInfoCircle } from 'react-icons/ai';
-import { BsTrashFill } from 'react-icons/bs';
-import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
-import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService';
-import NovoEmpenhosService from '../../services/NovoEmpenhosService';
-import { EmpenhoCNPJ } from './components/EmpenhoCNPJ';
-import { EmpenhoContratoItem } from './components/EmpenhoContratoItem';
-import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo';
-import { EmpenhoHistorico } from './components/EmpenhoHistorico';
-import { ProcessoAnexo } from './components/ProcessoAnexo';
-import { toast } from 'react-toastify';
-import EmpenhosService from '../../services/EmpenhosService';
+  SubHeader
+} from 'gruposc-ui'
+import { useEffect, useMemo, useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { AiOutlineInfoCircle } from 'react-icons/ai'
+import { BsTrashFill } from 'react-icons/bs'
+import { HiOutlineMagnifyingGlass } from 'react-icons/hi2'
+import { toast } from 'react-toastify'
+import EmpenhosService from '../../services/EmpenhosService'
+import NaturezaEmpenhoService from '../../services/NaturezaEmpenhoService'
+import NovoEmpenhosService from '../../services/NovoEmpenhosService'
+import { Empenho } from '../../types/SaveEmpenho'
+import { EmpenhoCNPJ } from './components/EmpenhoCNPJ'
+import { EmpenhoContratoItem } from './components/EmpenhoContratoItem'
+import { EmpenhoDocumentoAnexo } from './components/EmpenhoDocumentoAnexo'
+import { EmpenhoHistorico } from './components/EmpenhoHistorico'
 import PedidosVinculadosModal, { PedidosVinculadosParams } from './components/PedidosVinculadosModal'
+import { EmpenhoSaveButton } from './components/SaveButton'
+import { useProcessoAnexoModal } from './hooks/useProcessoAnexoModal'
 import { FaturamentoOption, resolveFaturamentoOption, toISO } from './utils/helper'
 
 const defaultFilters: any = {
@@ -80,15 +81,10 @@ export function NovoEmpenhoDeLicitacao() {
   const [observationsCommitment, setObservationsCommitment] = useState('');
   const [activeFields, setActiveFields] = useState(true);
   const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
-    useState(-1);
+    useState(false);
+  const [empenho, setEmpenho] = useState<Empenho>()
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
-  const [showModalProcessoAnexo, setShowModalProcessoAnexo] = useState(false);
-  const [procParams, setProcParams] = useState<{
-    contratoLicitacaoId: string;
-    clienteId: number;
-    estabelecimentoId: string;
-    contratoLicitacaoSeq: number;
-  } | null>(null);
+  const { openProcessoAnexo, ProcessoAnexoModal } = useProcessoAnexoModal();
   const [showModalEmpenhoContratoItem, setShowModalEmpenhoContratoItem] =
     useState(-1);
   const [showModalHistorico, setShowModalHistorico] = useState(false);
@@ -96,6 +92,7 @@ export function NovoEmpenhoDeLicitacao() {
   const [itemCnpjCliente, setItemCnpjCliente] = useState<any>(null);
   const [shouldFetchCnpjFaturamento, setShouldFetchCnpjFaturamento] = useState(false);
   const [loadingOC, setLoadingOC] = useState(false);
+  const [itensEmpenhoAprovar, setItensEmpenhoAprovar]  = useState([]);
 
   const { control, handleSubmit, reset, setValue, getValues } = useForm<any>({
     defaultValues: defaultFilters,
@@ -110,10 +107,10 @@ export function NovoEmpenhoDeLicitacao() {
   const [warnedNoCnpj, setWarnedNoCnpj] = useState(false);
 
   const totals = useMemo(() => {
-    const totalQtde = (data ?? []).reduce((acc, r) => acc + Number(r?.Qtde ?? 0), 0);
+    const totalQtde = (data ?? []).reduce((acc, r) => acc + Number(r?.empenhoItemQtd ?? 0), 0);
 
     const totalValor = (data ?? []).reduce((acc, r) => {
-      const valorTotal = Number(r?.ValorTotal);
+      const valorTotal = Number(r?.empenhoItemQtdeValor);
       if (!isNaN(valorTotal) && valorTotal > 0) return acc + valorTotal;
 
       const v = Number(r?.Valor ?? 0);
@@ -222,118 +219,37 @@ export function NovoEmpenhoDeLicitacao() {
   }, [dataEmissao, prazoDias, setValue]);
 
 
-  const onSubmit = async (form: any) => {
-    if (!itemCnpjCliente) {
-      toast.error('Selecione um CNPJ/Contrato antes de salvar.');
-      return;
-    }
-    if (!data?.length) {
-      toast.error('Adicione itens do empenho.');
-      return;
-    }
-    const selectedFaturamento = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdERP'));
-
-    const empenho = {
-      contratoLicitacaoId: String(form.contratoLicitacaoId || itemCnpjCliente.contratoLicitacaoId),
-      clienteId: Number(itemCnpjCliente.clienteId),
-      estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
-      contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
-      empenhoCodigoId: String(form.propostaIdOrigem || ''),
-      tipoPedidoId: String(itemCnpjCliente.tipoPedidoId || '1'),
-      clienteIdFaturamento: Number(selectedFaturamento?.value ?? 0),
-      empenhoStatusId: String(itemCnpjCliente.contratoStatusId || 'EmAndamento'),
-      empenhoData: new Date().toISOString(),
-      empenhoObservacao: String(observationsCommitment || ''),
-      usuarioId: String(itemCnpjCliente.usuarioId || 'ADMINISTRADOR'),
-      empenhoDataEmissao: toISO(form.contratoLicitacaoDataEmissao),
-      empenhoDataLimiteEntrega: toISO(form.contratoLicitacaoDataLimite),
-      empenhoOCGerada: false,
-      clienteCNPJFaturamento: String(itemCnpjCliente.clienteCNPJ || ''),
-    };
-
-
-    const itens = data.map((r: any) => {
-      const end = r.__enderecoSelecionado || {};
-      return {
-        itemId: String(r.Codigo),
-
-        tipoEnderecoId: end.tipoEnderecoId ?? undefined,
-        empenhoGradeSeq: end.clienteEnderecoSeq ?? undefined,
-        clienteEnderecoSeq: end.clienteEnderecoSeq ?? undefined,
-
-        empenhoItemQtd: Number(r.Qtde ?? 0),
-        empenhoItemQtdeValor: Number(r.Valor ?? 0),
-
-        usuarioIdAprovacao: undefined,
-        empenhoMotivoAprovacao: undefined,
-        empenhoDataAprovacao: undefined,
-        empenhoItemValidado: false,
-
-        ordemCompraNumero: undefined,
-        ordemCompraData: undefined,
-        ordemCompraUsuarioId: undefined,
-        ordemCompraGerada: false,
-
-        empenhoSituacao: undefined,
-
-        aproFinUsuarioIdAprovacao: undefined,
-        aproFinMotivoAprovacao: undefined,
-        aproFinDataAprovacao: undefined,
-
-        empenhoItemTravado: false,
-
-        nfDevolucao: String(r.NFDevolucao || ''),
-        precoCompra: Number(r.precoCompra ?? 0),
-        descontoCap: Number(r.descontoCap ?? 0),
-
-        contratoLicitacaoId: empenho.contratoLicitacaoId,
-        clienteId: empenho.clienteId,
-        estabelecimentoId: empenho.estabelecimentoId,
-        contratoLicitacaoSeq: empenho.contratoLicitacaoSeq,
-        empenhoCodigoId: empenho.empenhoCodigoId || '',
-        tipoPedidoId: empenho.tipoPedidoId || '',
-        clienteIdFaturamento: empenho.clienteIdFaturamento || 0,
-        empenhoStatusId: empenho.empenhoStatusId || 'EmAndamento',
-      };
-    });
-
-
-    const documentos = (empenhoDocumentoAnexos || []).map(a => ({
-      empenhoDoctoNomeArquivo: a.nome || a.empenhoDoctoNomeArquivo || '',
-      empenhoDoctoExtensao: (a.ext || a.empenhoDoctoExtensao || '').replace(/^\./, ''),
-      empenhoDoctObservacoes: a.observacoes ?? a.empenhoDoctObservacoes ?? '',
-    }));
-
-    await NovoEmpenhosService.salvarEmpenho({ empenho, itens, documentos });
-    toast.success('Empenho salvo com sucesso!');
-  };
-
-
   const actions = (
-    <>
-      <Button component={RouterLink} href='/empenho' variant='outlined' color='primary'>
-        Cancelar
-      </Button>
-      <Button variant='contained' color='primary' onClick={handleSubmit(onSubmit)}>
-        Salvar
-      </Button>
-    </>
-  );
-
+    <EmpenhoSaveButton
+      empenho={empenho}
+      itens={data}
+      documentos={empenhoDocumentoAnexos}
+      cancelHref="/empenho"
+      saveLabel="Salvar"
+      onSuccess={() => {
+        reset(defaultFilters)
+        setData([])
+        toast.success('Empenho salvo com sucesso!')
+      }}
+      onError={(err) => {
+        console.error(err)
+        toast.error('Erro ao salvar empenho')
+      }}
+    />
+  )
   function handleOpenProcessoAnexo() {
-    if (!itemCnpjCliente) {
-      toast.error('Selecione um CNPJ/Contrato antes de abrir os documentos.');
-      return;
-    }
-    setProcParams({
-      contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
-      clienteId: Number(itemCnpjCliente.clienteId),
-      estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
-      contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
-    });
-    setShowModalProcessoAnexo(true);
+  if (!itemCnpjCliente) {
+    toast.error('Selecione um CNPJ/Contrato antes de abrir os documentos.');
+    return;
   }
 
+  openProcessoAnexo({
+    contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
+    clienteId: Number(itemCnpjCliente.clienteId),
+    estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
+    contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
+  });
+}
   function handleRemoveEmpenhoItem(row: any) {
     setData((prev) => {
       const next = prev.filter((r: any) => String(r.Codigo) !== String(row.Codigo));
@@ -343,60 +259,60 @@ export function NovoEmpenhoDeLicitacao() {
     toast.info(`Item ${row?.Codigo ?? ''} removido.`);
   }
 
-  async function handleGerarOC() {
-    try {
-      if (!itemCnpjCliente) {
-        toast.error('Selecione um CNPJ/Contrato antes de gerar OC.');
-        return;
-      }
-      if (!data?.length) {
-        toast.error('Inclua ao menos um item antes de gerar OC.');
-        return;
-      }
-      const selected = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdERP'));
-      if (!selected) {
-        toast.error('Selecione um CNPJ de faturamento válido na lista.');
-        return;
-      }
+  // async function handleGerarOC() {
+  //   try {
+  //     if (!itemCnpjCliente) {
+  //       toast.error('Selecione um CNPJ/Contrato antes de gerar OC.');
+  //       return;
+  //     }
+  //     if (!data?.length) {
+  //       toast.error('Inclua ao menos um item antes de gerar OC.');
+  //       return;
+  //     }
+  //     const selected = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdERP'));
+  //     if (!selected) {
+  //       toast.error('Selecione um CNPJ de faturamento válido na lista.');
+  //       return;
+  //     }
 
-      setLoadingOC(true);
+  //     setLoadingOC(true);
 
-      const payload = data.map((r: any) => ({
-        estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
-        itemId: String(r.Codigo),
-        empenhoItemQtd: Number(r.Qtde ?? 0),
+  //     const payload = data.map((r: any) => ({
+  //       estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
+  //       itemId: String(r.Codigo),
+  //       empenhoItemQtd: Number(r.Qtde ?? 0),
 
-        tipoEnderecoId: r.__enderecoSelecionado?.tipoEnderecoId ?? undefined,
-        usuarioId: String(itemCnpjCliente.usuarioId || 'ADMINISTRADOR'),
-        contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
-        clienteId: Number(itemCnpjCliente.clienteId),
-        contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
-        empenhoCodigoId: String(getValues('propostaIdOrigem') || ''),
-        tipoPedidoId: String(itemCnpjCliente.tipoPedidoId || 'NORMAL'),
+  //       tipoEnderecoId: r.__enderecoSelecionado?.tipoEnderecoId ?? undefined,
+  //       usuarioId: String(itemCnpjCliente.usuarioId || 'ADMINISTRADOR'),
+  //       contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
+  //       clienteId: Number(itemCnpjCliente.clienteId),
+  //       contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
+  //       empenhoCodigoId: String(getValues('propostaIdOrigem') || ''),
+  //       tipoPedidoId: String(itemCnpjCliente.tipoPedidoId || 'NORMAL'),
 
-        clienteIdFaturamento: Number(selected.value),
+  //       clienteIdFaturamento: Number(selected.value),
 
-        empenhoGradeSeq: r.__enderecoSelecionado?.clienteEnderecoSeq
-          ? String(r.__enderecoSelecionado?.clienteEnderecoSeq)
-          : undefined,
+  //       empenhoGradeSeq: r.__enderecoSelecionado?.clienteEnderecoSeq
+  //         ? String(r.__enderecoSelecionado?.clienteEnderecoSeq)
+  //         : undefined,
 
-        nfDevolucao: String(r.NFDevolucao || ''),
-        descontoCap: Number(r.descontoCap ?? 0),
-        precoCompra: Number(r.precoCompra ?? 0),
+  //       nfDevolucao: String(r.NFDevolucao || ''),
+  //       descontoCap: Number(r.descontoCap ?? 0),
+  //       precoCompra: Number(r.precoCompra ?? 0),
 
-        cnpjFaturamento: String(selected.cnpj),
-        contratoClienteNome: String(selected.razaoSocial),
-      }));
+  //       cnpjFaturamento: String(selected.cnpj),
+  //       contratoClienteNome: String(selected.razaoSocial),
+  //     }));
 
-      await NovoEmpenhosService.gerarOC(payload);
-      toast.success('Ordem de Compra gerada com sucesso!');
-    } catch (e: any) {
-      const status = e?.response?.status;
-      toast.error(`Erro ao gerar OC${status ? ` (${status})` : ''}.`);
-    } finally {
-      setLoadingOC(false);
-    }
-  }
+  //     await NovoEmpenhosService.gerarOC(payload);
+  //     toast.success('Ordem de Compra gerada com sucesso!');
+  //   } catch (e: any) {
+  //     const status = e?.response?.status;
+  //     toast.error(`Erro ao gerar OC${status ? ` (${status})` : ''}.`);
+  //   } finally {
+  //     setLoadingOC(false);
+  //   }
+  // }
 
   function handleOpenEmpenhoContratoItem() {
     if (!itemCnpjCliente) {
@@ -420,7 +336,7 @@ export function NovoEmpenhoDeLicitacao() {
     const doc = getValues('propostaIdOrigem');
 
     if (cliente && natureza != null && contrato && doc) {
-      setShowModalEmpenhoDocumentoAnexo(0);
+      setShowModalEmpenhoDocumentoAnexo(true);
     } else {
       toast.error('Selecione um CNPJ de faturamento, natureza de empenho, contrato de licitação e informe o Empenho/Documento.');
     }
@@ -462,7 +378,15 @@ export function NovoEmpenhoDeLicitacao() {
   function getTableColumns() {
     const columns: AgColDef<any>[] = [
       {
-        field: 'TavarItem',
+        checkboxSelection: true,
+        headerCheckboxSelection: true,
+        field: 'itemId',
+        headerName: '',
+        maxWidth: 50,
+        minWidth: 50,
+      },
+      {
+        field: 'TravarItem',
         headerName: 'Tavar Item',
         minWidth: 110,
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
@@ -481,18 +405,18 @@ export function NovoEmpenhoDeLicitacao() {
           );
         },
       },
-      { field: 'Codigo', headerName: 'Código' },
-      { field: 'Descricao', headerName: 'Descrição', minWidth: 300 },
+      { field: 'itemId', headerName: 'Código' },
+      { field: 'descricao', headerName: 'Descrição', minWidth: 300 },
       { field: 'Fabricante', headerName: 'Fabricante', minWidth: 300 },
-      { field: 'Qtde', headerName: 'Qtde' },
+      { field: 'empenhoItemQtd', headerName: 'Qtde' },
       { field: 'QtdeLiberada', headerName: 'Qtde Liberada', minWidth: 150 },
       { field: 'SaldoEmpenho', headerName: 'Saldo Empenho', minWidth: 200 },
-      { field: 'Valor', headerName: 'Valor', minWidth: 200 },
-      { field: 'ValorTotal', headerName: 'Valor Total', minWidth: 200 },
-      { field: 'SaldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
-      { field: 'NFDevolucao', headerName: 'NF Devolução' },
+      { field: 'valorUnitario', headerName: 'Valor', minWidth: 200 },
+      { field: 'empenhoItemQtdeValor', headerName: 'Valor Total', minWidth: 200 },
+      { field: 'saldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
+      { field: 'nfDevolucao', headerName: 'NF Devolução' },
       {
-        field: 'EnderecoEntrega',
+        field: 'enderecoEntregaDescricao',
         headerName: 'Endereço de Entrega',
         minWidth: 300,
       },
@@ -522,8 +446,9 @@ export function NovoEmpenhoDeLicitacao() {
       },
     ];
 
-    return columns;
-  }
+  return columns;
+}
+
 
   function handleClear() {
     reset({ ...defaultFilters });
@@ -958,12 +883,12 @@ export function NovoEmpenhoDeLicitacao() {
 
 
   function handleCloseEmpenhoDocumentoAnexo() {
-    setShowModalEmpenhoDocumentoAnexo(-1);
+    setShowModalEmpenhoDocumentoAnexo(false);
   }
 
-  function handleCloseProcessoAnexo() {
-    setShowModalProcessoAnexo(false);
-  }
+  // function handleCloseProcessoAnexo() {
+  //   setShowModalProcessoAnexo(false);
+  // }
 
   function handleCloseEmpenhoContratoItem() {
     setShowModalEmpenhoContratoItem(-1);
@@ -986,6 +911,48 @@ export function NovoEmpenhoDeLicitacao() {
     setValue('contratoLicitacaoPrazo', item.contratoLicitacaoPrazo);
     setValue('contratoLicitacaoDoctEfetivo', item.contratoLicitacaoDoctEfetivo);
     setValue('contratoLicitacaoDataLimite', item.contratoLicitacaoDataLimite?.split('T')[0] ?? '');
+
+    // {
+//     "Itens[0].ItemId": [
+//         "O ItemId é obrigatório!"
+//     ],
+//     "Itens[0].TipoPedidoId": [
+//         "O TipoPedidoId é obrigatório!"
+//     ],
+//     "Itens[0].TipoEnderecoId": [
+//         "O TipoEnderecoId é obrigatório!"
+//     ],
+//     "Itens[0].EmpenhoCodigoId": [
+//         "The EmpenhoCodigoId field is required."
+//     ],
+//     "Itens[0].EmpenhoStatusId": [
+//         "O EmpenhoStatusId é obrigatório!"
+//     ],
+//     "Itens[0].EstabelecimentoId": [
+//         "O EstabelecimentoId é obrigatório!"
+//     ],
+//     "Itens[0].ContratoLicitacaoId": [
+//         "O ContratoLicitacaoId é obrigatório!"
+//     ]
+// }
+
+    setEmpenho({
+      contratoLicitacaoId: String(item.contratoLicitacaoId),
+      clienteId: Number(item.clienteId),
+      estabelecimentoId: String(item.estabelecimentoId),
+      contratoLicitacaoSeq: Number(item.contratoLicitacaoSeq),
+      empenhoCodigoId: item.empenhoCodigoId,
+      tipoPedidoId: String(item.tipoPedidoId),
+      clienteIdFaturamento: Number(item.clienteIdFaturamento ?? 0),
+      empenhoStatusId: String(item.contratoStatusId),
+      empenhoData: new Date().toISOString(),
+      empenhoObservacao: observationsCommitment,
+      usuarioId: String(item.usuarioId || 'ADMINISTRADOR'),
+      empenhoDataEmissao: toISO(item.contratoLicitacaoDataEmissao),
+      empenhoDataLimiteEntrega: toISO(item.contratoLicitacaoDataLimite),
+      empenhoOCGerada: false,
+      clienteCNPJFaturamento: String(item.clienteCNPJ || ''),
+    });
 
 
     const naturezaValue =
@@ -1095,27 +1062,6 @@ export function NovoEmpenhoDeLicitacao() {
                     <Stack justifyContent='center'>
                       <TotalPill label='Empenho valor total' value={totals.totalValor} money />
                     </Stack>
-
-                    <Stack
-                      justifyContent='center'
-                      alignItems='center'
-                      sx={{ display: 'flex' }}
-                    >
-                      <Tooltip
-                        title='Visualizar registros de ordem de compra'
-                        arrow
-                      >
-                        <span>
-                          <Button
-                            variant='contained'
-                            disabled={loadingOC}
-                            onClick={handleGerarOC}
-                          >
-                            {loadingOC ? 'Gerando...' : 'OC'}
-                          </Button>
-                        </span>
-                      </Tooltip>
-                    </Stack>
                   </Stack>
                 </Grid>
               </Grid>
@@ -1132,6 +1078,15 @@ export function NovoEmpenhoDeLicitacao() {
                 autoFireFirstTime={false}
                 onSelectionChanged={(params) => {
                   const selectedRows = params.api.getSelectedRows();
+                }}
+                gridOptions={{
+                  rowSelection: "multiple",
+                  suppressRowClickSelection: true,
+                  getRowId: (p) => String(p.data.itemId),
+                  onSelectionChanged: (params) => {
+                    const selected = params.api.getSelectedRows();
+                    setItensEmpenhoAprovar(selected)
+                  },
                 }}
               />
             </Stack>
@@ -1150,24 +1105,17 @@ export function NovoEmpenhoDeLicitacao() {
         onClose={() => setShowModalHistorico(false)}
       />
 
-      <ProcessoAnexo
-        open={showModalProcessoAnexo}
-        onClose={handleCloseProcessoAnexo}
-        params={procParams}
-      />
-
 
       <EmpenhoDocumentoAnexo
-        item={
-          showModalEmpenhoDocumentoAnexo >= 0
-            ? data[showModalEmpenhoDocumentoAnexo]
-            : null
-        }
+        open={showModalEmpenhoDocumentoAnexo}
+        item={null}
         onClose={handleCloseEmpenhoDocumentoAnexo}
         anexos={empenhoDocumentoAnexos}
         onAdicionarAnexo={handleAdicionarAnexo}
         onRemoverAnexo={handleRemoverAnexo}
       />
+
+      {ProcessoAnexoModal}
 
       <EmpenhoContratoItem
         item={

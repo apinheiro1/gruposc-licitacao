@@ -1,5 +1,5 @@
 import { convertToNumber, zod as z } from "gruposc-ui";
-import {  PropostaStatus} from '../constants/PropostaConstants';
+import { PropostaStatus } from '../constants/PropostaConstants';
 const requiredFieldMessage = "Campo obrigatório";
 const OptionSchema = z.object({
   label: z.union([z.string(), z.number()]),
@@ -98,10 +98,10 @@ export const ChecklistSchema = z.object({
   checklistOrigem: z.number().optional(),
   ksClienteId: z.number().optional(),
   statusProcesso: OptionSchema.optional(),
-  analistaResponsavel: OptionSchema.optional(),
+  analistaResponsavel: OptionSchema.optional().nullable(),
   orgaoAcaoJudicial: z.boolean(),
   orgaoTimbrado: z.boolean(),
-  orgaoSignatario: z.string(),
+  orgaoSignatario: OptionSchema.optional().nullable(),
   edital: z.string(),
   processo: z.string(),
   estabelecimentoId: z.string(),
@@ -112,7 +112,7 @@ export const ChecklistSchema = z.object({
   empresaTelefone: z.string(),
   empresaEmail: z.string(),
   empresaEndereco: z.string(),
-  empresaDadosBancarios: z.string(),
+  empresaDadosBancarios: OptionSchema.optional().nullable(),
   empresaObs: z.string(),
   dataCriacao: z.string(),
   dataProposta: z.string(),
@@ -130,8 +130,8 @@ export const ChecklistSchema = z.object({
   responsCaptacao: z.string(),
   validadeProduto: z.string(),
   declaracoes: z.string(),
-  portalPago: z.string(),
-  pathArquivos: z.string(),
+  portalPago: z.string().nullable(),
+  pathArquivos: z.string().nullable(),
 
 });
 
@@ -144,7 +144,7 @@ const CAMPOS_INICIAIS = [
   "orgaoTimbrado", "empresaTelefone", "empresaEmail", "empresaEndereco",
   "dataProposta", "dataRetomada", "dataAdjudicacao", "dataHomologacao",
   "dataLiberacaoContrato", "localEntrega", "vigenciaContrato",
-  "validadeProposta", "prazoEntrega", "prazoPagamento", "declaracoes", "frete","orgaoSignatario","analistaResponsavel"
+  "validadeProposta", "prazoEntrega", "prazoPagamento", "declaracoes", "frete", "orgaoSignatario", "analistaResponsavel"
 ];
 
 const CAMPOS_FINAIS = ["declaracoes", "pathArquivos", "empresaObs"];

@@ -1,22 +1,24 @@
-import { downloadBlobFile } from '@/utils/downloadBlobFile';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
+import { downloadBlobFile } from '@/utils/downloadBlobFile'
+import UploadFileIcon from '@mui/icons-material/UploadFile'
 import {
   IconButton,
   InputLabel,
   Stack,
   TextField,
   Tooltip,
-} from '@mui/material';
-import { Box, Grid } from '@mui/system';
-import dayjs from 'dayjs';
-import { AgColDef, AgTable, Button, Modal } from 'gruposc-ui';
-import { useEffect, useRef, useState } from 'react';
-import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs';
-import { toast } from 'react-toastify';
-import AutoSizer from 'react-virtualized-auto-sizer';
-import { EmpenhoHistoricoItem } from '../../../types/EmpenhoHistoricoItemTypes';
+} from '@mui/material'
+import { Box, Grid } from '@mui/system'
+import dayjs from 'dayjs'
+import { AgColDef, AgTable, Button, Modal } from 'gruposc-ui'
+import { useEffect, useRef, useState } from 'react'
+import { BsFillCloudDownloadFill, BsTrashFill } from 'react-icons/bs'
+import { toast } from 'react-toastify'
+import AutoSizer from 'react-virtualized-auto-sizer'
+import EmpenhosService from '../../../services/EmpenhosService'
+import { EmpenhoHistoricoItem } from '../../../types/EmpenhoHistoricoItemTypes'
 
 interface EmpenhoDocumentoAnexoProps {
+  open: boolean;
   item: EmpenhoHistoricoItem | null;
   onClose: () => void;
   anexos: any[];
@@ -25,6 +27,7 @@ interface EmpenhoDocumentoAnexoProps {
 }
 
 export function EmpenhoDocumentoAnexo({
+  open,
   item,
   onClose,
   anexos,
@@ -36,16 +39,19 @@ export function EmpenhoDocumentoAnexo({
   const [observations, setObservations] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [data, setData] = useState([]);
+  const [count, setCount] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (item) {
+    if (open) {
       setFileName('');
       setObservations('');
+      handleGetData(1)
       setFile(null);
     }
-  }, [item]);
+  }, [open]);
 
 function handleAttach() {
   if (!file && !fileName) {
@@ -68,13 +74,12 @@ function handleAttach() {
   const newItem = {
     id: Date.now(),
     dataCriacao: new Date(),
-    nome: finalName,
-    ext,
+    empenhoDoctoNomeArquivo: finalName,
+    empenhoDoctoExtensao:ext,
     preview: file ? URL.createObjectURL(file) : undefined,
     file: file ?? null,
-    observacoes: observations.trim(),
+    empenhoDoctObservacoes: observations.trim(),
   };
-  console.log(newItem);
   onAdicionarAnexo(newItem);
 
   setFile(null);
@@ -90,30 +95,40 @@ function handleAttach() {
 
   async function handleGetData(page: number) {
     try {
-      /*const response = await LogAprovarEmpenhoService.listDataFiles({
+      const response = await EmpenhosService.carregaDadosAnexoContrato({
         contratoLicitacaoId: item.contratoLicitacaoId,
         clienteId: item.clienteId,
         estabelecimentoId: item.estabelecimentoId,
         contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-        tipoPedidoId: item.tipoPedidoId,
-        empenhoCodigoId: item.empenhoCodigoId,
-        clienteIdFaturamento: item.clienteIdFaturamento,
       });
+      const { data: rows, hasNextPage } = response;
 
-      const { data } = response;
+      console.log('response carregaDadosAnexoContrato EmpenhoDocumentoAnexo:', response)
 
-      const mapped = data.map((d: any) => ({
-        id: d.empenhoDoctoSeq,
-        nome: `${d.empenhoDoctoNomeArquivo}${d.empenhoDoctoExtensao}`,
-        dataCriacao: d.empenhoDoctoDataInclusao,
-        usuarioId: d.usuarioId,
-        isFromBackend: true,
-        file: null,
-        observacoes: d.observacoes || "",
-      }));
+      let newData = [...rows];
+
+      if (page > currentPage) {
+        newData = [...data, ...newData];
+      }
+
+      let newCount = 0;
+
+      if (hasNextPage) {
+        const rowWithFullPages = pageSize * page;
+        newCount = rowWithFullPages + 1;
+      } else {
+        if (page <= 1) {
+          newCount = rows.length;
+        } else {
+          const fullPages = page - 1;
+          const rowWithFullPages = fullPages * pageSize;
+          newCount = rowWithFullPages + rows.length;
+        }
+      }
 
       setCurrentPage(page);
-      setData(mapped);*/
+      setData(newData);
+      setCount(newCount);
     } catch (e) {
       console.log('erro handleGetData', e);
     }
@@ -154,11 +169,11 @@ function handleAttach() {
         headerName: 'NOME',
       },
       {
-        field: 'observacoes',
+        field: 'empenhoDoctObservacoes',
         headerName: 'OBSERVAÇÕES',
         flex: 1,
         minWidth: 200,
-        cellRenderer: ({ data: row }) => row.observacoes || '-',
+        cellRenderer: ({ data: row }) => row.empenhoDoctObservacoes || '-',
       },
       {
         field: '',
@@ -249,7 +264,7 @@ function handleAttach() {
       fullWidth
       fullHeight
       title='Item divergente x Motivo aprovação'
-      open={item !== null}
+      open={open}
       onClose={handleClose}
       actions={
         <Stack
@@ -320,7 +335,7 @@ function handleAttach() {
               <AgTable
                 columnDefs={getTableColumns()}
                 rowData={anexos}
-                totalCount={1}
+                totalCount={count}
                 paginationType='infinite'
                 onGetData={handleGetData}
                 pageSize={pageSize}
