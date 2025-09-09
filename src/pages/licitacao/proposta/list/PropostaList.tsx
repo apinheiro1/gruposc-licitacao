@@ -48,7 +48,7 @@ const STATUS_PPOPOSTA_ITEM = Object.values(PropostaStatusItem).reduce((acc, item
 const defaultFilters: Partial<ChecklistFilterForm> = {
   propostaId: '',
   edital: '',
-  modalidade: [],
+  modalidadeId: [],
   analistasResponsaveis: [],
   dataSessaoInicio: dayjs().subtract(1, 'month').format('YYYY-MM-DD'),
   dataSessaoFim: dayjs().format('YYYY-MM-DD'),
@@ -57,10 +57,10 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   statusItens: [],
   statusProcesso: [],
   orgaoCnpj: '',
-  uf: [],
-  produto: [],
-  fabricante: [],
-
+  orgaoUf: [],
+  itensId: [],
+  fabricantes: [],
+  checkListOrigem: ''
 };
 
 export function PropostaList() {
@@ -132,7 +132,10 @@ export function PropostaList() {
     queryKey: ['produtos'],
     queryFn: () =>
       ProdutoService.list().then((data) =>
-        data.map((item) => ({ label: item.itemDescricao, value: item.itemId }))
+        data.map((item) => ({
+          label: `${item.itemDescricao} (${item.itemId})`,
+          value: item.itemId
+        }))
       ),
   });
 
@@ -218,142 +221,13 @@ export function PropostaList() {
         cellRenderer: ({ data: row }) => {
           const label = STATUS_PROCESSO[row.statusProcesso];
           let icon;
-
-          if (row.statusProcesso === PropostaStatus.pen.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.npa.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.cad.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.ses.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.pre.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.sus.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.aad.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.adp.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.adj.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.aho.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.hop.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.hom.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.pco.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.rev.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
-          if (row.statusProcesso === PropostaStatus.per.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-neutral-800)"
-                height="fill"
-              />
-            );
-          }
+          icon = (
+            <FaCircle
+              size={14}
+              color="var(--mui-palette-neutral-800)"
+              height="fill"
+            />
+          );
 
           return (
             <Chip icon={icon} label={label} size='small' variant='outlined' />
@@ -506,7 +380,7 @@ export function PropostaList() {
           <AutocompleteControl
             control={control}
             label='UF Cliente'
-            name='uf'
+            name='orgaoUf'
             multiple
             options={Object.values(EstadosBrasil)}
           />
@@ -547,7 +421,7 @@ export function PropostaList() {
           <AutocompleteControl
             control={control}
             label='Modalidade'
-            name='modalidade'
+            name='modalidadeId'
             multiple
             options={modalidades}
           />
@@ -577,7 +451,7 @@ export function PropostaList() {
           <AutocompleteControl
             control={control}
             label='Produto'
-            name='produto'
+            name='itensId'
             multiple
             options={produtos}
           />
@@ -591,8 +465,8 @@ export function PropostaList() {
         >
           <AutocompleteControl
             control={control}
-            label='Fabricante'
-            name='fabricante'
+            label='Fabricantes'
+            name='fabricantes'
             multiple
             options={fabricantes}
           />
@@ -664,21 +538,15 @@ export function PropostaList() {
     );
   }
 
-  async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
+  async function handleExportarRelatorio() {
     const filtros = ChecklistTypesUtils.toApiFilter(filters);
     try {
       let response;
 
-      if (tipo === 'detalhado') {
-        response = await RelatorioSimplificadoService.excelSimplificado({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      } else {
-        response = await ChecklistService.gerarExcel({
-          ...filtros,
-        });
-      }
+      response = await ChecklistService.gerarExcel({
+        ...filtros,
+        exportarComo: 'Excel',
+      });
 
       downloadBlobFile(
         response as BlobPart,
@@ -697,7 +565,7 @@ export function PropostaList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
-          onClick={() => handleExportarRelatorio('resumido')}
+          onClick={() => handleExportarRelatorio()}
         >
           Exportar
         </Button>
@@ -749,6 +617,7 @@ export function PropostaList() {
               height={height}
               width={width}
               minHeight={height}
+              localeText={{ noRowsToShow: 'Nenhum registro encontrado' }}
             />
           )}
         </AutoSizer>
