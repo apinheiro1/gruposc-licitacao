@@ -343,12 +343,13 @@ export function EditarEmpenhoDeLicitacao() {
   function getTableColumns() {
     const columns: AgColDef<ItemEmpenho>[] = [
       {
-        checkboxSelection: true,
-        headerCheckboxSelection: true,
-        field: 'itemId',
-        headerName: '',
+        field: "itemId",
+        headerName: "",
         maxWidth: 50,
         minWidth: 50,
+        checkboxSelection: (params) =>
+          params.data?.empenhoGradeSeq !== "0",
+        headerCheckboxSelection: true,
       },
       {
         field: "empenhoItemValidado",
