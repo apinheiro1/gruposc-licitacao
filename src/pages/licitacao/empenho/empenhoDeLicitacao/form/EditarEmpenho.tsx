@@ -99,7 +99,7 @@ export function EditarEmpenhoDeLicitacao() {
   const [showModalVisualizarPedidos, setShowModalVisualizarPedidos] = useState(false);
   const [openDialogConfirm, setOpenDialogConfirm] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<ItemEmpenho | null>(null);
-  const [itensEmpenhoAprovar, setItensEmpenhoAprovar]  = useState([]);
+  const [itensEmpenhoAprovar, setItensEmpenhoAprovar] = useState([]);
 
   const [items, setItems] = useState<any[]>([]);
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
@@ -133,22 +133,22 @@ export function EditarEmpenhoDeLicitacao() {
   }, [dataEmpenhoList]);
 
   useEffect(() => {
-  if (dataEmpenhoList) {
-    EmpenhosService.carregaDadosAnexoEmpenho({
-      contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
-      clienteId: dataEmpenhoList.clienteId,
-      estabelecimentoId: dataEmpenhoList.estabelecimentoId,
-      contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
-      tipoPedidoId: Number(dataEmpenhoList.tipoPedidoId),
-      empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
-      clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
-    }).then(res => {
-      setEmpenhoDocumentoAnexos(res.data ?? []);
-    }).catch(err => {
-      console.error("Erro ao carregar anexos:", err);
-    });
-  }
-}, [dataEmpenhoList]);
+    if (dataEmpenhoList) {
+      EmpenhosService.carregaDadosAnexoEmpenho({
+        contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+        clienteId: dataEmpenhoList.clienteId,
+        estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+        contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
+        tipoPedidoId: Number(dataEmpenhoList.tipoPedidoId),
+        empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+        clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+      }).then(res => {
+        setEmpenhoDocumentoAnexos(res.data ?? []);
+      }).catch(err => {
+        console.error("Erro ao carregar anexos:", err);
+      });
+    }
+  }, [dataEmpenhoList]);
 
   const { data: naturezaempenho } = useQuery<SelectOptionType[]>({
     queryKey: ["naturezaempenho"],
@@ -383,7 +383,7 @@ export function EditarEmpenhoDeLicitacao() {
 
       { field: 'SaldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
       { field: 'NFDevolucao', headerName: 'NF Devolução', minWidth: 150 },
-       {
+      {
         field: 'enderecoEntregaDescricao',
         headerName: 'Endereço de Entrega',
         minWidth: 300,
@@ -847,11 +847,16 @@ export function EditarEmpenhoDeLicitacao() {
   };
 
   async function handleExportarSelecionarItens() {
+    const params = {
+      contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+      clienteId: dataEmpenhoList.clienteId,
+      estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+      contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
+      exportarComo: "Excel",
+    }
+
     try {
-      const response = await EmpenhosService.itensContratoVinculoExcel({
-        ...filters,
-        exportarComo: "Excel",
-      });
+      const response = await EmpenhosService.itensContratoVinculoExcel(params);
 
       downloadBlobFile(
         response,
