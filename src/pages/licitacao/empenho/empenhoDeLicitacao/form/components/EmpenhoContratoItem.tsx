@@ -151,7 +151,7 @@ export function EmpenhoContratoItem({
 
     let endFromForm: any = null;
     if (typeof endVal === 'string') {
-      try { endFromForm = JSON.parse(endVal); } catch {}
+      try { endFromForm = JSON.parse(endVal); } catch { }
     } else if (endVal && typeof endVal === 'object') {
       endFromForm = endVal;
     }
@@ -317,10 +317,21 @@ export function EmpenhoContratoItem({
   }
 
   function handleClear() {
-    reset({ ...defaultFilters });
-    setFilters(defaultFilters);
+    reset({
+      ...getValues(),
+      itemCodigo: '',
+      itemDescricao: '',
+    });
+
+    setFilters({
+      ...filters,
+      itemCodigo: '',
+      itemDescricao: '',
+    });
+
     setData([]);
     setCount(0);
+    handleGetSelecionarItensEmpenho(1);
   }
 
   function handleConfirmRow(row: any) {
