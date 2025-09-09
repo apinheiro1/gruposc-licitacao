@@ -39,6 +39,7 @@ export function PropostaGeradorForm({
   const handleConfirm = (data: string) => {
     if (item) {
       onSave(item);
+      ChecklistService.createProposta(item)
     }
     onClose();
   };
