@@ -31,6 +31,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { AiOutlineInfoCircle } from "react-icons/ai"
 import { BsTrashFill } from "react-icons/bs"
+import { FaRegThumbsUp } from 'react-icons/fa'
 import { FcCancel } from 'react-icons/fc'
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2"
 import { PiDownloadSimple } from "react-icons/pi"
@@ -98,6 +99,7 @@ export function EditarEmpenhoDeLicitacao() {
   const [showModalVisualizarPedidos, setShowModalVisualizarPedidos] = useState(false);
   const [openDialogConfirm, setOpenDialogConfirm] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<ItemEmpenho | null>(null);
+  const [itensEmpenhoAprovar, setItensEmpenhoAprovar]  = useState([]);
 
   const { control, handleSubmit, reset, setValue } = useForm({
     defaultValues: defaultFilters,
@@ -284,6 +286,24 @@ export function EditarEmpenhoDeLicitacao() {
       }
   }
 
+  function hadleAprovarTudo() {
+    console.log('itensEmpenhoAprovar:', itensEmpenhoAprovar)
+  }
+
+  const AprovadorItensHeader = () => (
+    <Stack direction="row" alignItems="center" spacing={1}>
+      <IconButton onClick={() => hadleAprovarTudo()}>
+        <Tooltip title='Aprovar tudo'>
+          <FaRegThumbsUp />
+        </Tooltip>
+      </IconButton>
+    </Stack>
+  );
+
+  function handleAprovadorItenmEmpenho(item) {
+    console.log(item)
+  }
+
   function getTableColumns() {
   const columns: AgColDef<ItemEmpenho>[] = [
     {
@@ -382,6 +402,19 @@ export function EditarEmpenhoDeLicitacao() {
     },
     { field: "empenhoSituacao", headerName: "Status", minWidth: 180 },
     { field: "ordemCompraNumero", headerName: "OC", minWidth: 100 },
+    { field: "acoes", headerComponent: AprovadorItensHeader, minWidth: 100,
+      cellRenderer: ({ data: row }) => {
+        return (
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <IconButton size="small" onClick={() => handleAprovadorItenmEmpenho(row)}>
+              <Tooltip title='Aprovar'>
+                <FaRegThumbsUp />
+              </Tooltip>
+            </IconButton>
+          </Stack>
+        )
+      }
+     },
     {
       field: "acoes",
       headerName: "",
@@ -394,7 +427,7 @@ export function EditarEmpenhoDeLicitacao() {
             alignItems="center"
           >
             <IconButton>
-              <Tooltip title={'Visualizar pedidos'}>
+              <Tooltip title='Visualizar pedidos'>
                 <HiOutlineMagnifyingGlass onClick={() => handleVisualizarPedidos(row)} />
               </Tooltip>
             </IconButton>
@@ -1027,7 +1060,7 @@ export function EditarEmpenhoDeLicitacao() {
                   getRowId: (p) => String(p.data.itemId),
                   onSelectionChanged: (params) => {
                     const selected = params.api.getSelectedRows();
-                    console.log("Selecionados:", selected);
+                    setItensEmpenhoAprovar(selected)
                   },
                 }}
               />
