@@ -50,6 +50,9 @@ export interface DataEmpenhoList {
   tipoPedidoId: string;
   clienteIdFaturamento: number;
   contratoLicitacaoSeq: number;
+  usuarioId?: string;
+  contratoDataAlteracao?: string;
+  contratoStatusId?: string;
 }
 
 

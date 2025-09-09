@@ -74,13 +74,12 @@ function handleAttach() {
   const newItem = {
     id: Date.now(),
     dataCriacao: new Date(),
-    nome: finalName,
-    ext,
+    empenhoDoctoNomeArquivo: finalName,
+    empenhoDoctoExtensao:ext,
     preview: file ? URL.createObjectURL(file) : undefined,
     file: file ?? null,
-    observacoes: observations.trim(),
+    empenhoDoctObservacoes: observations.trim(),
   };
-  console.log(newItem);
   onAdicionarAnexo(newItem);
 
   setFile(null);
@@ -170,11 +169,11 @@ function handleAttach() {
         headerName: 'NOME',
       },
       {
-        field: 'observacoes',
+        field: 'empenhoDoctObservacoes',
         headerName: 'OBSERVAÇÕES',
         flex: 1,
         minWidth: 200,
-        cellRenderer: ({ data: row }) => row.observacoes || '-',
+        cellRenderer: ({ data: row }) => row.empenhoDoctObservacoes || '-',
       },
       {
         field: '',

@@ -19,6 +19,7 @@ import {
   EmpenhosContratoItemApiList,
 } from '../../../types/EmpenhosContratoItemTypes'
 import { toast } from 'react-toastify'
+import { de } from 'zod/v4/locales'
 
 interface EmpenhoContratoItemProps {
   item: EmpenhosContratoItemApiList;
@@ -134,20 +135,15 @@ export function EmpenhoContratoItem({
     onClose?.();
   }
 
-  function buildItemForParent(row: any) {
-    const itemId = String(row.itemId);
-    const qtd = getValues(`rows.${itemId}.itemQuantidade`);
-    const valor = getValues(`rows.${itemId}.itemValorNegociado`);
-    const endVal = getValues(`rows.${itemId}.enderecoEntrega`);
-    const nfDevolucao = getValues(`rows.${itemId}.notaFiscalDevolucao`) ?? '';
+function buildItemForParent(row: any) {
+  const qtd = getValues(`rows.${row.itemId}.itemQuantidade`);
+  const valor = getValues(`rows.${row.itemId}.itemValorNegociado`);
+  const endVal = getValues(`rows.${row.itemId}.enderecoEntrega`);
+  const nfDevolucao = getValues(`rows.${row.itemId}.notaFiscalDevolucao`) ?? '';
 
-    const validations = [
-      { field: qtd, message: 'A quantidade do item não foi informada!' },
-      { field: valor, message: 'O valor do item não foi informado!' },
-      { field: endVal, message: 'Selecione o endereço de entrega do item!' },
-    ];
-    const invalid = validations.find(v => v.field == null || v.field === '');
-    if (invalid) throw new Error(invalid.message);
+  if (!qtd || !valor || !endVal) {
+    throw new Error("Preencha quantidade, valor e endereço do item!");
+  }
 
     let endFromForm: any = null;
     if (typeof endVal === 'string') {
@@ -156,31 +152,54 @@ export function EmpenhoContratoItem({
       endFromForm = endVal;
     }
 
-    const endNorm = normalizeEndereco(endFromForm);
+  const end = normalizeEndereco(endFromForm);
 
-    const end = endNorm ?? row.__enderecoSelecionado ?? null;
+  return {
+    contratoLicitacaoId: String(dataEmpenhoList.contratoLicitacaoId),
+    clienteId: Number(dataEmpenhoList.clienteId),
+    estabelecimentoId: String(dataEmpenhoList.estabelecimentoId),
+    contratoLicitacaoSeq: Number(dataEmpenhoList.contratoLicitacaoSeq),
+    empenhoCodigoId: String(dataEmpenhoList.empenhoCodigoId),
+    tipoPedidoId: String(dataEmpenhoList.tipoPedidoId),
+    clienteIdFaturamento: Number(dataEmpenhoList.clienteIdFaturamento ?? 0),
 
-    row.__enderecoSelecionado = end;
-    return {
-      TravarItem: false,
-      Codigo: row.itemId,
-      Descricao: row.itemDescricao,
-      Fabricante: row.fabricanteNome,
-      Qtde: Number(qtd),
-      QtdeLiberada: 0,
-      SaldoEmpenho: Number(row.itemSaldoContrato ?? 0),
-      Valor: Number(valor),
-      ValorTotal: Number(valor) * Number(qtd),
-      SaldoContrato: Number(row.itemSaldoContrato ?? 0),
-      NFDevolucao: nfDevolucao,
-      EnderecoEntrega: end?.descricao ?? '',
-      Status: '',
-      _id: String(row.itemId),
+    itemId: String(row.itemId),
+    tipoEnderecoId: end?.tipoEnderecoId,
+    clienteEnderecoSeq: Number(end?.clienteEnderecoSeq),
+    enderecoEntregaDescricao: end?.descricao,
+    saldoContrato: Number(row.itemSaldoContrato),
 
-      __raw: row,
-      __enderecoSelecionado: end,
-    };
-  }
+    empenhoGradeSeq: 0,
+    empenhoItemQtd: Number(qtd),
+    empenhoItemQtdeValor: Number(qtd) * Number(valor),
+    empenhoStatusId: String(dataEmpenhoList.contratoStatusId ?? ''),
+    usuarioIdAprovacao: String(dataEmpenhoList.usuarioId ?? 'ADMIN'),
+
+    empenhoMotivoAprovacao: '',
+    empenhoDataAprovacao: new Date().toISOString(),
+    empenhoItemValidado: true,
+    ordemCompraNumero: '',
+    ordemCompraData: null,
+    ordemCompraUsuarioId: '',
+    ordemCompraGerada: false,
+    empenhoSituacao: '',
+    aproFinUsuarioIdAprovacao: '',
+    aproFinMotivoAprovacao: '',
+    aproFinDataAprovacao: null,
+    empenhoItemTravado: false,
+
+    nfDevolucao,
+    precoCompra: Number(row.precoCompra ?? 0),
+    descontoCap: Number(row.itemValorDescontoCAP ?? 0),
+    itemValorNegociado: Number(valor),
+
+    descricao: row.itemDescricao,
+    valorUnitario: Number(valor),
+
+
+  };
+}
+
 
   function normalizeEndereco(e: any) {
     if (!e) return null;
@@ -346,27 +365,27 @@ export function EmpenhoContratoItem({
     }
   }
 
-  function handleAddAll() {
-    const added: any[] = [];
-    let firstError: string | null = null;
+  // function handleAddAll() {
+  //   const added: any[] = [];
+  //   let firstError: string | null = null;
 
-    data.forEach((row: any) => {
-      try {
-        const item = buildItemForParent(row);
-        added.push(item);
-      } catch (e: any) {
-        if (!firstError) firstError = e.message;
-      }
-    });
+  //   data.forEach((row: any) => {
+  //     try {
+  //       const item = buildItemForParent(row);
+  //       added.push(item);
+  //     } catch (e: any) {
+  //       if (!firstError) firstError = e.message;
+  //     }
+  //   });
 
-    if (!added.length) {
-      toast.error(firstError ?? 'Preencha os campos obrigatórios para ao menos um item.');
-      return;
-    }
+  //   if (!added.length) {
+  //     toast.error(firstError ?? 'Preencha os campos obrigatórios para ao menos um item.');
+  //     return;
+  //   }
 
-    onAddItems?.(added);
-    onClose?.();
-  }
+  //   onAddItems?.(added);
+  //   onClose?.();
+  // }
 
   function handleAddSelected() {
     if (!selectedRows.length) {
