@@ -392,7 +392,7 @@ function toSaveApi(
     empresaTelefone: data.empresaTelefone ?? "",
     empresaEmail: data.empresaEmail ?? "",
     empresaEndereco: data.empresaEndereco ?? "",
-    empresaDadosBancarios: data.empresaDadosBancarios ?? "",
+    empresaDadosBancarios: data.empresaDadosBancarios?.value.toString() ?? "",
     empresaObs: data.empresaObs ?? "",
     dataCriacao: dayjs(data.dataCriacao).isValid() ? data.dataCriacao : null,
     dataProposta: dayjs(data.dataProposta).isValid() ? data.dataProposta : null,
@@ -461,6 +461,7 @@ function loadDataForm(
   responsaveis: SelectOptionType[],
   signatarios: SelectOptionType[],
   analistas: SelectOptionType[],
+  dadosbancarios: SelectOptionType[],
 ) {
 
   const formData = {
@@ -476,6 +477,10 @@ function loadDataForm(
     orgaoSignatario: signatarios.find(
       (item) => String(item.value) === String(checklistData.orgaoSignatario)
     ) ?? undefined,
+    empresaDadosBancarios: dadosbancarios.find(
+      (item) => String(item.value) === String(checklistData.empresaDadosBancarios)
+    ) ?? undefined,
+
   };
 
   const prdItens: ChecklistItemFormData[] = checklistData.listPropostaItem.map((item) => ({

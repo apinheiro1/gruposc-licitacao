@@ -112,7 +112,7 @@ export const ChecklistSchema = z.object({
   empresaTelefone: z.string(),
   empresaEmail: z.string(),
   empresaEndereco: z.string(),
-  empresaDadosBancarios: z.string(),
+  empresaDadosBancarios: OptionSchema.optional().nullable(),
   empresaObs: z.string(),
   dataCriacao: z.string(),
   dataProposta: z.string(),
@@ -130,8 +130,8 @@ export const ChecklistSchema = z.object({
   responsCaptacao: z.string(),
   validadeProduto: z.string(),
   declaracoes: z.string(),
-  portalPago: z.string(),
-  pathArquivos: z.string(),
+  portalPago: z.string().nullable(),
+  pathArquivos: z.string().nullable(),
 
 });
 

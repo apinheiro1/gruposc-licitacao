@@ -5,7 +5,6 @@ import Typography from '@mui/material/Typography';
 import {
   AgColDef,
   AgTable,
-  AsyncAutocompleteControl,
   AutocompleteControl,
   Button,
   Card,
@@ -13,15 +12,11 @@ import {
   InputControl,
   Select,
   SelectOptionType,
-  SubHeader,
   formatCurrency,
   useDialogConfirm,
   DialogConfirm,
-  InputNumberControl,
-  InputNumber,
-  CheckboxControl,
   useCellInputWithDebounce,
-  ICellRendererParams,
+
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
@@ -46,10 +41,13 @@ import { useQuery } from '@tanstack/react-query';
 import ModalidadeService from '../services/ModalidadeService';
 import ResponsavelProcessoService from '../services/ResponsavelProcessoService';
 import {
-  PropostaStatus
+  PropostaStatus,
+  PropostaStatuslab,
+  PropostaStatusItem,
+  PropostaStatusItemResultado
 } from '../constants/PropostaConstants';
 import FormaEnvioService from '../services/FormaEnvioService';
-import { ChecklistNewItemForm } from './PropostaNewItemForm';;
+import { PropostaNewItemForm } from './PropostaNewItemForm';;
 import { toast } from 'react-toastify';
 import { useCellInputOnBlur } from './useCellInputOnBlur';
 import { useCellCheckboxOnChange } from './useCellCheckboxOnChange';
@@ -59,10 +57,15 @@ import { useCellSelectOnChange } from './useCellSelectOnChange';
 import EstabelecimentosService from '../services/EstabelecimentosService';
 import { useCellInputNumberOnBlur } from './useCellInputNumberOnBlur';
 import AnalistaService from '../services/AnalistaService';
-
+import SignatarioService from '../services/SignatarioService';
+import DadosbancariosService from '../services/DadosBancarioService';
+import DadosBancarioService from '../services/DadosBancarioService';
 
 
 const OPTIONS_STATUS = Object.values(PropostaStatus);
+const OPTIONS_PROPOSTA_ITEM = Object.values(PropostaStatusItem);
+const OPTIONS_PROPOSTA_ITEM_RESULTADO = Object.values(PropostaStatusItemResultado);
+const OPTIONS_PROPOSTA_SATATUS_LAB = Object.values(PropostaStatuslab);
 
 
 export default function PropostaForm() {
@@ -71,6 +74,7 @@ export default function PropostaForm() {
   const isEdit = Boolean(id);
   const [openFormItem, setOpenFormItem] = useState(false);
   const [productItems, setProductItems] = useState<ChecklistItemFormData[]>([]);
+  const [selectedItemId, setSelectedItem] = useState<ChecklistItemFormData | null>(null);
   const [total, setTotal] = useState<number>(0);
   const [errosNaGrid, setErrosNaGrid] = useState<
     {
@@ -80,15 +84,15 @@ export default function PropostaForm() {
 
   useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
 
-  const getchecklistOrigem = async () => {
+  const getProposta = async () => {
     const response = await ChecklistService.getPropostabyId(id);
-    return response.checklistOrigem;
+    return response;
   };
 
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({
     queryKey: ['checklist', id],
     queryFn: async () => {
-      const checklistId = await getchecklistOrigem();
+      const checklistId = (await getProposta()).checklistOrigem;
       return ChecklistService.getChecklistProposta(checklistId.toString());
     },
     enabled: isEdit,
@@ -165,14 +169,13 @@ export default function PropostaForm() {
   >({
     queryKey: ['signatários'],
     queryFn: () =>
-      ResponsavelProcessoService.list().then((data) =>
+      SignatarioService.list().then((data) =>
         data.map((item) => ({
           label: item.nome,
-          value: item.nome,
+          value: item.cpf,
         }))
       ),
   });
-
 
   const {
     control,
@@ -186,11 +189,9 @@ export default function PropostaForm() {
     resolver: zodResolver(ChecklistSchema),
   });
 
-
   useForm<ChecklistFormData>({
     resolver: zodResolver(ChecklistSchema),
   });
-
 
   const propostaId = watch('propostaId');
   const orgaoRazaoSocial = watch('orgaoRazaoSocial');
@@ -209,6 +210,27 @@ export default function PropostaForm() {
   });
 
   useEffect(() => {
+    if (estabelecimentoId) {
+      setValue("estabelecimentoId", estabelecimentoId);
+    }
+  }, [estabelecimentoId, setValue]);
+
+  const { data: dadosbancarios = [], isLoading: loadingdadosbancarios } = useQuery<SelectOptionType[]>({
+    queryKey: ['dadosbancarios'],
+    queryFn: async () => {
+      const est = (await getProposta()).estabelecimentoId;
+      console.log(est);
+
+      return DadosBancarioService.list(est).then((data) =>
+        (data || []).map((item) => ({
+          label: item.dadosBancarios,
+          value: item.dadosBancarios,
+        }))
+      );
+    },
+  });
+
+  useEffect(() => {
     if (
       isEdit &&
       checklistData != null &&
@@ -218,7 +240,8 @@ export default function PropostaForm() {
       formasEnvio.length > 0 &&
       modalidades.length > 0 &&
       signatários.length > 0 &&
-      analistas.length > 0
+      analistas.length > 0 &&
+      dadosbancarios.length > 0
     ) {
       {
         const { formData, prdItens } = ChecklistTypesUtils.loadDataForm(
@@ -228,7 +251,9 @@ export default function PropostaForm() {
           modalidades,
           responsaveis,
           signatários,
-          analistas
+          analistas,
+          dadosbancarios
+
         );
 
         reset(formData);
@@ -276,6 +301,7 @@ export default function PropostaForm() {
           responsaveis,
           signatários,
           analistas,
+          dadosbancarios
         );
 
         reset(formData);
@@ -284,28 +310,13 @@ export default function PropostaForm() {
     }
   };
 
+  useEffect(() => {
+    updateTotal();
+  }, [productItems]);
+
 
   const checklistArray = Array.isArray(checklistData) ? checklistData : checklistData ? [checklistData] : [];
   const dialog = useDialogConfirm<{ index: number }>();
-
-  const renderedDialogConfirmDelete = useMemo(() => {
-    const description = 'Você tem certeza de que deseja excluir o item?';
-    return (
-      <DialogConfirm
-        open={dialog.open}
-        title='Excluir'
-        description={description}
-        buttonCancelText='Não'
-        buttonConfirmText='Sim'
-        buttonConfirmVariant='contained'
-        onCancel={dialog.handleClose}
-        onConfirm={handleOnConfirmDelete}
-        maxWidth='xs'
-      />
-    );
-  }, [dialog.open, handleOnConfirmDelete]);
-
-
 
   const [timbrado, setTimbrado] = useState(true);
   const fetchHtmlFromAPI = async (propostaId: number, timbrado: boolean) => {
@@ -411,9 +422,56 @@ export default function PropostaForm() {
     setOpenFormItem(false);
   }
 
-  function handleAddNewItem(newItem: ChecklistItemFormData) {
-    setProductItems([...productItems, newItem]);
+  function handleNewItem(item: any) {
+    if (item) {
+      const itemSequencia = checklistData.find((i) => i.propostaId === item.propostaId).listPropostaItem.find((i) => i.sequencia === item.sequencia);
+      setSelectedItem(itemSequencia);
+      setOpenFormItem(true);
+    }
   }
+
+  function updateTotal() {
+    const newTotal = productItems.reduce(
+      (acc, item) => acc + item.valorTotalItem,
+      0
+    );
+
+    setTotal(newTotal);
+  }
+
+  function processLineBeforeUpdating(
+    row: ChecklistItemFormData,
+    index: number
+  ): ChecklistItemFormData {
+
+
+    let valorTotalItem = 0;
+    let qtdeEdital = Number(row.qtdeEdital ?? 0);
+    let valorUnitOfertado = Number(row.valorUnitOfertado ?? 0);
+    valorTotalItem = qtdeEdital * valorUnitOfertado;
+
+    return {
+      ...row,
+      valorTotalItem
+    };
+  }
+
+  const handleCloseModal = () => {
+    setOpenFormItem(false);
+    setSelectedItem(null);
+  };
+
+  const handleSaveItem = (
+    itemId: number,
+    valores: { precoUnitMinimo: number; valorInicial: number; valorFinal: number }
+  ) => {
+    setProductItems((prev) =>
+      prev.map((item) =>
+        item.sequencia === itemId ? { ...item, ...valores } : item
+      )
+    );
+    handleCloseModal();
+  };
 
   function checkErrosOnGrid() {
     const resultado = ListChecklistGridItemSchema.safeParse(productItems);
@@ -437,18 +495,19 @@ export default function PropostaForm() {
   }
 
   function applyApiErrors<T extends Record<string, any>>(
-    errors: { field: string; message: string }[],
+    errors: { field?: string; message?: string }[] | null | undefined,
     setError: (name: keyof T, error: { type: string; message: string }) => void
   ) {
-    errors.forEach(({ field, message }) => {
-      const camel = field.charAt(0).toLowerCase() + field.slice(1);
-      setError(camel as keyof T, { type: "api", message });
-    });
-  }
+    const list = Array.isArray(errors) ? errors : errors ? [errors] : [];
 
-  function handleOnConfirmDelete() {
-    setProductItems(productItems.filter((_, idx) => idx !== dialog.data.index));
-    dialog.handleClose();
+    list.forEach(({ field, message }) => {
+      if (!field) return;
+      const camel = field.charAt(0).toLowerCase() + field.slice(1);
+      setError(camel as keyof T, {
+        type: "api",
+        message: (message ?? "").toLowerCase(),
+      });
+    });
   }
 
   function getTableColumns() {
@@ -489,7 +548,7 @@ export default function PropostaForm() {
           const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
             "string",
             params,
-            setProductItems
+            setProductItems,
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
 
@@ -689,7 +748,8 @@ export default function PropostaForm() {
           const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
             "string",
             params,
-            setProductItems
+            setProductItems,
+            processLineBeforeUpdating
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
 
@@ -710,7 +770,7 @@ export default function PropostaForm() {
             row!,
             "statusItem",
             rowIndex,
-            null,
+            OPTIONS_PROPOSTA_ITEM,
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.["statusItem"]);
@@ -737,7 +797,7 @@ export default function PropostaForm() {
             row!,
             "resultado",
             rowIndex,
-            null,
+            OPTIONS_PROPOSTA_ITEM_RESULTADO,
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.["resultado"]);
@@ -764,7 +824,7 @@ export default function PropostaForm() {
             row!,
             "statusLab",
             rowIndex,
-            null,
+            OPTIONS_PROPOSTA_SATATUS_LAB,
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.["statusLab"]);
@@ -788,7 +848,7 @@ export default function PropostaForm() {
         cellRenderer: ({ data: row, node: { rowIndex } }): React.JSX.Element => (
           <Stack direction="row" alignItems="center" justifyContent="center" height="100%">
             <IconButton>
-              <MdAddBox />
+              <MdAddBox onClick={() => handleNewItem(row)} />
             </IconButton>
           </Stack>
         ),
@@ -1052,13 +1112,15 @@ export default function PropostaForm() {
                                           <InputControl control={control} label="CNPJ" name="empresaCnpj" disabled />
                                           <InputControl control={control} label="I.E." name="empresaIe" disabled={!camposLiberados.includes("empresaIe")} />
                                           <InputControl control={control} label="Razão Social" name="empresaRazaoSocial" disabled />
-                                          <InputControl control={control} label="Dados Bancários" name="empresaDadosBancarios" disabled={!camposLiberados.includes("empresaDadosBancarios")} />
+                                          <AutocompleteControl control={control} label="Dados Bancários" name="empresaDadosBancarios" options={dadosbancarios} disabled={!camposLiberados.includes("empresaDadosBancarios")} loading={loadingdadosbancarios} />
+
                                         </Grid>
                                         {/* Coluna 2 */}
                                         <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                                           <InputControl control={control} label="Telefone" name="empresaTelefone" disabled={!camposLiberados.includes("empresaTelefone")} />
                                           <InputControl control={control} label="Email" name="empresaEmail" disabled={!camposLiberados.includes("empresaEmail")} />
                                           <InputControl control={control} label="Endereço" name="empresaEndereco" disabled={!camposLiberados.includes("empresaEndereco")} />
+
                                           <Input label="Informações da loja" value={`Loja ${estabelecimentoId ?? ''} - ${empresaUF ?? ''}`} disabled sx={{ width: '100%' }} />
                                         </Grid>
                                       </Grid>
@@ -1142,7 +1204,7 @@ export default function PropostaForm() {
                                     {/* Coluna 2 */}
                                     <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                                       <AutocompleteControl control={control} label="Signatário" name="orgaoSignatario" options={signatários} disabled={!camposLiberados.includes("orgaoSignatario")} />
-                                      <AutocompleteControl control={control} label="Analista Responsável" name="analistaResponsavel" options={analistas} disabled={!camposLiberados.includes("analistaResponsavel")} />
+                                      <AutocompleteControl control={control} label="Analista Responsável" name="analistaResponsavel" options={analistas} disabled={!camposLiberados.includes("analistaResponsavel")} sx={{ ' .MuiFormHelperText-root': { fontSize: '0.5rem' } }} />
                                       <InputControl control={control} label="Portal Pago" name="portalPago" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
                                     </Grid>
                                   </Grid>
@@ -1215,12 +1277,12 @@ export default function PropostaForm() {
           )))
         }
       </Stack >
-      <ChecklistNewItemForm
+      <PropostaNewItemForm
         open={openFormItem}
-        onClose={handleClose}
-        onSave={handleAddNewItem}
+        item={selectedItemId}
+        onSave={handleSaveItem}
+        onClose={handleCloseModal}
       />
-      {renderedDialogConfirmDelete}
     </>
   );
 }
