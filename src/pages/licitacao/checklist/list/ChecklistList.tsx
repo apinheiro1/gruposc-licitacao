@@ -10,6 +10,7 @@ import {
   useDialogConfirm,
   DialogConfirm,
   AsyncAutocompleteRef,
+  InputDateControl,
 } from 'gruposc-ui';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
@@ -344,11 +345,10 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Data de criação de'
             name='dataCriacaoDe'
-            type='date'
           />
         </Grid>
         <Grid
@@ -358,11 +358,10 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='até'
             name='dataCriacaoAte'
-            type='date'
           />
         </Grid>
 
@@ -428,11 +427,10 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Data de abertura de'
             name='dataAberturaDe'
-            type='date'
           />
         </Grid>
         <Grid
@@ -442,11 +440,10 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='até'
             name='dataAberturaAte'
-            type='date'
           />
         </Grid>
         <Grid
@@ -561,11 +558,10 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Data de criação de'
             name='dataCriacaoDe'
-            type='date'
           />
         </Grid>
         <Grid
@@ -575,11 +571,10 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='até'
             name='dataCriacaoAte'
-            type='date'
           />
         </Grid>
 

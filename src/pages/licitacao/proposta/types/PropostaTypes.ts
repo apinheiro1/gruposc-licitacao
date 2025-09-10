@@ -83,11 +83,11 @@ export interface PropostaGetApi1 {
     valorTotalItem: number;
     statusItem: string;
     resultado: string;
-    valorInicial: number | null;
-    valorFinal: number | null;
+    valorInicial: number;
+    valorFinal: number;
     licitLab: string | null;
     statusLab: string | null;
-    precoUnitMinimo: number | null;
+    precoUnitMinimo: number;
     listConcorrentes: {
       propostaId: number;
       sequencEdital: string;
@@ -266,20 +266,20 @@ export interface PropostaGetParams {
   checkListOrigem?: string;
   dataSessaoInicio?: string;
   dataSessaoFim?: string;
-  modalidadeId?: string[];
+  modalidadeId?: string;
   orgaoRazaoSocial?: string;
   orgaoCnpj?: string;
   orgaoUF?: string[];
   edital?: string;
   processo?: string;
-  itensId?: string[];
-  fabricantes?: string[];
+  itensId?: string;
+  fabricantes?: string;
   statusItens?: string;
   analistasResponsaveis?: string;
   modalidade?: string;
   status?: string;
   statusProcesso?: string;
-  uf?: string;
+  orgaoUf?: string;
   produto?: string;
   fabricante?: string;
   aplicarPaginacao?: boolean;
@@ -298,13 +298,14 @@ export interface PropostaGetParams {
 export interface ChecklistFilterForm
   extends Omit<
     PropostaGetParams,
+    | "modalidadeId"
     | "modalidade"
     | "status"
     | "statusItens"
     | "statusProcesso"
-    | "uf"
-    | "produto"
-    | "fabricante"
+    | "orgaoUf"
+    | "itensId"
+    | "fabricantes"
     | "analistasResponsaveis"
     | "aplicarPaginacao"
     | "pageSize"
@@ -312,12 +313,13 @@ export interface ChecklistFilterForm
   > {
 
   modalidade: Option<number>[];
+  modalidadeId: Option<number>[];
   status: Option[];
   statusItens: Option[];
   statusProcesso: Option[];
-  uf: Option[];
-  produto: Option[];
-  fabricante: Option[];
+  orgaoUf: Option[];
+  itensId: Option[];
+  fabricantes: Option[];
   analistasResponsaveis: Option[];
 }
 
@@ -349,12 +351,13 @@ function toApiFilter(
   return {
     ...cleaned,
     modalidade: cleaned.modalidade?.map?.((item) => item.value).join(','),
+    modalidadeId: cleaned.modalidadeId?.map?.((item) => item.value).join(','),
     status: cleaned.status?.map?.((item) => item.value).join(','),
     statusItens: cleaned.statusItens?.map?.((item) => item.value).join(','),
     statusProcesso: cleaned.statusProcesso?.map?.((item) => item.value).join(','),
-    uf: cleaned.uf?.map?.((item) => item.value).join(','),
-    produto: cleaned.produto?.map?.((item) => item.value).join(','),
-    fabricante: cleaned.fabricante?.map?.((item) => item.value).join(','),
+    orgaoUf: cleaned.orgaoUf?.map?.((item) => item.value).join(','),
+    itensId: cleaned.itensId?.map?.((item) => item.value).join(','),
+    fabricantes: cleaned.fabricantes?.map?.((item) => item.value).join(','),
     analistasResponsaveis: cleaned.analistasResponsaveis?.map?.((item) => item.value).join(','),
     ...pagntion,
   };
@@ -365,19 +368,19 @@ function toSaveApi(
   itens: ChecklistItemFormData[],
 
 ) {
- const payload = {
+  const payload = {
     propostaId: data.propostaId ?? null,
     checklistOrigem: data.checklistOrigem ?? null,
     ksClienteId: data.ksClienteId ?? null,
     statusProcesso: data.statusProcesso?.value ?? null,
     orgaoCnpj: data.orgaoCnpj ?? "",
     orgaoRazaoSocial: data.orgaoRazaoSocial ?? "",
-    analistaResponsavel: data.analistaResponsavel ?? "",
-    orgaoModalidadeId: data.orgaoModalidadeId?.value ?? null,
+    analistaResponsavel: data.analistaResponsavel?.value.toString() ?? "",
+    orgaoModalidadeId: data.orgaoModalidadeId?.value.toString() ?? "",
     orgaoAcaoJudicial: data.orgaoAcaoJudicial ?? false,
     orgaoUf: data.orgaoUf ?? "",
     orgaoTimbrado: data.orgaoTimbrado ?? false,
-    orgaoSignatario: data.orgaoSignatario ?? "",
+    orgaoSignatario: data.orgaoSignatario?.value.toString() ?? "",
     orgaoIcms: Number(data.orgaoIcms ?? 0),
     edital: data.edital ?? "",
     processo: data.processo ?? "",
@@ -389,7 +392,7 @@ function toSaveApi(
     empresaTelefone: data.empresaTelefone ?? "",
     empresaEmail: data.empresaEmail ?? "",
     empresaEndereco: data.empresaEndereco ?? "",
-    empresaDadosBancarios: data.empresaDadosBancarios ?? "",
+    empresaDadosBancarios: data.empresaDadosBancarios?.value.toString() ?? "",
     empresaObs: data.empresaObs ?? "",
     dataCriacao: dayjs(data.dataCriacao).isValid() ? data.dataCriacao : null,
     dataProposta: dayjs(data.dataProposta).isValid() ? data.dataProposta : null,
@@ -441,8 +444,8 @@ function toSaveApi(
       valorFinal: Number(item.valorFinal ?? 0),
       licitLab: item.licitLab ?? "",
       statusLab: item.statusLab ?? "",
-      precoUnitMinimo: Number(item.precoUnitMinimo ?? 0),      
-      listConcorrentes:[],
+      precoUnitMinimo: Number(item.precoUnitMinimo ?? 0),
+      listConcorrentes: [],
     })),
   };
 
@@ -456,7 +459,9 @@ function loadDataForm(
   formasEnvio: SelectOptionType[],
   modalidades: SelectOptionType[],
   responsaveis: SelectOptionType[],
- 
+  signatarios: SelectOptionType[],
+  analistas: SelectOptionType[],
+  dadosbancarios: SelectOptionType[],
 ) {
 
   const formData = {
@@ -466,9 +471,16 @@ function loadDataForm(
         (item) => String(item.value) === String(checklistData.orgaoModalidadeId)
       ) ?? undefined,
     statusProcesso: PropostaStatus[checklistData.statusProcesso] ?? undefined,
-    analistaResponsavel:responsaveis.find(
-        (item) => String(item.value) === String(checklistData.orgaoModalidadeId)
-      ) ?? undefined,
+    analistaResponsavel: analistas.find(
+      (item) => String(item.value) === String(checklistData.analistaResponsavel)
+    ) ?? undefined,
+    orgaoSignatario: signatarios.find(
+      (item) => String(item.value) === String(checklistData.orgaoSignatario)
+    ) ?? undefined,
+    empresaDadosBancarios: dadosbancarios.find(
+      (item) => String(item.value) === String(checklistData.empresaDadosBancarios)
+    ) ?? undefined,
+
   };
 
   const prdItens: ChecklistItemFormData[] = checklistData.listPropostaItem.map((item) => ({
@@ -493,6 +505,9 @@ function loadDataForm(
     statusItem: item.statusItem,
     statusLab: item.statusLab,
     resultado: item.resultado,
+    valorFinal: item.valorFinal,
+    valorInicial: item.valorInicial,
+    precoUnitMinimo: item.precoUnitMinimo,
     listConcorrentes: item.listConcorrentes
 
   }));
