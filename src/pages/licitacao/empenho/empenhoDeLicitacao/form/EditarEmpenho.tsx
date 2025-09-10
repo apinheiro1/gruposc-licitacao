@@ -408,6 +408,7 @@ export function EditarEmpenhoDeLicitacao() {
               empenhoSituacao: row.empenhoSituacao,
             };
 
+
             try {
               await EmpenhosService.travarItem(payload);
               params.node.setDataValue("empenhoItemTravado", newValue);
