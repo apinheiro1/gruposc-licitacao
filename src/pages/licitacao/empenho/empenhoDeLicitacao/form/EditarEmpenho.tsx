@@ -32,6 +32,7 @@ import { useForm } from "react-hook-form"
 import { AiOutlineInfoCircle } from "react-icons/ai"
 import { BsTrashFill } from "react-icons/bs"
 import { FaRegThumbsUp } from 'react-icons/fa'
+import { FcCancel } from 'react-icons/fc'
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2"
 import { PiDownloadSimple } from "react-icons/pi"
 import { useLocation } from "react-router"
@@ -104,7 +105,6 @@ export function EditarEmpenhoDeLicitacao() {
   const [itensEmpenhoAprovar, setItensEmpenhoAprovar] = useState([]);
   const { openProcessoAnexo, ProcessoAnexoModal } = useProcessoAnexoModal();
   const [openDialogCancel, setOpenDialogCancel] = useState(false);
-
   const [items, setItems] = useState<any[]>([]);
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
 
@@ -372,72 +372,168 @@ export function EditarEmpenhoDeLicitacao() {
   }
 
   function getTableColumns() {
-    const columns: AgColDef<any>[] = [
+    const columns: AgColDef<ItemEmpenho>[] = [
       {
-        checkboxSelection: true,
-        headerCheckboxSelection: true,
-        field: 'itemId',
-        headerName: '',
+        field: "itemId",
+        headerName: "",
         maxWidth: 50,
         minWidth: 50,
+        checkboxSelection: (params) =>
+          params.data?.empenhoGradeSeq !== "0",
+        headerCheckboxSelection: true,
       },
       {
-        field: 'TravarItem',
-        headerName: 'Travar Item',
+        field: "empenhoItemTravado",
+        headerName: "Travar Item",
         minWidth: 110,
-        cellRenderer: ({ data: row }) => (
-          <Box
-            height="100%"
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <Checkbox checked={!!row.TravarItem} />
-          </Box>
-        ),
+        cellRenderer: (params) => {
+          const { data: row } = params;
+
+          const handleChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+            const newValue = event.target.checked;
+
+            const payload = {
+              empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+              contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+              contratoLicitacaoSeq: row.contratoLicitacaoSeq,
+              clienteId: dataEmpenhoList.clienteId,
+              clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+              estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+              tipoPedidoId: dataEmpenhoList.tipoPedidoId,
+              itemId: row.itemId,
+              tipoEnderecoId: row.tipoEnderecoId,
+              empenhoGradeSeq: row.empenhoGradeSeq,
+              travar: newValue,
+              usuarioId: "ADMINISTRADOR",
+              empenhoSituacao: row.empenhoSituacao,
+            };
+
+
+            try {
+              await EmpenhosService.travarItem(payload);
+              params.node.setDataValue("empenhoItemTravado", newValue);
+            } catch (error) {
+              console.error("Erro ao atualizar item:", error);
+            }
+          };
+
+          return (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Checkbox
+                checked={row.empenhoItemTravado}
+                onChange={handleChange}
+              />
+            </Box>
+          );
+        },
       },
-      { field: 'itemId', headerName: 'Código', minWidth: 120 },
-      { field: 'descricao', headerName: 'Descrição', minWidth: 300 },
-      { field: 'Fabricante', headerName: 'Fabricante', minWidth: 250 },
-      { field: 'empenhoItemQtd', headerName: 'Qtde', minWidth: 120 },
-      { field: 'QtdeLiberada', headerName: 'Qtde Liberada', minWidth: 150 },
-      { field: 'SaldoEmpenho', headerName: 'Saldo Empenho', minWidth: 200 },
-
-      { field: 'valorUnitario', headerName: 'Valor', minWidth: 200 },
-      { field: 'empenhoItemQtdeValor', headerName: 'Valor Total', minWidth: 200 },
-
-      { field: 'SaldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
-      { field: 'NFDevolucao', headerName: 'NF Devolução', minWidth: 150 },
+      { field: "codigoSap", headerName: "Código", minWidth: 120 },
+      { field: "itemDescricao", headerName: "Descrição", minWidth: 300 },
+      { field: "fabricanteNome", headerName: "Fabricante", minWidth: 250 },
+      { field: "empenhoItemQtd", headerName: "Qtde" },
+      { field: "quantidadeLiberada", headerName: "Qtde Liberada", minWidth: 150 },
+      { field: "itemSaldoEmpenho", headerName: "Saldo Empenho", minWidth: 150 },
       {
-        field: 'enderecoEntregaDescricao',
-        headerName: 'Endereço de Entrega',
+        field: "empenhoItemSaldo", headerName: "Valor",
+        cellRenderer: ({ value }) => {
+          const numberValue = Number(value);
+
+          if (isNaN(numberValue)) return "R$ 0,00";
+
+          return numberValue.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        },
+        minWidth: 150
+      },
+      {
+        field: "empenhoItemQtdeValor", headerName: "Valor Total", minWidth: 150,
+        cellRenderer: ({ value }) => {
+          const numberValue = Number(value);
+
+          if (isNaN(numberValue)) return "R$ 0,00";
+
+          return numberValue.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        },
+      },
+      { field: "itemSaldoContrato", headerName: "Saldo Contrato", minWidth: 150 },
+      { field: "nfDevolucao", headerName: "NF Devolução", minWidth: 150 },
+      {
+        field: "enderecoDeEntrega",
+        headerName: "Endereço de Entrega",
         minWidth: 300,
       },
-      { field: 'Status', headerName: 'Status', minWidth: 180 },
-
+      { field: "empenhoSituacao", headerName: "Status", minWidth: 180 },
+      { field: "ordemCompraNumero", headerName: "OC", minWidth: 100 },
       {
-        colId: 'acaoPedidos',
-        headerName: '',
-        maxWidth: 80,
-        cellRenderer: ({ data: row }) => (
-          <Stack direction="row" justifyContent="center" alignItems="center">
-            <IconButton onClick={() => handleVisualizarPedidos(row)}>
-              <HiOutlineMagnifyingGlass />
-            </IconButton>
-          </Stack>
-        ),
+        field: "acoes", headerComponent: AprovadorItensHeader, minWidth: 100,
+        cellRenderer: ({ data: row }) => {
+          return (
+            <Stack direction="row" alignItems="center" spacing={1}>
+              <IconButton size="small" onClick={() => handleAprovadorItenmEmpenho(row)}>
+                <Tooltip title='Aprovar'>
+                  <FaRegThumbsUp />
+                </Tooltip>
+              </IconButton>
+            </Stack>
+          )
+        }
       },
       {
-        colId: 'acaoRemover',
-        headerName: '',
-        maxWidth: 80,
-        cellRenderer: ({ data: row }) => (
-          <Stack direction="row" justifyContent="center" alignItems="center">
-            <IconButton onClick={() => deleteItemEmpenho(row)} aria-label="Remover">
-              <BsTrashFill size={22} />
-            </IconButton>
-          </Stack>
-        ),
+        field: "acoes",
+        headerName: "",
+        cellRenderer: ({ data: row }) => {
+          return (
+            <Stack
+              direction="row"
+              gap="4px"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <IconButton>
+                <Tooltip title='Visualizar pedidos'>
+                  <HiOutlineMagnifyingGlass onClick={() => handleVisualizarPedidos(row)} />
+                </Tooltip>
+              </IconButton>
+            </Stack>
+          );
+        },
+      },
+      {
+        field: "acoes",
+        headerName: "",
+        cellRenderer: ({ data: row }) => {
+          return (
+            <Stack
+              direction="row"
+              gap="4px"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <IconButton>
+                {!canDelete ? (
+                  <Tooltip title="Excluir">
+                    <FcCancel />
+                  </Tooltip>
+                ) : (
+                  <Tooltip title="Excluir">
+                    <BsTrashFill onClick={() => hadleModalConfirmDeleteItem(row)} size={22} />
+                  </Tooltip>
+                )}
+              </IconButton>
+
+            </Stack>
+          );
+        },
       },
     ];
 
@@ -869,11 +965,16 @@ export function EditarEmpenhoDeLicitacao() {
   };
 
   async function handleExportarSelecionarItens() {
+    const params = {
+      contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+      clienteId: dataEmpenhoList.clienteId,
+      estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+      contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
+      exportarComo: "Excel",
+    }
+
     try {
-      const response = await EmpenhosService.itensContratoVinculoExcel({
-        ...filters,
-        exportarComo: "Excel",
-      });
+      const response = await EmpenhosService.itensContratoVinculoExcel(params);
 
       downloadBlobFile(
         response,
