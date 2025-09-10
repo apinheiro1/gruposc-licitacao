@@ -36,6 +36,8 @@ import { EmpenhoApiList, EmpenhoFilterForm } from '../../types/EmpenhoTypes'
 import { FabricanteApiList } from '../../types/FabricanteTypes'
 import { RepresentanteApiList } from '../../types/RepresentanteTypes'
 import { OcEmpenho } from './OcEmpenho'
+import { ProdutosApiList } from '../../types/ProdutosTypes'
+import ProdutosService from '../../services/ProdutosService'
 
 const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
@@ -147,6 +149,16 @@ export function EmpenhoDeLicitacaoList() {
     }).then((response: any) => {
       return response.data ?? [];
     });
+  }
+
+  function fetchProdutos(query: string, page: number) {
+    return ProdutosService.list({
+      produto: query,
+      pageNumber: page,
+      pageSize: 50,
+    }).then((response: any) => {
+      return response?.data ?? [];
+    })
   }
 
   useEffect(() => {
@@ -563,7 +575,15 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label='Produto' name='itemId' />
+          <AsyncAutocompleteControl
+            control={control}
+            label='Produto'
+            name='itemId'
+            fetchOptions={fetchProdutos}
+            getOptionLabel={(opt: ProdutosApiList) => opt?.itemDescricao ?? ''}
+            getOptionKey={(opt: ProdutosApiList) => opt?.itemId ?? ''}
+            paginated
+          />
         </Grid>
         <Grid
           size={{
