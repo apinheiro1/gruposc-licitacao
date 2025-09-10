@@ -1,5 +1,6 @@
 import { SelectOptionType } from "gruposc-ui";
-import { ContratoFormData } from "../form/ContratoForm.Schema";
+import { ClienteApiList, ContratoFormData } from "../form/ContratoForm.Schema";
+import ClienteService from "../services/ClienteService";
 
 const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT";
 
@@ -248,6 +249,62 @@ export interface ContratoFilterForm
   licitLab: SelectOptionType[];
 }
 
+export interface ContratoApi {
+  aprovacao: null;
+  contratoLicitacao: {
+    acaoJudicial: boolean;
+    ataRecebida: boolean;
+    clienteId: number;
+    contratoLicitacaoBancario: string;
+    contratoLicitacaoData: string;
+    contratoLicitacaoDataAlteracao: string;
+    contratoLicitacaoDataCancelamento: string;
+    contratoLicitacaoDataEmissao: string;
+    contratoLicitacaoDataEncerramento: string;
+    contratoLicitacaoDoctEfetivo: string;
+    contratoLicitacaoId: string;
+    contratoLicitacaoMotivoCancelamento: string | null;
+    contratoLicitacaoObservacoes: string;
+    contratoLicitacaoPrazo: number;
+    contratoLicitacaoProcesso: string;
+    contratoLicitacaoSeq: number;
+    contratoLicitacaoValidade: string;
+    contratoLicitacaoVigencia: string;
+    contratoStatusId: string;
+    contratoStatusDescricao: string | null;
+    estabelecimentoId: string;
+    estabelecimentoDescricao: string;
+    modalidadeLicitacaoDescricao: string;
+    modalidadeLicitacaoId: number;
+    multa: boolean;
+    pathArquivos: string;
+    propostaIdOrigem: number;
+    usuarioId: string;
+    usuarioIdAlteracao: string | null;
+    usuarioIdCancelamento: string | null;
+    contratoSubStatusId: string | null;
+    contratoSubStatusDescricao: string | null;
+  };
+  contratoFaturamento: {
+    clienteCNPJ: string;
+    clienteId: string;
+    clienteIdERP: string;
+    clienteIdFaturamento: string;
+    clienteRazaoSocial: string;
+    contratoLicitacaoFaturamentoSeq: string;
+    contratoLicitacaoId: string;
+    contratoLicitacaoSeq: string;
+    estabelecimentoDescricao: string | null;
+    estabelecimentoId: string;
+    representanteId: string;
+    representanteNome: string | null;
+    representanteNomeFaturamento: string;
+    vinculado: boolean;
+  }[];
+  contratoLicitacaoItem: [];
+  endereco: [];
+}
+
 function cleanFilter<T extends object>(obj: T): Partial<T> {
   return Object.entries(obj).reduce((acc, [key, value]) => {
     const isEmptyArray = Array.isArray(value) && value.length === 0;
@@ -307,6 +364,7 @@ function toApiFilter(
       filter.contratoStatusId != null ? filter.contratoStatusId.value : null,
     estabelecimentoId:
       filter.estabelecimentoId != null ? filter.estabelecimentoId.value : null,
+    ...pagntion,
   };
 }
 
@@ -322,7 +380,7 @@ function toSaveApi(
     clienteId: formData.clienteId.clienteId,
     estabelecimentoId: formData.estabelecimentoId.value,
     contratoLicitacaoSeq: formData.contratoLicitacaoSeq,
-    representanteId: formData.representanteId,
+    representanteId: formData.clienteId.representanteId, // ajustar para pegar do cliente id
     modalidadeLicitacaoId: formData.modalidadeLicitacaoId.value,
     // contratoLicitacaoData: "2025-09-01T17:43:05.167Z",
     contratoLicitacaoVigencia: formData.contratoLicitacaoVigencia,
@@ -341,14 +399,14 @@ function toSaveApi(
     // contratoLicitacaoDataCancelamento: "2025-09-01T17:43:05.167Z",
     // contratoLicitacaoMotivoCancelamento: "string",
     // contratoLicitacaoDataEncerramento: "2025-09-01T17:43:05.167Z",
-    acaoJudicial: formData.acaoJudicial,
+    acaoJudicial: formData.acaoJudicial ?? false,
     propostaIdOrigem: formData.propostaIdOrigem,
-    ataRecebida: formData.ataRecebida,
-    multa: formData.multa,
+    ataRecebida: formData.ataRecebida ?? false,
+    multa: formData.multa ?? false,
     // contratoStatusDescricao: "string",
     pathArquivos: formData.pathArquivos,
     contratoSubStatusId: formData.contratoSubStatusId.value,
-    faturamentos: cnpjFaturamentoList.map((item) => ({
+    faturamentos: cnpjFaturamentoList?.map((item) => ({
       contratoLicitacaoId: item.contratoLicitacaoId,
       clienteId: item.clienteId,
       estabelecimentoId: item.estabelecimentoId,
@@ -356,7 +414,7 @@ function toSaveApi(
       clienteIdFaturamento: item.clienteIdFaturamento,
       contratoLicitacaoFaturamentoSeq: item.contratoLicitacaoFaturamentoSeq,
     })),
-    enderecos: enderecoFaturamentoList.map((item) => ({
+    enderecos: enderecoFaturamentoList?.map((item) => ({
       contratoLicitacaoId: "",
       clienteId: 0,
       estabelecimentoId: "string",
@@ -405,9 +463,97 @@ function toSaveApi(
   return payload;
 }
 
-function loadDataForm() {
-  /** TODO: Montar aqui o conversor dos dados que vem da api para o formulario */
-  return {}
+async function loadDataForm(data: ContratoApi): Promise<{
+  formData: ContratoFormData;
+  cnpjFaturamento: Partial<CnpjFaturamentoFormApi>[];
+  enderecoFaturamento: Partial<EnderecoFaturamentoFormApi>[];
+  documentos: ContratoLicitacaoDocumentoFormApi[];
+}> {
+  const clienteId: ClienteApiList = {
+    clienteId: data?.contratoLicitacao?.clienteId,
+  };
+
+  if (clienteId?.clienteId != null) {
+    const data = await ClienteService.get({
+      clienteId: String(clienteId?.clienteId),
+    });
+
+    if (Array.isArray(data) && data.length > 0) {
+      const cliente = data[0];
+      clienteId.clienteCNPJ = cliente.clienteCNPJ;
+      clienteId.clienteIdERP = cliente.clienteIdERP;
+      clienteId.clienteIdSap = cliente.clienteIdSap;
+      clienteId.clienteRazaoSocial = cliente.clienteRazaoSocial;
+      clienteId.clienteTipoCredito = cliente.clienteTipoCredito;
+      clienteId.representanteId = cliente.representanteId;
+      clienteId.representanteNome = cliente.representanteNome;
+      clienteId.ufId = cliente.ufId;
+    }
+  }
+
+  return Promise.resolve({
+    formData: {
+      acaoJudicial: data?.contratoLicitacao?.acaoJudicial ?? false,
+      ataRecebida: data?.contratoLicitacao?.ataRecebida ?? false,
+      multa: data?.contratoLicitacao?.multa ?? false,
+      contratoLicitacaoId: data?.contratoLicitacao?.contratoLicitacaoId,
+      clienteId,
+      estabelecimentoId: {
+        // posso pegar no front
+        value: data?.contratoLicitacao?.estabelecimentoId,
+        label: data?.contratoLicitacao?.estabelecimentoDescricao,
+      },
+      contratoLicitacaoSeq: data?.contratoLicitacao?.contratoLicitacaoSeq,
+      modalidadeLicitacaoId: {
+        label: data?.contratoLicitacao?.modalidadeLicitacaoDescricao,
+        value: data?.contratoLicitacao?.modalidadeLicitacaoId,
+      },
+      contratoLicitacaoVigencia:
+        data?.contratoLicitacao?.contratoLicitacaoVigencia,
+      contratoLicitacaoValidade:
+        data?.contratoLicitacao?.contratoLicitacaoValidade,
+      contratoLicitacaoPrazo: data?.contratoLicitacao?.contratoLicitacaoPrazo,
+      contratoLicitacaoBancario:
+        data?.contratoLicitacao?.contratoLicitacaoBancario,
+      contratoLicitacaoDoctEfetivo:
+        data?.contratoLicitacao?.contratoLicitacaoDoctEfetivo,
+      contratoLicitacaoObservacoes:
+        data?.contratoLicitacao?.contratoLicitacaoObservacoes,
+      contratoLicitacaoDataEmissao:
+        data?.contratoLicitacao?.contratoLicitacaoDataEmissao,
+      contratoStatusId: data?.contratoLicitacao?.contratoStatusId,
+      contratoLicitacaoProcesso:
+        data?.contratoLicitacao?.contratoLicitacaoProcesso,
+      contratoLicitacaoDataEncerramento:
+        data?.contratoLicitacao?.contratoLicitacaoDataEncerramento,
+      propostaIdOrigem: data?.contratoLicitacao?.propostaIdOrigem,
+      contratoStatusDescricao: data?.contratoLicitacao?.contratoStatusDescricao, // cade esse campo?
+      pathArquivos: data?.contratoLicitacao?.pathArquivos,
+      contratoSubStatusId: {
+        label: data?.contratoLicitacao.contratoSubStatusDescricao,
+        value: data?.contratoLicitacao.contratoSubStatusId,
+      },
+    },
+    cnpjFaturamento: data.contratoFaturamento?.map((item) => ({
+      clienteCNPJ: item.clienteCNPJ,
+      clienteRazaoSocial: item.clienteRazaoSocial,
+      clienteIdERP: item.clienteIdERP,
+      representanteNome: item.representanteNome,
+      clienteId: Number(item.clienteId),
+      contratoLicitacaoSeq: Number(item.contratoLicitacaoSeq),
+      estabelecimentoId: item.estabelecimentoId,
+      contratoLicitacaoId: item.contratoLicitacaoId,
+      contratoLicitacaoFaturamentoSeq: Number(
+        item.contratoLicitacaoFaturamentoSeq
+      ),
+      representanteId: item.representanteId,
+      representanteNomeFaturamento: item.representanteNomeFaturamento,
+      vinculado: item.vinculado,
+      clienteIdFaturamento: Number(item.clienteIdFaturamento),
+    })),
+    enderecoFaturamento: [],
+    documentos: [],
+  });
 }
 
 export const ContratoTypesUtils = {

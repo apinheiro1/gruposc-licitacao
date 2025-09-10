@@ -10,7 +10,6 @@ import {
   Button,
   Card,
   InputControl,
-  SelectOptionType,
   useDialogConfirm,
   DialogConfirm,
   InputNumberControl,
@@ -22,8 +21,9 @@ import {
   InputNumber,
   useCellSelectOnChange,
   Select,
+  AsyncAutocompleteRef,
 } from "gruposc-ui";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
@@ -41,6 +41,7 @@ import {
   ContratoFormData,
   ContratoItemFormData,
   ContratoSchema,
+  SelectOptionTypeData,
 } from "./ContratoForm.Schema";
 import {
   CnpjFaturamentoFormApi,
@@ -67,6 +68,9 @@ import FabricanteService from "../services/FabricanteService";
 import { toast } from "react-toastify";
 import ProdutoService from "../services/ProdutoService";
 import { ProdutoApiList } from "../types/ProdutoTypes";
+import { ClienteEnderecoPadraoApi } from "../types/ClienteTypes";
+import { ItemPedidosApiList } from "../types/ItemPedidoTypes";
+import ItemPedidoService from "../services/ItemPedidoService";
 
 const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT";
 
@@ -84,6 +88,7 @@ function calcTotalGridHeight(
 }
 
 export default function ContratoForm() {
+  const itemSearchRef = useRef<AsyncAutocompleteRef>(null);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
@@ -121,39 +126,31 @@ export default function ContratoForm() {
     ContratoLicitacaoDocumentoFormApi[]
   >([]);
 
-  const { data: cdLista } = useQuery<SelectOptionType[]>({
+  const { data: cdLista, isLoading: isLoadingCds } = useQuery<
+    SelectOptionTypeData[]
+  >({
     queryKey: ["cdLista"],
     queryFn: () =>
       FilialService.list().then((data) =>
         data.map((item) => ({
           label: `${item.id} - ${item.estabelecimentoRazaoSocial} | ${item.ufId}`,
           value: item.id,
+          data: item,
         }))
       ),
   });
 
-  const { data: fabricantesLista } = useQuery<SelectOptionType[]>({
+  const { data: fabricantesLista } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["fabricantes"],
     queryFn: () =>
       FabricanteService.list().then((data) =>
         data.map((item) => ({
           label: item.fabricanteNome,
           value: item.fabricanteId,
+          data: item,
         }))
       ),
   });
-
-  const nomesQuimicosLista: SelectOptionType[] = [
-    { label: "Nome quimico MOCK 1", value: 1 },
-    { label: "Nome quimico MOCK 2", value: 2 },
-    { label: "Nome quimico MOCK 3", value: 3 },
-  ];
-
-  const nomesComerciaisLista: SelectOptionType[] = [
-    { label: "Nome comercial MOCK 1", value: 1 },
-    { label: "Nome comercial MOCK 2", value: 2 },
-    { label: "Nome comercial MOCK 3", value: 3 },
-  ];
 
   const historicoLista: ContratoHistoricoApiList[] = [
     {
@@ -187,71 +184,46 @@ export default function ContratoForm() {
       status: "Aprovado",
     },
   ]);
-  const [listaGridItens, setListaGridItens] = useState<ContratoItemFormData[]>([
-    {
-      seq: "",
-      codigo: "000544",
-      produto: "TYSABRI 20 MG ML FR. AMP. C 15 ML",
-      fabricante: "BIOGEN IDEC BRASIL PROD FARMC LTDA",
-      qtd: 0,
-      valNegociado: 0,
-      valFabrica: 7654.77,
-      percDesconto: 0,
-      percDescontoCap: 0,
-      valCompra: 0,
-      faturados: 0,
-      saldo: 0,
-      tipoProduto: "Refrigerado",
-      controlado: "Não",
-      licitLab: "",
-      statusLab: null,
-    },
-    {
-      seq: "",
-      codigo: "000544",
-      produto: "NEXIUM 40MG C 28 COMP",
-      fabricante: "ASTRAZENECA DO BRASIL LTDA",
-      qtd: 0,
-      valNegociado: 0,
-      valFabrica: 302,
-      percDesconto: 0,
-      percDescontoCap: 0,
-      valCompra: 0,
-      faturados: 0,
-      saldo: 0,
-      tipoProduto: "Refrigerado",
-      controlado: "Não",
-      licitLab: "",
-      statusLab: null,
-    },
-  ]);
+  const [listaGridItens, setListaGridItens] = useState<ContratoItemFormData[]>(
+    []
+  );
 
-  const { data: subStatusLista } = useQuery<SelectOptionType[]>({
+  const { data: subStatusLista } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["subStatusLista"],
     queryFn: () =>
       SubStatusService.list().then((data) =>
         data.map((item) => ({
-          label: item.fabricanteNome,
-          value: item.fabricanteId,
+          label: item.contratoSubStatusDescricao,
+          value: item.contratoSubStatusId,
+          data: item,
         }))
       ),
   });
 
-  const { data: modalidades } = useQuery<SelectOptionType[]>({
+  const { data: modalidades } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["modalidades"],
     queryFn: () =>
       ModalidadeService.list().then((data) =>
         data.map((item) => ({
           label: item.modalidadeLicitacaoDescricao,
           value: item.modalidadeLicitacaoId,
+          data: item,
         }))
       ),
   });
 
-  const { control, watch, handleSubmit, setValue, reset } =
-    useForm<ContratoFormData>({
-      resolver: zodResolver(ContratoSchema),
-    });
+  const {
+    control,
+    watch,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<ContratoFormData>({
+    resolver: zodResolver(ContratoSchema),
+  });
+
+  console.log("errors", errors);
 
   const {
     control: controlCnpj,
@@ -263,17 +235,48 @@ export default function ContratoForm() {
     control: controlItem,
     watch: watchItem,
     reset: resetItem,
-  } = useForm<{ item: ClienteApiList | null }>({});
+    getValues: getValuesItem,
+  } = useForm<{ item: ItemPedidosApiList | null }>({});
 
   const dialog = useDialogConfirm<{ index: number }>();
 
   const contratoStatusDescricao = watch("contratoStatusDescricao");
+  const propostaIdOrigem = watch("propostaIdOrigem");
   const clienteIdHeader: ClienteApiList | null = watch("clienteId");
   const estabelecimentoId = watch("estabelecimentoId");
   const cnpjFaturamento = watchCnpj("cnpjFaturamento");
 
+  const { data: enderecoPadraoClienteHeader } =
+    useQuery<ClienteEnderecoPadraoApi>({
+      queryKey: ["enderecoPadraoClienteHeader", clienteIdHeader?.clienteId],
+      queryFn: () =>
+        ClienteService.getEnderecoPadraoCliente(
+          clienteIdHeader?.clienteId
+        ).then((response) => {
+          console.log(response);
+
+          return response;
+        }),
+      // FabricanteService.list().then((data) =>
+      //   data.map((item) => ({
+      //     label: item.fabricanteNome,
+      //     value: item.fabricanteId,
+      //     data: item,
+      //   }))
+      // ),
+      // {},
+      enabled: clienteIdHeader != null,
+    });
+
+  console.log("enderecoPadraoClienteHeader", enderecoPadraoClienteHeader);
   console.log("cnpjFaturamento", cnpjFaturamento);
   console.log("clienteIdHeader", clienteIdHeader);
+
+  useEffect(() => {
+    if (isEdit && !isLoadingCds) {
+      loadContratoData();
+    }
+  }, [contratoData, isEdit, isLoadingCds]);
 
   useEffect(() => {
     if (clienteIdHeader != null) {
@@ -312,6 +315,8 @@ export default function ContratoForm() {
         onSelectItem={handleSelectContratoPesquisaItem}
         fabricantes={fabricantesLista}
         clienteIdHeader={clienteIdHeader}
+        estabelecimentoId={estabelecimentoId}
+        enderecoPadraoClienteHeader={enderecoPadraoClienteHeader}
       />
     );
   }, [
@@ -384,6 +389,32 @@ export default function ContratoForm() {
       </>
     );
   }, []);
+
+  async function loadContratoData() {
+    if (contratoData != null) {
+      const data = await ContratoTypesUtils.loadDataForm(contratoData);
+
+      const { formData, cnpjFaturamento } = data;
+
+      const cd = cdLista.find(
+        (item) =>
+          String(item.value) === String(formData.estabelecimentoId.value)
+      );
+      formData.estabelecimentoId = {
+        ...formData.estabelecimentoId,
+        data: cd.data,
+        label: cd.label,
+      };
+
+      if (formData != null) {
+        reset(formData);
+      }
+
+      if (Array.isArray(cnpjFaturamento) && cnpjFaturamento.length > 0) {
+        setCnpjFaturamentoList(cnpjFaturamento);
+      }
+    }
+  }
 
   function handleDeleteDocumento(index: number) {
     setDocumentosList((prev) => prev.filter((_, i) => i !== index));
@@ -525,7 +556,7 @@ export default function ContratoForm() {
 
   const columnsContratoItemList: AgColDef<ContratoItemFormData>[] = [
     {
-      field: "seq",
+      field: "itemId",
       headerName: "Seq",
       cellRenderer: (params: ICellRendererParams) => {
         const {
@@ -551,15 +582,15 @@ export default function ContratoForm() {
         );
       },
     },
-    { field: "codigo", headerName: "Código" },
+    { field: "itemId", headerName: "Código" },
     {
-      field: "produto",
+      field: "itemDescricao",
       headerName: "Produto",
       minWidth: 200,
     },
-    { field: "fabricante", headerName: "Fabricante", minWidth: 200 },
+    { field: "fabricanteId", headerName: "Fabricante", minWidth: 200 }, // trocar para fabricanteNome
     {
-      field: "qtd",
+      field: "quantidade",
       headerName: "Qtd",
       cellRenderer: (params: ICellRendererParams) => {
         const {
@@ -595,7 +626,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "valNegociado",
+      field: "valorNegociado",
       headerName: "Valor Negociado",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -632,7 +663,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "valFabrica",
+      field: "precoFabrica",
       headerName: "Preço Fábrica",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -669,7 +700,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "percDesconto",
+      field: "itemValorDesconto",
       headerName: "Desconto %",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -707,7 +738,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "percDescontoCap",
+      field: "itemValorDescontoCAP",
       headerName: "Desconto CAP %",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -745,7 +776,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "valCompra",
+      field: "precoCompra",
       headerName: "Preço Compra",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -781,10 +812,20 @@ export default function ContratoForm() {
         );
       },
     },
-    { field: "faturados", headerName: "Faturados" },
-    { field: "saldo", headerName: "Saldo" },
-    { field: "tipoProduto", headerName: "Tipo Produto", wrapHeaderText: true },
-    { field: "controlado", headerName: "Controlado" },
+    { field: "itemId", headerName: "Faturados" }, // ajustar pela api
+    { field: "itemId", headerName: "Saldo" }, // ajustar pela api
+    {
+      field: "tipoProdutoId",
+      headerName: "Tipo Produto",
+      wrapHeaderText: true,
+      cellRenderer: ({ value }: ICellRendererParams) =>
+        String(value) === "1" ? "Refrigerado" : "Não Refrigerado",
+    },
+    {
+      field: "itemControlado",
+      headerName: "Controlado",
+      cellRenderer: ({ value }: ICellRendererParams) => (value ? "Sim" : "Não"),
+    },
     {
       field: "licitLab",
       headerName: "Licit. Lab",
@@ -844,7 +885,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "codigo",
+      field: "itemId",
       headerName: "",
       maxWidth: 80,
       minWidth: 80,
@@ -859,10 +900,6 @@ export default function ContratoForm() {
       ),
     },
   ];
-
-  function handleSelectContratoPesquisaItem(item: any) {
-    console.log("handleSelectContratoPesquisaItem", item);
-  }
 
   function handleOnConfirmDelete() {
     dialog.handleClose();
@@ -898,18 +935,11 @@ export default function ContratoForm() {
     return Promise.resolve([]);
   }
 
-  function fetchItens(query: string, page: number): Promise<ProdutoApiList[]> {
-    if (estabelecimentoId == null) {
-      toast.error("Selecione um CD");
-      return Promise.resolve([]);
-    }
-
+  function fetchItens(query: string): Promise<ProdutoApiList[]> {
     if (query?.length >= 3) {
-      return ProdutoService.list({
-        item: query,
-        pageNumber: page,
-        pageSize: 50,
-      }).then((response) => response.data ?? []);
+      return ItemPedidoService.getItemFiltro({
+        filtro: query,
+      }).then((response) => response ?? []);
     }
 
     return Promise.resolve([]);
@@ -924,13 +954,150 @@ export default function ContratoForm() {
     setOpenContratoPesquisaItem(true);
   }
 
-  function handleAddPesquisaItem() {
-    if (estabelecimentoId == null) {
-      toast.error("Selecione um item para adicionar");
-      return;
+  function handleSelectContratoPesquisaItem(item: ItemPedidosApiList) {
+    console.log("handleSelectContratoPesquisaItem", item);
+    if (item != null) {
+      setListaGridItens((prev) => [
+        ...prev,
+        {
+          itemId: item.itemId,
+          unidadeMedidaId: item.unidadeMedidaSigla,
+          itemDescricao: item.itemDescricao,
+          itemInfComplementar: item.itemInfComplementar,
+          itemPesoBruto: item.itemPesoBruto,
+          itemPesoLiquido: item.itemPesoLiquido,
+          familiaComercialId: item.familiaComercialId,
+          familiaMaterialId: item.familiaMaterialId,
+          grupoEstoqueId: item.grupoEstoqueId,
+          fabricanteId: item.fabricanteId,
+          quantidade: 0,
+          valorNegociado: 0,
+          classificacaoFiscalId: item.classificacaoFiscalId,
+          itemRefrigerado: item.itemRefrigerado,
+          itemControlado: item.itemControlado,
+          tipoProdutoId: item.tipoProdutoId,
+          dataImplant: item.dataImplant,
+          itemCodEMS: item.itemCodEMS,
+          precoFabrica: item.precoFabrica,
+          itemValorDesconto: 0,
+          itemValorDescontoCAP: 0,
+          precoCompra: 0,
+          itemCodigoOrigem: item.itemCodigoOrigem,
+          itemCodTributacaoICMS: item.itemCodTributacaoICMS,
+          itemAliquotaIPI: item.itemAliquotaIPI,
+          itemCodRefer: item.itemCodRefer,
+          itemObsoleto: item.itemObsoleto,
+          // itemConv118: item.conv,  // ver esse campo
+          itemIsentoIcms: item.isentoFrete, // confirmar
+          // itemCategoria: item.cate, // ver esse campo
+          codigoSap: item.codSAPFornec,
+          // codidentific: item.i, //ver esse campo
+          // itemForma: item.forma, // ver esse campo
+          // itemConcentracao: item.concen, //ver esse campo
+          // itemQtdEmbalagem: item.e,// ver campo
+          // itemTipoCarga: item.compra, //ver
+          licitLab: "",
+          statusLab: null,
+        },
+      ]);
+
+      resetItem({ item: undefined });
+
+      itemSearchRef.current?.cleanInput();
+    } else {
+      //
     }
   }
 
+  const itemadd = watchItem("item");
+  console.log("itemadd", itemadd);
+
+  function handleAddPesquisaItem() {
+    const item = getValuesItem("item");
+    console.log("handleAddPesquisaItem", item);
+
+    console.log("handleSelectContratoPesquisaItem", item);
+    if (item != null) {
+      setListaGridItens((prev) => [
+        ...prev,
+        {
+          itemId: item.itemId,
+          unidadeMedidaId: item.unidadeMedidaSigla,
+          itemDescricao: item.itemDescricao,
+          itemInfComplementar: item.itemInfComplementar,
+          itemPesoBruto: item.itemPesoBruto,
+          itemPesoLiquido: item.itemPesoLiquido,
+          familiaComercialId: item.familiaComercialId,
+          familiaMaterialId: item.familiaMaterialId,
+          grupoEstoqueId: item.grupoEstoqueId,
+          fabricanteId: item.fabricanteId,
+          quantidade: 0,
+          valorNegociado: 0,
+          classificacaoFiscalId: item.classificacaoFiscalId,
+          itemRefrigerado: item.itemRefrigerado,
+          itemControlado: item.itemControlado,
+          tipoProdutoId: item.tipoProdutoId,
+          dataImplant: item.dataImplant,
+          itemCodEMS: item.itemCodEMS,
+          precoFabrica: item.precoFabrica,
+          itemValorDesconto: 0,
+          itemValorDescontoCAP: 0,
+          precoCompra: 0,
+          itemCodigoOrigem: item.itemCodigoOrigem,
+          itemCodTributacaoICMS: item.itemCodTributacaoICMS,
+          itemAliquotaIPI: item.itemAliquotaIPI,
+          itemCodRefer: item.itemCodRefer,
+          itemObsoleto: item.itemObsoleto,
+          // itemConv118: item.conv,  // ver esse campo
+          itemIsentoIcms: item.isentoFrete, // confirmar
+          // itemCategoria: item.cate, // ver esse campo
+          codigoSap: item.codSAPFornec,
+          // codidentific: item.i, //ver esse campo
+          // itemForma: item.forma, // ver esse campo
+          // itemConcentracao: item.concen, //ver esse campo
+          // itemQtdEmbalagem: item.e,// ver campo
+          // itemTipoCarga: item.compra, //ver
+          licitLab: "",
+          statusLab: null,
+        },
+      ]);
+
+      resetItem({ item: undefined });
+
+      itemSearchRef.current?.cleanInput();
+    } else {
+      //
+    }
+  }
+
+  function renderItemOption(props, option: ProdutoApiList) {
+    return (
+      <li {...props} key={`${option.itemId}-${option.fabricanteNome}`}>
+        <Stack direction="column" flexGrow={1}>
+          <Typography
+            sx={{ fontSize: 12, fontWeight: 600 }}
+            color="var(--mui-palette-primary-main)"
+          >
+            {option.itemDescricao}
+          </Typography>
+          <Grid container columnSpacing={2} flexGrow={1} wrap="wrap">
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color="var(--mui-palette-neutral-800)"
+              >
+                <strong>Fabricante:</strong> {option.fabricanteNome}
+              </Typography>
+            </Grid>
+          </Grid>
+        </Stack>
+      </li>
+    );
+  }
   function renderClientOption(props, option: ClienteApiList) {
     return (
       <li {...props} key={`${option.clienteId}-${option.ufId}`}>
@@ -1036,6 +1203,11 @@ export default function ContratoForm() {
               getOptionKey={(opt) => opt.ufId}
               paginated
               renderOption={renderClientOption}
+              helperText={
+                clienteIdHeader != null
+                  ? `${clienteIdHeader.clienteIdERP} - ${clienteIdHeader.clienteRazaoSocial}`
+                  : null
+              }
             />
 
             <AutocompleteControl
@@ -1062,12 +1234,20 @@ export default function ContratoForm() {
               xs: 12,
             }}
           >
-            <InputControl
-              control={control}
-              label="Representante"
-              name="representanteId"
-              disabled
-            />
+            <Stack
+              height="74px"
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <Stack direction="row" gap="8px">
+                <InputLabel>Representante:</InputLabel>
+                <Typography sx={{ fontSize: 14 }}>
+                  {clienteIdHeader?.representanteNome}
+                </Typography>
+              </Stack>
+            </Stack>
+
             <InputControl
               control={control}
               label="Link da Pasta"
@@ -1086,7 +1266,9 @@ export default function ContratoForm() {
               />
               <Stack direction="row" gap="8px">
                 <InputLabel>Status:</InputLabel>
-                <Typography sx={{ fontSize: 14 }}> {}</Typography>
+                <Typography sx={{ fontSize: 14 }}>
+                  {contratoStatusDescricao}
+                </Typography>
               </Stack>
             </Stack>
 
@@ -1139,12 +1321,26 @@ export default function ContratoForm() {
               label="Doc. efetivo entrega"
               name="contratoLicitacaoDoctEfetivo"
             />
-            <InputControl
+            {/* <InputControl
               control={control}
               label="Proposta Origem"
               name="propostaIdOrigem"
               disabled
-            />
+            /> */}
+
+            <Stack
+              height="74px"
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <Stack direction="row" gap="8px">
+                <InputLabel>Proposta Origem:</InputLabel>
+                <Typography sx={{ fontSize: 14 }}>
+                  {propostaIdOrigem}
+                </Typography>
+              </Stack>
+            </Stack>
 
             <Stack
               height="74px"
@@ -1431,6 +1627,8 @@ export default function ContratoForm() {
                 getOptionLabel={(opt) => `${opt.itemDescricao}`}
                 getOptionKey={(opt) => opt.itemId}
                 paginated
+                renderOption={renderItemOption}
+                ref={itemSearchRef}
               />
               <Tooltip title="Adicionar">
                 <IconButton color="primary" onClick={handleAddPesquisaItem}>

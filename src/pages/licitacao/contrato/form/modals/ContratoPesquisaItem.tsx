@@ -4,12 +4,15 @@ import { Stack } from "@mui/system";
 import {
   AgColDef,
   AgTable,
+  AsyncAutocompleteControl,
+  AsyncAutocompleteRef,
   AutocompleteControl,
   Button,
+  ICellRendererParams,
   Modal,
   SelectOptionType,
 } from "gruposc-ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { FaCheck } from "react-icons/fa";
 import AutoSizer from "react-virtualized-auto-sizer";
@@ -18,7 +21,11 @@ import { useQuery } from "@tanstack/react-query";
 import { OptionSchema } from "../../../../../globalTypes/OptionSchema";
 import z from "zod";
 import { toast } from "react-toastify";
-import { ClienteApiList } from "../ContratoForm.Schema";
+import { ClienteApiList, SelectOptionTypeData } from "../ContratoForm.Schema";
+import { FiliaisApiList } from "../../types/FiliaisTypes";
+import ItemPedidoService from "../../services/ItemPedidoService";
+import { ClienteEnderecoPadraoApi } from "../../types/ClienteTypes";
+import { ItemPedidosApiList } from "../../types/ItemPedidoTypes";
 
 const FilterSchema = z.object({
   nomeComercial: OptionSchema.nullable().optional(),
@@ -37,9 +44,11 @@ const defaultFilters: Partial<FilterType> = {
 interface ContratoPesquisaItemProps {
   open: boolean;
   onClose: () => void;
-  onSelectItem: (item: any) => void;
-  fabricantes: SelectOptionType[];
+  onSelectItem: (item: ItemPedidosApiList) => void;
+  fabricantes: SelectOptionTypeData[];
   clienteIdHeader: ClienteApiList | null;
+  estabelecimentoId: SelectOptionTypeData;
+  enderecoPadraoClienteHeader: ClienteEnderecoPadraoApi;
 }
 
 export function ContratoPesquisaItem({
@@ -48,13 +57,13 @@ export function ContratoPesquisaItem({
   fabricantes,
   onSelectItem,
   clienteIdHeader,
+  estabelecimentoId,
+  enderecoPadraoClienteHeader,
 }: ContratoPesquisaItemProps) {
-  const [count, setCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
+  const nomeQuimicoRef = useRef<AsyncAutocompleteRef>(null);
+  const nomeComercialRef = useRef<AsyncAutocompleteRef>(null);
 
-  const [data, setData] = useState([]);
   const pageSize = 50;
-  const [loadingItens, setLoadingItens] = useState(false);
 
   const [filters, setFilters] = useState<Partial<FilterType>>(defaultFilters);
 
@@ -65,39 +74,75 @@ export function ContratoPesquisaItem({
     }
   );
 
+  const { data, isLoading, refetch } = useQuery<ItemPedidosApiList[]>({
+    queryKey: ["ItemPedidos"],
+    queryFn: () =>
+      ItemPedidoService.getItem({
+        itemId: String(filters?.nomeComercial?.value),
+        clienteId: clienteIdHeader.clienteId,
+        ufOrigem: (estabelecimentoId?.data as FiliaisApiList)?.ufId,
+        ufDestino: enderecoPadraoClienteHeader.ufId,
+        isContrato: true,
+      }),
+    enabled: false,
+  });
+
   const fabricante = watch("fabricante");
+  const nomeQuimico = watch("nomeQuimico");
   const nomeComercial = watch("nomeComercial");
 
-  const { data: nomesQuimicos, isLoading: isLoadingNomesQuimicos } = useQuery<
-    SelectOptionType[]
-  >({
-    queryKey: ["nomesQuimicos", fabricante],
-    queryFn: () =>
-      FabricanteService.listNomesQuimicos(fabricante.value).then((data) =>
-        data.map((item) => ({
-          label: item.familiaMaterialDescricao,
-          value: item.familiaMaterialId,
-        }))
-      ),
-    enabled: fabricante != null,
-  });
-
-  const { data: nomesComerciais } = useQuery<SelectOptionType[]>({
-    queryKey: ["nomesComerciais"],
-    queryFn: () =>
-      FabricanteService.listNomeComercial().then((data) =>
-        data.map((item) => ({
-          label: item.familiaMaterialDescricao,
-          value: item.familiaMaterialId,
-        }))
-      ),
-  });
+  useEffect(() => {
+    refetch();
+  }, [filters]);
 
   useEffect(() => {
-    handleGetData(1);
-    setData([]);
-    setCount(0);
-  }, [filters]);
+    nomeQuimicoRef.current?.cleanInput();
+    nomeComercialRef.current?.cleanInput();
+    setValue("nomeQuimico", null);
+    setValue("nomeComercial", null);
+  }, [fabricante]);
+
+  useEffect(() => {
+    nomeComercialRef.current?.cleanInput();
+    setValue("nomeComercial", null);
+  }, [nomeQuimico]);
+
+  function fetchNomesQuimicos(
+    query: string,
+    page: number
+  ): Promise<SelectOptionType[]> {
+    return FabricanteService.listNomesQuimicos({
+      descricao: query?.length > 0 ? query : null,
+      fabricanteId: fabricante?.value ?? null,
+      pageNumber: page,
+      pageSize,
+    }).then(
+      ({ data }) =>
+        data?.map?.((item) => ({
+          label: item.familiaMaterialDescricao,
+          value: item.familiaMaterialId,
+        })) ?? []
+    );
+  }
+
+  function fetchNomesComerciais(
+    query: string,
+    page: number
+  ): Promise<SelectOptionType[]> {
+    return FabricanteService.listNomeComercial({
+      descricao: query?.length > 0 ? query : null,
+      fabricanteId: fabricante?.value ?? null,
+      familiaMaterialId: nomeQuimico?.value ?? null,
+      pageNumber: page,
+      pageSize,
+    }).then(
+      ({ data }) =>
+        data?.map?.((item) => ({
+          label: item.itemDescricao,
+          value: item.itemId,
+        })) ?? []
+    );
+  }
 
   function handleClose() {
     onClose?.();
@@ -111,74 +156,39 @@ export function ContratoPesquisaItem({
   function handleSearch(data: FilterType) {
     if (nomeComercial == null) {
       toast.error("Selecione um Nome Comercial!");
-    } if (clienteIdHeader == null){
+    }
+    if (clienteIdHeader == null) {
       toast.error("Cliente não selecionado!");
     } else {
       setFilters(data);
     }
   }
 
-  async function handleGetData(page: number) {
-    setLoadingItens(true);
-
-    try {
-      const response = await FabricanteService.listItens({
-        fabricanteId: filters?.fabricante?.value ?? null,
-        familiaMaterialId: filters?.nomeComercial?.value ?? null,
-        itemId: filters?.nomeQuimico?.value ?? null,
-        pageNumber: page,
-        pageSize,
-      });
-
-      const { data: rows, hasNextPage } = response;
-
-      let newData = [...rows];
-
-      if (page > currentPage) {
-        newData = [...data, ...newData];
-      }
-
-      let newCount = 0;
-
-      if (hasNextPage) {
-        const rowWithFullPages = pageSize * page;
-        newCount = rowWithFullPages + 1;
-      } else {
-        if (page <= 1) {
-          newCount = rows.length;
-        } else {
-          const fullPages = page - 1;
-          const rowWithFullPages = fullPages * pageSize;
-          newCount = rowWithFullPages + rows.length;
-        }
-      }
-
-      setCurrentPage(page);
-      setData(newData);
-      setCount(newCount);
-      setLoadingItens(false);
-    } catch (e) {
-      console.log("erro handleGetData", e);
-    }
+  function handleSelectItem(item: ItemPedidosApiList) {
+    onSelectItem?.(item);
+    onClose();
   }
 
-  const columns: AgColDef<any>[] = [
-    { field: "codigo", headerName: "Código" },
-    { field: "item", headerName: "Item" },
-    { field: "un", headerName: "Un" },
-    { field: "familiaMaterial", headerName: "Família Material" },
-    { field: "grupoEstoque", headerName: "Grupo Estoque" },
-    { field: "fabricante", headerName: "Fabricante" },
+  const columns: AgColDef<ItemPedidosApiList>[] = [
+    { field: "itemId", headerName: "Código" },
+    { field: "itemDescricao", headerName: "Item" },
+    { field: "unidadeMedidaSigla", headerName: "Un" },
+    { field: "familiaMaterialDescricao", headerName: "Família Material" },
+    { field: "grupoEstoqueDescricao", headerName: "Grupo Estoque" },
+    { field: "fabricanteNomeAbreviado", headerName: "Fabricante" },
     { field: "precoFabrica", headerName: "Preço Fábrica" },
     {
-      field: "codigo",
+      field: "itemId",
       headerName: "Selecionar",
       maxWidth: 80,
       minWidth: 80,
-      cellRenderer: () => (
+      cellRenderer: (params: ICellRendererParams) => (
         <Stack direction="row">
           <Tooltip title="Selecionar Item">
-            <IconButton color="success" onClick={() => {}}>
+            <IconButton
+              color="success"
+              onClick={() => handleSelectItem(params?.data)}
+            >
               <FaCheck size={24} />
             </IconButton>
           </Tooltip>
@@ -223,15 +233,16 @@ export function ContratoPesquisaItem({
                 xs: 12,
               }}
             >
-              <AutocompleteControl
+              <AsyncAutocompleteControl<SelectOptionType>
+                key={`${fabricante?.value}`}
                 control={control}
                 label="Nome Químico"
                 name="nomeQuimico"
-                options={nomesQuimicos ?? []}
-                getOptionLabel={(op) =>
-                  op?.label != null ? String(op.label) : ""
-                }
-                disabled={fabricante == null || isLoadingNomesQuimicos}
+                fetchOptions={fetchNomesQuimicos}
+                getOptionLabel={(opt) => String(opt?.label ?? "")}
+                getOptionKey={(opt) => opt?.value}
+                paginated
+                ref={nomeQuimicoRef}
               />
             </Grid>
             <Grid
@@ -241,14 +252,16 @@ export function ContratoPesquisaItem({
                 xs: 12,
               }}
             >
-              <AutocompleteControl
+              <AsyncAutocompleteControl<SelectOptionType>
+                key={`${fabricante?.value}-${nomeQuimico?.value}`}
                 control={control}
                 label="Nome Comercial"
                 name="nomeComercial"
-                options={nomesComerciais ?? []}
-                getOptionLabel={(op) =>
-                  op?.label != null ? String(op.label) : ""
-                }
+                fetchOptions={fetchNomesComerciais}
+                getOptionLabel={(opt) => String(opt?.label ?? "")}
+                getOptionKey={(opt) => opt?.value}
+                paginated
+                ref={nomeComercialRef}
               />
             </Grid>
           </Grid>
@@ -268,12 +281,13 @@ export function ContratoPesquisaItem({
         <Stack flex={1}>
           <AutoSizer>
             {({ height, width }) => (
-              <AgTable
+              <AgTable<ItemPedidosApiList>
                 columnDefs={columns}
                 rowData={data}
-                totalCount={1}
+                totalCount={data?.length ?? 0}
+                pageSize={pageSize}
                 paginationType="infinite"
-                onGetData={handleGetData}
+                loading={isLoading}
                 height={height}
                 minHeight={height}
                 width={width}

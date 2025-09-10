@@ -1,5 +1,13 @@
 import { apiBaseContratoQuery } from "@/utils/Api";
-import { FabricanteApiList, FabricanteItemApiList, FabricanteItemParams, FabricanteNomesComerciaisApiList, FabricanteNomesQuimicosApiList } from "../types/FabricanteTypes";
+import {
+  FabricanteApiList,
+  FabricanteItemApiList,
+  FabricanteItemParams,
+  FabricanteNomesComerciaisApiList,
+  FabricanteNomesComerciaisParams,
+  FabricanteNomesQuimicosApiList,
+  FabricanteNomesQuimicosParams,
+} from "../types/FabricanteTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 
 class FabricanteService {
@@ -10,17 +18,19 @@ class FabricanteService {
     });
   };
 
-  listNomesQuimicos = (fabricanteId?: string | number) => {
-    return apiBaseContratoQuery<FabricanteNomesQuimicosApiList[]>({
-      url: `/fabricante/nomesQuimicos${fabricanteId != null ? `/${fabricanteId}` : ''}`,
+  listNomesQuimicos = (params: FabricanteNomesQuimicosParams) => {
+    return apiBaseContratoQuery<ResponseHasNextType<FabricanteNomesQuimicosApiList>>({
+      url: `/fabricante/nomesQuimicos`,
       method: "GET",
+      params,
     });
   };
 
-  listNomeComercial = () => {
-    return apiBaseContratoQuery<FabricanteNomesComerciaisApiList[]>({
+  listNomeComercial = (params: FabricanteNomesComerciaisParams) => {
+    return apiBaseContratoQuery<ResponseHasNextType<FabricanteNomesComerciaisApiList>>({
       url: `/fabricante/nomeComercial`,
       method: "GET",
+      params,
     });
   };
 

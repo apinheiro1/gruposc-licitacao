@@ -1,10 +1,10 @@
 import { apiBaseContratoQuery } from "@/utils/Api";
-import { FabricanteApiList } from "../types/FabricanteTypes";
+import { SubStatusApiList } from "../types/FabricanteTypes";
 
 class SubStatusService {
   list = () => {
-    return apiBaseContratoQuery<FabricanteApiList[]>({
-      url: "/subStatus",
+    return apiBaseContratoQuery<SubStatusApiList[]>({
+      url: "/contrato/subStatus",
       method: "GET",
     });
   };

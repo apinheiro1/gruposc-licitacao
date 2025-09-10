@@ -124,6 +124,13 @@ export const contratoApi = axios.create({
   },
 });
 
+export const itemPedidoApi = axios.create({
+  baseURL: `${appConfig.gatewayUrl}/item-pedido/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
 export const empenhoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-empenho/api/v1`,
   headers: {
@@ -225,6 +232,13 @@ export const apiBaseContratoQuery = async <TResponse>(
   requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
   const response = await contratoApi.request<TResponse>(requestConfig);
+  return response?.data;
+};
+
+export const apiBaseItemPedidoQuery = async <TResponse>(
+  requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+  const response = await itemPedidoApi.request<TResponse>(requestConfig);
   return response?.data;
 };
 
