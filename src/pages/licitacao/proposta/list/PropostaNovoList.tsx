@@ -12,7 +12,7 @@ import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
 import { Chip, Grid2 as Grid, IconButton } from '@mui/material';
 import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill, } from 'react-icons/ri';
+import { MdAddBox } from 'react-icons/md';
 import { FaCircle } from 'react-icons/fa';
 import { RouterLink } from '@/components';
 import {
@@ -36,7 +36,7 @@ import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
 import { toast } from 'react-toastify'
 import { ChecklistStatus } from '../constants/PropostaConstants';
-
+import { PropostaGeradorForm } from '../form/PropostaGeradorForm';
 const STATUS_CHECKLIST_STATUS = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
@@ -65,6 +65,8 @@ export function PropostaNovoList() {
   const [dataChecklist, setDataChecklist] = useState([]);
   const [count, setCount] = useState(0);
   const [loadingChecklist, setLoadingChecklist] = useState(true);
+  const [openFormItem, setOpenFormItem] = useState(false);
+  const [selectedItemId, setSelectedItem] = useState<string>(null);
   const pageSize = 50;
 
   useEffect(() => {
@@ -165,16 +167,33 @@ export function PropostaNovoList() {
         minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataSessao).format('DD/MM/YYYY'),
-      },     
+      },
 
       {
         field: 'propostaId',
         headerName: 'Actions',
-        width: 120,
-        cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction='row' gap='4px'>
-          </Stack>
-        ),
+        minWidth: 170,
+        cellRenderer: ({ data: row }): React.JSX.Element | null => {
+          if (row.status !== ChecklistStatus.lib.value) {
+            return null;
+          }
+
+          return (
+            <Stack
+              direction="row"
+              justifyContent="flex-start"
+              sx={{
+                fontSize: 12,
+                cursor: "default",
+              }}
+            >
+              <Button variant="outlined" color="primary" onClick={() => handleNewItem(row.checkListId)}>
+                Gerar Proposta
+              </Button>
+            </Stack>
+          );
+        }
+
       },
 
     ];
@@ -190,6 +209,25 @@ export function PropostaNovoList() {
   function handleSearch(data: ChecklistFilterForm) {
     setFilters(data);
   }
+
+  function handleNewItem(item: any) {
+    if (item) {
+      setSelectedItem(item);
+      setOpenFormItem(true);
+    }
+  }
+
+
+  const handleCloseModal = () => {
+    setOpenFormItem(false);
+    setSelectedItem(null);
+  };
+
+  const handleSaveItem = (
+    checkListId: string,
+  ) => {
+    handleCloseModal();
+  };
 
   function renderAllFilters() {
     return (
@@ -267,12 +305,16 @@ export function PropostaNovoList() {
         >
           <AutocompleteControl
             control={control}
-            label='Status '
+            label='Status'
             name='status'
             options={Object.values(ChecklistStatus)}
-            getOptionLabel={(option) =>
-              typeof option === "string" ? option : option?.label ?? ""
-            }
+            getOptionLabel={(option) => {
+              if (option == null) return '';
+              if (typeof option === 'string') return option;
+              return option.label || '';
+            }}
+            isOptionEqualToValue={(option, value) => option.value === value.value}
+            multiple
           />
         </Grid>
 
@@ -329,29 +371,19 @@ export function PropostaNovoList() {
     );
   }
 
-  async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
+  async function handleExportarRelatorio() {
     const filtros = ChecklistTypesUtils.toApiFilter(filters);
-
     try {
       let response;
 
-      if (tipo === 'detalhado') {
-        response = await RelatorioSimplificadoService.excelSimplificado({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      } else {
-        response = await ChecklistService.list({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      }
+      response = await ChecklistService.gerarExcelchecklist({
+        ...filtros,
+        exportarComo: 'Excel',
+      });
 
       downloadBlobFile(
-        response.data,
-        tipo === 'resumido'
-          ? 'relatorio-proposta.xlsx'
-          : 'relatorio-proposta.xlsx',
+        response as BlobPart,
+        'SelecaoCheckList.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {
@@ -366,7 +398,7 @@ export function PropostaNovoList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
-          onClick={() => handleExportarRelatorio('resumido')}
+          onClick={() => handleExportarRelatorio()}
         >
           Exportar
         </Button>
@@ -383,40 +415,44 @@ export function PropostaNovoList() {
   }
 
   return (
-    <Stack
-      direction='column'
-      flexGrow={1}
-      flexBasis={0}
-      gap={'14px'}
-      height='100%'
-    >
-      <CardFilter
-        title='Filtros'
-        onClear={handleClear}
-        onSearch={handleSubmit(handleSearch)}
-        headerButtons={renderHeaderButtons()}
-        allFilters={renderAllFilters()}
-        singleFilter={renderSingleFilter()}
-      />
-      <Stack flexGrow={1}>
-        <AutoSizer>
-          {({ height, width }) => (
-            <AgTable<PropostaNovoApiList>
-              columnDefs={getTableColumns()}
-              rowData={dataChecklist}
-              totalCount={count}
-              paginationType='infinite'
-              onGetData={handleGetData}
-              pageSize={pageSize}
-              loading={loadingChecklist}
-              page={currentPage}
-              autoFireFirstTime={false}
-              height={height}
-              width={width}
-            />
-          )}
-        </AutoSizer>
+    <>
+      <Stack
+        direction='column'
+        flexGrow={1}
+        flexBasis={0}
+        gap={'14px'}
+        height='100%'
+      >
+        <CardFilter
+          title='Filtros'
+          onClear={handleClear}
+          onSearch={handleSubmit(handleSearch)}
+          headerButtons={renderHeaderButtons()}
+          allFilters={renderAllFilters()}
+          singleFilter={renderSingleFilter()}
+        />
+        <Stack flexGrow={1}>
+          <AutoSizer>
+            {({ height, width }) => (
+              <AgTable<PropostaNovoApiList>
+                columnDefs={getTableColumns()}
+                rowData={dataChecklist}
+                totalCount={count}
+                paginationType='infinite'
+                onGetData={handleGetData}
+                pageSize={pageSize}
+                loading={loadingChecklist}
+                page={currentPage}
+                autoFireFirstTime={false}
+                height={height}
+                width={width}
+                localeText={{ noRowsToShow: 'Nenhum registro encontrado' }}
+              />
+            )}
+          </AutoSizer>
+        </Stack>
       </Stack>
-    </Stack>
+      <PropostaGeradorForm open={openFormItem} item={selectedItemId} onSave={handleSaveItem} onClose={handleCloseModal} />
+    </>
   );
 }

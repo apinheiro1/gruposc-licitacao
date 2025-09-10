@@ -14,6 +14,7 @@ type EmpenhoSaveButtonProps = {
     saveLabel?: string
     onSuccess?: () => void
     onError?: (err: any) => void
+    getValues?: any
 }
 
 export function EmpenhoSaveButton({
@@ -25,6 +26,7 @@ export function EmpenhoSaveButton({
     saveLabel = 'Salvar',
     onSuccess,
     onError,
+    getValues, 
 }: EmpenhoSaveButtonProps) {
     const [saving, setSaving] = useState(false)
 
@@ -34,8 +36,17 @@ export function EmpenhoSaveButton({
                 toast.error('Selecione um contrato antes de salvar');
                 return;
             }
+            let payload 
+            if(getValues !== undefined){
+              payload = {
+                ...empenho,
+                empenhoCodigoId: String(getValues("propostaIdOrigem")),
+            } 
+            } else {
+              payload = empenho
+            }
             setSaving(true)
-            await NovoEmpenhosService.salvarEmpenho({ empenho, itens, documentos })
+            await NovoEmpenhosService.salvarEmpenho({ empenho:payload, itens, documentos })
             toast.success('Empenho salvo com sucesso!')
             onSuccess?.()
         } catch (err: any) {

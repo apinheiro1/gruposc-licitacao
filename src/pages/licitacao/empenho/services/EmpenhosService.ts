@@ -129,6 +129,13 @@ class EmpenhosService {
       params,
     });
   };
+  cancelar = (params) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/cancelar',
+      method: 'POST',
+      data: params,
+    });
+  };
 }
 
 export default new EmpenhosService();
