@@ -26,6 +26,7 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
   async function handleGetDataFiles(p: number) {
     if (!open || !params) return;
     setLoading(true);
+
     try {
       const resp = await NovoEmpenhosService.carregarDadosAnexo({
         ...params,
@@ -33,14 +34,16 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
         pageSize,
       });
 
-      const raw = resp?.data;
-      const parsed =
-        typeof raw === "string" ? JSON.parse(raw) : raw ?? { data: [] };
 
-      const list = Array.isArray(parsed?.data) ? parsed.data : [];
+      const list = resp?.data ?? [];
+      const hasNextPage = resp?.hasNextPage ?? false;
 
       const mapped: Row[] = list.map((r: any) => ({
-        id: Number(r?.contratoDoctoSeq ?? 0),
+        clienteId: Number(r?.clienteId ?? 0),
+        contratoLicitacaoId: String(r?.contratoLicitacaoId ?? ""),
+        contratoLicitacaoSeq: Number(r?.contratoLicitacaoSeq ?? 0),
+        estabelecimentoId: String(r?.estabelecimentoId ?? ""),
+        contratoDoctoSeq: Number(r?.contratoDoctoSeq ?? 0),
         contratoDoctoNomeArquivo: String(r?.contratoDoctoNomeArquivo ?? ""),
         contratoDoctoExtensao: String(r?.contratoDoctoExtensao ?? ""),
         contratoDoctoDataEmissao: r?.contratoDoctoDataEmissao ?? null,
@@ -48,10 +51,10 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
         contratoDoctoObservacoes: String(r?.contratoDoctoObservacoes ?? ""),
       }));
 
+      console.log("Mapped rows:", mapped);
+
       const newData = p > page ? [...rows, ...mapped] : mapped;
-      const hasNext =
-        Boolean(parsed?.hasNextPage) || mapped.length === pageSize;
-      const newCount = hasNext
+      const newCount = hasNextPage
         ? pageSize * p + 1
         : (p - 1) * pageSize + mapped.length;
 
@@ -64,6 +67,7 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
       setLoading(false);
     }
   }
+
 
   // function handleDownloadFile(id: number) {
   //   // TODO: plugar endpoint de download quando disponível.

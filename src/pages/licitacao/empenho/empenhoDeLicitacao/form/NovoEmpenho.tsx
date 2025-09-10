@@ -226,6 +226,7 @@ export function NovoEmpenhoDeLicitacao() {
       documentos={empenhoDocumentoAnexos}
       cancelHref="/empenho"
       saveLabel="Salvar"
+      getValues={getValues} 
       onSuccess={() => {
         reset(defaultFilters)
         setData([])
@@ -238,18 +239,18 @@ export function NovoEmpenhoDeLicitacao() {
     />
   )
   function handleOpenProcessoAnexo() {
-  if (!itemCnpjCliente) {
-    toast.error('Selecione um CNPJ/Contrato antes de abrir os documentos.');
-    return;
-  }
+    if (!itemCnpjCliente) {
+      toast.error('Selecione um CNPJ/Contrato antes de abrir os documentos.');
+      return;
+    }
 
-  openProcessoAnexo({
-    contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
-    clienteId: Number(itemCnpjCliente.clienteId),
-    estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
-    contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
-  });
-}
+    openProcessoAnexo({
+      contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
+      clienteId: Number(itemCnpjCliente.clienteId),
+      estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
+      contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
+    });
+  }
   function handleRemoveEmpenhoItem(row: any) {
     setData((prev) => {
       const next = prev.filter((r: any) => String(r.Codigo) !== String(row.Codigo));
@@ -583,6 +584,7 @@ export function NovoEmpenhoDeLicitacao() {
               label='Empenho/Documento'
               name='propostaIdOrigem'
               fullWidth
+              onChange={(e: any) => setValue("propostaIdOrigem", e.target.value)}
             />
             <IconButton
               size='small'
@@ -911,30 +913,6 @@ export function NovoEmpenhoDeLicitacao() {
     setValue('contratoLicitacaoPrazo', item.contratoLicitacaoPrazo);
     setValue('contratoLicitacaoDoctEfetivo', item.contratoLicitacaoDoctEfetivo);
     setValue('contratoLicitacaoDataLimite', item.contratoLicitacaoDataLimite?.split('T')[0] ?? '');
-
-    // {
-//     "Itens[0].ItemId": [
-//         "O ItemId é obrigatório!"
-//     ],
-//     "Itens[0].TipoPedidoId": [
-//         "O TipoPedidoId é obrigatório!"
-//     ],
-//     "Itens[0].TipoEnderecoId": [
-//         "O TipoEnderecoId é obrigatório!"
-//     ],
-//     "Itens[0].EmpenhoCodigoId": [
-//         "The EmpenhoCodigoId field is required."
-//     ],
-//     "Itens[0].EmpenhoStatusId": [
-//         "O EmpenhoStatusId é obrigatório!"
-//     ],
-//     "Itens[0].EstabelecimentoId": [
-//         "O EstabelecimentoId é obrigatório!"
-//     ],
-//     "Itens[0].ContratoLicitacaoId": [
-//         "O ContratoLicitacaoId é obrigatório!"
-//     ]
-// }
 
     setEmpenho({
       contratoLicitacaoId: String(item.contratoLicitacaoId),

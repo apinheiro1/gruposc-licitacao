@@ -45,6 +45,8 @@ import { EmpenhoDocumentoAnexoDetalhar } from "./components/EmpenhoDocumentoAnex
 import { EmpenhoHistorico } from "./components/EmpenhoHistorico"
 import { EmpenhoSaveButton } from "./components/SaveButton"
 import { VisualizarPedidos } from './components/VisualizarPedidos'
+import { useProcessoAnexoModal } from "./hooks/useProcessoAnexoModal"
+import { CancelEmpenhoDialog } from "./components/CancelEmpenhoDialog"
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -99,7 +101,9 @@ export function EditarEmpenhoDeLicitacao() {
   const [showModalVisualizarPedidos, setShowModalVisualizarPedidos] = useState(false);
   const [openDialogConfirm, setOpenDialogConfirm] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<ItemEmpenho | null>(null);
-  const [itensEmpenhoAprovar, setItensEmpenhoAprovar]  = useState([]);
+  const [itensEmpenhoAprovar, setItensEmpenhoAprovar] = useState([]);
+  const { openProcessoAnexo, ProcessoAnexoModal } = useProcessoAnexoModal();
+  const [openDialogCancel, setOpenDialogCancel] = useState(false);
 
   const [items, setItems] = useState<any[]>([]);
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
@@ -133,22 +137,22 @@ export function EditarEmpenhoDeLicitacao() {
   }, [dataEmpenhoList]);
 
   useEffect(() => {
-  if (dataEmpenhoList) {
-    EmpenhosService.carregaDadosAnexoEmpenho({
-      contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
-      clienteId: dataEmpenhoList.clienteId,
-      estabelecimentoId: dataEmpenhoList.estabelecimentoId,
-      contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
-      tipoPedidoId: Number(dataEmpenhoList.tipoPedidoId),
-      empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
-      clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
-    }).then(res => {
-      setEmpenhoDocumentoAnexos(res.data ?? []);
-    }).catch(err => {
-      console.error("Erro ao carregar anexos:", err);
-    });
-  }
-}, [dataEmpenhoList]);
+    if (dataEmpenhoList) {
+      EmpenhosService.carregaDadosAnexoEmpenho({
+        contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+        clienteId: dataEmpenhoList.clienteId,
+        estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+        contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
+        tipoPedidoId: Number(dataEmpenhoList.tipoPedidoId),
+        empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+        clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+      }).then(res => {
+        setEmpenhoDocumentoAnexos(res.data ?? []);
+      }).catch(err => {
+        console.error("Erro ao carregar anexos:", err);
+      });
+    }
+  }, [dataEmpenhoList]);
 
   const { data: naturezaempenho } = useQuery<SelectOptionType[]>({
     queryKey: ["naturezaempenho"],
@@ -161,11 +165,23 @@ export function EditarEmpenhoDeLicitacao() {
       ),
   });
 
-  function onSubmit(data) {
-    console.log("empenho", dataEmpenhoList);
-    console.log("itens", items[0]);
-    console.log("documentos", empenhoDocumentoAnexos);
-  }
+  // function onCancel(motivoCancelamento: string) {
+  //   EmpenhosService.cancelar(
+  //     {
+  //       contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+  //       clienteId: dataEmpenhoList.clienteId,
+  //       estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+  //       contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
+  //       empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+  //       tipoPedidoId: dataEmpenhoList.tipoPedidoId,
+  //       clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+  //       empenhoData: new Date().toISOString(),
+  //       empenhoDataEmissao: new Date().toISOString(),
+  //       usuarioId: dataEmpenhoList.usuarioId,
+  //       motivoCancelamento
+  //     }
+  //   )
+  // }
 
   function handleHistorico() {
     if (activeFields) {
@@ -197,11 +213,11 @@ export function EditarEmpenhoDeLicitacao() {
           Histórico
         </Button>
         <Button
-          variant='contained'
-          color='primary'
-          onClick={handleSubmit((data) => onSubmit(data))}
+          variant="contained"
+          color="primary"
+          onClick={() => setOpenDialogCancel(true)}
         >
-          TESTE
+          Cancelar
         </Button>
         <EmpenhoSaveButton
           empenho={{
@@ -284,28 +300,28 @@ export function EditarEmpenhoDeLicitacao() {
     setOpenDialogConfirm(true);
   }
 
-  function renderModalConfirm() {
-    return (
-      <DialogConfirm
-        open={openDialogConfirm}
-        title="Confirmar"
-        description="Deseja realmente excluir este item?"
-        buttonCancelText="Cancelar"
-        buttonConfirmText="Confirmar"
-        onCancel={() => {
-          setOpenDialogConfirm(false);
-          setItemToDelete(null);
-        }}
-        onConfirm={() => {
-          if (itemToDelete) {
-            deleteItemEmpenho(itemToDelete);
-          }
-          setOpenDialogConfirm(false);
-          setItemToDelete(null);
-        }}
-      />
-    );
-  }
+  // function renderModalConfirm() {
+  //   return (
+  //     <DialogConfirm
+  //       open={openDialogConfirm}
+  //       title="Confirmar"
+  //       description="Deseja realmente excluir este item?"
+  //       buttonCancelText="Cancelar"
+  //       buttonConfirmText="Confirmar"
+  //       onCancel={() => {
+  //         setOpenDialogConfirm(false);
+  //         setItemToDelete(null);
+  //       }}
+  //       onConfirm={() => {
+  //         if (itemToDelete) {
+  //           deleteItemEmpenho(itemToDelete);
+  //         }
+  //         setOpenDialogConfirm(false);
+  //         setItemToDelete(null);
+  //       }}
+  //     />
+  //   );
+  // }
 
   async function deleteItemEmpenho(item) {
     try {
@@ -346,6 +362,15 @@ export function EditarEmpenhoDeLicitacao() {
     console.log(item)
   }
 
+  function handleOpenProcessoAnexo() {
+    openProcessoAnexo({
+      contratoLicitacaoId: String(dataEmpenhoList.contratoLicitacaoId),
+      clienteId: Number(dataEmpenhoList.clienteId),
+      estabelecimentoId: String(dataEmpenhoList.estabelecimentoId),
+      contratoLicitacaoSeq: Number(dataEmpenhoList.contratoLicitacaoSeq),
+    });
+  }
+
   function getTableColumns() {
     const columns: AgColDef<any>[] = [
       {
@@ -383,7 +408,7 @@ export function EditarEmpenhoDeLicitacao() {
 
       { field: 'SaldoContrato', headerName: 'Saldo Contrato', minWidth: 200 },
       { field: 'NFDevolucao', headerName: 'NF Devolução', minWidth: 150 },
-       {
+      {
         field: 'enderecoEntregaDescricao',
         headerName: 'Endereço de Entrega',
         minWidth: 300,
@@ -587,11 +612,8 @@ export function EditarEmpenhoDeLicitacao() {
               disabled
               fullWidth
             />
-            <IconButton
-              size='small'
-              onClick={() => setShowModalProcessoAnexo(0)}
-            >
-              <Tooltip title='Processo'>
+            <IconButton size="small" onClick={handleOpenProcessoAnexo}>
+              <Tooltip title="Processo">
                 <AttachFileIcon />
               </Tooltip>
             </IconButton>
@@ -1063,10 +1085,7 @@ export function EditarEmpenhoDeLicitacao() {
         item={dataEmpenhoList}
       />
 
-      {/* <ProcessoAnexo
-        item={showModalProcessoAnexo >= 0 ? data[showModalProcessoAnexo] : null}
-        onClose={handleCloseProcessoAnexo}
-      /> */}
+      {ProcessoAnexoModal}
 
       <EmpenhoDocumentoAnexoDetalhar
         open={showModalEmpenhoDocumentoAnexo}
@@ -1085,16 +1104,19 @@ export function EditarEmpenhoDeLicitacao() {
         onClose={handleCloseEmpenhoContratoItem}
         dataEmpenhoList={dataEmpenhoList}
         onAddItems={(newItems) => {
-          // se quiser adicionar junto com os que já estavam:
-          console.log('newItems:', newItems)
           setItems((prev) => [...prev, ...newItems]);
-
-          // se quiser substituir de vez:
-          // setData(newItems);
         }}
       />
 
-      {openDialogConfirm && renderModalConfirm()}
+      <CancelEmpenhoDialog
+        open={openDialogCancel}
+        onClose={() => setOpenDialogCancel(false)}
+        dataEmpenhoList={dataEmpenhoList}
+
+      />
+
+
+      {/* {openDialogConfirm && renderModalConfirm()} */}
     </Stack>
   );
 }
