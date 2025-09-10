@@ -10,14 +10,15 @@ import {
   useDialogConfirm,
   DialogConfirm,
   AsyncAutocompleteRef,
-} from "gruposc-ui";
-import AutoSizer from "react-virtualized-auto-sizer";
-import { useForm } from "react-hook-form";
-import { Chip, Grid2 as Grid, IconButton } from "@mui/material";
-import { PiDownloadSimple, PiPencilSimple } from "react-icons/pi";
-import { RiAddFill } from "react-icons/ri";
-import { MdDelete } from "react-icons/md";
-import { FaCircle } from "react-icons/fa";
+  InputDateControl,
+} from 'gruposc-ui';
+import AutoSizer from 'react-virtualized-auto-sizer';
+import { useForm } from 'react-hook-form';
+import { Chip, Grid2 as Grid, IconButton } from '@mui/material';
+import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
+import { RiAddFill } from 'react-icons/ri';
+import { MdDelete } from 'react-icons/md';
+import { FaCircle } from 'react-icons/fa';
 
 import {
   ChecklistApiList,
@@ -344,11 +345,10 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
-            label="Data de criação de"
-            name="dataCriacaoDe"
-            type="date"
+            label='Data de criação de'
+            name='dataCriacaoDe'
           />
         </Grid>
         <Grid
@@ -358,11 +358,10 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
-            label="até"
-            name="dataCriacaoAte"
-            type="date"
+            label='até'
+            name='dataCriacaoAte'
           />
         </Grid>
 
@@ -456,8 +455,75 @@ export function ChecklistList() {
         >
           <AutocompleteControl
             control={control}
-            label="Status"
-            name="status"
+            label='Modalidade'
+            name='modalidade'
+            multiple
+            options={modalidades}
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Responsável Captação'
+            name='respCaptacao'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputDateControl
+            control={control}
+            label='Data de abertura de'
+            name='dataAberturaDe'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputDateControl
+            control={control}
+            label='até'
+            name='dataAberturaAte'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Responsável Processos'
+            name='respProcessos'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <AutocompleteControl
+            control={control}
+            label='Status'
+            name='status'
             multiple
             options={Object.values(ChecklistStatus)}
           />
@@ -561,11 +627,10 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
-            label="Data de criação de"
-            name="dataCriacaoDe"
-            type="date"
+            label='Data de criação de'
+            name='dataCriacaoDe'
           />
         </Grid>
         <Grid
@@ -575,11 +640,10 @@ export function ChecklistList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
-            label="até"
-            name="dataCriacaoAte"
-            type="date"
+            label='até'
+            name='dataCriacaoAte'
           />
         </Grid>
 

@@ -1,8 +1,8 @@
-import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
-import { Grid2 as Grid, IconButton } from '@mui/material';
-import { Stack } from '@mui/system';
-import { useQuery } from '@tanstack/react-query';
-import dayjs from 'dayjs';
+import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent'
+import { Grid2 as Grid, IconButton } from '@mui/material'
+import { Stack } from '@mui/system'
+import { useQuery } from '@tanstack/react-query'
+import dayjs from 'dayjs'
 import {
   AgColDef,
   AgTable,
@@ -14,34 +14,34 @@ import {
   InputControl,
   SelectControl,
   SelectOptionType,
-} from 'gruposc-ui';
-import { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
-import { PiDownloadSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
-import { Link, useNavigate } from 'react-router';
-import AutoSizer from 'react-virtualized-auto-sizer';
+} from 'gruposc-ui'
+import { useEffect, useRef, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { HiOutlineMagnifyingGlass } from 'react-icons/hi2'
+import { PiDownloadSimple } from 'react-icons/pi'
+import { RiAddFill } from 'react-icons/ri'
+import { Link, useNavigate } from 'react-router'
+import AutoSizer from 'react-virtualized-auto-sizer'
 import {
   EmpenhoStatus,
   FinanceiroStatus,
-} from '../../constants/EmpenhoConstants';
-import EmpenhosService from '../../services/EmpenhosService';
-import FabricanteService from '../../services/FabricanteService';
-import FilialService from '../../services/FilialService';
-import ModalidadesService from '../../services/ModalidadesService';
-import RepresentanteService from '../../services/RepresentanteService';
-import UfsFaturamentoService from '../../services/UfsFaturamentoService';
-import { EmpenhoApiList, EmpenhoFilterForm } from '../../types/EmpenhoTypes';
-import { FabricanteApiList } from '../../types/FabricanteTypes';
-import { RepresentanteApiList } from '../../types/RepresentanteTypes';
-import { OcEmpenho } from './OcEmpenho';
+} from '../../constants/EmpenhoConstants'
+import EmpenhosService from '../../services/EmpenhosService'
+import FabricanteService from '../../services/FabricanteService'
+import FilialService from '../../services/FilialService'
+import ModalidadesService from '../../services/ModalidadesService'
+import RepresentanteService from '../../services/RepresentanteService'
+import UfsFaturamentoService from '../../services/UfsFaturamentoService'
+import { EmpenhoApiList, EmpenhoFilterForm } from '../../types/EmpenhoTypes'
+import { FabricanteApiList } from '../../types/FabricanteTypes'
+import { RepresentanteApiList } from '../../types/RepresentanteTypes'
+import { OcEmpenho } from './OcEmpenho'
 
 const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
 
 const defaultFilters: EmpenhoFilterForm = {
-  dataInicio: dayjs().format('YYYY-MM-DD'),
+  dataInicio: dayjs().subtract(1, "month").format('YYYY-MM-DD'),
   dataFim: dayjs().format('YYYY-MM-DD'),
   contratoLicitacaoId: '',
   empenhoCodigoId: '',
@@ -64,6 +64,12 @@ const defaultFilters: EmpenhoFilterForm = {
   },
   modalidadeId: '',
   usuarioId: '',
+};
+
+const emptyFilters: EmpenhoFilterForm = {
+  ...defaultFilters,
+  dataInicio: '',
+  dataFim: '',
 };
 
 export function EmpenhoDeLicitacaoList() {
@@ -144,11 +150,8 @@ export function EmpenhoDeLicitacaoList() {
   }
 
   useEffect(() => {
-    handleGetData(1);
-  }, []);
-
-  useEffect(() => {
     setCount(0);
+    handleGetData(1);
   }, [filters]);
 
   async function handleGetData(page: number) {
@@ -189,10 +192,6 @@ export function EmpenhoDeLicitacaoList() {
     }
   }
 
-  function handleOpenOc(index: number) {
-    setOcIndex(index);
-  }
-
   function handleCloseOc() {
     setOcIndex(-1);
   }
@@ -221,6 +220,7 @@ export function EmpenhoDeLicitacaoList() {
           );
         },
       },
+      { field: 'clienteRazaoSocialFaturamento', headerName: 'Razão Social faturamento', minWidth: 200 },
       { field: 'ufFaturamento', headerName: 'UF faturamento', minWidth: 200 },
       { field: 'filial', headerName: 'Filial', minWidth: 200 },
       {
@@ -305,14 +305,13 @@ export function EmpenhoDeLicitacaoList() {
   };
 
   function handleClear() {
-    reset({ ...defaultFilters });
-    setFilters(defaultFilters);
+    reset({ ...emptyFilters });
+    setFilters(emptyFilters);
     filialRef.current?.cleanInput();
     modalidadeRef.current?.cleanInput();
   }
 
   function handleSearch(data: EmpenhoFilterForm) {
-    handleGetData(1);
     setFilters(data);
   }
 
@@ -611,6 +610,7 @@ export function EmpenhoDeLicitacaoList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
+          onClick={handleSubmit(EmpenhosService.export)}
         >
           Exportar
         </Button>

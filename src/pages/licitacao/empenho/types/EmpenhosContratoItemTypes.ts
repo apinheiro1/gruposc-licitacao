@@ -26,6 +26,7 @@ export interface EmpenhosContratoItemApiList {
   notaFiscalDevolucao?: string;
   previsaoEntrega?: string;
   actions?: string
+  enderecoEntrega?: EnderecoEntrega[];
 }
 
 export interface DataEmpenhoList {
@@ -49,6 +50,9 @@ export interface DataEmpenhoList {
   tipoPedidoId: string;
   clienteIdFaturamento: number;
   contratoLicitacaoSeq: number;
+  usuarioId?: string;
+  contratoDataAlteracao?: string;
+  contratoStatusId?: string;
 }
 
 
@@ -71,3 +75,9 @@ export interface FiltersEmpenhoContratoItem {
   itemDescricao: string;
 }
 
+export interface EnderecoEntrega {
+  estabelecimentoId: string;
+  descricao: string;
+  tipoEnderecoId?: string | number | null;
+  clienteEnderecoSeq?: number | string | null;
+}
