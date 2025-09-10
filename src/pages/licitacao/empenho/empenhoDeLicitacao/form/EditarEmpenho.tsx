@@ -352,7 +352,7 @@ export function EditarEmpenhoDeLicitacao() {
         headerCheckboxSelection: true,
       },
       {
-        field: "empenhoItemValidado",
+        field: "empenhoItemTravado",
         headerName: "Travar Item",
         minWidth: 110,
         cellRenderer: (params) => {
@@ -362,15 +362,15 @@ export function EditarEmpenhoDeLicitacao() {
             const newValue = event.target.checked;
 
             const payload = {
-              contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
-              clienteId: dataEmpenhoList.clienteId,
-              estabelecimentoId: dataEmpenhoList.estabelecimentoId,
-              contratoLicitacaoSeq: row.contratoLicitacaoSeq,
               empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
-              tipoPedidoId: dataEmpenhoList.tipoPedidoId,
+              contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+              contratoLicitacaoSeq: row.contratoLicitacaoSeq,
+              clienteId: dataEmpenhoList.clienteId,
               clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+              estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+              tipoPedidoId: dataEmpenhoList.tipoPedidoId,
               itemId: row.itemId,
-              tipoEnderecoId: dataEmpenhoList.tipoEnderecoId,
+              tipoEnderecoId: row.tipoEnderecoId,
               empenhoGradeSeq: row.empenhoGradeSeq,
               travar: newValue,
               usuarioId: "ADMINISTRADOR",
@@ -379,7 +379,7 @@ export function EditarEmpenhoDeLicitacao() {
 
             try {
               await EmpenhosService.travarItem(payload);
-              params.node.setDataValue("empenhoItemValidado", newValue);
+              params.node.setDataValue("empenhoItemTravado", newValue);
             } catch (error) {
               console.error("Erro ao atualizar item:", error);
             }
@@ -393,7 +393,7 @@ export function EditarEmpenhoDeLicitacao() {
               alignItems="center"
             >
               <Checkbox
-                checked={!!row.empenhoItemValidado}
+                checked={row.empenhoItemTravado}
                 onChange={handleChange}
               />
             </Box>
