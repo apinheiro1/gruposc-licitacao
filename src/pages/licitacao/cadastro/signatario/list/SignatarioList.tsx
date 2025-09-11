@@ -81,7 +81,13 @@ export function SignatarioList() {
         setLoadingData(true);
 
         try {
-            const response = await signatarioService.list({ ...apiFilters });
+            console.log("apiFilters", apiFilters);
+            const response = await signatarioService.list({ 
+                ...apiFilters,
+                page,
+                pageSize
+                
+            });
             const { data: rows, hasNextPage } = response;
 
             const { newData, newCount } = calcularPaginacao(
