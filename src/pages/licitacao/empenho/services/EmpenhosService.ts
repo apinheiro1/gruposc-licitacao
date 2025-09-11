@@ -136,6 +136,13 @@ class EmpenhosService {
       data: params,
     });
   };
+  aprovadorEmpenho = (item) => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+      url: '/aprovar-empenhos/aprovar-item-grade',
+      method: 'PUT',
+      data: item,
+    });
+  };
 }
 
 export default new EmpenhosService();
