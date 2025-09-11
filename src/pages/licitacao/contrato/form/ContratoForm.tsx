@@ -122,6 +122,9 @@ export default function ContratoForm() {
   const [enderecoFaturamentoList, setEnderecoFaturamentoList] = useState<
     Partial<EnderecoFaturamentoFormApi>[]
   >([]);
+  const [enderecoFaturamentoModalList, setEnderecoFaturamentoModalList] = useState<
+    Partial<EnderecoFaturamentoFormApi>[]
+  >([]);
   const [documentosList, setDocumentosList] = useState<
     ContratoLicitacaoDocumentoFormApi[]
   >([]);
@@ -357,11 +360,11 @@ export default function ContratoForm() {
       <ContratoEnderecoPesquisa
         open={openContratoEnderecoPesquisa}
         onClose={() => setOpenContratoEnderecoPesquisa(false)}
-        enderecos={enderecoFaturamentoList}
-        onSelectItem={() => {}}
+        enderecos={enderecoFaturamentoModalList}
+        onSelectItem={handleAddOrUpdateEnderecos}
       />
     );
-  }, [openContratoEnderecoPesquisa, enderecoFaturamentoList]);
+  }, [openContratoEnderecoPesquisa, enderecoFaturamentoModalList]);
 
   const renderActions = useMemo(() => {
     return (
@@ -435,27 +438,58 @@ export default function ContratoForm() {
   function handleVincularEndereco(row: Partial<CnpjFaturamentoFormApi>) {
     if (row.clienteId != null) {
       ClienteService.listEnderecos(row.clienteId).then((data) => {
-        console.log("res", data);
-
         setCnpjFaturamentoVinculado(row);
 
-        setEnderecoFaturamentoList(
-          data.map((item) => ({
-            bairro: item.clienteEnderecoBairro,
-            cep: item.clienteEnderecoCEP,
-            cidade: item.clienteEnderecoCidade,
-            endereco: item.clienteEndereco,
-            pais: item.paisNome,
-            uf: item.ufId,
-            tipo: item.tipoEnderecoId,
-            representante: "VER QUAL CAMPO É",
-            status: "VER QUAL CAMPO É",
-          }))
-        );
+        const newEnderecos = data.map((item) => ({
+          bairro: item.clienteEnderecoBairro,
+          cep: item.clienteEnderecoCEP,
+          cidade: item.clienteEnderecoCidade,
+          endereco: item.clienteEndereco,
+          pais: item.paisNome,
+          uf: item.ufId,
+          tipo: item.tipoEnderecoId,
+          representante: "VER QUAL CAMPO É",
+          status: "VER QUAL CAMPO É",
+          enderecoSeq: item.clienteEnderecoSeq
+        }));
+
+        setEnderecoFaturamentoList(newEnderecos);
+        setEnderecoFaturamentoModalList(newEnderecos);
 
         return data;
       });
     }
+  }
+
+  function handleRemoveSingleEndereco(row: Partial<EnderecoFaturamentoFormApi>) {
+    if (row.enderecoSeq != null) {
+      setEnderecoFaturamentoList([
+        ...enderecoFaturamentoList.filter(
+          (item) => String(item.enderecoSeq) !== String(row.enderecoSeq)
+        ),
+      ]);
+    }
+  }
+
+  function handleRemoveAllEndereco() {
+    setEnderecoFaturamentoList([]);
+  }
+
+  function handleAddOrUpdateEnderecos(newItems: Partial<EnderecoFaturamentoFormApi>[]) {
+    setEnderecoFaturamentoList((prev) => {
+      const updated = [...prev];
+      newItems.forEach((item) => {
+        const idx = updated.findIndex(
+          (e) => e.enderecoSeq === item.enderecoSeq
+        );
+        if (idx >= 0) {
+          updated[idx] = { ...updated[idx], ...item };
+        } else {
+          updated.push(item);
+        }
+      });
+      return updated;
+    });
   }
 
   function handleRemoveCNPJFaturamento(row: Partial<CnpjFaturamentoFormApi>) {
@@ -486,58 +520,58 @@ export default function ContratoForm() {
     Partial<CnpjFaturamentoFormApi>,
     any
   >[] = [
-    { field: "clienteCNPJ", headerName: "CNPJ", maxWidth: 160, minWidth: 160 },
-    { field: "clienteRazaoSocial", headerName: "Razão Social" },
-    {
-      field: "clienteId",
-      headerName: "Ações",
-      maxWidth: 120,
-      minWidth: 120,
-      cellRenderer: (params: ICellRendererParams) => (
-        <Stack direction="row" gap="4px">
-          <Tooltip title="Remover">
-            <IconButton
-              color="error"
-              onClick={() => handleRemoveCNPJFaturamento(params.data)}
-            >
-              <IoClose size={24} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Vincular Endereços">
-            <IconButton
-              color="primary"
-              onClick={() => handleVincularEndereco(params.data)}
-            >
-              <FaArrowRight size={20} />
-            </IconButton>
-          </Tooltip>
-        </Stack>
-      ),
-    },
-  ];
+      { field: "clienteCNPJ", headerName: "CNPJ", maxWidth: 160, minWidth: 160 },
+      { field: "clienteRazaoSocial", headerName: "Razão Social" },
+      {
+        field: "clienteId",
+        headerName: "Ações",
+        maxWidth: 120,
+        minWidth: 120,
+        cellRenderer: (params: ICellRendererParams) => (
+          <Stack direction="row" gap="4px">
+            <Tooltip title="Remover">
+              <IconButton
+                color="error"
+                onClick={() => handleRemoveCNPJFaturamento(params.data)}
+              >
+                <IoClose size={24} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Vincular Endereços">
+              <IconButton
+                color="primary"
+                onClick={() => handleVincularEndereco(params.data)}
+              >
+                <FaArrowRight size={20} />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        ),
+      },
+    ];
 
   const columnsEnderecosFaturamentoList: AgColDef<
     Partial<EnderecoFaturamentoFormApi>,
     any
   >[] = [
-    { field: "tipo", headerName: "Tipo" },
-    { field: "endereco", headerName: "Endereço" },
-    {
-      field: "tipo",
-      headerName: "Ações",
-      maxWidth: 80,
-      minWidth: 80,
-      cellRenderer: () => (
-        <Stack direction="row">
-          <Tooltip title="Remover">
-            <IconButton color="error" onClick={() => {}}>
-              <IoClose size={24} />
-            </IconButton>
-          </Tooltip>
-        </Stack>
-      ),
-    },
-  ];
+      { field: "tipo", headerName: "Tipo" },
+      { field: "endereco", headerName: "Endereço" },
+      {
+        field: "tipo",
+        headerName: "Ações",
+        maxWidth: 80,
+        minWidth: 80,
+        cellRenderer: (params: ICellRendererParams) => (
+          <Stack direction="row">
+            <Tooltip title="Remover">
+              <IconButton color="error" onClick={() => { handleRemoveSingleEndereco(params.data) }}>
+                <IoClose size={24} />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        ),
+      },
+    ];
 
   function processLineBeforeUpdating(
     row: ContratoItemFormData,
@@ -892,7 +926,7 @@ export default function ContratoForm() {
       cellRenderer: () => (
         <Stack direction="row">
           <Tooltip title="Remover">
-            <IconButton color="error" onClick={() => {}}>
+            <IconButton color="error" onClick={() => { }}>
               <IoClose size={24} />
             </IconButton>
           </Tooltip>
@@ -1531,7 +1565,7 @@ export default function ContratoForm() {
             </IconButton>
           </Tooltip>
           <Tooltip title="Remover todos">
-            <IconButton color="error" onClick={() => {}}>
+            <IconButton color="error" onClick={handleRemoveAllEndereco}>
               <IoClose size={24} />
             </IconButton>
           </Tooltip>

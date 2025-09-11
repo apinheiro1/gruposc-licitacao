@@ -127,6 +127,7 @@ export interface EnderecoFaturamentoFormApi {
   uf: string;
   pais: string;
   representante: string;
+  enderecoSeq: number;
 }
 
 export interface ContratoItemApiList {
