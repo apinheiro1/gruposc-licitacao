@@ -99,7 +99,7 @@ export function ContratoEnderecoPesquisa({
           <Tooltip title="Selecionar Item">
             <IconButton color="success"
               onClick={() => {
-                onSelectItem([params.data]); // envia apenas 1
+                onSelectItem([params.data]);
                 handleClose();
               }}>
               <FaCheck size={24} />
