@@ -22,4 +22,5 @@ export type Row = {
   contratoDoctoDataEmissao?: string;
   usuarioId?: string;
   contratoDoctoObservacoes?: string;
+  contratoDoctoArquivo?: string | null; 
 };

@@ -48,6 +48,8 @@ import { EmpenhoSaveButton } from "./components/SaveButton"
 import { VisualizarPedidos } from './components/VisualizarPedidos'
 import { useProcessoAnexoModal } from "./hooks/useProcessoAnexoModal"
 import { CancelEmpenhoDialog } from "./components/CancelEmpenhoDialog"
+import { EmpenhoOcModal } from "./components/OrdemDeCompraModal"
+import { EmpenhoDescricaoAprovadorModal } from "./components/DescricaoAprovadorModal"
 
 const defaultFilters: any = {
   dataInicio: undefined,
@@ -107,6 +109,13 @@ export function EditarEmpenhoDeLicitacao() {
   const [openDialogCancel, setOpenDialogCancel] = useState(false);
   const [items, setItems] = useState<any[]>([]);
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
+  const [openModalOc, setOpenModalOc] = useState(false);
+  const [selectedOcItem, setSelectedOcItem] = useState<ItemEmpenho | null>(null);
+
+  const [openModalDescricaoAprovador, setOpenModalDescricaoAprovador] = useState(false);
+  const [selectedAprovadorItem, setSelectedAprovadorItem] = useState<ItemEmpenho | null>(null);
+
+
 
   const { control, handleSubmit, reset, setValue } = useForm({
     defaultValues: defaultFilters,
@@ -473,21 +482,55 @@ export function EditarEmpenhoDeLicitacao() {
         minWidth: 300,
       },
       { field: "empenhoSituacao", headerName: "Status", minWidth: 180 },
-      { field: "ordemCompraNumero", headerName: "OC", minWidth: 100 },
       {
-        field: "acoes", headerComponent: AprovadorItensHeader, minWidth: 100,
+        field: "ordemCompraNumero",
+        headerName: "OC",
+        minWidth: 100,
+        cellRenderer: ({ value, data: row }) => (
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={() => {
+              setSelectedOcItem(row);
+              setOpenModalOc(true);
+            }}
+          >
+            {value || "—"}
+          </Button>
+        ),
+      },
+      {
+        field: "acoes",
+        headerComponent: AprovadorItensHeader,
+        minWidth: 100,
         cellRenderer: ({ data: row }) => {
+          const hasAprovador = row.usuarioIdAprovacao != null;
+
           return (
             <Stack direction="row" alignItems="center" spacing={1}>
-              <IconButton size="small" onClick={() => handleAprovadorItenmEmpenho(row)}>
-                <Tooltip title='Aprovar'>
-                  <FaRegThumbsUp />
-                </Tooltip>
-              </IconButton>
+              {hasAprovador ? (
+                <IconButton
+                  onClick={() => {
+                    setSelectedAprovadorItem(row);
+                    setOpenModalDescricaoAprovador(true);
+                  }}
+                >
+                  <Tooltip title="Ver detalhes do aprovador">
+                    <HiOutlineMagnifyingGlass />
+                  </Tooltip>
+                </IconButton>
+              ) : (
+                <IconButton onClick={() => handleAprovadorItenmEmpenho(row)}>
+                  <Tooltip title="Aprovar">
+                    <FaRegThumbsUp />
+                  </Tooltip>
+                </IconButton>
+              )}
             </Stack>
-          )
-        }
+          );
+        },
       },
+
       {
         field: "acoes",
         headerName: "",
@@ -1209,6 +1252,22 @@ export function EditarEmpenhoDeLicitacao() {
         }}
       />
 
+      <EmpenhoOcModal
+        open={openModalOc}
+        onClose={() => setOpenModalOc(false)}
+        item={{
+          ...selectedOcItem,
+          contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+          empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+          estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+        }}
+      />
+
+      <EmpenhoDescricaoAprovadorModal
+        open={openModalDescricaoAprovador}
+        onClose={() => setOpenModalDescricaoAprovador(false)}
+        item={selectedAprovadorItem}
+      />
       <CancelEmpenhoDialog
         open={openDialogCancel}
         onClose={() => setOpenDialogCancel(false)}

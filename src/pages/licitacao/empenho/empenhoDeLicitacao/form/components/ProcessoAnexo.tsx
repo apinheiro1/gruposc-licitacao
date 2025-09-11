@@ -1,11 +1,12 @@
-// form/components/ProcessoAnexo.tsx
-import { Stack } from "@mui/material";
+import { IconButton, Stack, Tooltip } from "@mui/material";
 import dayjs from "dayjs";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { AgColDef, AgTable, Modal } from "gruposc-ui";
 import { useEffect, useState } from "react";
 import NovoEmpenhosService from "../../../services/NovoEmpenhosService";
 import { ProcessoAnexoProps, Row } from "../../../types/ProcessoTypes";
+import { downloadBlobFile } from "@/utils/downloadBlobFile";
+import { BsFillCloudDownloadFill } from "react-icons/bs";
 
 
 export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
@@ -49,6 +50,7 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
         contratoDoctoDataEmissao: r?.contratoDoctoDataEmissao ?? null,
         usuarioId: String(r?.usuarioId ?? ""),
         contratoDoctoObservacoes: String(r?.contratoDoctoObservacoes ?? ""),
+        contratoDoctoArquivo: r?.contratoDoctoArquivo ?? null,
       }));
 
       console.log("Mapped rows:", mapped);
@@ -69,10 +71,24 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
   }
 
 
-  // function handleDownloadFile(id: number) {
-  //   // TODO: plugar endpoint de download quando disponível.
-  //   console.warn("Download não implementado. ID:", id);
-  // }
+function handleDownloadFile(row: Row) {
+  if (!row.contratoDoctoArquivo) {
+    console.warn("Arquivo não disponível no row", row);
+    return;
+  }
+
+  const byteCharacters = atob(row.contratoDoctoArquivo);
+  const byteNumbers = new Array(byteCharacters.length);
+  for (let i = 0; i < byteCharacters.length; i++) {
+    byteNumbers[i] = byteCharacters.charCodeAt(i);
+  }
+  const byteArray = new Uint8Array(byteNumbers);
+
+  const blob = new Blob([byteArray], { type: "application/octet-stream" });
+  const fileName = `${row.contratoDoctoNomeArquivo}${row.contratoDoctoExtensao}`;
+  downloadBlobFile(blob, fileName, blob.type);
+}
+
 
   // function handleDeleteFile(id: number) {
   //   // Apenas local (sem endpoint de exclusão especificado)
@@ -115,6 +131,28 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
         minWidth: 240,
         cellRenderer: ({ value }) => value || "-",
       },
+      {
+        field: undefined,
+        headerName: "",
+        maxWidth: 80,
+        cellRenderer: ({ data }) => (
+          <Tooltip title="Baixar arquivo">
+            <IconButton
+              onClick={() => handleDownloadFile(data)}
+              sx={{
+                transition: "transform 0.2s ease-in-out",
+                color: "text.secondary",
+                "&:hover": {
+                  transform: "scale(1.2)",
+                  color: "primary.main",
+                },
+              }}
+            >
+              <BsFillCloudDownloadFill size={20} />
+            </IconButton>
+          </Tooltip>
+        ),
+      }
     ];
   }
 
