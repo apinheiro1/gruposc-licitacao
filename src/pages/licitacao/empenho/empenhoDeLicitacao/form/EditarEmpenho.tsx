@@ -340,7 +340,6 @@ export function EditarEmpenhoDeLicitacao() {
   }
 
   function checkStatusAprovador() {
-    console.log('setStatusSupervisor:', statusSupervisor)
     if (statusSupervisor) {
       setOpenAprovadorEmpenho(true)
       return

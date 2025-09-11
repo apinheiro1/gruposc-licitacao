@@ -57,7 +57,6 @@ export function AprovadorEmpenho({ open, onClose, dataEmpenhoList, itensEmpenhoA
       };
 
       const response = await EmpenhosService.aprovadorEmpenho(payload);
-      console.log("response AprovadorEmpenho handleSave:", response);
 
     } catch (error) {
       console.error("Erro ao aprovar item:", error);
