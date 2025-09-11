@@ -25,7 +25,7 @@ export interface ImportacaoDadosAdicionaisItensFormData {
   itemId: number;
   rms: number;
   codGGREM: number;
-  validade: number;
+  validade: string;
   procedencia: string;
   fabricante: string;
 }

@@ -42,10 +42,12 @@ import NaturezaEmpenhoService from "../../services/NaturezaEmpenhoService"
 import { ItemEmpenho } from "../../types/EmpenhoTypes"
 import { AprovadorEmpenho } from './components/AprovadorEmpenho'
 import { CancelEmpenhoDialog } from "./components/CancelEmpenhoDialog"
+import { EmpenhoDescricaoAprovadorModal } from "./components/DescricaoAprovadorModal"
 import { EmpenhoCNPJ } from "./components/EmpenhoCNPJ"
 import { EmpenhoContratoItem } from "./components/EmpenhoContratoItem"
 import { EmpenhoDocumentoAnexoDetalhar } from "./components/EmpenhoDocumentoAnexoDetalhar"
 import { EmpenhoHistorico } from "./components/EmpenhoHistorico"
+import { EmpenhoOcModal } from "./components/OrdemDeCompraModal"
 import { EmpenhoSaveButton } from "./components/SaveButton"
 import { VisualizarPedidos } from './components/VisualizarPedidos'
 import { useProcessoAnexoModal } from "./hooks/useProcessoAnexoModal"
@@ -111,6 +113,13 @@ export function EditarEmpenhoDeLicitacao() {
 
   const [items, setItems] = useState<any[]>([]);
   const [empenhoDocumentoAnexos, setEmpenhoDocumentoAnexos] = useState<any[]>([]);
+  const [openModalOc, setOpenModalOc] = useState(false);
+  const [selectedOcItem, setSelectedOcItem] = useState<ItemEmpenho | null>(null);
+
+  const [openModalDescricaoAprovador, setOpenModalDescricaoAprovador] = useState(false);
+  const [selectedAprovadorItem, setSelectedAprovadorItem] = useState<ItemEmpenho | null>(null);
+
+
 
   const { control, handleSubmit, reset, setValue } = useForm({
     defaultValues: defaultFilters,
@@ -126,8 +135,6 @@ export function EditarEmpenhoDeLicitacao() {
 
   useEffect(() => {
     if (!dataEmpenhoList) return;
-
-    console.log('dataEmpenhoList.statusEmpenho ->', dataEmpenhoList.statusEmpenho);
 
     setStatusSupervisor(dataEmpenhoList.statusEmpenho === 'SUPERVISOR');
     setCanDelete(dataEmpenhoList.statusFinanceiro === 'ENCERRADO' ? false : true);
@@ -377,7 +384,7 @@ export function EditarEmpenhoDeLicitacao() {
         headerCheckboxSelection: true,
       },
       {
-        field: "empenhoItemValidado",
+        field: "empenhoItemTravado",
         headerName: "Travar Item",
         minWidth: 110,
         cellRenderer: (params) => {
@@ -387,24 +394,25 @@ export function EditarEmpenhoDeLicitacao() {
             const newValue = event.target.checked;
 
             const payload = {
-              contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
-              clienteId: dataEmpenhoList.clienteId,
-              estabelecimentoId: dataEmpenhoList.estabelecimentoId,
-              contratoLicitacaoSeq: row.contratoLicitacaoSeq,
               empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
-              tipoPedidoId: dataEmpenhoList.tipoPedidoId,
+              contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+              contratoLicitacaoSeq: row.contratoLicitacaoSeq,
+              clienteId: dataEmpenhoList.clienteId,
               clienteIdFaturamento: dataEmpenhoList.clienteIdFaturamento,
+              estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+              tipoPedidoId: dataEmpenhoList.tipoPedidoId,
               itemId: row.itemId,
-              tipoEnderecoId: dataEmpenhoList.tipoEnderecoId,
+              tipoEnderecoId: row.tipoEnderecoId,
               empenhoGradeSeq: row.empenhoGradeSeq,
               travar: newValue,
               usuarioId: "ADMINISTRADOR",
               empenhoSituacao: row.empenhoSituacao,
             };
 
+
             try {
               await EmpenhosService.travarItem(payload);
-              params.node.setDataValue("empenhoItemValidado", newValue);
+              params.node.setDataValue("empenhoItemTravado", newValue);
             } catch (error) {
               console.error("Erro ao atualizar item:", error);
             }
@@ -418,7 +426,7 @@ export function EditarEmpenhoDeLicitacao() {
               alignItems="center"
             >
               <Checkbox
-                checked={!!row.empenhoItemValidado}
+                checked={row.empenhoItemTravado}
                 onChange={handleChange}
               />
             </Box>
@@ -431,19 +439,22 @@ export function EditarEmpenhoDeLicitacao() {
       { field: "empenhoItemQtd", headerName: "Qtde" },
       { field: "quantidadeLiberada", headerName: "Qtde Liberada", minWidth: 150 },
       { field: "itemSaldoEmpenho", headerName: "Saldo Empenho", minWidth: 150 },
-      { field: "empenhoItemSaldo", headerName: "Valor",
+      {
+        field: "empenhoItemSaldo", headerName: "Valor",
         cellRenderer: ({ value }) => {
-            const numberValue = Number(value);
+          const numberValue = Number(value);
 
-            if (isNaN(numberValue)) return "R$ 0,00";
+          if (isNaN(numberValue)) return "R$ 0,00";
 
             return numberValue.toLocaleString("pt-BR", {
               style: "currency",
               currency: "BRL",
             });
         },
-        minWidth: 150 },
-      { field: "empenhoItemQtdeValor", headerName: "Valor Total", minWidth: 150,
+        minWidth: 150
+      },
+      {
+        field: "empenhoItemQtdeValor", headerName: "Valor Total", minWidth: 150,
         cellRenderer: ({ value }) => {
           const numberValue = Number(value);
 
@@ -476,6 +487,23 @@ export function EditarEmpenhoDeLicitacao() {
             )}
           </Stack>
         )
+      },
+      {
+        field: "ordemCompraNumero",
+        headerName: "OC",
+        minWidth: 100,
+        cellRenderer: ({ value, data: row }) => (
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={() => {
+              setSelectedOcItem(row);
+              setOpenModalOc(true);
+            }}
+          >
+            {value || "—"}
+          </Button>
+        ),
       },
       {
         field: "acoes",
@@ -954,11 +982,16 @@ export function EditarEmpenhoDeLicitacao() {
   };
 
   async function handleExportarSelecionarItens() {
+    const params = {
+      contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+      clienteId: dataEmpenhoList.clienteId,
+      estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+      contratoLicitacaoSeq: dataEmpenhoList.contratoLicitacaoSeq,
+      exportarComo: "Excel",
+    }
+
     try {
-      const response = await EmpenhosService.itensContratoVinculoExcel({
-        ...filters,
-        exportarComo: "Excel",
-      });
+      const response = await EmpenhosService.itensContratoVinculoExcel(params);
 
       downloadBlobFile(
         response,
@@ -1193,6 +1226,22 @@ export function EditarEmpenhoDeLicitacao() {
         }}
       />
 
+      <EmpenhoOcModal
+        open={openModalOc}
+        onClose={() => setOpenModalOc(false)}
+        item={{
+          ...selectedOcItem,
+          contratoLicitacaoId: dataEmpenhoList.contratoLicitacaoId,
+          empenhoCodigoId: dataEmpenhoList.empenhoCodigoId,
+          estabelecimentoId: dataEmpenhoList.estabelecimentoId,
+        }}
+      />
+
+      <EmpenhoDescricaoAprovadorModal
+        open={openModalDescricaoAprovador}
+        onClose={() => setOpenModalDescricaoAprovador(false)}
+        item={selectedAprovadorItem}
+      />
       <CancelEmpenhoDialog
         open={openDialogCancel}
         onClose={() => setOpenDialogCancel(false)}
