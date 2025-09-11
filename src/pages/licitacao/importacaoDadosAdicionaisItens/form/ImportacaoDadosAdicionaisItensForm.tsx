@@ -52,7 +52,7 @@ export function ImportacaoDadosAdicionaisItensForm({
         itemId: Number(item.itemId),
         rms: Number(item.rms),
         codGGREM: Number(item.codGGREM),
-        validade: Number(item.validade),
+        validade: String(item.validade ?? ""),
         procedencia: item.procedencia || "",
         fabricante: item.fabricante || "",
       });
@@ -239,15 +239,10 @@ export function ImportacaoDadosAdicionaisItensForm({
                 xs: 12,
               }}
             >
-              <InputNumberControl
+              <InputControl
                 control={control}
                 label="Validade:"
                 name="validade"
-                decimalScale={0}
-                thousandSeparator={false}
-                allowNegative={false}
-                max={9999999999999999}
-                min={0}
               />
             </Grid>
             <Grid
