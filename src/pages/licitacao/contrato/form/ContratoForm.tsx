@@ -128,6 +128,7 @@ export default function ContratoForm() {
   const [documentosList, setDocumentosList] = useState<
     ContratoLicitacaoDocumentoFormApi[]
   >([]);
+  const [historicoLista, setHistoricoLista] = useState<ContratoHistoricoApiList[]>([]);
 
   const { data: cdLista, isLoading: isLoadingCds } = useQuery<
     SelectOptionTypeData[]
@@ -155,14 +156,10 @@ export default function ContratoForm() {
       ),
   });
 
-  const historicoLista: ContratoHistoricoApiList[] = [
-    {
-      dataHora: dayjs().format("DD/MM/YYYY HH:mm:ss"),
-      usuarioId: "usuario.1",
-      status: "CADASTRADO",
-      registros: "APROVAÇÃO DE CONTRATO: ID ; Cliente: 2281; Loja: 28; Motivo:",
-    },
-  ];
+  const { refetch: fetchHistorico } = useQuery({
+    queryKey: ['contratoHistorico', id],
+    queryFn: () => ContratoService.getHistorico(Number(id!)).then((data) => setHistoricoLista(data)),
+  });
 
   const [errosNaGrid, setErrosNaGrid] = useState<
     {
@@ -448,8 +445,7 @@ export default function ContratoForm() {
           pais: item.paisNome,
           uf: item.ufId,
           tipo: item.tipoEnderecoId,
-          representante: "VER QUAL CAMPO É",
-          status: "VER QUAL CAMPO É",
+          representante: item.representanteNome,
           enderecoSeq: item.clienteEnderecoSeq
         }));
 
@@ -940,7 +936,14 @@ export default function ContratoForm() {
   }
 
   function handleShowHistorico() {
-    setOpenContratoHistorico(true);
+    if (id) {
+      fetchHistorico().then(() => {
+        setOpenContratoHistorico(true);
+      });
+    } else {
+      setOpenContratoHistorico(true);
+      setHistoricoLista([]);
+    }
   }
 
   function onSubmit(data: ContratoFormData) {

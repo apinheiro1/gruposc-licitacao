@@ -80,10 +80,12 @@ export interface ContratoUfApiList {
 }
 
 export interface ContratoHistoricoApiList {
-  dataHora: string;
-  usuarioId: string;
-  status: string;
-  registros: string;
+  dataHora: string
+  contratoLicitacaoSeq: number
+  usuario: string
+  contratoStatusId: string
+  contratoStatus: string
+  registros: string
 }
 
 export interface CnpjFaturamentoFormApi {
