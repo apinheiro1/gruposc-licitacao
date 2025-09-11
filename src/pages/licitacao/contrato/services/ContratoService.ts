@@ -9,6 +9,7 @@ import {
   ContratoGetParams,
   ContratoStatusApiList,
   ContratoUfApiList,
+  ContratoHistoricoApiList,
 } from "../types/ContratoTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from "@/hooks/RemoveUndefinedParams";
@@ -68,6 +69,16 @@ class ContratoService {
       method: "GET",
     });
   };
+
+  getHistorico = (id: number) => {
+    return apiBaseContratoQuery<ContratoHistoricoApiList[]>({
+      url: `/contrato/licitacoes/historico`,
+      method: "GET",
+      params: {
+        contratoLicitacaoSeq: id
+      }
+    })
+  }
 }
 
 export default new ContratoService();
