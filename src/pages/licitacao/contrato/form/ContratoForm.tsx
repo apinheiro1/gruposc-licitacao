@@ -564,7 +564,7 @@ export default function ContratoForm() {
         cellRenderer: (params: ICellRendererParams) => (
           <Stack direction="row">
             <Tooltip title="Remover">
-              <IconButton color="error" onClick={() => { handleRemoveSingleEndereco(params.data) }}>
+              <IconButton color="error" onClick={() => handleRemoveSingleEndereco(params.data)}>
                 <IoClose size={24} />
               </IconButton>
             </Tooltip>

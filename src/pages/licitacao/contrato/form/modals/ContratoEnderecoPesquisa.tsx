@@ -49,7 +49,7 @@ export function ContratoEnderecoPesquisa({
     });
 
   const [selectAll, setSelectAll] = useState<boolean>(false);
-  const [selecteds, setSelecteds] = useState<(number)[]>([]);
+  const [selecteds, setSelecteds] = useState<number[]>([]);
 
   function handleClose() {
     onClose?.();
@@ -57,9 +57,9 @@ export function ContratoEnderecoPesquisa({
 
   function handleSelectAllChange(value: boolean) {
     setSelectAll(value);
-    const currentPageIds = enderecos.map((item) => item.enderecoSeq as number);
+    const currentPageIds = enderecos.map((item) => Number(item.enderecoSeq));
     if (value) {
-      setSelecteds((prev) => [...new Set([...prev, ...currentPageIds])]);
+      setSelecteds((prev) => [...prev, ...currentPageIds]);
     } else {
       setSelecteds((prev) => prev.filter((id) => !currentPageIds.includes(id)));
     }
@@ -68,9 +68,22 @@ export function ContratoEnderecoPesquisa({
   function handleSelectionChange(selectedItems: number[]) {
     setSelecteds(selectedItems);
     const allCurrentSelected = enderecos.every((item) =>
-      selectedItems.includes(item.enderecoSeq as number)
+      selectedItems.includes(Number(item.enderecoSeq))
     );
     setSelectAll(allCurrentSelected);
+  }
+
+  function handleSelectRow(item: Partial<EnderecoFaturamentoFormApi>) {
+    onSelectItem([item]);
+    handleClose();
+  }
+
+  function handleAdicionar() {
+    const selectedRows = enderecos.filter((e) =>
+      selecteds.includes(Number(e.enderecoSeq))
+    );
+    onSelectItem(selectedRows);
+    handleClose();
   }
 
 
@@ -98,10 +111,7 @@ export function ContratoEnderecoPesquisa({
         <Stack direction="row">
           <Tooltip title="Selecionar Item">
             <IconButton color="success"
-              onClick={() => {
-                onSelectItem([params.data]);
-                handleClose();
-              }}>
+              onClick={() => handleSelectRow(params.data)}>
               <FaCheck size={24} />
             </IconButton>
           </Tooltip>
@@ -124,13 +134,7 @@ export function ContratoEnderecoPesquisa({
         <Button
           variant="outlined"
           color="primary"
-          onClick={() => {
-            const selectedRows = enderecos.filter((e) =>
-              selecteds.includes(e.enderecoSeq as number)
-            );
-            onSelectItem(selectedRows);
-            handleClose();
-          }}
+          onClick={handleAdicionar}
         >
           Adicionar
         </Button>,
@@ -152,7 +156,7 @@ export function ContratoEnderecoPesquisa({
             selectedItems={selecteds}
             onSelectedItemsChange={handleSelectionChange}
             onSelectAllChanged={handleSelectAllChange}
-            getRowId={(item) => item.enderecoSeq as number}
+            getRowId={(item) => Number(item.enderecoSeq)}
           />
         </Stack>
       </Stack>
