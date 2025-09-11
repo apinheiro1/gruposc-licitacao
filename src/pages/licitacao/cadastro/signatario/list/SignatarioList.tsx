@@ -81,12 +81,10 @@ export function SignatarioList() {
         setLoadingData(true);
 
         try {
-            console.log("apiFilters", apiFilters);
             const response = await signatarioService.list({ 
                 ...apiFilters,
                 page,
                 pageSize
-                
             });
             const { data: rows, hasNextPage } = response;
 
