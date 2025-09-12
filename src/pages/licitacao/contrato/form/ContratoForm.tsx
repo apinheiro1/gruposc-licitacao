@@ -10,7 +10,6 @@ import {
   Button,
   Card,
   InputControl,
-  SelectOptionType,
   useDialogConfirm,
   DialogConfirm,
   InputNumberControl,
@@ -22,8 +21,9 @@ import {
   InputNumber,
   useCellSelectOnChange,
   Select,
+  AsyncAutocompleteRef,
 } from "gruposc-ui";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
@@ -41,6 +41,8 @@ import {
   ContratoFormData,
   ContratoItemFormData,
   ContratoSchema,
+  ListContratoItemSchema,
+  SelectOptionTypeData,
 } from "./ContratoForm.Schema";
 import {
   CnpjFaturamentoFormApi,
@@ -48,14 +50,13 @@ import {
   ContratoLicitacaoDocumentoFormApi,
   ContratoTypesUtils,
   DescricaoAprRepDoContratoApiList,
-  EnderecoFaturamentoFormApi,
 } from "../types/ContratoTypes";
 import { FaArrowRight, FaPlus } from "react-icons/fa";
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
 import { ContratoPesquisaItem } from "./modals/ContratoPesquisaItem";
 import { Box } from "@mui/system";
 import dayjs from "dayjs";
-import { green, orange, red } from "@mui/material/colors";
+import { green, orange, purple, red } from "@mui/material/colors";
 import { ContratoHistorico } from "./modals/ContratoHistorico";
 import { ContratoDocumentoUpload } from "./modals/ContratoDocumentoUpload";
 import { ContratoEnderecoPesquisa } from "./modals/ContratoEnderecoPesquisa";
@@ -65,8 +66,13 @@ import FilialService from "../services/FilialService";
 import ContratoService from "../services/ContratoService";
 import FabricanteService from "../services/FabricanteService";
 import { toast } from "react-toastify";
-import ProdutoService from "../services/ProdutoService";
 import { ProdutoApiList } from "../types/ProdutoTypes";
+import { ClienteEnderecoApi } from "../types/ClienteTypes";
+import {
+  ItemPedidosApiList,
+  ItemPedidoTypesUtils,
+} from "../types/ItemPedidoTypes";
+import ItemPedidoService from "../services/ItemPedidoService";
 
 const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT";
 
@@ -75,15 +81,21 @@ const STATUS_LAB = Object.values(StatusLab);
 const ROW_HEIGHT = 42;
 const HEADER_HEIGHT = 70;
 const MAX_GRID_HEIGHT = 250;
+const MIN_GRID_HEIGHT = 150;
 
 function calcTotalGridHeight(
   qtdItens: number,
-  maxHeight: number = MAX_GRID_HEIGHT
+  maxHeight: number = MAX_GRID_HEIGHT,
+  minHeight: number = MIN_GRID_HEIGHT
 ) {
-  return Math.min(maxHeight, HEADER_HEIGHT + qtdItens * ROW_HEIGHT);
+  return Math.min(
+    maxHeight,
+    Math.max(HEADER_HEIGHT + qtdItens * ROW_HEIGHT, minHeight)
+  );
 }
 
 export default function ContratoForm() {
+  const itemSearchRef = useRef<AsyncAutocompleteRef>(null);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
@@ -115,54 +127,61 @@ export default function ContratoForm() {
   const [cnpjFaturamentoVinculado, setCnpjFaturamentoVinculado] =
     useState<Partial<CnpjFaturamentoFormApi> | null>(null);
   const [enderecoFaturamentoList, setEnderecoFaturamentoList] = useState<
-    Partial<EnderecoFaturamentoFormApi>[]
+    Partial<ClienteEnderecoApi>[]
   >([]);
+  const [enderecoFaturamentoModalList, setEnderecoFaturamentoModalList] =
+    useState<Partial<ClienteEnderecoApi>[]>([]);
   const [documentosList, setDocumentosList] = useState<
     ContratoLicitacaoDocumentoFormApi[]
   >([]);
+  const [historicoLista, setHistoricoLista] = useState<
+    ContratoHistoricoApiList[]
+  >([]);
 
-  const { data: cdLista } = useQuery<SelectOptionType[]>({
+  const { data: cdLista, isLoading: isLoadingCds } = useQuery<
+    SelectOptionTypeData[]
+  >({
     queryKey: ["cdLista"],
     queryFn: () =>
       FilialService.list().then((data) =>
         data.map((item) => ({
           label: `${item.id} - ${item.estabelecimentoRazaoSocial} | ${item.ufId}`,
           value: item.id,
+          data: item,
         }))
       ),
   });
 
-  const { data: fabricantesLista } = useQuery<SelectOptionType[]>({
+  const { data: listaEnderecosVinculados } = useQuery<ClienteEnderecoApi[]>({
+    queryKey: ["listaEnderecosVinculados", cnpjFaturamentoVinculado?.clienteId],
+    queryFn: () =>
+      ContratoService.buscaEnderecoVinculado([cnpjFaturamentoVinculado?.clienteId]).then((data) => {
+        console.log("buscaEnderecoVinculado", data);
+
+        return data;
+      }),
+    enabled: cnpjFaturamentoVinculado != null
+  });
+
+  const { data: fabricantesLista } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["fabricantes"],
     queryFn: () =>
       FabricanteService.list().then((data) =>
         data.map((item) => ({
           label: item.fabricanteNome,
           value: item.fabricanteId,
+          data: item,
         }))
       ),
   });
 
-  const nomesQuimicosLista: SelectOptionType[] = [
-    { label: "Nome quimico MOCK 1", value: 1 },
-    { label: "Nome quimico MOCK 2", value: 2 },
-    { label: "Nome quimico MOCK 3", value: 3 },
-  ];
-
-  const nomesComerciaisLista: SelectOptionType[] = [
-    { label: "Nome comercial MOCK 1", value: 1 },
-    { label: "Nome comercial MOCK 2", value: 2 },
-    { label: "Nome comercial MOCK 3", value: 3 },
-  ];
-
-  const historicoLista: ContratoHistoricoApiList[] = [
-    {
-      dataHora: dayjs().format("DD/MM/YYYY HH:mm:ss"),
-      usuarioId: "usuario.1",
-      status: "CADASTRADO",
-      registros: "APROVAÇÃO DE CONTRATO: ID ; Cliente: 2281; Loja: 28; Motivo:",
-    },
-  ];
+  const { refetch: fetchHistorico } = useQuery({
+    queryKey: ["contratoHistorico", id],
+    queryFn: () =>
+      ContratoService.getHistorico(Number(id!)).then((data) =>
+        setHistoricoLista(data)
+      ),
+  });
 
   const [errosNaGrid, setErrosNaGrid] = useState<
     {
@@ -187,71 +206,46 @@ export default function ContratoForm() {
       status: "Aprovado",
     },
   ]);
-  const [listaGridItens, setListaGridItens] = useState<ContratoItemFormData[]>([
-    {
-      seq: "",
-      codigo: "000544",
-      produto: "TYSABRI 20 MG ML FR. AMP. C 15 ML",
-      fabricante: "BIOGEN IDEC BRASIL PROD FARMC LTDA",
-      qtd: 0,
-      valNegociado: 0,
-      valFabrica: 7654.77,
-      percDesconto: 0,
-      percDescontoCap: 0,
-      valCompra: 0,
-      faturados: 0,
-      saldo: 0,
-      tipoProduto: "Refrigerado",
-      controlado: "Não",
-      licitLab: "",
-      statusLab: null,
-    },
-    {
-      seq: "",
-      codigo: "000544",
-      produto: "NEXIUM 40MG C 28 COMP",
-      fabricante: "ASTRAZENECA DO BRASIL LTDA",
-      qtd: 0,
-      valNegociado: 0,
-      valFabrica: 302,
-      percDesconto: 0,
-      percDescontoCap: 0,
-      valCompra: 0,
-      faturados: 0,
-      saldo: 0,
-      tipoProduto: "Refrigerado",
-      controlado: "Não",
-      licitLab: "",
-      statusLab: null,
-    },
-  ]);
+  const [listaGridItens, setListaGridItens] = useState<ContratoItemFormData[]>(
+    []
+  );
 
-  const { data: subStatusLista } = useQuery<SelectOptionType[]>({
+  const { data: subStatusLista } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["subStatusLista"],
     queryFn: () =>
       SubStatusService.list().then((data) =>
         data.map((item) => ({
-          label: item.fabricanteNome,
-          value: item.fabricanteId,
+          label: item.contratoSubStatusDescricao,
+          value: item.contratoSubStatusId,
+          data: item,
         }))
       ),
   });
 
-  const { data: modalidades } = useQuery<SelectOptionType[]>({
+  const { data: modalidades } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["modalidades"],
     queryFn: () =>
       ModalidadeService.list().then((data) =>
         data.map((item) => ({
           label: item.modalidadeLicitacaoDescricao,
           value: item.modalidadeLicitacaoId,
+          data: item,
         }))
       ),
   });
 
-  const { control, watch, handleSubmit, setValue, reset } =
-    useForm<ContratoFormData>({
-      resolver: zodResolver(ContratoSchema),
-    });
+  const {
+    control,
+    watch,
+    reset,
+    trigger: triggerForm,
+    getValues: getValuesForm,
+    formState: { errors },
+  } = useForm<ContratoFormData>({
+    resolver: zodResolver(ContratoSchema),
+  });
+
+  console.log("errors", errors);
 
   const {
     control: controlCnpj,
@@ -263,17 +257,40 @@ export default function ContratoForm() {
     control: controlItem,
     watch: watchItem,
     reset: resetItem,
-  } = useForm<{ item: ClienteApiList | null }>({});
+    getValues: getValuesItem,
+  } = useForm<{ item: ItemPedidosApiList | null }>({});
 
   const dialog = useDialogConfirm<{ index: number }>();
 
   const contratoStatusDescricao = watch("contratoStatusDescricao");
+  const propostaIdOrigem = watch("propostaIdOrigem");
   const clienteIdHeader: ClienteApiList | null = watch("clienteId");
   const estabelecimentoId = watch("estabelecimentoId");
   const cnpjFaturamento = watchCnpj("cnpjFaturamento");
+  const newItem = watchItem("item");
 
+  const { data: enderecoPadraoClienteHeader } = useQuery<ClienteEnderecoApi>({
+    queryKey: ["enderecoPadraoClienteHeader", clienteIdHeader?.clienteId],
+    queryFn: () =>
+      ClienteService.getEnderecoPadraoCliente(clienteIdHeader?.clienteId).then(
+        (response) => {
+          console.log(response);
+
+          return response;
+        }
+      ),
+    enabled: clienteIdHeader != null,
+  });
+
+  console.log("enderecoPadraoClienteHeader", enderecoPadraoClienteHeader);
   console.log("cnpjFaturamento", cnpjFaturamento);
   console.log("clienteIdHeader", clienteIdHeader);
+
+  useEffect(() => {
+    if (isEdit && !isLoadingCds) {
+      loadContratoData();
+    }
+  }, [contratoData, isEdit, isLoadingCds]);
 
   useEffect(() => {
     if (clienteIdHeader != null) {
@@ -309,16 +326,14 @@ export default function ContratoForm() {
       <ContratoPesquisaItem
         open={openContratoPesquisaItem}
         onClose={() => setOpenContratoPesquisaItem(false)}
-        onSelectItem={handleSelectContratoPesquisaItem}
+        onSelectItem={handleAddItem}
         fabricantes={fabricantesLista}
         clienteIdHeader={clienteIdHeader}
+        estabelecimentoId={estabelecimentoId}
+        enderecoPadraoClienteHeader={enderecoPadraoClienteHeader}
       />
     );
-  }, [
-    openContratoPesquisaItem,
-    handleSelectContratoPesquisaItem,
-    fabricantesLista,
-  ]);
+  }, [openContratoPesquisaItem, handleAddItem, fabricantesLista]);
 
   const renderedModalContratoHistorico = useMemo(() => {
     return (
@@ -352,38 +367,37 @@ export default function ContratoForm() {
       <ContratoEnderecoPesquisa
         open={openContratoEnderecoPesquisa}
         onClose={() => setOpenContratoEnderecoPesquisa(false)}
-        enderecos={enderecoFaturamentoList}
-        onSelectItem={() => {}}
+        enderecos={enderecoFaturamentoModalList}
+        onSelectItem={handleAddOrUpdateEnderecos}
       />
     );
-  }, [openContratoEnderecoPesquisa, enderecoFaturamentoList]);
+  }, [openContratoEnderecoPesquisa, enderecoFaturamentoModalList]);
 
-  const renderActions = useMemo(() => {
-    return (
-      <>
-        <Button variant="outlined" color="error">
-          Cancelar (?)
-        </Button>
-        <Button variant="outlined" color="primary">
-          Limpar (?)
-        </Button>
-        <Button
-          variant="outlined"
-          color="info"
-          onClick={() => handleShowHistorico()}
-        >
-          Mostrar Histórico
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={handleSubmit(onSubmit)}
-        >
-          Salvar
-        </Button>
-      </>
-    );
-  }, []);
+  async function loadContratoData() {
+    if (contratoData != null) {
+      const data = await ContratoTypesUtils.loadDataForm(contratoData);
+
+      const { formData, cnpjFaturamento } = data;
+
+      const cd = cdLista.find(
+        (item) =>
+          String(item.value) === String(formData.estabelecimentoId.value)
+      );
+      formData.estabelecimentoId = {
+        ...formData.estabelecimentoId,
+        data: cd.data,
+        label: cd.label,
+      };
+
+      if (formData != null) {
+        reset(formData);
+      }
+
+      if (Array.isArray(cnpjFaturamento) && cnpjFaturamento.length > 0) {
+        setCnpjFaturamentoList(cnpjFaturamento);
+      }
+    }
+  }
 
   function handleDeleteDocumento(index: number) {
     setDocumentosList((prev) => prev.filter((_, i) => i !== index));
@@ -404,27 +418,48 @@ export default function ContratoForm() {
   function handleVincularEndereco(row: Partial<CnpjFaturamentoFormApi>) {
     if (row.clienteId != null) {
       ClienteService.listEnderecos(row.clienteId).then((data) => {
-        console.log("res", data);
-
         setCnpjFaturamentoVinculado(row);
 
-        setEnderecoFaturamentoList(
-          data.map((item) => ({
-            bairro: item.clienteEnderecoBairro,
-            cep: item.clienteEnderecoCEP,
-            cidade: item.clienteEnderecoCidade,
-            endereco: item.clienteEndereco,
-            pais: item.paisNome,
-            uf: item.ufId,
-            tipo: item.tipoEnderecoId,
-            representante: "VER QUAL CAMPO É",
-            status: "VER QUAL CAMPO É",
-          }))
-        );
+        const newEnderecos = data.map((item) => item);
+
+        setEnderecoFaturamentoList(newEnderecos);
+        setEnderecoFaturamentoModalList(newEnderecos);
 
         return data;
       });
     }
+  }
+
+  function handleRemoveSingleEndereco(row: Partial<ClienteEnderecoApi>) {
+    if (row.clienteEnderecoSeq != null) {
+      setEnderecoFaturamentoList([
+        ...enderecoFaturamentoList.filter(
+          (item) =>
+            String(item.clienteEnderecoSeq) !== String(row.clienteEnderecoSeq)
+        ),
+      ]);
+    }
+  }
+
+  function handleRemoveAllEndereco() {
+    setEnderecoFaturamentoList([]);
+  }
+
+  function handleAddOrUpdateEnderecos(newItems: Partial<ClienteEnderecoApi>[]) {
+    setEnderecoFaturamentoList((prev) => {
+      const updated = [...prev];
+      newItems.forEach((item) => {
+        const idx = updated.findIndex(
+          (e) => e.clienteEnderecoSeq === item.clienteEnderecoSeq
+        );
+        if (idx >= 0) {
+          updated[idx] = { ...updated[idx], ...item };
+        } else {
+          updated.push(item);
+        }
+      });
+      return updated;
+    });
   }
 
   function handleRemoveCNPJFaturamento(row: Partial<CnpjFaturamentoFormApi>) {
@@ -486,20 +521,23 @@ export default function ContratoForm() {
   ];
 
   const columnsEnderecosFaturamentoList: AgColDef<
-    Partial<EnderecoFaturamentoFormApi>,
+    Partial<ClienteEnderecoApi>,
     any
   >[] = [
-    { field: "tipo", headerName: "Tipo" },
-    { field: "endereco", headerName: "Endereço" },
+    { field: "tipoEnderecoDescricao", headerName: "Tipo" },
+    { field: "clienteEndereco", headerName: "Endereço" },
     {
-      field: "tipo",
+      field: "clienteEnderecoSeq",
       headerName: "Ações",
       maxWidth: 80,
       minWidth: 80,
-      cellRenderer: () => (
+      cellRenderer: (params: ICellRendererParams) => (
         <Stack direction="row">
           <Tooltip title="Remover">
-            <IconButton color="error" onClick={() => {}}>
+            <IconButton
+              color="error"
+              onClick={() => handleRemoveSingleEndereco(params.data)}
+            >
               <IoClose size={24} />
             </IconButton>
           </Tooltip>
@@ -525,7 +563,7 @@ export default function ContratoForm() {
 
   const columnsContratoItemList: AgColDef<ContratoItemFormData>[] = [
     {
-      field: "seq",
+      field: "sequencEdital",
       headerName: "Seq",
       cellRenderer: (params: ICellRendererParams) => {
         const {
@@ -551,15 +589,15 @@ export default function ContratoForm() {
         );
       },
     },
-    { field: "codigo", headerName: "Código" },
+    { field: "itemId", headerName: "Código" },
     {
-      field: "produto",
+      field: "itemDescricao",
       headerName: "Produto",
       minWidth: 200,
     },
-    { field: "fabricante", headerName: "Fabricante", minWidth: 200 },
+    { field: "fabricanteNome", headerName: "Fabricante", minWidth: 200 },
     {
-      field: "qtd",
+      field: "quantidade",
       headerName: "Qtd",
       cellRenderer: (params: ICellRendererParams) => {
         const {
@@ -595,7 +633,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "valNegociado",
+      field: "valorNegociado",
       headerName: "Valor Negociado",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -632,7 +670,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "valFabrica",
+      field: "precoFabrica",
       headerName: "Preço Fábrica",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -669,7 +707,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "percDesconto",
+      field: "itemValorDesconto",
       headerName: "Desconto %",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -707,7 +745,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "percDescontoCap",
+      field: "itemValorDescontoCAP",
       headerName: "Desconto CAP %",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -745,7 +783,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "valCompra",
+      field: "precoCompra",
       headerName: "Preço Compra",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -782,9 +820,19 @@ export default function ContratoForm() {
       },
     },
     { field: "faturados", headerName: "Faturados" },
-    { field: "saldo", headerName: "Saldo" },
-    { field: "tipoProduto", headerName: "Tipo Produto", wrapHeaderText: true },
-    { field: "controlado", headerName: "Controlado" },
+    { field: "saldo", headerName: "Saldo" }, // fazer o clique que abre a modal
+    {
+      field: "tipoProdutoId",
+      headerName: "Tipo Produto",
+      wrapHeaderText: true,
+      cellRenderer: ({ value }: ICellRendererParams) =>
+        String(value) === "1" ? "Refrigerado" : "Não Refrigerado",
+    },
+    {
+      field: "itemControlado",
+      headerName: "Controlado",
+      cellRenderer: ({ value }: ICellRendererParams) => (value ? "Sim" : "Não"),
+    },
     {
       field: "licitLab",
       headerName: "Licit. Lab",
@@ -844,7 +892,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "codigo",
+      field: "itemId",
       headerName: "",
       maxWidth: 80,
       minWidth: 80,
@@ -860,26 +908,72 @@ export default function ContratoForm() {
     },
   ];
 
-  function handleSelectContratoPesquisaItem(item: any) {
-    console.log("handleSelectContratoPesquisaItem", item);
-  }
-
   function handleOnConfirmDelete() {
     dialog.handleClose();
   }
 
   function handleShowHistorico() {
-    setOpenContratoHistorico(true);
+    if (id) {
+      fetchHistorico().then(() => {
+        setOpenContratoHistorico(true);
+      });
+    } else {
+      setOpenContratoHistorico(true);
+      setHistoricoLista([]);
+    }
   }
 
-  function onSubmit(data: ContratoFormData) {
-    console.log(
-      ContratoTypesUtils.toSaveApi(
-        data,
-        cnpjFaturamentoList,
-        enderecoFaturamentoList,
-        documentosList
-      )
+  function checkErrosOnGrid() {
+    const resultado = ListContratoItemSchema.safeParse(listaGridItens);
+
+    if (!resultado.success) {
+      const gridErrors = resultado.error.issues.reduce<
+        Record<string, string>[]
+      >((acc, issue) => {
+        const [idx, key] = issue.path;
+        if (typeof idx === "number" && typeof key === "string") {
+          acc[idx] = acc[idx] ?? {};
+          acc[idx][key] = issue.message;
+        }
+        return acc;
+      }, []);
+
+      return gridErrors;
+    }
+
+    return [];
+  }
+
+  async function onSubmit() {
+    const gridErrors = checkErrosOnGrid();
+
+    const data = getValuesForm();
+    const isValid = await triggerForm();
+
+    setErrosNaGrid(gridErrors);
+
+    if (listaGridItens.length === 0) {
+      toast.error("Devem existir itens adicionados");
+      return;
+    }
+
+    if (gridErrors.length > 0) {
+      toast.error("Preencha corretamente todos os campos dos itens");
+      return;
+    }
+
+    if (!isValid) {
+      toast.error("Preencha corretamente o formulário");
+      return;
+    }
+
+    const payload = ContratoTypesUtils.toSaveApi(
+      data,
+      cnpjFaturamentoList,
+      enderecoFaturamentoList,
+      documentosList,
+      listaGridItens,
+      cnpjFaturamento
     );
   }
 
@@ -898,18 +992,11 @@ export default function ContratoForm() {
     return Promise.resolve([]);
   }
 
-  function fetchItens(query: string, page: number): Promise<ProdutoApiList[]> {
-    if (estabelecimentoId == null) {
-      toast.error("Selecione um CD");
-      return Promise.resolve([]);
-    }
-
+  function fetchItens(query: string): Promise<ProdutoApiList[]> {
     if (query?.length >= 3) {
-      return ProdutoService.list({
-        item: query,
-        pageNumber: page,
-        pageSize: 50,
-      }).then((response) => response.data ?? []);
+      return ItemPedidoService.getItemFiltro({
+        filtro: query,
+      }).then((response) => response ?? []);
     }
 
     return Promise.resolve([]);
@@ -924,13 +1011,49 @@ export default function ContratoForm() {
     setOpenContratoPesquisaItem(true);
   }
 
-  function handleAddPesquisaItem() {
-    if (estabelecimentoId == null) {
-      toast.error("Selecione um item para adicionar");
-      return;
+  function handleAddItem(item: ItemPedidosApiList) {
+    if (item != null) {
+      setListaGridItens((prev) => [
+        ...prev,
+        ItemPedidoTypesUtils.mapItemPedidosToPedidoItem(item),
+      ]);
+
+      resetItem({ item: undefined });
+
+      itemSearchRef.current?.cleanInput();
+    } else {
+      toast.error("Selecione item!");
     }
   }
 
+  function renderItemOption(props, option: ProdutoApiList) {
+    return (
+      <li {...props} key={`${option.itemId}-${option.fabricanteNome}`}>
+        <Stack direction="column" flexGrow={1}>
+          <Typography
+            sx={{ fontSize: 12, fontWeight: 600 }}
+            color="var(--mui-palette-primary-main)"
+          >
+            {option.itemDescricao}
+          </Typography>
+          <Grid container columnSpacing={2} flexGrow={1} wrap="wrap">
+            <Grid
+              size={{
+                xs: 12,
+              }}
+            >
+              <Typography
+                sx={{ fontSize: 11 }}
+                color="var(--mui-palette-neutral-800)"
+              >
+                <strong>Fabricante:</strong> {option.fabricanteNome}
+              </Typography>
+            </Grid>
+          </Grid>
+        </Stack>
+      </li>
+    );
+  }
   function renderClientOption(props, option: ClienteApiList) {
     return (
       <li {...props} key={`${option.clienteId}-${option.ufId}`}>
@@ -1036,6 +1159,11 @@ export default function ContratoForm() {
               getOptionKey={(opt) => opt.ufId}
               paginated
               renderOption={renderClientOption}
+              helperText={
+                clienteIdHeader != null
+                  ? `${clienteIdHeader.clienteIdERP} - ${clienteIdHeader.clienteRazaoSocial}`
+                  : null
+              }
             />
 
             <AutocompleteControl
@@ -1062,12 +1190,20 @@ export default function ContratoForm() {
               xs: 12,
             }}
           >
-            <InputControl
-              control={control}
-              label="Representante"
-              name="representanteId"
-              disabled
-            />
+            <Stack
+              height="74px"
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <Stack direction="row" gap="8px">
+                <InputLabel>Representante:</InputLabel>
+                <Typography sx={{ fontSize: 14 }}>
+                  {clienteIdHeader?.representanteNome}
+                </Typography>
+              </Stack>
+            </Stack>
+
             <InputControl
               control={control}
               label="Link da Pasta"
@@ -1086,7 +1222,9 @@ export default function ContratoForm() {
               />
               <Stack direction="row" gap="8px">
                 <InputLabel>Status:</InputLabel>
-                <Typography sx={{ fontSize: 14 }}> {}</Typography>
+                <Typography sx={{ fontSize: 14 }}>
+                  {contratoStatusDescricao}
+                </Typography>
               </Stack>
             </Stack>
 
@@ -1139,12 +1277,26 @@ export default function ContratoForm() {
               label="Doc. efetivo entrega"
               name="contratoLicitacaoDoctEfetivo"
             />
-            <InputControl
+            {/* <InputControl
               control={control}
               label="Proposta Origem"
               name="propostaIdOrigem"
               disabled
-            />
+            /> */}
+
+            <Stack
+              height="74px"
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <Stack direction="row" gap="8px">
+                <InputLabel>Proposta Origem:</InputLabel>
+                <Typography sx={{ fontSize: 14 }}>
+                  {propostaIdOrigem}
+                </Typography>
+              </Stack>
+            </Stack>
 
             <Stack
               height="74px"
@@ -1335,13 +1487,13 @@ export default function ContratoForm() {
             </IconButton>
           </Tooltip>
           <Tooltip title="Remover todos">
-            <IconButton color="error" onClick={() => {}}>
+            <IconButton color="error" onClick={handleRemoveAllEndereco}>
               <IoClose size={24} />
             </IconButton>
           </Tooltip>
         </Stack>
         <Stack flexGrow={1}>
-          <AgTable<Partial<EnderecoFaturamentoFormApi>>
+          <AgTable<Partial<ClienteEnderecoApi>>
             columnDefs={columnsEnderecosFaturamentoList}
             rowData={enderecoFaturamentoList}
             paginationType="infinite"
@@ -1349,12 +1501,14 @@ export default function ContratoForm() {
             minHeight={height}
             rowHeight={ROW_HEIGHT}
             getRowStyle={(params) => {
-              if (params.data.status === "lib") {
-                return { color: green[600] };
-              }
-              if (params.data.status === "vincEmp") {
-                return { color: red[500] };
-              }
+              // if (params.data.status === "lib") {
+              //   return { color: green[600] };
+              // }
+              // if (params.data.status === "vincEmp") {
+              //   return { color: red[500] };
+              // }
+
+              return { color: green[600] };
 
               return null;
             }}
@@ -1430,10 +1584,15 @@ export default function ContratoForm() {
                 fetchOptions={fetchItens}
                 getOptionLabel={(opt) => `${opt.itemDescricao}`}
                 getOptionKey={(opt) => opt.itemId}
-                paginated
+                paginated={false}
+                renderOption={renderItemOption}
+                ref={itemSearchRef}
               />
               <Tooltip title="Adicionar">
-                <IconButton color="primary" onClick={handleAddPesquisaItem}>
+                <IconButton
+                  color="primary"
+                  onClick={() => handleAddItem(newItem)}
+                >
                   <FaPlus size={22} />
                 </IconButton>
               </Tooltip>
@@ -1465,7 +1624,7 @@ export default function ContratoForm() {
   }
 
   function renderGridDeItem() {
-    const height = calcTotalGridHeight(listaGridItens.length, 500);
+    const height = calcTotalGridHeight(listaGridItens.length, 300);
     return (
       <Card>
         <Stack>
@@ -1493,7 +1652,7 @@ export default function ContratoForm() {
   function renderGridAprRepDoContrato() {
     const height = calcTotalGridHeight(
       listaGridDescricaoAprRepDoContrato.length,
-      500
+      300
     );
     return (
       <Card>
@@ -1583,10 +1742,33 @@ export default function ContratoForm() {
     );
   }
 
+  function renderActions() {
+    return (
+      <>
+        <Button variant="outlined" color="error">
+          Cancelar (?)
+        </Button>
+        <Button variant="outlined" color="primary">
+          Limpar (?)
+        </Button>
+        <Button
+          variant="outlined"
+          color="info"
+          onClick={() => handleShowHistorico()}
+        >
+          Mostrar Histórico
+        </Button>
+        <Button variant="contained" color="primary" onClick={onSubmit}>
+          Salvar
+        </Button>
+      </>
+    );
+  }
+
   return (
     <Stack direction="column" flexGrow={1} gap={"14px"}>
       <SubHeader
-        actions={renderActions}
+        actions={renderActions()}
         goToBackLabel="Voltar"
         goToBackHref="/contrato"
         routerLink={RouterLink}

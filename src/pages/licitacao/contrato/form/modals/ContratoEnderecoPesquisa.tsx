@@ -1,20 +1,22 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Grid2 as Grid, IconButton, Tooltip } from "@mui/material";
+import { IconButton, Tooltip } from "@mui/material";
 import { Stack } from "@mui/system";
 import {
   AgColDef,
   AgTable,
   Button,
-  InputControl,
   Modal,
+  SelectAllHeader,
+  SelectCheckboxRenderer,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { FaCheck } from "react-icons/fa";
-import { EnderecoFaturamentoFormApi } from "../../types/ContratoTypes";
 import {
   ContratoEnderecoFormData,
   ContratoEnderecoSchema,
 } from "../ContratoForm.Schema";
+import { useState } from "react";
+import { ClienteEnderecoApi } from "../../types/ClienteTypes";
 
 const ROW_HEIGHT = 42;
 const HEADER_HEIGHT = 70;
@@ -31,7 +33,7 @@ interface ContratoEnderecoPesquisaProps {
   open: boolean;
   onClose: () => void;
   onSelectItem: (item: any) => void;
-  enderecos: Partial<EnderecoFaturamentoFormApi>[];
+  enderecos: Partial<ClienteEnderecoApi>[];
 }
 
 export function ContratoEnderecoPesquisa({
@@ -45,28 +47,70 @@ export function ContratoEnderecoPesquisa({
       resolver: zodResolver(ContratoEnderecoSchema),
     });
 
+  const [selectAll, setSelectAll] = useState<boolean>(false);
+  const [selecteds, setSelecteds] = useState<number[]>([]);
+
   function handleClose() {
     onClose?.();
   }
 
-  const columns: AgColDef<Partial<EnderecoFaturamentoFormApi>>[] = [
-    { field: "tipo", headerName: "Tipo de endereço" },
-    { field: "cep", headerName: "CEP" },
-    { field: "endereco", headerName: "Endereço" },
-    { field: "bairro", headerName: "Bairro" },
-    { field: "cidade", headerName: "Cidade" },
-    { field: "uf", headerName: "UF" },
-    { field: "pais", headerName: "País" },
-    { field: "representante", headerName: "Representante" },
+  function handleSelectAllChange(value: boolean) {
+    setSelectAll(value);
+    const currentPageIds = enderecos.map((item) => Number(item.clienteEnderecoSeq));
+    if (value) {
+      setSelecteds((prev) => [...prev, ...currentPageIds]);
+    } else {
+      setSelecteds((prev) => prev.filter((id) => !currentPageIds.includes(id)));
+    }
+  }
+
+  function handleSelectionChange(selectedItems: number[]) {
+    setSelecteds(selectedItems);
+    const allCurrentSelected = enderecos.every((item) =>
+      selectedItems.includes(Number(item.clienteEnderecoSeq))
+    );
+    setSelectAll(allCurrentSelected);
+  }
+
+  function handleSelectRow(item: Partial<ClienteEnderecoApi>) {
+    onSelectItem([item]);
+    handleClose();
+  }
+
+  function handleAdicionar() {
+    const selectedRows = enderecos.filter((e) =>
+      selecteds.includes(Number(e.clienteEnderecoSeq))
+    );
+    onSelectItem(selectedRows);
+    handleClose();
+  }
+
+
+  const columns: AgColDef<Partial<ClienteEnderecoApi>>[] = [
     {
-      field: "cep",
+      width: 60,
+      maxWidth: 60,
+      cellRenderer: SelectCheckboxRenderer,
+      headerComponent: SelectAllHeader,
+    },
+    { field: "tipoEnderecoDescricao", headerName: "Tipo de endereço" },
+    { field: "clienteEnderecoCEP", headerName: "CEP" },
+    { field: "clienteEndereco", headerName: "Endereço" },
+    { field: "clienteEnderecoBairro", headerName: "Bairro" },
+    { field: "clienteEnderecoCidade", headerName: "Cidade" },
+    { field: "ufId", headerName: "UF" },
+    { field: "paisNome", headerName: "País" },
+    { field: "representanteNome", headerName: "Representante" },
+    {
+      field: "clienteEnderecoSeq",
       headerName: "Selecionar",
       maxWidth: 80,
       minWidth: 80,
-      cellRenderer: () => (
+      cellRenderer: (params: any) => (
         <Stack direction="row">
           <Tooltip title="Selecionar Item">
-            <IconButton color="success" onClick={() => {}}>
+            <IconButton color="success"
+              onClick={() => handleSelectRow(params.data)}>
               <FaCheck size={24} />
             </IconButton>
           </Tooltip>
@@ -86,95 +130,33 @@ export function ContratoEnderecoPesquisa({
       open={open}
       onClose={handleClose}
       actions={[
+        <Button
+          variant="outlined"
+          color="primary"
+          onClick={handleAdicionar}
+        >
+          Adicionar
+        </Button>,
         <Button variant="outlined" onClick={handleClose}>
           Fechar
         </Button>,
       ]}
     >
       <Stack style={{ flexGrow: 1, height: "100%" }} gap="16px">
-        <Stack direction="column" gap="16px">
-          <Stack>
-            <Grid container columnSpacing={2} flexGrow={1} wrap="wrap">
-              <Grid
-                size={{
-                  lg: 4,
-                  md: 4,
-                  xs: 12,
-                }}
-              >
-                <InputControl
-                  control={control}
-                  label="Tipo de endereço"
-                  name="tipo"
-                />
-                <InputControl control={control} label="CEP" name="cep" />
-                <InputControl
-                  control={control}
-                  label="Endereço"
-                  name="endereco"
-                  helperText="Ex: Avenida Ibirapuera, 2120"
-                />
-              </Grid>
-              <Grid
-                size={{
-                  lg: 4,
-                  md: 4,
-                  xs: 12,
-                }}
-              >
-                <InputControl
-                  control={control}
-                  label="Representante"
-                  name="representante"
-                />
-                <InputControl control={control} label="Pais" name="pais" />
-                <InputControl control={control} label="UF" name="uf" />
-              </Grid>
-              <Grid
-                size={{
-                  lg: 4,
-                  md: 4,
-                  xs: 12,
-                }}
-              >
-                <InputControl
-                  control={control}
-                  label="Cidade"
-                  name="cidade"
-                  helperText="Ex: Avenida Ibirapuera, 2120"
-                />
-                <InputControl control={control} label="Bairro" name="bairro" />
-                <InputControl
-                  control={control}
-                  label="Observação de endereço"
-                  name="obs"
-                  multiline
-                  minRows={2}
-                />
-              </Grid>
-            </Grid>
-          </Stack>
-          <Stack direction="row" gap="16px" justifyContent="center">
-            <Button variant="outlined" color="primary">
-              Incluir
-            </Button>
-            <Button variant="outlined" color="primary">
-              Limpar
-            </Button>
-            <Button variant="outlined" color="primary">
-              Adicionar
-            </Button>
-          </Stack>
-        </Stack>
         <Stack flex={1} minHeight={height}>
-              <AgTable<Partial<EnderecoFaturamentoFormApi>>
-                columnDefs={columns}
-                rowData={enderecos}
-                totalCount={1}
-                paginationType="infinite"
-                height={height}
-                minHeight={height}
-              />
+          <AgTable<Partial<ClienteEnderecoApi>>
+            columnDefs={columns}
+            rowData={enderecos}
+            totalCount={enderecos.length}
+            paginationType="infinite"
+            height={height}
+            minHeight={height}
+            selectedAll={selectAll}
+            selectedItems={selecteds}
+            onSelectedItemsChange={handleSelectionChange}
+            onSelectAllChanged={handleSelectAllChange}
+            getRowId={(item) => Number(item.clienteEnderecoSeq)}
+          />
         </Stack>
       </Stack>
     </Modal>
