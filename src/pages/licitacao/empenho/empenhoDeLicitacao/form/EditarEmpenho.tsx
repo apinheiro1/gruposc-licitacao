@@ -425,6 +425,7 @@ export function EditarEmpenhoDeLicitacao() {
               display="flex"
               justifyContent="center"
               alignItems="center"
+              marginTop='10px'
             >
               <Checkbox
                 checked={row.empenhoItemTravado}
