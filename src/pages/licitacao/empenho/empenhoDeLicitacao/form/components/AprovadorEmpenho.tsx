@@ -8,61 +8,52 @@ interface AprovadorEmpenhoProps {
   onClose: () => void;
   dataEmpenhoList: any;
   itensEmpenhoAprovar: any;
+  itemIndividual: any;
 }
 
-export function AprovadorEmpenho({ open, onClose, dataEmpenhoList, itensEmpenhoAprovar }: AprovadorEmpenhoProps) {
+export function AprovadorEmpenho({ open, onClose, dataEmpenhoList, itensEmpenhoAprovar, itemIndividual }: AprovadorEmpenhoProps) {
   const [motivo, setMotivo] = useState("");
 
-  async function handleSave() {
+ async function handleSave() {
     try {
-      const itens = (itensEmpenhoAprovar?.length > 0
-        ? itensEmpenhoAprovar
-        : [dataEmpenhoList]);
+      let itens: any[] = [];
+
+      if (itemIndividual) {
+        itens = [itemIndividual];
+      } else if (itensEmpenhoAprovar?.length > 0) {
+        itens = itensEmpenhoAprovar;
+      } else {
+        itens = [dataEmpenhoList];
+      }
 
       const payload = {
         empenhoGradeItens: itens.map((item: any) => ({
-          contratoLicitacaoId: itensEmpenhoAprovar.contratoLicitacaoId,
-          clienteId: itensEmpenhoAprovar.clienteId,
-          estabelecimentoId: itensEmpenhoAprovar.estabelecimentoId,
-          contratoLicitacaoSeq: item.contratoLicitacaoSeq,
-          empenhoCodigoId: itensEmpenhoAprovar.empenhoCodigoId,
-          tipoPedidoId: itensEmpenhoAprovar.tipoPedidoId,
-          clienteIdFaturamento: itensEmpenhoAprovar.clienteIdFaturamento,
-          itemId: item.itemId,
-          tipoEnderecoId: item.tipoEnderecoId,
-          empenhoGradeSeq: item.empenhoGradeSeq,
-          clienteEnderecoSeq: item.clienteEnderecoSeq,
-          empenhoItemQtd: item.empenhoItemQtd,
-          empenhoItemQtdeValor: item.empenhoItemQtdeValor,
-          empenhoStatusId: item.empenhoStatusId,
-          usuarioIdAprovacao: itensEmpenhoAprovar.usuarioId,
-          empenhoMotivoAprovacao: motivo,
-          empenhoDataAprovacao: new Date().toISOString(),
-          empenhoItemValidado: item.empenhoItemValidado,
-          ordemCompraNumero: item.ordemCompraNumero,
-          ordemCompraData: item.ordemCompraData,
-          ordemCompraUsuarioId: item.ordemCompraUsuarioId,
-          ordemCompraGerada: item.ordemCompraGerada,
-          empenhoSituacao: item.empenhoSituacao,
-          aproFinUsuarioIdAprovacao: item.aproFinUsuarioIdAprovacao,
-          aproFinMotivoAprovacao: item.aproFinMotivoAprovacao,
-          aproFinDataAprovacao: item.aproFinDataAprovacao,
-          empenhoItemTravado: item.empenhoItemTravado,
-          nfDevolucao: item.nfDevolucao,
-          precoCompra: item.precoCompra,
-          descontoCap: item.descontoCap,
-          itemValorNegociado: item.itemValorNegociado,
+          contratoLicitacaoId: item.contratoLicitacaoId ?? dataEmpenhoList?.contratoLicitacaoId,
+          clienteId: item.clienteId ?? dataEmpenhoList?.clienteId,
+          estabelecimentoId: item.estabelecimentoId ?? dataEmpenhoList?.estabelecimentoId,
+          contratoLicitacaoSeq: item.contratoLicitacaoSeq ?? dataEmpenhoList?.contratoLicitacaoSeq,
+          empenhoCodigoId: item.empenhoCodigoId ?? dataEmpenhoList?.empenhoCodigoId,
+          tipoPedidoId: item.tipoPedidoId ?? dataEmpenhoList?.tipoPedidoId,
+          clienteIdFaturamento: item.clienteIdFaturamento ?? dataEmpenhoList?.clienteIdFaturamento,
+          empenhoGradeSeq: item.empenhoGradeSeq ?? dataEmpenhoList?.empenhoGradeSeq ?? 0,
+          itemId: item.itemId ?? dataEmpenhoList?.itemId,
+          tipoEnderecoId: item.tipoEnderecoId ?? dataEmpenhoList?.tipoEnderecoId,
+          itemValorNegociado: item.itemValorNegociado ?? dataEmpenhoList?.itemValorNegociado,
+          empenhoItemQtdeValor: item.empenhoItemQtdeValor ?? dataEmpenhoList?.empenhoItemQtdeValor,
+          empenhoItemValidado: item.empenhoItemValidado ?? dataEmpenhoList?.empenhoItemValidado,
         })),
         empenhoMotivoAprovacao: motivo,
       };
 
+      console.log("payload AprovadorEmpenho handleSave:", payload);
+
       const response = await EmpenhosService.aprovadorEmpenho(payload);
 
+      return response;
     } catch (error) {
       console.error("Erro ao aprovar item:", error);
     }
   }
-
 
   return (
     <Modal

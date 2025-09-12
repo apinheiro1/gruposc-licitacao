@@ -118,6 +118,7 @@ export function EditarEmpenhoDeLicitacao() {
 
   const [openModalDescricaoAprovador, setOpenModalDescricaoAprovador] = useState(false);
   const [selectedAprovadorItem, setSelectedAprovadorItem] = useState<ItemEmpenho | null>(null);
+  const [itemSelecionarItensIndividual, setItemSelecionarItensIndividual] = useState(null);
 
 
 
@@ -359,7 +360,8 @@ export function EditarEmpenhoDeLicitacao() {
   );
 
   function handleAprovadorItenmEmpenho(item) {
-    console.log(item)
+    checkStatusAprovador()
+    setItemSelecionarItensIndividual(item)
   }
 
   function handleOpenProcessoAnexo() {
@@ -1241,6 +1243,7 @@ export function EditarEmpenhoDeLicitacao() {
         onClose={() => setOpenModalDescricaoAprovador(false)}
         item={selectedAprovadorItem}
       />
+
       <CancelEmpenhoDialog
         open={openDialogCancel}
         onClose={() => setOpenDialogCancel(false)}
@@ -1253,6 +1256,7 @@ export function EditarEmpenhoDeLicitacao() {
         onClose={() => setOpenAprovadorEmpenho(false)}
         dataEmpenhoList={dataEmpenhoList}
         itensEmpenhoAprovar={itensEmpenhoAprovar}
+        itemIndividual={itemSelecionarItensIndividual}
       />
 
        {openDialogConfirm && renderModalConfirm()}
