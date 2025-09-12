@@ -12,6 +12,7 @@ import {
   AsyncAutocompleteControlProps,
   AsyncAutocompleteOdataRef,
   AsyncAutocompleteRef,
+  InputDateControl,
 } from "gruposc-ui";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -504,11 +505,10 @@ export function AprovarEmpenhoList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label="Data do Empenho de"
             name="filtroPeriodoInicio"
-            type="date"
           />
         </Grid>
         <Grid
@@ -518,11 +518,10 @@ export function AprovarEmpenhoList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label="até"
             name="filtroPeriodoFim"
-            type="date"
           />
         </Grid>
         <Grid
@@ -589,11 +588,10 @@ export function AprovarEmpenhoList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label="Data do Empenho de"
             name="filtroPeriodoInicio"
-            type="date"
           />
         </Grid>
         <Grid
@@ -603,11 +601,10 @@ export function AprovarEmpenhoList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label="até"
             name="filtroPeriodoFim"
-            type="date"
           />
         </Grid>
 

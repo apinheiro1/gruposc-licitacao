@@ -7,6 +7,10 @@ class EstabelecimentosService {
     return apiBaseLicitacoesQuery<ResponseHasNextType<EstabelecimentoApiList>>({
       url: "/estabelecimentos",
       method: "GET",
+      params: {
+        pageNumber: 0,
+        pageSize: 150
+      },
     })
   };
 }

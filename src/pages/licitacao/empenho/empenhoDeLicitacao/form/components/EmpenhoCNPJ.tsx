@@ -9,13 +9,15 @@ import {
   Modal,
   SelectControl,
 } from 'gruposc-ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FcCheckmark } from 'react-icons/fc';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import ClientesEmpenhoService from '../../../services/ClientesEmpenhoService';
 import { ClientesEmpenhoApiList } from '../../../types/ClientesEmpenhoTypes';
 import { EmpenhoCNPJItem } from '../../../types/EmpenhoCNPJ';
+import FilialService from '../../../services/FilialService';
+import { FiliasApiList } from '../../../types/FiliasTypes';
 
 interface EmpenhoCNPJProps {
   open: boolean;
@@ -24,10 +26,10 @@ interface EmpenhoCNPJProps {
 }
 
 const defaultFilters: any = {
-  contratoLicitacaoProcesso: '',
+  contratoLicitacaoId: '',
   clienteCNPJ: '',
   clienteRazaoSocial: '',
-  contratoStatusId: '',
+  estabelecimentoId: '',
 };
 
 export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
@@ -37,10 +39,28 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
   const [loadingData, setLoadingData] = useState(true);
   const [count, setCount] = useState(0);
   const [filters, setFilters] = useState<any>(defaultFilters);
+  const [filiaisOptions, setFiliaisOptions] = useState<{ value: string; label: string }[]>([]);
 
   const { control, handleSubmit, reset } = useForm<any>({
     defaultValues: defaultFilters,
   });
+
+  useEffect(() => {
+    const loadFiliais = async () => {
+      try {
+        const response = await FilialService.list();
+        const options = response.map((filial: FiliasApiList) => ({
+          value: filial.estabelecimentoId,
+          label: `${filial.estabelecimentoId} - ${filial.estabelecimentoRazaoSocial}`,
+        }));
+        setFiliaisOptions(options);
+      } catch (error) {
+        console.error('Erro ao carregar filiais:', error);
+      }
+    };
+
+    if (open) loadFiliais();
+  }, [open]);
 
   function handleClose() {
     onClose?.();
@@ -54,7 +74,7 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
   function getTableColumns(): AgColDef<EmpenhoCNPJItem>[] {
     const columns: AgColDef<EmpenhoCNPJItem>[] = [
       {
-        field: 'contratoLicitacaoProcesso',
+        field: 'contratoLicitacaoId',
         headerName: 'Contrato/Licitação',
       },
       {
@@ -66,11 +86,11 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
         headerName: 'Razão Social',
       },
       {
-        field: 'contratoStatusDescricao',
+        field: 'contratoStatusId',
         headerName: 'Status',
       },
       {
-        field: 'contratoStatusId',
+        field: 'lojaFormatada',
         headerName: 'CD',
       },
       {
@@ -89,16 +109,16 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
   }
 
   function handleSearch(values) {
-    handleGetData(1);
+    handleGetData(1, values);
     setCount(0);
     setFilters(values);
   }
 
-  async function handleGetData(page: number) {
+  async function handleGetData(page: number, filtersToUse?: any) {
     setLoadingData(true);
 
     try {
-      const _filters = cleanFiltersObjectKeys(filters);
+      const _filters = cleanFiltersObjectKeys(filtersToUse ?? filters);
       const response = await ClientesEmpenhoService.contratoCliente({
         ..._filters,
         page,
@@ -140,6 +160,7 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
   function handleClear() {
     reset({ ...defaultFilters });
     setFilters(defaultFilters);
+    handleGetData(1, defaultFilters)
   }
 
   function renderSingleFilter() {
@@ -155,7 +176,7 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
           <InputControl
             control={control}
             label='Contrato/Licitação:'
-            name='contratoLicitacaoProcesso'
+            name='contratoLicitacaoId'
           />
         </Grid>
         <Grid
@@ -190,14 +211,10 @@ export function EmpenhoCNPJ({ open, onClose, onSelect }: EmpenhoCNPJProps) {
           <SelectControl
             control={control}
             label='CD'
-            name='contratoStatusId'
+            name='estabelecimentoId'
             options={[
               { value: '', label: 'Selecione...' },
-              { value: 'ADM', label: 'Administrador' },
-              { value: 'ATD', label: 'Atendente' },
-              { value: 'GER', label: 'Gerente' },
-              { value: 'REP', label: 'Representante' },
-              { value: 'SUP', label: 'Supervisor' },
+              ...filiaisOptions,
             ]}
           />
         </Grid>

@@ -6,6 +6,7 @@ import AutoSizer from 'react-virtualized-auto-sizer';
 import EmpenhosService from '../../services/EmpenhosService';
 import { EmpenhoColomnsTable } from '../../types/EmpenhoTypes';
 import { DescricaoOC } from '../form/components/DescricaoOC';
+import { ReenvioOrdemCompraButton } from '../form/components/reenvioOrdemCompraButton';
 
 interface OcEmpenhoProps {
   item: any;
@@ -93,6 +94,18 @@ export function OcEmpenho({ item, onClose }: OcEmpenhoProps) {
         headerName: 'Data',
         cellRenderer: () => dayjs().format('DD/MM/YYYY'),
       },
+      {
+        field: 'ordemCompraNumero', headerName: 'Reenviar', cellRenderer: ({ data: row }) => (
+          <ReenvioOrdemCompraButton
+            reenvioOrdemCompra={{
+              ...item,
+              ordemCompraData: row.ordemCompraData,
+              ordemCompraUsuarioId: row.ordemCompraUsuarioId,
+              empenhoGradeSeq: row.empenhoGradeSeq
+            }}
+          />
+        )
+      }
     ];
 
     return columns;
@@ -102,7 +115,7 @@ export function OcEmpenho({ item, onClose }: OcEmpenhoProps) {
     <Modal
       maxWidth='xl'
       fullWidth
-      title='Oedem de Compra'
+      title='Ordem de Compra'
       open={item != null}
       onClose={handleClose}
     >

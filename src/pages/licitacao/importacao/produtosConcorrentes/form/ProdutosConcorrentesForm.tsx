@@ -46,6 +46,10 @@ export function ProdutosConcorrentesForm() {
   });
 
   const onSubmit = (data: ProdutoConcorrenteFormData) => {
+     if (data.descricao.trim().length <= 3) {
+        toast.error("descrição em branca ou muito curta");
+        return;
+    }
     data.usuario = "9467";
     if (!isEdit) {
       importacaoService

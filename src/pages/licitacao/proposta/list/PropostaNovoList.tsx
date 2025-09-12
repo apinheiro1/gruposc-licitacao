@@ -12,10 +12,12 @@ import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
 import { Chip, Grid2 as Grid, IconButton } from '@mui/material';
 import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
-import { RiAddFill } from 'react-icons/ri';
+import { MdAddBox } from 'react-icons/md';
+import { FaCircle } from 'react-icons/fa';
 import { RouterLink } from '@/components';
 import {
   PropostaApiList,
+  PropostaNovoApiList,
   ChecklistFilterForm,
   ChecklistTypesUtils,
 } from '../types/PropostaTypes';
@@ -33,25 +35,20 @@ import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
 import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
 import { toast } from 'react-toastify'
-
-const STATUS_CHECKLIST = Object.values(PropostaStatus).reduce((acc, item) => {
+import { ChecklistStatus } from '../constants/PropostaConstants';
+import { PropostaGeradorForm } from '../form/PropostaGeradorForm';
+const STATUS_CHECKLIST_STATUS = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
 
 const defaultFilters: Partial<ChecklistFilterForm> = {
-  propostaId: '',
-  edital: '',
-  modalidade: [],
-  dataSessaoInicio: dayjs().subtract(3, 'month').format('YYYY-MM-DD'),
-  dataSessaoFim: dayjs().format('YYYY-MM-DD'),
-  orgaoRazaoSocial: '',
-  processo: '',
+  checkListId: '',
+  dataCriacaoDe: dayjs().subtract(3, 'month').format('YYYY-MM-DD'),
+  dataCriacaoAte: dayjs().format('YYYY-MM-DD'),
+  clienteNome: '',
   status: [],
-  orgaoCnpj: '',
-  uf: [],
-  produto: null,
-  fabricante: null
+  clienteCnpj: '',
 };
 
 export function PropostaNovoList() {
@@ -68,6 +65,8 @@ export function PropostaNovoList() {
   const [dataChecklist, setDataChecklist] = useState([]);
   const [count, setCount] = useState(0);
   const [loadingChecklist, setLoadingChecklist] = useState(true);
+  const [openFormItem, setOpenFormItem] = useState(false);
+  const [selectedItemId, setSelectedItem] = useState<string>(null);
   const pageSize = 50;
 
   useEffect(() => {
@@ -80,7 +79,7 @@ export function PropostaNovoList() {
     setLoadingChecklist(true);
 
     try {
-      const response = await ChecklistService.list(
+      const response = await ChecklistService.listNovo(
         ChecklistTypesUtils.toApiFilter(filters, {
           pageNumber: page,
           pageSize,
@@ -119,51 +118,52 @@ export function PropostaNovoList() {
     }
   }
 
-  const { data: produtos } = useQuery<SelectOptionType[]>({
-    queryKey: ['produtos'],
-    queryFn: () =>
-      ProdutoService.list().then((data) =>
-        data.map((item) => ({ label: item.itemDescricao, value: item.itemId }))
-      ),
-  });
 
-  const { data: modalidades } = useQuery<SelectOptionType[]>({
-    queryKey: ['modalidades'],
-    queryFn: () =>
-      ModalidadeService.list().then((data) =>
-        data.map((item) => ({
-          label: item.modalidadeLicitacaoDescricao,
-          value: item.modalidadeLicitacaoId,
-        }))
-      ),
-  });
-
-  const { data: fabricantes } = useQuery<SelectOptionType[]>({
-    queryKey: ['fabricantes'],
-    queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.fabricanteNome,
-          value: item.fabricanteId,
-        }))
-      ),
-  });
 
   function getTableColumns() {
-    const columns: AgColDef<PropostaApiList>[] = [
+    const columns: AgColDef<PropostaNovoApiList>[] = [
       {
-        field: 'checkListOrigem',
+        field: 'checkListId',
         headerName: 'Cod. Checklist',
-        minWidth: 100
-      },  
-      {
-        field: 'statusProcesso',
-        headerName: 'statusProcesso'
+        minWidth: 140
       },
-      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 150 },
       {
-        field: 'dataSessao',
-        headerName: 'Data Sessão',
+        field: 'status',
+        headerName: 'status',
+        cellRenderer: ({ data: row }) => {
+          const label = STATUS_CHECKLIST_STATUS[row.status];
+          let icon;
+          icon = (
+            <FaCircle
+              size={14}
+              color="var(--mui-palette-neutral-800)"
+              height="fill"
+            />
+          );
+
+          return (
+            <Chip icon={icon} label={label} size='small' variant='outlined' />
+          );
+        },
+      },
+      { field: 'clienteCNPJ', headerName: 'CNPJ', minWidth: 150 },
+      { field: 'razao', headerName: 'RAZÃO SOCIAL', minWidth: 200 },
+      { field: 'uf', headerName: 'UF', minWidth: 80 },
+      { field: 'icms', headerName: 'ICMS', minWidth: 80 },
+      { field: 'totalTitulo', headerName: 'TOTAL TITULOS', minWidth: 200 },
+      { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 200 },
+      { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 200 },
+      { field: 'valorTotal', headerName: 'Valor Total R$', minWidth: 200 },
+      {
+        field: 'dataCriacao',
+        headerName: 'Data Lançamento',
+        minWidth: 150,
+        cellRenderer: ({ data: row }) =>
+          dayjs(row.dataSessao).format('DD/MM/YYYY'),
+      },
+      {
+        field: 'dtAbertura',
+        headerName: 'Data Lançamento',
         minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataSessao).format('DD/MM/YYYY'),
@@ -172,15 +172,30 @@ export function PropostaNovoList() {
       {
         field: 'propostaId',
         headerName: 'Actions',
-        width: 120,
-        cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction='row' gap='4px'>            
-              <IconButton>
-                <PiPencilSimple />
-              </IconButton>            
-          </Stack>
-        ),
+        minWidth: 170,
+        cellRenderer: ({ data: row }): React.JSX.Element | null => {
+          if (row.status !== ChecklistStatus.lib.value) {
+            return null;
+          }
+
+          return (
+            <Stack
+              direction="row"
+              justifyContent="flex-start"
+              sx={{
+                fontSize: 12,
+                cursor: "default",
+              }}
+            >
+              <Button variant="outlined" color="primary" onClick={() => handleNewItem(row.checkListId)}>
+                Gerar Proposta
+              </Button>
+            </Stack>
+          );
+        }
+
       },
+
     ];
 
     return columns;
@@ -195,6 +210,25 @@ export function PropostaNovoList() {
     setFilters(data);
   }
 
+  function handleNewItem(item: any) {
+    if (item) {
+      setSelectedItem(item);
+      setOpenFormItem(true);
+    }
+  }
+
+
+  const handleCloseModal = () => {
+    setOpenFormItem(false);
+    setSelectedItem(null);
+  };
+
+  const handleSaveItem = (
+    checkListId: string,
+  ) => {
+    handleCloseModal();
+  };
+
   function renderAllFilters() {
     return (
       <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
@@ -207,8 +241,8 @@ export function PropostaNovoList() {
         >
           <InputControl
             control={control}
-            label='Data da Sessão'
-            name='dataSessaoInicio'
+            label='Data Criação de'
+            name='dataCriacaoDe'
             type='date'
           />
         </Grid>
@@ -222,7 +256,7 @@ export function PropostaNovoList() {
           <InputControl
             control={control}
             label='Até'
-            name='dataSessaoFim'
+            name='dataCriacaoAte'
             type='date'
           />
         </Grid>
@@ -236,8 +270,17 @@ export function PropostaNovoList() {
           <InputControl
             control={control}
             label='Código CheckList Origem:'
-            name='checkListOrigem'
+            name='checkListId'
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl control={control} label='Cliente/CNPJ' name='clienteCnpj' />
         </Grid>
         <Grid
           size={{
@@ -249,9 +292,10 @@ export function PropostaNovoList() {
           <InputControl
             control={control}
             label='Cliente/Razão Social'
-            name='orgaoRazaoSocial'
+            name='clienteNome'
           />
         </Grid>
+
         <Grid
           size={{
             lg: 4,
@@ -259,8 +303,21 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label='Cliente/CNPJ' name='orgaoCnpj' />
+          <AutocompleteControl
+            control={control}
+            label='Status'
+            name='status'
+            options={Object.values(ChecklistStatus)}
+            getOptionLabel={(option) => {
+              if (option == null) return '';
+              if (typeof option === 'string') return option;
+              return option.label || '';
+            }}
+            isOptionEqualToValue={(option, value) => option.value === value.value}
+            multiple
+          />
         </Grid>
+
       </Grid>
     );
   }
@@ -277,8 +334,8 @@ export function PropostaNovoList() {
         >
           <InputControl
             control={control}
-            label='Data da Sessão'
-            name='dataSessaoFim'
+            label='Data Criação de'
+            name='dataCriacaoDe'
             type='date'
           />
         </Grid>
@@ -292,7 +349,7 @@ export function PropostaNovoList() {
           <InputControl
             control={control}
             label='até'
-            name='dataSessaoFim'
+            name='dataCriacaoAte'
             type='date'
           />
         </Grid>
@@ -304,39 +361,29 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-           <InputControl
+          <InputControl
             control={control}
             label='Código CheckList Origem:'
-            name='checkListOrigem'
+            name='checkListId'
           />
         </Grid>
       </Grid>
     );
   }
 
-  async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
+  async function handleExportarRelatorio() {
     const filtros = ChecklistTypesUtils.toApiFilter(filters);
-
     try {
       let response;
 
-      if (tipo === 'detalhado') {
-        response = await RelatorioSimplificadoService.excelSimplificado({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      } else {
-        response = await ChecklistService.list({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      }
+      response = await ChecklistService.gerarExcelchecklist({
+        ...filtros,
+        exportarComo: 'Excel',
+      });
 
       downloadBlobFile(
-        response.data,
-        tipo === 'resumido'
-          ? 'relatorio-proposta.xlsx'
-          : 'relatorio-proposta.xlsx',
+        response as BlobPart,
+        'SelecaoCheckList.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {
@@ -351,7 +398,7 @@ export function PropostaNovoList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
-          onClick={() => handleExportarRelatorio('resumido')}
+          onClick={() => handleExportarRelatorio()}
         >
           Exportar
         </Button>
@@ -368,40 +415,44 @@ export function PropostaNovoList() {
   }
 
   return (
-    <Stack
-      direction='column'
-      flexGrow={1}
-      flexBasis={0}
-      gap={'14px'}
-      height='100%'
-    >
-      <CardFilter
-        title='Filtros'
-        onClear={handleClear}
-        onSearch={handleSubmit(handleSearch)}
-        headerButtons={renderHeaderButtons()}
-        allFilters={renderAllFilters()}
-        singleFilter={renderSingleFilter()}
-      />
-      <Stack flexGrow={1}>
-        <AutoSizer>
-          {({ height, width }) => (
-            <AgTable<PropostaApiList>
-              columnDefs={getTableColumns()}
-              rowData={dataChecklist}
-              totalCount={count}
-              paginationType='infinite'
-              onGetData={handleGetData}
-              pageSize={pageSize}
-              loading={loadingChecklist}
-              page={currentPage}
-              autoFireFirstTime={false}
-              height={height}
-              width={width}
-            />
-          )}
-        </AutoSizer>
+    <>
+      <Stack
+        direction='column'
+        flexGrow={1}
+        flexBasis={0}
+        gap={'14px'}
+        height='100%'
+      >
+        <CardFilter
+          title='Filtros'
+          onClear={handleClear}
+          onSearch={handleSubmit(handleSearch)}
+          headerButtons={renderHeaderButtons()}
+          allFilters={renderAllFilters()}
+          singleFilter={renderSingleFilter()}
+        />
+        <Stack flexGrow={1}>
+          <AutoSizer>
+            {({ height, width }) => (
+              <AgTable<PropostaNovoApiList>
+                columnDefs={getTableColumns()}
+                rowData={dataChecklist}
+                totalCount={count}
+                paginationType='infinite'
+                onGetData={handleGetData}
+                pageSize={pageSize}
+                loading={loadingChecklist}
+                page={currentPage}
+                autoFireFirstTime={false}
+                height={height}
+                width={width}
+                localeText={{ noRowsToShow: 'Nenhum registro encontrado' }}
+              />
+            )}
+          </AutoSizer>
+        </Stack>
       </Stack>
-    </Stack>
+      <PropostaGeradorForm open={openFormItem} item={selectedItemId} onSave={handleSaveItem} onClose={handleCloseModal} />
+    </>
   );
 }

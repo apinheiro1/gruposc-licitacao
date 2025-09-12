@@ -6,12 +6,11 @@ export interface ClienteApiList {
   clienteRazaoSocial: string;
   ufId: string;
   clienteTipoCredito: string;
+  totalTitulo: number;
 }
 
 export interface ClienteGetParams {
-  cnpj?: string;
-  razaoSocial?: string;
-  ufId?: string;
-  id?: string;
-  idIERP?: string;
+  cliente?: string;
+  pageNumber?: number;
+  pageSize?: number;
 }

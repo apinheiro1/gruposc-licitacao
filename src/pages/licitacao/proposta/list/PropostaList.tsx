@@ -12,8 +12,8 @@ import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
 import { Chip, Grid2 as Grid, IconButton } from '@mui/material';
 import { PiDownloadSimple, PiPencilSimple } from 'react-icons/pi';
+import { FaCircle } from 'react-icons/fa';
 import { RiAddFill } from 'react-icons/ri';
-
 import {
   PropostaApiList,
   ChecklistFilterForm,
@@ -35,7 +35,7 @@ import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
 import { toast } from 'react-toastify'
 
-const STATUS_PPOPOSTA = Object.values(PropostaStatus).reduce((acc, item) => {
+const STATUS_PROCESSO = Object.values(PropostaStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
@@ -48,7 +48,7 @@ const STATUS_PPOPOSTA_ITEM = Object.values(PropostaStatusItem).reduce((acc, item
 const defaultFilters: Partial<ChecklistFilterForm> = {
   propostaId: '',
   edital: '',
-  modalidade: [],
+  modalidadeId: [],
   analistasResponsaveis: [],
   dataSessaoInicio: dayjs().subtract(1, 'month').format('YYYY-MM-DD'),
   dataSessaoFim: dayjs().format('YYYY-MM-DD'),
@@ -57,14 +57,14 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   statusItens: [],
   statusProcesso: [],
   orgaoCnpj: '',
-  uf: [],
-  produto: null,
-  fabricante: null,
-
+  orgaoUf: [],
+  itensId: [],
+  fabricantes: [],
+  checkListOrigem: ''
 };
 
 export function PropostaList() {
-  useDispatchRouteChangeEvent({ data: { title: 'Propostas' } });
+  useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,
@@ -132,7 +132,10 @@ export function PropostaList() {
     queryKey: ['produtos'],
     queryFn: () =>
       ProdutoService.list().then((data) =>
-        data.map((item) => ({ label: item.itemDescricao, value: item.itemId }))
+        data.map((item) => ({
+          label: `${item.itemDescricao} (${item.itemId})`,
+          value: item.itemId
+        }))
       ),
   });
 
@@ -171,42 +174,72 @@ export function PropostaList() {
 
   function getTableColumns() {
     const columns: AgColDef<PropostaApiList>[] = [
-      { field: 'propostaId', headerName: 'Cód. Proposta' },
-      {
-        field: 'statusProcesso',
-        headerName: 'statusProcesso'
-      },
-      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 150 },
+
+      { field: 'propostaId', headerName: 'Cód. Proposta', minWidth: 140, },
       {
         field: 'dataSessao',
         headerName: 'Data Sessão',
-        minWidth: 150,
+        minWidth: 140,
         cellRenderer: ({ data: row }) =>
-          dayjs(row.dataSessao).format('DD/MM/YYYY'),
+          row?.dataSessao ? dayjs(row.dataSessao).format('DD/MM/YYYY') : ''
       },
       {
-        field: 'dataProposta',
-        headerName: 'Data Abertura',
+        field: 'dataRetomada',
+        minWidth: 140,
+        headerName: 'Data Retomada',
         cellRenderer: ({ data: row }) =>
-          dayjs(row.dataProposta).format('DD/MM/YYYY'),
+          row?.dataRetomada ? dayjs(row.dataRetomada).format('DD/MM/YYYY') : ''
+      },
+      {
+        field: 'dataAdjudicacao',
+        minWidth: 140,
+        headerName: 'Data Adjudicação',
+        cellRenderer: ({ data: row }) =>
+          row?.dataAdjudicacao ? dayjs(row.dataAdjudicacao).format('DD/MM/YYYY') : ''
       },
       {
         field: 'dataHomologacao',
-        headerName: 'Data Homologação',
+        minWidth: 140,
+        headerName: 'Data Homolog',
         cellRenderer: ({ data: row }) =>
-          dayjs(row.dataHomologacao).format('DD/MM/YYYY'),
+          row?.dataHomologacao ? dayjs(row.dataHomologacao).format('DD/MM/YYYY') : ''
       },
       {
         field: 'dataLiberacaoContrato',
         headerName: 'Data Liber. Contrato',
+        minWidth: 160,
         cellRenderer: ({ data: row }) =>
-          dayjs(row.dataHomologacao).format('DD/MM/YYYY'),
+          row?.dataLiberacaoContrato
+            ? dayjs(row.dataLiberacaoContrato).format('DD/MM/YYYY')
+            : ''
+      },
+
+      {
+        field: 'statusProcesso',
+        headerName: 'status',
+        minWidth: 140,
+        cellRenderer: ({ data: row }) => {
+          const label = STATUS_PROCESSO[row.statusProcesso];
+          let icon;
+          icon = (
+            <FaCircle
+              size={14}
+              color="var(--mui-palette-neutral-800)"
+              height="fill"
+            />
+          );
+
+          return (
+            <Chip icon={icon} label={label} size='small' variant='outlined' />
+          );
+        },
       },
       {
         field: 'checkListOrigem',
         headerName: 'Cod. Checklist',
-        minWidth: 100
-      },      
+        minWidth: 140
+      },
+      { field: 'orgaoRazaoSocial', headerName: 'Cliente', minWidth: 140 },
       { field: 'orgaoUf', headerName: 'UF' },
       { field: 'edital', headerName: 'Edital' },
       { field: 'lojaDescr', headerName: 'Loja' },
@@ -346,8 +379,8 @@ export function PropostaList() {
         >
           <AutocompleteControl
             control={control}
-            label='UF'
-            name='uf'
+            label='UF Cliente'
+            name='orgaoUf'
             multiple
             options={Object.values(EstadosBrasil)}
           />
@@ -388,7 +421,7 @@ export function PropostaList() {
           <AutocompleteControl
             control={control}
             label='Modalidade'
-            name='modalidade'
+            name='modalidadeId'
             multiple
             options={modalidades}
           />
@@ -418,7 +451,8 @@ export function PropostaList() {
           <AutocompleteControl
             control={control}
             label='Produto'
-            name='produto'
+            name='itensId'
+            multiple
             options={produtos}
           />
         </Grid>
@@ -431,8 +465,9 @@ export function PropostaList() {
         >
           <AutocompleteControl
             control={control}
-            label='Fabricante'
-            name='fabricante'
+            label='Fabricantes'
+            name='fabricantes'
+            multiple
             options={fabricantes}
           />
         </Grid>
@@ -503,28 +538,19 @@ export function PropostaList() {
     );
   }
 
-  async function handleExportarRelatorio(tipo: 'resumido' | 'detalhado') {
+  async function handleExportarRelatorio() {
     const filtros = ChecklistTypesUtils.toApiFilter(filters);
     try {
       let response;
 
-      if (tipo === 'detalhado') {
-        response = await RelatorioSimplificadoService.excelSimplificado({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      } else {
-        response = await ChecklistService.list({
-          ...filtros,
-          exportarComo: 'Excel',
-        });
-      }
+      response = await ChecklistService.gerarExcel({
+        ...filtros,
+        exportarComo: 'Excel',
+      });
 
       downloadBlobFile(
-        response.data,
-        tipo === 'resumido'
-          ? 'relatorio-proposta.xlsx'
-          : 'relatorio-proposta.xlsx',
+        response as BlobPart,
+        'SelecaoPropostas.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {
@@ -539,7 +565,7 @@ export function PropostaList() {
           variant='contained'
           color='secondary'
           startIcon={<PiDownloadSimple />}
-          onClick={() => handleExportarRelatorio('resumido')}
+          onClick={() => handleExportarRelatorio()}
         >
           Exportar
         </Button>
@@ -591,6 +617,7 @@ export function PropostaList() {
               height={height}
               width={width}
               minHeight={height}
+              localeText={{ noRowsToShow: 'Nenhum registro encontrado' }}
             />
           )}
         </AutoSizer>
