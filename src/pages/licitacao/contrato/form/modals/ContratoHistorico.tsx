@@ -21,8 +21,8 @@ export function ContratoHistorico({ open, onClose, historico }: ContratoHistoric
 
   const columns: AgColDef<ContratoHistoricoApiList>[] = [
     { field: "dataHora", headerName: "Data / Hora" },
-    { field: "usuarioId", headerName: "Usuário" },
-    { field: "status", headerName: "Status" },
+    { field: "usuario", headerName: "Usuário" },
+    { field: "contratoStatus", headerName: "Status" },
     { field: "registros", headerName: "Registros" },
   ];
 

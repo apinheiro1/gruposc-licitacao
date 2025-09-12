@@ -61,6 +61,7 @@ export interface ItemEmpenho {
   codigoSap: string;
   clienteEnderecoSeq: string;
   empenhoItemValidado: "True" | "False";
+  empenhoItemTravado?: "True" | "False";
   acoes?: string;
 }
 

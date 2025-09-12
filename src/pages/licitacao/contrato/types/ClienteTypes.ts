@@ -1,9 +1,45 @@
-export interface ClienteGetParams {
+export interface ClienteByFilterParams {
   filter?: string;
   pageNumber?: number;
   pageSize?: number;
 }
+export interface ClienteGetParams {
+  clienteTipoPessoa?: string;
+  clienteCNPJ?: string;
+  clienteCPF?: string;
+  grupoFinanceiroId?: string;
+  grupoComercialId?: string;
+  canalVendaId?: string;
+  categoriaClienteId?: string;
+  mercadoId?: string;
+  clienteNomeAbreviado?: string;
+  clienteRazaoSocial?: string;
+  clienteIdNot?: string;
+  clienteId?: string;
+  clienteIdERP?: string;
+}
 
+export interface ClienteEnderecoApi {
+  clienteEndereco: string;
+  clienteEnderecoBairro: string;
+  clienteEnderecoCEP: string;
+  clienteEnderecoCidade: string;
+  clienteEnderecoComplemento: string;
+  clienteEnderecoNumero: string;
+  clienteEnderecoObservacoes: string | null;
+  clienteEnderecoRegiao: string | null;
+  clienteEnderecoSeq: number;
+  clienteId: number;
+  clienteIdERP: string | null;
+  paisNome: string;
+  representanteId: string;
+  representanteNome: string;
+  tipoEnderecoDescricao: string;
+  tipoEnderecoId: string;
+  ufId: string;
+}
+
+// acredito que posso remover
 export interface ClienteEnderecoApiList {
   paisNome: string;
   estadoNome: string;

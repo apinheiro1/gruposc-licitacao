@@ -1,33 +1,13 @@
-// form/components/ProcessoAnexo.tsx
 import { IconButton, Stack, Tooltip } from "@mui/material";
 import dayjs from "dayjs";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { AgColDef, AgTable, Modal } from "gruposc-ui";
 import { useEffect, useState } from "react";
-import { BsFillCloudDownloadFill, BsTrashFill } from "react-icons/bs";
 import NovoEmpenhosService from "../../../services/NovoEmpenhosService";
+import { ProcessoAnexoProps, Row } from "../../../types/ProcessoTypes";
+import { downloadBlobFile } from "@/utils/downloadBlobFile";
+import { BsFillCloudDownloadFill } from "react-icons/bs";
 
-type ProcessoParams = {
-  contratoLicitacaoId: string;
-  clienteId: number;
-  estabelecimentoId: string;
-  contratoLicitacaoSeq: number;
-};
-
-interface ProcessoAnexoProps {
-  open: boolean;
-  onClose: () => void;
-  params?: ProcessoParams | null;
-}
-
-type Row = {
-  id: number;
-  contratoDoctoNomeArquivo: string;
-  contratoDoctoExtensao: string;
-  contratoDoctoDataEmissao?: string | null;
-  usuarioId?: string;
-  contratoDoctoObservacoes?: string;
-};
 
 export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
   const pageSize = 50;
@@ -47,6 +27,7 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
   async function handleGetDataFiles(p: number) {
     if (!open || !params) return;
     setLoading(true);
+
     try {
       const resp = await NovoEmpenhosService.carregarDadosAnexo({
         ...params,
@@ -54,25 +35,28 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
         pageSize,
       });
 
-      const raw = resp?.data;
-      const parsed =
-        typeof raw === "string" ? JSON.parse(raw) : raw ?? { data: [] };
 
-      const list = Array.isArray(parsed?.data) ? parsed.data : [];
+      const list = resp?.data ?? [];
+      const hasNextPage = resp?.hasNextPage ?? false;
 
       const mapped: Row[] = list.map((r: any) => ({
-        id: Number(r?.contratoDoctoSeq ?? 0),
+        clienteId: Number(r?.clienteId ?? 0),
+        contratoLicitacaoId: String(r?.contratoLicitacaoId ?? ""),
+        contratoLicitacaoSeq: Number(r?.contratoLicitacaoSeq ?? 0),
+        estabelecimentoId: String(r?.estabelecimentoId ?? ""),
+        contratoDoctoSeq: Number(r?.contratoDoctoSeq ?? 0),
         contratoDoctoNomeArquivo: String(r?.contratoDoctoNomeArquivo ?? ""),
         contratoDoctoExtensao: String(r?.contratoDoctoExtensao ?? ""),
         contratoDoctoDataEmissao: r?.contratoDoctoDataEmissao ?? null,
         usuarioId: String(r?.usuarioId ?? ""),
         contratoDoctoObservacoes: String(r?.contratoDoctoObservacoes ?? ""),
+        contratoDoctoArquivo: r?.contratoDoctoArquivo ?? null,
       }));
 
+      console.log("Mapped rows:", mapped);
+
       const newData = p > page ? [...rows, ...mapped] : mapped;
-      const hasNext =
-        Boolean(parsed?.hasNextPage) || mapped.length === pageSize;
-      const newCount = hasNext
+      const newCount = hasNextPage
         ? pageSize * p + 1
         : (p - 1) * pageSize + mapped.length;
 
@@ -86,10 +70,25 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
     }
   }
 
-  // function handleDownloadFile(id: number) {
-  //   // TODO: plugar endpoint de download quando disponível.
-  //   console.warn("Download não implementado. ID:", id);
-  // }
+
+function handleDownloadFile(row: Row) {
+  if (!row.contratoDoctoArquivo) {
+    console.warn("Arquivo não disponível no row", row);
+    return;
+  }
+
+  const byteCharacters = atob(row.contratoDoctoArquivo);
+  const byteNumbers = new Array(byteCharacters.length);
+  for (let i = 0; i < byteCharacters.length; i++) {
+    byteNumbers[i] = byteCharacters.charCodeAt(i);
+  }
+  const byteArray = new Uint8Array(byteNumbers);
+
+  const blob = new Blob([byteArray], { type: "application/octet-stream" });
+  const fileName = `${row.contratoDoctoNomeArquivo}${row.contratoDoctoExtensao}`;
+  downloadBlobFile(blob, fileName, blob.type);
+}
+
 
   // function handleDeleteFile(id: number) {
   //   // Apenas local (sem endpoint de exclusão especificado)
@@ -98,14 +97,33 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
 
   function getTableColumns(): AgColDef<Row>[] {
     return [
+      { field: "contratoLicitacaoId", headerName: "Licitação", minWidth: 150 },
+      { field: "clienteId", headerName: "Cliente ID", minWidth: 120 },
+      { field: "estabelecimentoId", headerName: "Estabelecimento", minWidth: 150 },
+      { field: "contratoLicitacaoSeq", headerName: "Seq. Licitação", minWidth: 120 },
+      { field: "contratoDoctoSeq", headerName: "Seq. Documento", minWidth: 120 },
+      {
+        field: "contratoDoctoNomeArquivo",
+        headerName: "Nome do Arquivo",
+        minWidth: 240,
+      },
+      {
+        field: "contratoDoctoExtensao",
+        headerName: "Extensão",
+        maxWidth: 90,
+      },
       {
         field: "contratoDoctoDataEmissao",
-        headerName: "Data",
-        minWidth: 120,
+        headerName: "Data Emissão",
+        minWidth: 140,
         cellRenderer: ({ value }) =>
           value ? dayjs(value).format("DD/MM/YYYY") : "-",
       },
-      { field: "contratoDoctoNomeArquivo", headerName: "Nome", minWidth: 240 },
+      {
+        field: "usuarioId",
+        headerName: "Usuário",
+        minWidth: 140,
+      },
       {
         field: "contratoDoctoObservacoes",
         headerName: "Observações",
@@ -113,34 +131,31 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
         minWidth: 240,
         cellRenderer: ({ value }) => value || "-",
       },
-      { field: "usuarioId", headerName: "Usuário", minWidth: 140 },
-      { field: "contratoDoctoExtensao", headerName: "Ext.", maxWidth: 90 },
-      // {
-      //   field: "download",
-      //   headerName: "",
-      //   maxWidth: 80,
-      //   cellRenderer: ({ data }) => (
-      //     <Tooltip title="Baixar arquivo">
-      //       <IconButton onClick={() => handleDownloadFile(data.id)}>
-      //         <BsFillCloudDownloadFill size={20} />
-      //       </IconButton>
-      //     </Tooltip>
-      //   ),
-      // },
-      // {
-      //   field: "delete",
-      //   headerName: "",
-      //   maxWidth: 80,
-      //   cellRenderer: ({ data }) => (
-      //     <Tooltip title="Excluir (local)">
-      //       <IconButton onClick={() => handleDeleteFile(data.id)}>
-      //         <BsTrashFill size={20} />
-      //       </IconButton>
-      //     </Tooltip>
-      //   ),
-      // },
+      {
+        field: undefined,
+        headerName: "",
+        maxWidth: 80,
+        cellRenderer: ({ data }) => (
+          <Tooltip title="Baixar arquivo">
+            <IconButton
+              onClick={() => handleDownloadFile(data)}
+              sx={{
+                transition: "transform 0.2s ease-in-out",
+                color: "text.secondary",
+                "&:hover": {
+                  transform: "scale(1.2)",
+                  color: "primary.main",
+                },
+              }}
+            >
+              <BsFillCloudDownloadFill size={20} />
+            </IconButton>
+          </Tooltip>
+        ),
+      }
     ];
   }
+
 
   return (
     <Modal
@@ -167,7 +182,7 @@ export function ProcessoAnexo({ open, onClose, params }: ProcessoAnexoProps) {
               minHeight={height}
               width={width}
               loading={loading}
-              gridOptions={{ getRowId: p => String(p.data.id) }}
+              gridOptions={{ getRowId: p => String(p.data.clienteId) }}
             />
           )}
         </AutoSizer>

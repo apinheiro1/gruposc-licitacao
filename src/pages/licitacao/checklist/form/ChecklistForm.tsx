@@ -21,6 +21,9 @@ import {
   InputNumber,
   useCellInputWithDebounce,
   ICellRendererParams,
+  InputDateControl,
+  InputDateTimeControl,
+  InputDate,
 } from "gruposc-ui";
 import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -87,9 +90,13 @@ export default function ChecklistForm() {
   >([]);
 
   if (isEdit) {
-    useDispatchRouteChangeEvent({ data: { title: "Cadastro de Check List Licitatório" } });
+    useDispatchRouteChangeEvent({
+      data: { title: "Cadastro de Check List Licitatório" },
+    });
   } else {
-    useDispatchRouteChangeEvent({ data: { title: "Cadastro de Check List Licitatório" } });
+    useDispatchRouteChangeEvent({
+      data: { title: "Cadastro de Check List Licitatório" },
+    });
   }
 
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({
@@ -278,8 +285,7 @@ export default function ChecklistForm() {
     const isValid = await triggerForm();
 
     setErrosNaGrid(gridErrors);
-
-    if (productItems.length > 0 && !isValid) {
+    if (productItems.length > 0 && isValid) {
       if (gridErrors.length === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
           data,
@@ -288,7 +294,7 @@ export default function ChecklistForm() {
         );
         ChecklistService.save(payload)
           .then((response) => {
-            toast.success("Salvo com sucesso!");
+            toast.success(response?.message);
 
             if (!isEdit && response?.id != null) {
               navigate(`/checklist/${response?.id}/edit`);
@@ -309,7 +315,9 @@ export default function ChecklistForm() {
                 if (messages.length > 0) {
                   toast.error(() => (
                     <Stack>
-                      <Typography fontSize="1rem">Ocorreram alguns erros ao salvar:</Typography>
+                      <Typography fontSize="1rem">
+                        Ocorreram alguns erros ao salvar:
+                      </Typography>
                       {messages.map((msg) => (
                         <Typography fontSize="0.8rem">- {msg}</Typography>
                       ))}
@@ -405,8 +413,7 @@ export default function ChecklistForm() {
         cliente: query,
         pageNumber: page,
         pageSize: 50,
-      })
-        .then((data) => data.data ?? [])
+      }).then((data) => data.data ?? []);
     }
 
     return Promise.resolve([]);
@@ -421,15 +428,15 @@ export default function ChecklistForm() {
         item: query,
         pageSize: 50,
         pageNumber: page,
-      })
-        .then((data) => data.data ?? [])
+      }).then((data) => data.data ?? []);
     }
 
     return Promise.resolve([]);
   }
 
   function checkErrosOnGrid() {
-    const resultado = getListChecklistGridItemSchema(statusChecklist).safeParse(productItems);
+    const resultado =
+      getListChecklistGridItemSchema(statusChecklist).safeParse(productItems);
 
     if (!resultado.success) {
       const gridErrors = resultado.error.issues.reduce<
@@ -484,7 +491,8 @@ export default function ChecklistForm() {
       if (descontAcaoJurid > 0 && descontAcaoJurid <= 100) {
         descontoAJ = descontAcaoJurid;
       } else {
-        msgAlert += `Item ${index + 1}: Valor do desconto Ação Judicial tem que ser um número entre 0 e 100.`;
+        msgAlert += `Item ${index + 1
+          }: Valor do desconto Ação Judicial tem que ser um número entre 0 e 100.`;
       }
     }
 
@@ -785,7 +793,7 @@ export default function ChecklistForm() {
       {
         field: "dataSolicitacao",
         headerName: "Data Solicit.",
-        minWidth: 200,
+        minWidth: 225,
         cellRenderer: (params: ICellRendererParams) => {
           const {
             node: { rowIndex },
@@ -798,6 +806,12 @@ export default function ChecklistForm() {
           );
 
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field]);
+
+          const formatedProps = {
+            ...inputProps,
+            value: String(inputProps.value),
+          };
+
           return (
             <Box
               height="100%"
@@ -805,7 +819,7 @@ export default function ChecklistForm() {
               justifyContent="center"
               alignItems="center"
             >
-              <Input error={hasError} type="date" {...inputProps} />
+              <InputDate error={hasError} {...formatedProps} />
             </Box>
           );
         },
@@ -833,7 +847,18 @@ export default function ChecklistForm() {
               alignItems="center"
               width="100%"
             >
-              <Select error={hasError} {...inputProps} fullWidth />
+              <Select
+                error={hasError}
+                {...inputProps}
+                fullWidth
+                MenuProps={{
+                  PaperProps: {
+                    sx: {
+                      maxHeight: 400
+                    }
+                  },
+                }}
+              />
             </Box>
           );
         },
@@ -867,7 +892,7 @@ export default function ChecklistForm() {
       {
         field: "dataRetornoLab",
         headerName: "Data Retorno Lab",
-        minWidth: 200,
+        minWidth: 225,
         cellRenderer: (params: ICellRendererParams) => {
           const {
             node: { rowIndex },
@@ -880,6 +905,11 @@ export default function ChecklistForm() {
             processLineBeforeUpdating
           );
 
+          const formatedProps = {
+            ...inputProps,
+            value: String(inputProps.value),
+          };
+
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field]);
           return (
             <Box
@@ -888,7 +918,7 @@ export default function ChecklistForm() {
               justifyContent="center"
               alignItems="center"
             >
-              <Input error={hasError} type="date" {...inputProps} />
+              <InputDate error={hasError} {...formatedProps} />
             </Box>
           );
         },
@@ -1409,17 +1439,15 @@ export default function ChecklistForm() {
                     marginTop={"1rem"}
                   >
                     <Card>
-                      <InputControl
+                      <InputDateTimeControl
                         control={control}
                         label="Data de abertura"
                         name="dtAbertura"
-                        type="datetime-local"
                       />
-                      <InputControl
+                      <InputDateTimeControl
                         control={control}
                         label="Data limite"
                         name="dtLimite"
-                        type="datetime-local"
                       />
                     </Card>
                   </Grid>
@@ -1432,17 +1460,15 @@ export default function ChecklistForm() {
                     marginTop={"1rem"}
                   >
                     <Card>
-                      <InputControl
+                      <InputDateControl
                         control={control}
                         label="Data do credenciamento"
                         name="dtCredenc"
-                        type="date"
                       />
-                      <InputControl
+                      <InputDateControl
                         control={control}
                         label="Data envio documentos"
                         name="dtEnvioDoc"
-                        type="date"
                       />
                     </Card>
                   </Grid>
@@ -1491,7 +1517,14 @@ export default function ChecklistForm() {
                         name="cap"
                         options={OPTIONS_DESCONTO_CAP}
                       />
-                      <Box sx={{ display: capitacao?.value === DescontoCap.s.value ? 'block' : 'none' }}>
+                      <Box
+                        sx={{
+                          display:
+                            capitacao?.value === DescontoCap.s.value
+                              ? "block"
+                              : "none",
+                        }}
+                      >
                         <InputNumberControl
                           control={control}
                           label="Percent. desconto CAP"
