@@ -288,7 +288,17 @@ export function ChecklistList() {
       { field: "icms", headerName: "ICMS %" },
       { field: "totalTitulo", headerName: "Total Títulos" },
       { field: "responsCaptacao", headerName: "Resp. Captação", minWidth: 100 },
-      { field: "valorTotal", headerName: "Valor Total" },
+      {
+        field: "valorTotal",
+        headerName: "Valor Total R$",
+        cellRenderer: ({ data: row }) =>
+          row.valorTotal.toLocaleString("pt-BR",
+            {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            }
+          ),
+      },
       {
         field: "dataCriacao",
         headerName: "Data Lançamento",
