@@ -1104,7 +1104,8 @@ export function EditarEmpenhoDeLicitacao() {
                   <Stack direction='row' alignItems={"center"} gap={2}>
                     Selecionar itens do Empenho:
                     <IconButton
-                      onClick={() => setShowModalEmpenhoContratoItem(0)}
+                      onClick={() => { setShowModalEmpenhoContratoItem(0); console.log(dataEmpenhoList) }}
+                      disabled={dataEmpenhoList?.statusEmpenho === "CANCELADO" || dataEmpenhoList?.statusEmpenho === "ENCERRADO"}
                     >
                       <HiOutlineMagnifyingGlass />
                     </IconButton>
