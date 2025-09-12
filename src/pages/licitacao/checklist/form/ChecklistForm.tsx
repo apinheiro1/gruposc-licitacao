@@ -273,7 +273,7 @@ export default function ChecklistForm() {
   // ChecklistFormData
   async function onSubmit() {
     const gridErrors = checkErrosOnGrid();
-  
+
     const data = getValues();
     const isValid = await triggerForm();
 
@@ -484,9 +484,8 @@ export default function ChecklistForm() {
       if (descontAcaoJurid > 0 && descontAcaoJurid <= 100) {
         descontoAJ = descontAcaoJurid;
       } else {
-        msgAlert += `Item ${
-          index + 1
-        }: Valor do desconto Ação Judicial tem que ser um número entre 0 e 100.`;
+        msgAlert += `Item ${index + 1
+          }: Valor do desconto Ação Judicial tem que ser um número entre 0 e 100.`;
       }
     }
 
@@ -1503,7 +1502,7 @@ export default function ChecklistForm() {
                           suffix="%"
                           disabled={capitacao?.value !== DescontoCap.s.value}
                         />
-                        </Box>
+                      </Box>
                     </Card>
                   </Grid>
 
@@ -1525,22 +1524,22 @@ export default function ChecklistForm() {
                       {(nivelImportancia?.value ==
                         NivelImportancia.Alto.value ||
                         nivelImportancia?.value ==
-                          NivelImportancia.MuitoAlto.value) && (
-                        <InputControl
-                          control={control}
-                          label="Responsável conferência (1)"
-                          name="responsConferenc1"
-                        />
-                      )}
+                        NivelImportancia.MuitoAlto.value) && (
+                          <InputControl
+                            control={control}
+                            label="Responsável conferência (1)"
+                            name="responsConferenc1"
+                          />
+                        )}
 
                       {nivelImportancia?.value ==
                         NivelImportancia.MuitoAlto.value && (
-                        <InputControl
-                          control={control}
-                          label="Responsável conferência (2)"
-                          name="responsConferenc2"
-                        />
-                      )}
+                          <InputControl
+                            control={control}
+                            label="Responsável conferência (2)"
+                            name="responsConferenc2"
+                          />
+                        )}
                     </Card>
                   </Grid>
                   <Grid

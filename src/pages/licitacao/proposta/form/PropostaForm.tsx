@@ -74,6 +74,7 @@ export default function PropostaForm() {
       [key: string]: string;
     }[]
   >([]);
+  type GridErrors = Record<number, Record<string, string>>;
 
   useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
 
@@ -336,10 +337,10 @@ export default function PropostaForm() {
   };
 
   function onSubmit(data: ChecklistFormData) {
-    const gridErrors = checkErrosOnGrid();
-    setErrosNaGrid(gridErrors);
+    // const gridErrors = checkErrosOnGrid();
+    // setErrosNaGrid(gridErrors);
     if (productItems.length > 0) {
-      if (gridErrors.length === 0) {
+      if (0 === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
           data,
           productItems
@@ -361,6 +362,7 @@ export default function PropostaForm() {
               if (response?.data) {
                 const apiErrors = response.data as { field: string; message: string }[];
                 applyApiErrors<ChecklistFormData>(apiErrors, setError);
+                applyApiErrorsForGrid(apiErrors, setErrosNaGrid);
               }
 
               let messages: string[] = [];
@@ -513,6 +515,40 @@ export default function PropostaForm() {
     });
   }
 
+
+  function applyApiErrorsForGrid(
+    errors: { field?: string; message?: string }[] | null | undefined,
+    setGridErrors: React.Dispatch<React.SetStateAction<GridErrors>>
+  ) {
+    const list = Array.isArray(errors) ? errors : errors ? [errors] : [];
+    const gridErrors: GridErrors = {};
+
+    list.forEach(({ field, message }) => {
+      if (!field) return;
+
+      // Regex mais flexível para capturar índice e nome do campo
+      const match = field.match(/ListPropostaItem\[(\d+)\]\.(.+)/);
+
+      if (match) {
+        const rowIndex = parseInt(match[1], 10);
+        const rawFieldName = match[2];
+
+        // Converte apenas a primeira letra para minúscula
+        const fieldName =
+          rawFieldName.charAt(0).toLowerCase() + rawFieldName.slice(1);
+
+        gridErrors[rowIndex] = {
+          ...(gridErrors[rowIndex] ?? {}),
+          [fieldName]: message ?? `Preencha o campo ${fieldName}.`,
+        };
+      }
+    });
+
+    setGridErrors(gridErrors);
+  }
+
+
+
   function getTableColumns() {
     const columns: AgColDef<ChecklistItemFormData, any>[] = [
       { field: "sequencEdital", headerName: "Seq." },
@@ -553,11 +589,11 @@ export default function PropostaForm() {
             params,
             setProductItems,
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
+
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input  {...inputProps} />
             </Box>
           );
         },
@@ -689,7 +725,9 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps}
+                {...inputProps}
+              />
             </Box>
           );
         },

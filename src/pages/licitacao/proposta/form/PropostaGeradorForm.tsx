@@ -53,10 +53,9 @@ export function PropostaGeradorForm({
               messages = response.data.error
                 .split("\n")
                 .map((msg: string) => msg.trim())
-                .filter((msg: string) => msg.length > 0); // remove vazios
+                .filter((msg: string) => msg.length > 0);
             }
 
-            // Se também quiser exibir o "message" do backend
             if (response.data.message) {
               messages.unshift(response.data.message);
             }

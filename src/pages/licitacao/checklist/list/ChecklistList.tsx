@@ -10,6 +10,7 @@ import {
   useDialogConfirm,
   DialogConfirm,
   AsyncAutocompleteRef,
+  formatCurrency,
 } from 'gruposc-ui';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
@@ -168,22 +169,22 @@ export function ChecklistList() {
 
   const dialog = useDialogConfirm<{ index: number }>();
 
-    const renderedDialogConfirmDelete = useMemo(() => {
-      const description = 'Você tem certeza de que deseja excluir o item?';
-      return (
-        <DialogConfirm
-          open={dialog.open}
-          title='Excluir'
-          description={description}
-          buttonCancelText='Não'
-          buttonConfirmText='Sim'
-          buttonConfirmVariant='contained'
-          onCancel={dialog.handleClose}
-          onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
-          maxWidth='xs'
-        />
-      );
-    }, [dialog.open, handleOnConfirmDelete]);
+  const renderedDialogConfirmDelete = useMemo(() => {
+    const description = 'Você tem certeza de que deseja excluir o item?';
+    return (
+      <DialogConfirm
+        open={dialog.open}
+        title='Excluir'
+        description={description}
+        buttonCancelText='Não'
+        buttonConfirmText='Sim'
+        buttonConfirmVariant='contained'
+        onCancel={dialog.handleClose}
+        onConfirm={() => handleOnConfirmDelete(dialog.data?.index)}
+        maxWidth='xs'
+      />
+    );
+  }, [dialog.open, handleOnConfirmDelete]);
 
   async function handleOnConfirmDelete(checkListId: number) {
     try {
@@ -287,7 +288,7 @@ export function ChecklistList() {
       { field: 'icms', headerName: 'ICMS %' },
       { field: 'totalTitulo', headerName: 'Total Títulos' },
       { field: 'responsCaptacao', headerName: 'Resp. Captação', minWidth: 100 },
-      { field: 'valorTotal', headerName: 'Valor Total' },
+      { field: "valorTotal", headerName: "Valor Total", cellRenderer: ({ data: row }) => formatCurrency(row.valorTotal) },
       {
         field: 'dataCriacao',
         headerName: 'Data Lançamento',
@@ -305,7 +306,7 @@ export function ChecklistList() {
         field: 'checkListId',
         headerName: 'Actions',
         width: 120,
-         cellRenderer: ({ data: row }): React.JSX.Element => (
+        cellRenderer: ({ data: row }): React.JSX.Element => (
           <Stack direction='row' gap='4px'>
             <Link to={`/checklist/${row.checkListId}/edit`}>
               <IconButton>
