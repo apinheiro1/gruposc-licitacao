@@ -84,6 +84,48 @@ export interface EmpenhoColomnsTable {
   ordemCompraData: string;
 }
 
+export interface ContratoLicitacaoFaturamento {
+  clienteIdFaturamento: number;
+  clienteCNPJ: string;
+  clienteRazaoSocial: string;
+  descricao: string;
+  id: string;
+}
+
+export interface EmpenhoItemIndividual {
+  empenhoGradeSeq: string;
+  ordemCompraNumero: string;
+  contratoLicitacaoSeq: string;
+  ordemCompraUsuarioId: string | null;
+  ordemCompraData: string | null;
+  empenhoItemQtd: string;
+  itemId: string;
+  itemDescricao: string;
+  fabricanteNome: string;
+  quantidadeLiberada: string;
+  itemSaldoEmpenho: string;
+  empenhoItemSaldo: string;
+  empenhoItemQtdeValor: number;
+  itemSaldoContrato: string;
+  nfDevolucao: string;
+  enderecoDeEntrega: string | null;
+  empenhoSituacao: string;
+  codigoSap: string;
+  clienteEnderecoSeq: string;
+  empenhoItemValidado: boolean;
+  empenhoItemTravado: boolean;
+  ordemCompraGerada: boolean;
+  tipoEnderecoId: string;
+  contratoLicitacaoFaturamento: ContratoLicitacaoFaturamento[];
+  usuarioIdAprovacao: string;
+  empenhoDataAprovacao: string;
+  itemValorNegociado: number;
+  clienteIdFaturamento: number;
+  empenhoMotivoAprovacao: string;
+  isValueInvalid: boolean;
+  imagemAprovar: boolean;
+}
+
 
 
 

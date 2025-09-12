@@ -3,13 +3,14 @@ import { Button, Modal } from 'gruposc-ui'
 import { useState } from 'react'
 import { toast } from 'react-toastify'
 import EmpenhosService from '../../../services/EmpenhosService'
+import { EmpenhoItemIndividual } from '../../../types/EmpenhoTypes'
 
 interface AprovadorEmpenhoProps {
   open: boolean;
   onClose: () => void;
   dataEmpenhoList: any;
   itensEmpenhoAprovar: any;
-  itemIndividual: any;
+  itemIndividual: EmpenhoItemIndividual;
 }
 
 export function AprovadorEmpenho({ open, onClose, dataEmpenhoList, itensEmpenhoAprovar, itemIndividual }: AprovadorEmpenhoProps) {

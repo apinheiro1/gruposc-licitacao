@@ -351,7 +351,7 @@ export function EditarEmpenhoDeLicitacao() {
 
   const AprovadorItensHeader = () => (
     <Stack direction="row" alignItems="center" spacing={1}>
-      <IconButton onClick={() => checkStatusAprovador()}>
+      <IconButton onClick={() => checkStatusAprovador}>
         <Tooltip title='Aprovar tudo'>
           <FaRegThumbsUp />
         </Tooltip>
