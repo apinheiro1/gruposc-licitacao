@@ -80,7 +80,7 @@ export const ChecklistItemSchema = z.object({
   valorCompraCx: z.number(),
   meEpp: z.string().nullable(),
   dataSolicitacao: z.string(),
-  codigoSap: z.string(),
+  codigoSap: z.string().nullable(),
 });
 
 export const ChecklistProductItemSchema = z.object({
