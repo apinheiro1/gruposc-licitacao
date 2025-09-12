@@ -35,15 +35,15 @@ class ImportacaoService {
 
     createConcorrentesProdutos = (data?: any) => {
         return apiBaseimportacaoProdutosConcorrenteMutation<any>({
-            url: "/concorrenteProduto",
+            url: `/concorrenteProduto/lote/${USUARIO_AUTHENTICADO}`,
             method: "POST",
-            data,
+            data: [data],
         })
     };
 
     updateConcorrentesProdutos = (data?: any) => {
         return apiBaseimportacaoProdutosConcorrenteMutation<any>({
-            url: `/concorrenteProduto/${data.id}`,
+            url: `/concorrenteProduto/${data.id}/${USUARIO_AUTHENTICADO}`,
             method: "PUT",
             data,
         })
