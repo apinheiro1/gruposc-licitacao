@@ -87,9 +87,13 @@ export default function ChecklistForm() {
   >([]);
 
   if (isEdit) {
-    useDispatchRouteChangeEvent({ data: { title: "Cadastro de Check List Licitatório" } });
+    useDispatchRouteChangeEvent({
+      data: { title: "Cadastro de Check List Licitatório" },
+    });
   } else {
-    useDispatchRouteChangeEvent({ data: { title: "Cadastro de Check List Licitatório" } });
+    useDispatchRouteChangeEvent({
+      data: { title: "Cadastro de Check List Licitatório" },
+    });
   }
 
   const { data: checklistData, isLoading: loadingChecklist } = useQuery({
@@ -273,13 +277,13 @@ export default function ChecklistForm() {
   // ChecklistFormData
   async function onSubmit() {
     const gridErrors = checkErrosOnGrid();
-  
+
     const data = getValues();
     const isValid = await triggerForm();
 
     setErrosNaGrid(gridErrors);
 
-    if (productItems.length > 0 && !isValid) {
+    if (productItems.length > 0 && isValid) {
       if (gridErrors.length === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
           data,
@@ -309,7 +313,9 @@ export default function ChecklistForm() {
                 if (messages.length > 0) {
                   toast.error(() => (
                     <Stack>
-                      <Typography fontSize="1rem">Ocorreram alguns erros ao salvar:</Typography>
+                      <Typography fontSize="1rem">
+                        Ocorreram alguns erros ao salvar:
+                      </Typography>
                       {messages.map((msg) => (
                         <Typography fontSize="0.8rem">- {msg}</Typography>
                       ))}
@@ -405,8 +411,7 @@ export default function ChecklistForm() {
         cliente: query,
         pageNumber: page,
         pageSize: 50,
-      })
-        .then((data) => data.data ?? [])
+      }).then((data) => data.data ?? []);
     }
 
     return Promise.resolve([]);
@@ -421,15 +426,15 @@ export default function ChecklistForm() {
         item: query,
         pageSize: 50,
         pageNumber: page,
-      })
-        .then((data) => data.data ?? [])
+      }).then((data) => data.data ?? []);
     }
 
     return Promise.resolve([]);
   }
 
   function checkErrosOnGrid() {
-    const resultado = getListChecklistGridItemSchema(statusChecklist).safeParse(productItems);
+    const resultado =
+      getListChecklistGridItemSchema(statusChecklist).safeParse(productItems);
 
     if (!resultado.success) {
       const gridErrors = resultado.error.issues.reduce<
@@ -1493,7 +1498,14 @@ export default function ChecklistForm() {
                         name="cap"
                         options={OPTIONS_DESCONTO_CAP}
                       />
-                      <Box sx={{ display: capitacao?.value === DescontoCap.s.value ? 'block' : 'none' }}>
+                      <Box
+                        sx={{
+                          display:
+                            capitacao?.value === DescontoCap.s.value
+                              ? "block"
+                              : "none",
+                        }}
+                      >
                         <InputNumberControl
                           control={control}
                           label="Percent. desconto CAP"
@@ -1503,7 +1515,7 @@ export default function ChecklistForm() {
                           suffix="%"
                           disabled={capitacao?.value !== DescontoCap.s.value}
                         />
-                        </Box>
+                      </Box>
                     </Card>
                   </Grid>
 

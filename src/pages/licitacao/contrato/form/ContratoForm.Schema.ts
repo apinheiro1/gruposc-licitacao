@@ -54,26 +54,6 @@ export const ContratoLicitacaoEnderecoSchema = z.object({
   clienteEnderecoSeq: z.number(),
 });
 
-export const ContratoLicitacaoItemSchema = z.object({
-  contratoLicitacaoId: z.string(),
-  clienteId: z.number(),
-  estabelecimentoId: z.string(),
-  itemId: z.string(),
-  contratoLicitacaoSeq: z.number(),
-  fabricanteId: z.string(),
-  itemQuantidade: z.number(),
-  itemValorNegociado: z.number(),
-  itemPrecoFabrica: z.number(),
-  itemValorDesconto: z.number(),
-  itemQuantidadeFaturada: z.number(),
-  itemSaldoContrato: z.number(),
-  itemValorDescontoCAP: z.number(),
-  precoCompra: z.number(),
-  licitLab: z.string(),
-  statusLab: z.string(),
-  sequencEdital: z.string(),
-});
-
 export const ContratoClienteIdSchema = z.object({
   clienteCNPJ: z.string(),
   clienteId: z.number(),
@@ -93,14 +73,13 @@ export const ContratoSchema = z.object({
   clienteId: ContratoClienteIdSchema,
   estabelecimentoId: OptionSchema.nullable(),
   contratoLicitacaoSeq: z.number().nullable().optional(),
-  // representanteId: z.string().nullable().optional(),
   modalidadeLicitacaoId: OptionSchema.nullable(),
   contratoLicitacaoVigencia: z.string(),
   contratoLicitacaoValidade: z.string(),
   contratoLicitacaoPrazo: z.number(),
   contratoLicitacaoBancario: z.string(),
   contratoLicitacaoDoctEfetivo: z.string(),
-  contratoLicitacaoObservacoes: z.string(),
+  contratoLicitacaoObservacoes: z.string().nullable().optional(),
   contratoLicitacaoDataEmissao: z.string(),
   contratoStatusId: z.string().nullable().optional(),
   contratoLicitacaoProcesso: z.string(),
@@ -134,7 +113,7 @@ export const ContratoItemSchema = z.object({
   familiaMaterialId: z.string().optional(),
   grupoEstoqueId: z.string().optional(),
   fabricanteId: z.string().optional(),
-  quantidade: z.number().optional(),
+  quantidade: z.number().min(1),
   valorNegociado: z.number().optional(),
   classificacaoFiscalId: z.string().optional(),
   itemRefrigerado: z.boolean().optional(),
@@ -162,6 +141,11 @@ export const ContratoItemSchema = z.object({
   itemTipoCarga: z.string().optional(),
   licitLab: z.string().optional(),
   statusLab: OptionSchema.nullable().optional(),
+  fabricanteNomeAbreviado: z.string().optional(),
+  fabricanteNome: z.string().optional(),
+  faturados: z.number().optional(),
+  saldo: z.number().optional(),
+  sequencEdital: z.string().optional(),
 });
 
 export const ContratoEnderecoSchema = z.object({

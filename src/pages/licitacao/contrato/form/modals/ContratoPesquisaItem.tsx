@@ -24,7 +24,7 @@ import { toast } from "react-toastify";
 import { ClienteApiList, SelectOptionTypeData } from "../ContratoForm.Schema";
 import { FiliaisApiList } from "../../types/FiliaisTypes";
 import ItemPedidoService from "../../services/ItemPedidoService";
-import { ClienteEnderecoPadraoApi } from "../../types/ClienteTypes";
+import { ClienteEnderecoApi } from "../../types/ClienteTypes";
 import { ItemPedidosApiList } from "../../types/ItemPedidoTypes";
 
 const FilterSchema = z.object({
@@ -48,7 +48,7 @@ interface ContratoPesquisaItemProps {
   fabricantes: SelectOptionTypeData[];
   clienteIdHeader: ClienteApiList | null;
   estabelecimentoId: SelectOptionTypeData;
-  enderecoPadraoClienteHeader: ClienteEnderecoPadraoApi;
+  enderecoPadraoClienteHeader: ClienteEnderecoApi;
 }
 
 export function ContratoPesquisaItem({

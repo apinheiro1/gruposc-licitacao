@@ -1,5 +1,5 @@
 import { apiBaseContratoQuery } from "@/utils/Api";
-import { ClienteByFilterParams, ClienteEnderecoApiList, ClienteEnderecoPadraoApi, ClienteGetParams } from "../types/ClienteTypes";
+import { ClienteByFilterParams, ClienteEnderecoApi, ClienteGetParams } from "../types/ClienteTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { ClienteApiList } from "../form/ContratoForm.Schema";
 
@@ -21,7 +21,7 @@ class ClienteService {
   };
 
   listEnderecos = (clienteId: string | number) => {
-    return apiBaseContratoQuery<ClienteEnderecoApiList[]>({
+    return apiBaseContratoQuery<ClienteEnderecoApi[]>({
       url: `/clientes/clienteEnderecos`,
       method: "GET",
       params: {
@@ -31,7 +31,7 @@ class ClienteService {
   };
 
   getEnderecoPadraoCliente = (clienteId: string | number) => {
-    return apiBaseContratoQuery<ClienteEnderecoPadraoApi>({
+    return apiBaseContratoQuery<ClienteEnderecoApi>({
       url: `/clientes/clienteEnderecoPadraoCliente`,
       method: "GET",
       params: {

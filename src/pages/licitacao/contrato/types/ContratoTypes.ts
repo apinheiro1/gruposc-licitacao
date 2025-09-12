@@ -1,6 +1,11 @@
 import { SelectOptionType } from "gruposc-ui";
-import { ClienteApiList, ContratoFormData } from "../form/ContratoForm.Schema";
+import {
+  ClienteApiList,
+  ContratoFormData,
+  ContratoItemFormData,
+} from "../form/ContratoForm.Schema";
 import ClienteService from "../services/ClienteService";
+import { ClienteEnderecoApi } from "./ClienteTypes";
 
 const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT";
 
@@ -80,12 +85,12 @@ export interface ContratoUfApiList {
 }
 
 export interface ContratoHistoricoApiList {
-  dataHora: string
-  contratoLicitacaoSeq: number
-  usuario: string
-  contratoStatusId: string
-  contratoStatus: string
-  registros: string
+  dataHora: string;
+  contratoLicitacaoSeq: number;
+  usuario: string;
+  contratoStatusId: string;
+  contratoStatus: string;
+  registros: string;
 }
 
 export interface CnpjFaturamentoFormApi {
@@ -117,19 +122,6 @@ export interface ContratoLicitacaoDocumentoFormApi {
   contratoDoctoDataEmissao: string;
   usuarioId?: string;
   contratoDoctoObservacoes?: string;
-}
-
-export interface EnderecoFaturamentoFormApi {
-  tipo: string;
-  endereco: string;
-  status: string;
-  cep: string;
-  bairro: string;
-  cidade: string;
-  uf: string;
-  pais: string;
-  representante: string;
-  enderecoSeq: number;
 }
 
 export interface ContratoItemApiList {
@@ -374,16 +366,18 @@ function toApiFilter(
 function toSaveApi(
   formData: ContratoFormData,
   cnpjFaturamentoList: Partial<CnpjFaturamentoFormApi>[],
-  enderecoFaturamentoList: Partial<EnderecoFaturamentoFormApi>[],
-  documentosList: ContratoLicitacaoDocumentoFormApi[]
+  enderecoFaturamentoList: Partial<ClienteEnderecoApi>[],
+  documentosList: ContratoLicitacaoDocumentoFormApi[],
+  listaGridItens: ContratoItemFormData[],
+  cnpjFaturamento: ClienteApiList
 ) {
   /** TODO: mantenho esse comentario só até ajustar o envio para a api */
   let payload: any = {
     contratoLicitacaoId: formData.contratoLicitacaoId,
-    clienteId: formData.clienteId.clienteId,
+    clienteId: formData.clienteId?.clienteId,
     estabelecimentoId: formData.estabelecimentoId.value,
     contratoLicitacaoSeq: formData.contratoLicitacaoSeq,
-    representanteId: formData.clienteId.representanteId, // ajustar para pegar do cliente id
+    representanteId: formData.clienteId?.representanteId, // ajustar para pegar do cliente id
     modalidadeLicitacaoId: formData.modalidadeLicitacaoId.value,
     // contratoLicitacaoData: "2025-09-01T17:43:05.167Z",
     contratoLicitacaoVigencia: formData.contratoLicitacaoVigencia,
@@ -418,13 +412,7 @@ function toSaveApi(
       contratoLicitacaoFaturamentoSeq: item.contratoLicitacaoFaturamentoSeq,
     })),
     enderecos: enderecoFaturamentoList?.map((item) => ({
-      contratoLicitacaoId: "",
-      clienteId: 0,
-      estabelecimentoId: "string",
-      contratoLicitacaoSeq: 0,
-      clienteIdFaturamento: 0,
-      tipoEnderecoId: "string",
-      clienteEnderecoSeq: 0,
+      ...item
     })),
     itens: [
       // {
@@ -469,7 +457,7 @@ function toSaveApi(
 async function loadDataForm(data: ContratoApi): Promise<{
   formData: ContratoFormData;
   cnpjFaturamento: Partial<CnpjFaturamentoFormApi>[];
-  enderecoFaturamento: Partial<EnderecoFaturamentoFormApi>[];
+  enderecoFaturamento: Partial<ClienteEnderecoApi>[];
   documentos: ContratoLicitacaoDocumentoFormApi[];
 }> {
   const clienteId: ClienteApiList = {

@@ -19,7 +19,7 @@ export interface ClienteGetParams {
   clienteIdERP?: string;
 }
 
-export interface ClienteEnderecoPadraoApi {
+export interface ClienteEnderecoApi {
   clienteEndereco: string;
   clienteEnderecoBairro: string;
   clienteEnderecoCEP: string;
@@ -38,6 +38,8 @@ export interface ClienteEnderecoPadraoApi {
   tipoEnderecoId: string;
   ufId: string;
 }
+
+// acredito que posso remover
 export interface ClienteEnderecoApiList {
   paisNome: string;
   estadoNome: string;

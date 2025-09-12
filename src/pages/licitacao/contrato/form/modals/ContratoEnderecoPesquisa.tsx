@@ -1,23 +1,22 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Grid2 as Grid, IconButton, Tooltip } from "@mui/material";
+import { IconButton, Tooltip } from "@mui/material";
 import { Stack } from "@mui/system";
 import {
   AgColDef,
   AgTable,
   Button,
-  InputControl,
   Modal,
   SelectAllHeader,
   SelectCheckboxRenderer,
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import { FaCheck } from "react-icons/fa";
-import { EnderecoFaturamentoFormApi } from "../../types/ContratoTypes";
 import {
   ContratoEnderecoFormData,
   ContratoEnderecoSchema,
 } from "../ContratoForm.Schema";
 import { useState } from "react";
+import { ClienteEnderecoApi } from "../../types/ClienteTypes";
 
 const ROW_HEIGHT = 42;
 const HEADER_HEIGHT = 70;
@@ -34,7 +33,7 @@ interface ContratoEnderecoPesquisaProps {
   open: boolean;
   onClose: () => void;
   onSelectItem: (item: any) => void;
-  enderecos: Partial<EnderecoFaturamentoFormApi>[];
+  enderecos: Partial<ClienteEnderecoApi>[];
 }
 
 export function ContratoEnderecoPesquisa({
@@ -57,7 +56,7 @@ export function ContratoEnderecoPesquisa({
 
   function handleSelectAllChange(value: boolean) {
     setSelectAll(value);
-    const currentPageIds = enderecos.map((item) => Number(item.enderecoSeq));
+    const currentPageIds = enderecos.map((item) => Number(item.clienteEnderecoSeq));
     if (value) {
       setSelecteds((prev) => [...prev, ...currentPageIds]);
     } else {
@@ -68,42 +67,42 @@ export function ContratoEnderecoPesquisa({
   function handleSelectionChange(selectedItems: number[]) {
     setSelecteds(selectedItems);
     const allCurrentSelected = enderecos.every((item) =>
-      selectedItems.includes(Number(item.enderecoSeq))
+      selectedItems.includes(Number(item.clienteEnderecoSeq))
     );
     setSelectAll(allCurrentSelected);
   }
 
-  function handleSelectRow(item: Partial<EnderecoFaturamentoFormApi>) {
+  function handleSelectRow(item: Partial<ClienteEnderecoApi>) {
     onSelectItem([item]);
     handleClose();
   }
 
   function handleAdicionar() {
     const selectedRows = enderecos.filter((e) =>
-      selecteds.includes(Number(e.enderecoSeq))
+      selecteds.includes(Number(e.clienteEnderecoSeq))
     );
     onSelectItem(selectedRows);
     handleClose();
   }
 
 
-  const columns: AgColDef<Partial<EnderecoFaturamentoFormApi>>[] = [
+  const columns: AgColDef<Partial<ClienteEnderecoApi>>[] = [
     {
       width: 60,
       maxWidth: 60,
       cellRenderer: SelectCheckboxRenderer,
       headerComponent: SelectAllHeader,
     },
-    { field: "tipo", headerName: "Tipo de endereço" },
-    { field: "cep", headerName: "CEP" },
-    { field: "endereco", headerName: "Endereço" },
-    { field: "bairro", headerName: "Bairro" },
-    { field: "cidade", headerName: "Cidade" },
-    { field: "uf", headerName: "UF" },
-    { field: "pais", headerName: "País" },
-    { field: "representante", headerName: "Representante" },
+    { field: "tipoEnderecoDescricao", headerName: "Tipo de endereço" },
+    { field: "clienteEnderecoCEP", headerName: "CEP" },
+    { field: "clienteEndereco", headerName: "Endereço" },
+    { field: "clienteEnderecoBairro", headerName: "Bairro" },
+    { field: "clienteEnderecoCidade", headerName: "Cidade" },
+    { field: "ufId", headerName: "UF" },
+    { field: "paisNome", headerName: "País" },
+    { field: "representanteNome", headerName: "Representante" },
     {
-      field: "cep",
+      field: "clienteEnderecoSeq",
       headerName: "Selecionar",
       maxWidth: 80,
       minWidth: 80,
@@ -145,7 +144,7 @@ export function ContratoEnderecoPesquisa({
     >
       <Stack style={{ flexGrow: 1, height: "100%" }} gap="16px">
         <Stack flex={1} minHeight={height}>
-          <AgTable<Partial<EnderecoFaturamentoFormApi>>
+          <AgTable<Partial<ClienteEnderecoApi>>
             columnDefs={columns}
             rowData={enderecos}
             totalCount={enderecos.length}
@@ -156,7 +155,7 @@ export function ContratoEnderecoPesquisa({
             selectedItems={selecteds}
             onSelectedItemsChange={handleSelectionChange}
             onSelectAllChanged={handleSelectAllChange}
-            getRowId={(item) => Number(item.enderecoSeq)}
+            getRowId={(item) => Number(item.clienteEnderecoSeq)}
           />
         </Stack>
       </Stack>

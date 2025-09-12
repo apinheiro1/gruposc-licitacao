@@ -1,3 +1,5 @@
+import { ContratoItemFormData } from "../form/ContratoForm.Schema";
+
 export interface ItemPedidosParams {
   itemId: string;
   clienteId: number;
@@ -91,39 +93,66 @@ export interface ItemPedidosApiList {
   itemCodTributacaoICMS: string;
   precoFabricaValidadeInicio: string;
   precoFabricaValidadeFim: string;
+  itemForma: string | null;
+  itemConcentracao: string | null;
+  itemQtdEmbalagem: string | null;
+  itemTipoCarga: string | null;
+  itemCategoria: string | null;
+  itemConv118: boolean;
+  codidentific: number;
 }
 
+function mapItemPedidosToPedidoItem(
+  item: ItemPedidosApiList
+): ContratoItemFormData {
+  return {
+    itemId: item.itemId,
+    unidadeMedidaId: item.unidadeMedidaSigla,
+    itemDescricao: item.itemDescricao,
+    itemInfComplementar: item.itemInfComplementar,
+    itemPesoBruto: item.itemPesoBruto,
+    itemPesoLiquido: item.itemPesoLiquido,
+    familiaComercialId: item.familiaComercialId,
+    familiaMaterialId: item.familiaMaterialId,
+    grupoEstoqueId: item.grupoEstoqueId,
+    fabricanteId: item.fabricanteId,
+    classificacaoFiscalId: item.classificacaoFiscalId,
+    itemRefrigerado: item.itemRefrigerado,
+    itemControlado: item.itemControlado,
+    tipoProdutoId: item.tipoProdutoId,
+    dataImplant: item.dataImplant,
+    itemCodEMS: item.itemCodEMS,
+    precoFabrica: item.precoFabrica,
+    itemCodigoOrigem: item.itemCodigoOrigem,
+    itemCodTributacaoICMS: item.itemCodTributacaoICMS,
+    itemAliquotaIPI: item.itemAliquotaIPI,
+    itemCodRefer: item.itemCodRefer,
+    itemObsoleto: item.itemObsoleto,
+    codigoSap: item.codSAPFornec,
+    itemIsentoIcms: item.isentoFrete,
+    itemConv118: item.itemConv118,
+    itemCategoria: item.itemCategoria,
+    codidentific: item.codidentific,
+    itemForma: item.itemForma,
+    itemConcentracao: item.itemConcentracao,
+    itemQtdEmbalagem: item.itemQtdEmbalagem,
+    itemTipoCarga: item.itemTipoCarga,
+    fabricanteNome: item.fabricanteNome,
+    fabricanteNomeAbreviado: item.fabricanteNomeAbreviado,
 
-export interface ItemPedidoAddContratoApi {
-  itemId: "string";
-  unidadeMedidaId: "string";
-  itemDescricao: "string";
-  itemInfComplementar: "string";
-  itemPesoBruto: 0;
-  itemPesoLiquido: 0;
-  familiaComercialId: "string";
-  familiaMaterialId: "string";
-  grupoEstoqueId: "string";
-  fabricanteId: "string";
-  classificacaoFiscalId: "string";
-  itemRefrigerado: true;
-  itemControlado: true;
-  tipoProdutoId: "string";
-  dataImplant: "2025-09-08T12:10:23.297Z";
-  itemCodEMS: "string";
-  precoFabrica: 0;
-  itemCodigoOrigem: "string";
-  itemCodTributacaoICMS: "string";
-  itemAliquotaIPI: 0;
-  itemCodRefer: "string";
-  itemObsoleto: true;
-  itemConv118: true;
-  itemIsentoIcms: true;
-  itemCategoria: "string";
-  codigoSap: "string";
-  codidentific: 0;
-  itemForma: "string";
-  itemConcentracao: "string";
-  itemQtdEmbalagem: "string";
-  itemTipoCarga: "string";
+    saldo: 0,
+    faturados: 0,
+    sequencEdital: "",
+    licitLab: "",
+    statusLab: null,
+    itemValorDesconto: 0,
+    itemValorDescontoCAP: 0,
+    precoCompra: 0,
+    quantidade: 0,
+    valorNegociado: 0,
+  };
 }
+
+export const ItemPedidoTypesUtils = {
+  mapItemPedidosToPedidoItem,
+};

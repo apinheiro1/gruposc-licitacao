@@ -13,6 +13,7 @@ import {
 } from "../types/ContratoTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from "@/hooks/RemoveUndefinedParams";
+import { ClienteEnderecoApi } from "../types/ClienteTypes";
 
 class ContratoService {
   list = (params?: ContratoGetParams) => {
@@ -29,14 +30,14 @@ class ContratoService {
       url: "/contrato/dados-contrato",
       method: "GET",
       params: {
-        contratoLicitacaoSeq: Number(id)
+        contratoLicitacaoSeq: Number(id),
       },
     });
   };
 
   create = (data?: any) => {
     return apiBaseLicitacoesMutation<any>({
-      url: "/checklists",
+      url: "/contrato/licitacoes/adicionar-contrato",
       method: "POST",
       data,
     });
@@ -75,10 +76,20 @@ class ContratoService {
       url: `/contrato/licitacoes/historico`,
       method: "GET",
       params: {
-        contratoLicitacaoSeq: id
-      }
-    })
-  }
+        contratoLicitacaoSeq: id,
+      },
+    });
+  };
+
+  buscaEnderecoVinculado = (clienteIds: number[]) => {
+    return apiBaseContratoQuery<ClienteEnderecoApi[]>({
+      url: `/contrato/licitacoes/buscaEnderecoVinculado`,
+      method: "GET",
+      params: {
+        idsEnderecos: clienteIds.join(',')
+      },
+    });
+  };
 }
 
 export default new ContratoService();

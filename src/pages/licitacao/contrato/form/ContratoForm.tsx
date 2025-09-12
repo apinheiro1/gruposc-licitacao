@@ -41,6 +41,7 @@ import {
   ContratoFormData,
   ContratoItemFormData,
   ContratoSchema,
+  ListContratoItemSchema,
   SelectOptionTypeData,
 } from "./ContratoForm.Schema";
 import {
@@ -49,14 +50,13 @@ import {
   ContratoLicitacaoDocumentoFormApi,
   ContratoTypesUtils,
   DescricaoAprRepDoContratoApiList,
-  EnderecoFaturamentoFormApi,
 } from "../types/ContratoTypes";
 import { FaArrowRight, FaPlus } from "react-icons/fa";
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
 import { ContratoPesquisaItem } from "./modals/ContratoPesquisaItem";
 import { Box } from "@mui/system";
 import dayjs from "dayjs";
-import { green, orange, red } from "@mui/material/colors";
+import { green, orange, purple, red } from "@mui/material/colors";
 import { ContratoHistorico } from "./modals/ContratoHistorico";
 import { ContratoDocumentoUpload } from "./modals/ContratoDocumentoUpload";
 import { ContratoEnderecoPesquisa } from "./modals/ContratoEnderecoPesquisa";
@@ -66,10 +66,12 @@ import FilialService from "../services/FilialService";
 import ContratoService from "../services/ContratoService";
 import FabricanteService from "../services/FabricanteService";
 import { toast } from "react-toastify";
-import ProdutoService from "../services/ProdutoService";
 import { ProdutoApiList } from "../types/ProdutoTypes";
-import { ClienteEnderecoPadraoApi } from "../types/ClienteTypes";
-import { ItemPedidosApiList } from "../types/ItemPedidoTypes";
+import { ClienteEnderecoApi } from "../types/ClienteTypes";
+import {
+  ItemPedidosApiList,
+  ItemPedidoTypesUtils,
+} from "../types/ItemPedidoTypes";
 import ItemPedidoService from "../services/ItemPedidoService";
 
 const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT";
@@ -79,12 +81,17 @@ const STATUS_LAB = Object.values(StatusLab);
 const ROW_HEIGHT = 42;
 const HEADER_HEIGHT = 70;
 const MAX_GRID_HEIGHT = 250;
+const MIN_GRID_HEIGHT = 150;
 
 function calcTotalGridHeight(
   qtdItens: number,
-  maxHeight: number = MAX_GRID_HEIGHT
+  maxHeight: number = MAX_GRID_HEIGHT,
+  minHeight: number = MIN_GRID_HEIGHT
 ) {
-  return Math.min(maxHeight, HEADER_HEIGHT + qtdItens * ROW_HEIGHT);
+  return Math.min(
+    maxHeight,
+    Math.max(HEADER_HEIGHT + qtdItens * ROW_HEIGHT, minHeight)
+  );
 }
 
 export default function ContratoForm() {
@@ -120,15 +127,16 @@ export default function ContratoForm() {
   const [cnpjFaturamentoVinculado, setCnpjFaturamentoVinculado] =
     useState<Partial<CnpjFaturamentoFormApi> | null>(null);
   const [enderecoFaturamentoList, setEnderecoFaturamentoList] = useState<
-    Partial<EnderecoFaturamentoFormApi>[]
+    Partial<ClienteEnderecoApi>[]
   >([]);
-  const [enderecoFaturamentoModalList, setEnderecoFaturamentoModalList] = useState<
-    Partial<EnderecoFaturamentoFormApi>[]
-  >([]);
+  const [enderecoFaturamentoModalList, setEnderecoFaturamentoModalList] =
+    useState<Partial<ClienteEnderecoApi>[]>([]);
   const [documentosList, setDocumentosList] = useState<
     ContratoLicitacaoDocumentoFormApi[]
   >([]);
-  const [historicoLista, setHistoricoLista] = useState<ContratoHistoricoApiList[]>([]);
+  const [historicoLista, setHistoricoLista] = useState<
+    ContratoHistoricoApiList[]
+  >([]);
 
   const { data: cdLista, isLoading: isLoadingCds } = useQuery<
     SelectOptionTypeData[]
@@ -144,6 +152,17 @@ export default function ContratoForm() {
       ),
   });
 
+  const { data: listaEnderecosVinculados } = useQuery<ClienteEnderecoApi[]>({
+    queryKey: ["listaEnderecosVinculados", cnpjFaturamentoVinculado?.clienteId],
+    queryFn: () =>
+      ContratoService.buscaEnderecoVinculado([cnpjFaturamentoVinculado?.clienteId]).then((data) => {
+        console.log("buscaEnderecoVinculado", data);
+
+        return data;
+      }),
+    enabled: cnpjFaturamentoVinculado != null
+  });
+
   const { data: fabricantesLista } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["fabricantes"],
     queryFn: () =>
@@ -157,8 +176,11 @@ export default function ContratoForm() {
   });
 
   const { refetch: fetchHistorico } = useQuery({
-    queryKey: ['contratoHistorico', id],
-    queryFn: () => ContratoService.getHistorico(Number(id!)).then((data) => setHistoricoLista(data)),
+    queryKey: ["contratoHistorico", id],
+    queryFn: () =>
+      ContratoService.getHistorico(Number(id!)).then((data) =>
+        setHistoricoLista(data)
+      ),
   });
 
   const [errosNaGrid, setErrosNaGrid] = useState<
@@ -215,9 +237,9 @@ export default function ContratoForm() {
   const {
     control,
     watch,
-    handleSubmit,
-    setValue,
     reset,
+    trigger: triggerForm,
+    getValues: getValuesForm,
     formState: { errors },
   } = useForm<ContratoFormData>({
     resolver: zodResolver(ContratoSchema),
@@ -245,28 +267,20 @@ export default function ContratoForm() {
   const clienteIdHeader: ClienteApiList | null = watch("clienteId");
   const estabelecimentoId = watch("estabelecimentoId");
   const cnpjFaturamento = watchCnpj("cnpjFaturamento");
+  const newItem = watchItem("item");
 
-  const { data: enderecoPadraoClienteHeader } =
-    useQuery<ClienteEnderecoPadraoApi>({
-      queryKey: ["enderecoPadraoClienteHeader", clienteIdHeader?.clienteId],
-      queryFn: () =>
-        ClienteService.getEnderecoPadraoCliente(
-          clienteIdHeader?.clienteId
-        ).then((response) => {
+  const { data: enderecoPadraoClienteHeader } = useQuery<ClienteEnderecoApi>({
+    queryKey: ["enderecoPadraoClienteHeader", clienteIdHeader?.clienteId],
+    queryFn: () =>
+      ClienteService.getEnderecoPadraoCliente(clienteIdHeader?.clienteId).then(
+        (response) => {
           console.log(response);
 
           return response;
-        }),
-      // FabricanteService.list().then((data) =>
-      //   data.map((item) => ({
-      //     label: item.fabricanteNome,
-      //     value: item.fabricanteId,
-      //     data: item,
-      //   }))
-      // ),
-      // {},
-      enabled: clienteIdHeader != null,
-    });
+        }
+      ),
+    enabled: clienteIdHeader != null,
+  });
 
   console.log("enderecoPadraoClienteHeader", enderecoPadraoClienteHeader);
   console.log("cnpjFaturamento", cnpjFaturamento);
@@ -312,18 +326,14 @@ export default function ContratoForm() {
       <ContratoPesquisaItem
         open={openContratoPesquisaItem}
         onClose={() => setOpenContratoPesquisaItem(false)}
-        onSelectItem={handleSelectContratoPesquisaItem}
+        onSelectItem={handleAddItem}
         fabricantes={fabricantesLista}
         clienteIdHeader={clienteIdHeader}
         estabelecimentoId={estabelecimentoId}
         enderecoPadraoClienteHeader={enderecoPadraoClienteHeader}
       />
     );
-  }, [
-    openContratoPesquisaItem,
-    handleSelectContratoPesquisaItem,
-    fabricantesLista,
-  ]);
+  }, [openContratoPesquisaItem, handleAddItem, fabricantesLista]);
 
   const renderedModalContratoHistorico = useMemo(() => {
     return (
@@ -362,33 +372,6 @@ export default function ContratoForm() {
       />
     );
   }, [openContratoEnderecoPesquisa, enderecoFaturamentoModalList]);
-
-  const renderActions = useMemo(() => {
-    return (
-      <>
-        <Button variant="outlined" color="error">
-          Cancelar (?)
-        </Button>
-        <Button variant="outlined" color="primary">
-          Limpar (?)
-        </Button>
-        <Button
-          variant="outlined"
-          color="info"
-          onClick={() => handleShowHistorico()}
-        >
-          Mostrar Histórico
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={handleSubmit(onSubmit)}
-        >
-          Salvar
-        </Button>
-      </>
-    );
-  }, []);
 
   async function loadContratoData() {
     if (contratoData != null) {
@@ -437,17 +420,7 @@ export default function ContratoForm() {
       ClienteService.listEnderecos(row.clienteId).then((data) => {
         setCnpjFaturamentoVinculado(row);
 
-        const newEnderecos = data.map((item) => ({
-          bairro: item.clienteEnderecoBairro,
-          cep: item.clienteEnderecoCEP,
-          cidade: item.clienteEnderecoCidade,
-          endereco: item.clienteEndereco,
-          pais: item.paisNome,
-          uf: item.ufId,
-          tipo: item.tipoEnderecoId,
-          representante: item.representanteNome,
-          enderecoSeq: item.clienteEnderecoSeq
-        }));
+        const newEnderecos = data.map((item) => item);
 
         setEnderecoFaturamentoList(newEnderecos);
         setEnderecoFaturamentoModalList(newEnderecos);
@@ -457,11 +430,12 @@ export default function ContratoForm() {
     }
   }
 
-  function handleRemoveSingleEndereco(row: Partial<EnderecoFaturamentoFormApi>) {
-    if (row.enderecoSeq != null) {
+  function handleRemoveSingleEndereco(row: Partial<ClienteEnderecoApi>) {
+    if (row.clienteEnderecoSeq != null) {
       setEnderecoFaturamentoList([
         ...enderecoFaturamentoList.filter(
-          (item) => String(item.enderecoSeq) !== String(row.enderecoSeq)
+          (item) =>
+            String(item.clienteEnderecoSeq) !== String(row.clienteEnderecoSeq)
         ),
       ]);
     }
@@ -471,12 +445,12 @@ export default function ContratoForm() {
     setEnderecoFaturamentoList([]);
   }
 
-  function handleAddOrUpdateEnderecos(newItems: Partial<EnderecoFaturamentoFormApi>[]) {
+  function handleAddOrUpdateEnderecos(newItems: Partial<ClienteEnderecoApi>[]) {
     setEnderecoFaturamentoList((prev) => {
       const updated = [...prev];
       newItems.forEach((item) => {
         const idx = updated.findIndex(
-          (e) => e.enderecoSeq === item.enderecoSeq
+          (e) => e.clienteEnderecoSeq === item.clienteEnderecoSeq
         );
         if (idx >= 0) {
           updated[idx] = { ...updated[idx], ...item };
@@ -516,58 +490,61 @@ export default function ContratoForm() {
     Partial<CnpjFaturamentoFormApi>,
     any
   >[] = [
-      { field: "clienteCNPJ", headerName: "CNPJ", maxWidth: 160, minWidth: 160 },
-      { field: "clienteRazaoSocial", headerName: "Razão Social" },
-      {
-        field: "clienteId",
-        headerName: "Ações",
-        maxWidth: 120,
-        minWidth: 120,
-        cellRenderer: (params: ICellRendererParams) => (
-          <Stack direction="row" gap="4px">
-            <Tooltip title="Remover">
-              <IconButton
-                color="error"
-                onClick={() => handleRemoveCNPJFaturamento(params.data)}
-              >
-                <IoClose size={24} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Vincular Endereços">
-              <IconButton
-                color="primary"
-                onClick={() => handleVincularEndereco(params.data)}
-              >
-                <FaArrowRight size={20} />
-              </IconButton>
-            </Tooltip>
-          </Stack>
-        ),
-      },
-    ];
+    { field: "clienteCNPJ", headerName: "CNPJ", maxWidth: 160, minWidth: 160 },
+    { field: "clienteRazaoSocial", headerName: "Razão Social" },
+    {
+      field: "clienteId",
+      headerName: "Ações",
+      maxWidth: 120,
+      minWidth: 120,
+      cellRenderer: (params: ICellRendererParams) => (
+        <Stack direction="row" gap="4px">
+          <Tooltip title="Remover">
+            <IconButton
+              color="error"
+              onClick={() => handleRemoveCNPJFaturamento(params.data)}
+            >
+              <IoClose size={24} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Vincular Endereços">
+            <IconButton
+              color="primary"
+              onClick={() => handleVincularEndereco(params.data)}
+            >
+              <FaArrowRight size={20} />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+      ),
+    },
+  ];
 
   const columnsEnderecosFaturamentoList: AgColDef<
-    Partial<EnderecoFaturamentoFormApi>,
+    Partial<ClienteEnderecoApi>,
     any
   >[] = [
-      { field: "tipo", headerName: "Tipo" },
-      { field: "endereco", headerName: "Endereço" },
-      {
-        field: "tipo",
-        headerName: "Ações",
-        maxWidth: 80,
-        minWidth: 80,
-        cellRenderer: (params: ICellRendererParams) => (
-          <Stack direction="row">
-            <Tooltip title="Remover">
-              <IconButton color="error" onClick={() => handleRemoveSingleEndereco(params.data)}>
-                <IoClose size={24} />
-              </IconButton>
-            </Tooltip>
-          </Stack>
-        ),
-      },
-    ];
+    { field: "tipoEnderecoDescricao", headerName: "Tipo" },
+    { field: "clienteEndereco", headerName: "Endereço" },
+    {
+      field: "clienteEnderecoSeq",
+      headerName: "Ações",
+      maxWidth: 80,
+      minWidth: 80,
+      cellRenderer: (params: ICellRendererParams) => (
+        <Stack direction="row">
+          <Tooltip title="Remover">
+            <IconButton
+              color="error"
+              onClick={() => handleRemoveSingleEndereco(params.data)}
+            >
+              <IoClose size={24} />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+      ),
+    },
+  ];
 
   function processLineBeforeUpdating(
     row: ContratoItemFormData,
@@ -586,7 +563,7 @@ export default function ContratoForm() {
 
   const columnsContratoItemList: AgColDef<ContratoItemFormData>[] = [
     {
-      field: "itemId",
+      field: "sequencEdital",
       headerName: "Seq",
       cellRenderer: (params: ICellRendererParams) => {
         const {
@@ -618,7 +595,7 @@ export default function ContratoForm() {
       headerName: "Produto",
       minWidth: 200,
     },
-    { field: "fabricanteId", headerName: "Fabricante", minWidth: 200 }, // trocar para fabricanteNome
+    { field: "fabricanteNome", headerName: "Fabricante", minWidth: 200 },
     {
       field: "quantidade",
       headerName: "Qtd",
@@ -842,8 +819,8 @@ export default function ContratoForm() {
         );
       },
     },
-    { field: "itemId", headerName: "Faturados" }, // ajustar pela api
-    { field: "itemId", headerName: "Saldo" }, // ajustar pela api
+    { field: "faturados", headerName: "Faturados" },
+    { field: "saldo", headerName: "Saldo" }, // fazer o clique que abre a modal
     {
       field: "tipoProdutoId",
       headerName: "Tipo Produto",
@@ -922,7 +899,7 @@ export default function ContratoForm() {
       cellRenderer: () => (
         <Stack direction="row">
           <Tooltip title="Remover">
-            <IconButton color="error" onClick={() => { }}>
+            <IconButton color="error" onClick={() => {}}>
               <IoClose size={24} />
             </IconButton>
           </Tooltip>
@@ -946,14 +923,57 @@ export default function ContratoForm() {
     }
   }
 
-  function onSubmit(data: ContratoFormData) {
-    console.log(
-      ContratoTypesUtils.toSaveApi(
-        data,
-        cnpjFaturamentoList,
-        enderecoFaturamentoList,
-        documentosList
-      )
+  function checkErrosOnGrid() {
+    const resultado = ListContratoItemSchema.safeParse(listaGridItens);
+
+    if (!resultado.success) {
+      const gridErrors = resultado.error.issues.reduce<
+        Record<string, string>[]
+      >((acc, issue) => {
+        const [idx, key] = issue.path;
+        if (typeof idx === "number" && typeof key === "string") {
+          acc[idx] = acc[idx] ?? {};
+          acc[idx][key] = issue.message;
+        }
+        return acc;
+      }, []);
+
+      return gridErrors;
+    }
+
+    return [];
+  }
+
+  async function onSubmit() {
+    const gridErrors = checkErrosOnGrid();
+
+    const data = getValuesForm();
+    const isValid = await triggerForm();
+
+    setErrosNaGrid(gridErrors);
+
+    if (listaGridItens.length === 0) {
+      toast.error("Devem existir itens adicionados");
+      return;
+    }
+
+    if (gridErrors.length > 0) {
+      toast.error("Preencha corretamente todos os campos dos itens");
+      return;
+    }
+
+    if (!isValid) {
+      toast.error("Preencha corretamente o formulário");
+      return;
+    }
+
+    const payload = ContratoTypesUtils.toSaveApi(
+      data,
+      cnpjFaturamentoList,
+      enderecoFaturamentoList,
+      documentosList,
+      listaGridItens,
+      cnpjFaturamento
     );
   }
 
@@ -991,119 +1011,18 @@ export default function ContratoForm() {
     setOpenContratoPesquisaItem(true);
   }
 
-  function handleSelectContratoPesquisaItem(item: ItemPedidosApiList) {
-    console.log("handleSelectContratoPesquisaItem", item);
+  function handleAddItem(item: ItemPedidosApiList) {
     if (item != null) {
       setListaGridItens((prev) => [
         ...prev,
-        {
-          itemId: item.itemId,
-          unidadeMedidaId: item.unidadeMedidaSigla,
-          itemDescricao: item.itemDescricao,
-          itemInfComplementar: item.itemInfComplementar,
-          itemPesoBruto: item.itemPesoBruto,
-          itemPesoLiquido: item.itemPesoLiquido,
-          familiaComercialId: item.familiaComercialId,
-          familiaMaterialId: item.familiaMaterialId,
-          grupoEstoqueId: item.grupoEstoqueId,
-          fabricanteId: item.fabricanteId,
-          quantidade: 0,
-          valorNegociado: 0,
-          classificacaoFiscalId: item.classificacaoFiscalId,
-          itemRefrigerado: item.itemRefrigerado,
-          itemControlado: item.itemControlado,
-          tipoProdutoId: item.tipoProdutoId,
-          dataImplant: item.dataImplant,
-          itemCodEMS: item.itemCodEMS,
-          precoFabrica: item.precoFabrica,
-          itemValorDesconto: 0,
-          itemValorDescontoCAP: 0,
-          precoCompra: 0,
-          itemCodigoOrigem: item.itemCodigoOrigem,
-          itemCodTributacaoICMS: item.itemCodTributacaoICMS,
-          itemAliquotaIPI: item.itemAliquotaIPI,
-          itemCodRefer: item.itemCodRefer,
-          itemObsoleto: item.itemObsoleto,
-          // itemConv118: item.conv,  // ver esse campo
-          itemIsentoIcms: item.isentoFrete, // confirmar
-          // itemCategoria: item.cate, // ver esse campo
-          codigoSap: item.codSAPFornec,
-          // codidentific: item.i, //ver esse campo
-          // itemForma: item.forma, // ver esse campo
-          // itemConcentracao: item.concen, //ver esse campo
-          // itemQtdEmbalagem: item.e,// ver campo
-          // itemTipoCarga: item.compra, //ver
-          licitLab: "",
-          statusLab: null,
-        },
+        ItemPedidoTypesUtils.mapItemPedidosToPedidoItem(item),
       ]);
 
       resetItem({ item: undefined });
 
       itemSearchRef.current?.cleanInput();
     } else {
-      //
-    }
-  }
-
-  const itemadd = watchItem("item");
-  console.log("itemadd", itemadd);
-
-  function handleAddPesquisaItem() {
-    const item = getValuesItem("item");
-    console.log("handleAddPesquisaItem", item);
-
-    console.log("handleSelectContratoPesquisaItem", item);
-    if (item != null) {
-      setListaGridItens((prev) => [
-        ...prev,
-        {
-          itemId: item.itemId,
-          unidadeMedidaId: item.unidadeMedidaSigla,
-          itemDescricao: item.itemDescricao,
-          itemInfComplementar: item.itemInfComplementar,
-          itemPesoBruto: item.itemPesoBruto,
-          itemPesoLiquido: item.itemPesoLiquido,
-          familiaComercialId: item.familiaComercialId,
-          familiaMaterialId: item.familiaMaterialId,
-          grupoEstoqueId: item.grupoEstoqueId,
-          fabricanteId: item.fabricanteId,
-          quantidade: 0,
-          valorNegociado: 0,
-          classificacaoFiscalId: item.classificacaoFiscalId,
-          itemRefrigerado: item.itemRefrigerado,
-          itemControlado: item.itemControlado,
-          tipoProdutoId: item.tipoProdutoId,
-          dataImplant: item.dataImplant,
-          itemCodEMS: item.itemCodEMS,
-          precoFabrica: item.precoFabrica,
-          itemValorDesconto: 0,
-          itemValorDescontoCAP: 0,
-          precoCompra: 0,
-          itemCodigoOrigem: item.itemCodigoOrigem,
-          itemCodTributacaoICMS: item.itemCodTributacaoICMS,
-          itemAliquotaIPI: item.itemAliquotaIPI,
-          itemCodRefer: item.itemCodRefer,
-          itemObsoleto: item.itemObsoleto,
-          // itemConv118: item.conv,  // ver esse campo
-          itemIsentoIcms: item.isentoFrete, // confirmar
-          // itemCategoria: item.cate, // ver esse campo
-          codigoSap: item.codSAPFornec,
-          // codidentific: item.i, //ver esse campo
-          // itemForma: item.forma, // ver esse campo
-          // itemConcentracao: item.concen, //ver esse campo
-          // itemQtdEmbalagem: item.e,// ver campo
-          // itemTipoCarga: item.compra, //ver
-          licitLab: "",
-          statusLab: null,
-        },
-      ]);
-
-      resetItem({ item: undefined });
-
-      itemSearchRef.current?.cleanInput();
-    } else {
-      //
+      toast.error("Selecione item!");
     }
   }
 
@@ -1574,7 +1493,7 @@ export default function ContratoForm() {
           </Tooltip>
         </Stack>
         <Stack flexGrow={1}>
-          <AgTable<Partial<EnderecoFaturamentoFormApi>>
+          <AgTable<Partial<ClienteEnderecoApi>>
             columnDefs={columnsEnderecosFaturamentoList}
             rowData={enderecoFaturamentoList}
             paginationType="infinite"
@@ -1582,12 +1501,14 @@ export default function ContratoForm() {
             minHeight={height}
             rowHeight={ROW_HEIGHT}
             getRowStyle={(params) => {
-              if (params.data.status === "lib") {
-                return { color: green[600] };
-              }
-              if (params.data.status === "vincEmp") {
-                return { color: red[500] };
-              }
+              // if (params.data.status === "lib") {
+              //   return { color: green[600] };
+              // }
+              // if (params.data.status === "vincEmp") {
+              //   return { color: red[500] };
+              // }
+
+              return { color: green[600] };
 
               return null;
             }}
@@ -1663,12 +1584,15 @@ export default function ContratoForm() {
                 fetchOptions={fetchItens}
                 getOptionLabel={(opt) => `${opt.itemDescricao}`}
                 getOptionKey={(opt) => opt.itemId}
-                paginated
+                paginated={false}
                 renderOption={renderItemOption}
                 ref={itemSearchRef}
               />
               <Tooltip title="Adicionar">
-                <IconButton color="primary" onClick={handleAddPesquisaItem}>
+                <IconButton
+                  color="primary"
+                  onClick={() => handleAddItem(newItem)}
+                >
                   <FaPlus size={22} />
                 </IconButton>
               </Tooltip>
@@ -1700,7 +1624,7 @@ export default function ContratoForm() {
   }
 
   function renderGridDeItem() {
-    const height = calcTotalGridHeight(listaGridItens.length, 500);
+    const height = calcTotalGridHeight(listaGridItens.length, 300);
     return (
       <Card>
         <Stack>
@@ -1728,7 +1652,7 @@ export default function ContratoForm() {
   function renderGridAprRepDoContrato() {
     const height = calcTotalGridHeight(
       listaGridDescricaoAprRepDoContrato.length,
-      500
+      300
     );
     return (
       <Card>
@@ -1818,10 +1742,33 @@ export default function ContratoForm() {
     );
   }
 
+  function renderActions() {
+    return (
+      <>
+        <Button variant="outlined" color="error">
+          Cancelar (?)
+        </Button>
+        <Button variant="outlined" color="primary">
+          Limpar (?)
+        </Button>
+        <Button
+          variant="outlined"
+          color="info"
+          onClick={() => handleShowHistorico()}
+        >
+          Mostrar Histórico
+        </Button>
+        <Button variant="contained" color="primary" onClick={onSubmit}>
+          Salvar
+        </Button>
+      </>
+    );
+  }
+
   return (
     <Stack direction="column" flexGrow={1} gap={"14px"}>
       <SubHeader
-        actions={renderActions}
+        actions={renderActions()}
         goToBackLabel="Voltar"
         goToBackHref="/contrato"
         routerLink={RouterLink}
