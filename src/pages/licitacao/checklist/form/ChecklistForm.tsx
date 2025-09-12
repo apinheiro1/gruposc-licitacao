@@ -484,8 +484,7 @@ export default function ChecklistForm() {
       if (descontAcaoJurid > 0 && descontAcaoJurid <= 100) {
         descontoAJ = descontAcaoJurid;
       } else {
-        msgAlert += `Item ${index + 1
-          }: Valor do desconto Ação Judicial tem que ser um número entre 0 e 100.`;
+        msgAlert += `Item ${index + 1}: Valor do desconto Ação Judicial tem que ser um número entre 0 e 100.`;
       }
     }
 
