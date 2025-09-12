@@ -646,7 +646,6 @@ export function EditarEmpenhoDeLicitacao() {
             <Typography fontWeight='bold'>Status:</Typography>
             {dataEmpenhoList.statusFinanceiro}
           </Stack>
-          {/* Status aqui */}
         </Grid>
         <Grid
           size={{
