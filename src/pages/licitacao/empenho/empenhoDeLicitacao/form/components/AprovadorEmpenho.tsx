@@ -1,6 +1,7 @@
 import { Box, Stack, TextField, Typography } from '@mui/material'
 import { Button, Modal } from 'gruposc-ui'
 import { useState } from 'react'
+import { toast } from 'react-toastify'
 import EmpenhosService from '../../../services/EmpenhosService'
 
 interface AprovadorEmpenhoProps {
@@ -45,9 +46,13 @@ export function AprovadorEmpenho({ open, onClose, dataEmpenhoList, itensEmpenhoA
         empenhoMotivoAprovacao: motivo,
       };
 
-      console.log("payload AprovadorEmpenho handleSave:", payload);
-
       const response = await EmpenhosService.aprovadorEmpenho(payload);
+
+      if (response) {
+        onClose();
+        toast.warn('Grade aprovada com sucesso!')
+        return
+      }
 
       return response;
     } catch (error) {
