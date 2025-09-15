@@ -110,18 +110,23 @@ export interface CnpjFaturamentoFormApi {
 }
 
 export interface ContratoLicitacaoDocumentoFormApi {
-  contratoLicitacaoId?: string;
-  clienteId?: number;
+  contratoLicitacaoId?: string
   file?: File;
-  contratoDoctoSeq?: number;
-  estabelecimentoId?: string;
-  contratoLicitacaoSeq?: number;
-  contratoDoctoNomeArquivo: string;
-  contratoDoctoArquivo: number[];
-  contratoDoctoExtensao: string;
-  contratoDoctoDataEmissao: string;
-  usuarioId?: string;
-  contratoDoctoObservacoes?: string;
+  clienteId?: number
+  tipoDocumentoId?: string
+  clienteDocumentoSeq?: number
+  clienteIdERP?: string
+  clienteDocumentoDataCadastro?: string
+  clienteDocumentoValidade?: string
+  clienteDocumentoNomeArquivo: string
+  clienteDocumentoValido?: boolean
+  clienteDocumentoObservacoes: string
+  clienteDocumentoArquivo: string
+  clienteDocumentoArquivoExtensao: string
+  usuarioCadastrador?: string
+  clienteDocumentoObrigatorio?: boolean
+  tipoAcaoId?: number
+  clienteDocumentoMensagemAcao?: string
 }
 
 export interface ContratoItemApiList {

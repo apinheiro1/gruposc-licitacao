@@ -23,7 +23,7 @@ import {
   Select,
   AsyncAutocompleteRef,
 } from "gruposc-ui";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
@@ -112,7 +112,7 @@ export default function ContratoForm() {
     enabled: isEdit,
   });
 
-  console.log("contratoData", contratoData);
+  // console.log("contratoData", contratoData);
 
   const [openContratoPesquisaItem, setOpenContratoPesquisaItem] =
     useState(false);
@@ -245,7 +245,7 @@ export default function ContratoForm() {
     resolver: zodResolver(ContratoSchema),
   });
 
-  console.log("errors", errors);
+  // console.log("errors", errors);
 
   const {
     control: controlCnpj,
@@ -282,9 +282,9 @@ export default function ContratoForm() {
     enabled: clienteIdHeader != null,
   });
 
-  console.log("enderecoPadraoClienteHeader", enderecoPadraoClienteHeader);
-  console.log("cnpjFaturamento", cnpjFaturamento);
-  console.log("clienteIdHeader", clienteIdHeader);
+  // console.log("enderecoPadraoClienteHeader", enderecoPadraoClienteHeader);
+  // console.log("cnpjFaturamento", cnpjFaturamento);
+  // console.log("clienteIdHeader", clienteIdHeader);
 
   useEffect(() => {
     if (isEdit && !isLoadingCds) {
@@ -303,6 +303,52 @@ export default function ContratoForm() {
       }
     }
   }, [clienteIdHeader]);
+
+  async function loadContratoData() {
+    if (contratoData != null) {
+      const data = await ContratoTypesUtils.loadDataForm(contratoData);
+
+      const { formData, cnpjFaturamento } = data;
+
+      const cd = cdLista.find(
+        (item) =>
+          String(item.value) === String(formData.estabelecimentoId.value)
+      );
+      formData.estabelecimentoId = {
+        ...formData.estabelecimentoId,
+        data: cd.data,
+        label: cd.label,
+      };
+
+      if (formData != null) {
+        reset(formData);
+      }
+
+      if (Array.isArray(cnpjFaturamento) && cnpjFaturamento.length > 0) {
+        setCnpjFaturamentoList(cnpjFaturamento);
+      }
+    }
+  }
+
+  function handleDeleteDocumento(index: number) {
+    setDocumentosList((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  const handleAddDocumento = useCallback((doc: ContratoLicitacaoDocumentoFormApi) => {
+    setDocumentosList(prev => [
+      ...prev,
+      {
+        ...doc,
+        clienteDocumentoObrigatorio: true,
+        usuarioCadastrador: USUARIO_AUTHENTICADO,
+      },
+    ]);
+  }, []);
+
+  useEffect(() => {
+    console.log("documentosList atualizado:", documentosList);
+  }, [documentosList]);
+
 
   const renderedDialogConfirmDelete = useMemo(() => {
     const description = "Você tem certeza de que deseja excluir o item?";
@@ -355,12 +401,7 @@ export default function ContratoForm() {
         onDelete={handleDeleteDocumento}
       />
     );
-  }, [
-    openContratoDocumentoUpload,
-    documentosList,
-    clienteIdHeader,
-    handleAddDocumento,
-  ]);
+  }, [openContratoDocumentoUpload, documentosList, handleAddDocumento, handleDeleteDocumento]);
 
   const renderedModalContratoEnderecoPesquisa = useMemo(() => {
     return (
@@ -373,47 +414,6 @@ export default function ContratoForm() {
     );
   }, [openContratoEnderecoPesquisa, enderecoFaturamentoModalList]);
 
-  async function loadContratoData() {
-    if (contratoData != null) {
-      const data = await ContratoTypesUtils.loadDataForm(contratoData);
-
-      const { formData, cnpjFaturamento } = data;
-
-      const cd = cdLista.find(
-        (item) =>
-          String(item.value) === String(formData.estabelecimentoId.value)
-      );
-      formData.estabelecimentoId = {
-        ...formData.estabelecimentoId,
-        data: cd.data,
-        label: cd.label,
-      };
-
-      if (formData != null) {
-        reset(formData);
-      }
-
-      if (Array.isArray(cnpjFaturamento) && cnpjFaturamento.length > 0) {
-        setCnpjFaturamentoList(cnpjFaturamento);
-      }
-    }
-  }
-
-  function handleDeleteDocumento(index: number) {
-    setDocumentosList((prev) => prev.filter((_, i) => i !== index));
-  }
-
-  function handleAddDocumento(doc: ContratoLicitacaoDocumentoFormApi) {
-    setDocumentosList([
-      ...documentosList,
-      {
-        ...doc,
-        // clienteId: clienteIdHeader.clienteId, // setar ao salvar
-        // estabelecimentoId: '', // setar ao salvar
-        usuarioId: USUARIO_AUTHENTICADO,
-      },
-    ]);
-  }
 
   function handleVincularEndereco(row: Partial<CnpjFaturamentoFormApi>) {
     if (row.clienteId != null) {
@@ -490,61 +490,61 @@ export default function ContratoForm() {
     Partial<CnpjFaturamentoFormApi>,
     any
   >[] = [
-    { field: "clienteCNPJ", headerName: "CNPJ", maxWidth: 160, minWidth: 160 },
-    { field: "clienteRazaoSocial", headerName: "Razão Social" },
-    {
-      field: "clienteId",
-      headerName: "Ações",
-      maxWidth: 120,
-      minWidth: 120,
-      cellRenderer: (params: ICellRendererParams) => (
-        <Stack direction="row" gap="4px">
-          <Tooltip title="Remover">
-            <IconButton
-              color="error"
-              onClick={() => handleRemoveCNPJFaturamento(params.data)}
-            >
-              <IoClose size={24} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Vincular Endereços">
-            <IconButton
-              color="primary"
-              onClick={() => handleVincularEndereco(params.data)}
-            >
-              <FaArrowRight size={20} />
-            </IconButton>
-          </Tooltip>
-        </Stack>
-      ),
-    },
-  ];
+      { field: "clienteCNPJ", headerName: "CNPJ", maxWidth: 160, minWidth: 160 },
+      { field: "clienteRazaoSocial", headerName: "Razão Social" },
+      {
+        field: "clienteId",
+        headerName: "Ações",
+        maxWidth: 120,
+        minWidth: 120,
+        cellRenderer: (params: ICellRendererParams) => (
+          <Stack direction="row" gap="4px">
+            <Tooltip title="Remover">
+              <IconButton
+                color="error"
+                onClick={() => handleRemoveCNPJFaturamento(params.data)}
+              >
+                <IoClose size={24} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Vincular Endereços">
+              <IconButton
+                color="primary"
+                onClick={() => handleVincularEndereco(params.data)}
+              >
+                <FaArrowRight size={20} />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        ),
+      },
+    ];
 
   const columnsEnderecosFaturamentoList: AgColDef<
     Partial<ClienteEnderecoApi>,
     any
   >[] = [
-    { field: "tipoEnderecoDescricao", headerName: "Tipo" },
-    { field: "clienteEndereco", headerName: "Endereço" },
-    {
-      field: "clienteEnderecoSeq",
-      headerName: "Ações",
-      maxWidth: 80,
-      minWidth: 80,
-      cellRenderer: (params: ICellRendererParams) => (
-        <Stack direction="row">
-          <Tooltip title="Remover">
-            <IconButton
-              color="error"
-              onClick={() => handleRemoveSingleEndereco(params.data)}
-            >
-              <IoClose size={24} />
-            </IconButton>
-          </Tooltip>
-        </Stack>
-      ),
-    },
-  ];
+      { field: "tipoEnderecoDescricao", headerName: "Tipo" },
+      { field: "clienteEndereco", headerName: "Endereço" },
+      {
+        field: "clienteEnderecoSeq",
+        headerName: "Ações",
+        maxWidth: 80,
+        minWidth: 80,
+        cellRenderer: (params: ICellRendererParams) => (
+          <Stack direction="row">
+            <Tooltip title="Remover">
+              <IconButton
+                color="error"
+                onClick={() => handleRemoveSingleEndereco(params.data)}
+              >
+                <IoClose size={24} />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        ),
+      },
+    ];
 
   function processLineBeforeUpdating(
     row: ContratoItemFormData,
@@ -899,7 +899,7 @@ export default function ContratoForm() {
       cellRenderer: () => (
         <Stack direction="row">
           <Tooltip title="Remover">
-            <IconButton color="error" onClick={() => {}}>
+            <IconButton color="error" onClick={() => { }}>
               <IoClose size={24} />
             </IconButton>
           </Tooltip>
@@ -1319,7 +1319,7 @@ export default function ContratoForm() {
 
   function handleAddCNPJ() {
     if (cnpjFaturamento != null) {
-      console.log("cnpjFaturamento", cnpjFaturamento);
+      // console.log("cnpjFaturamento", cnpjFaturamento);
 
       setCnpjFaturamentoList([
         ...cnpjFaturamentoList,
