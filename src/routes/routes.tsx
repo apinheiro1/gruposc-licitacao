@@ -36,15 +36,6 @@ const appRouter = createBrowserRouter(
       element: <Navigate to="/checklist" />,
     },
     {
-      path: "/aprovadores/contrato",
-      element: <AprovadoresContrato />,
-    },
-    {
-      path: "/aprovadores/empenho",
-      element: <AprovadoresEmpenho />,
-    },
-    
-    {
       path: "/checklist",
       element: <ChecklistList />,
     },
@@ -55,6 +46,14 @@ const appRouter = createBrowserRouter(
     {
       path: "/checklist/:id/edit",
       element: <ChecklistForm />,
+    },
+    {
+      path: "/aprovadores/contrato",
+      element: <AprovadoresContrato />,
+    },
+    {
+      path: "/aprovadores/empenho",
+      element: <AprovadoresEmpenho />,
     },
     {
       path: "/aprovar-empenho",
