@@ -3,7 +3,7 @@ import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 import { apiBaseAprovarEmpenhoQuery } from '@/utils/Api'
 import { downloadBlobFile } from '@/utils/downloadBlobFile'
 import { ContratosClienteFaturamentoApiList } from '../types/ContratosClienteFaturamentoTypes'
-import { EmpenhoQuery } from '../types/EmpenhoTypes'
+import { EmpenhoQuery, EmpenhoRequestAprovadorEmpenho } from '../types/EmpenhoTypes'
 import { EmpenhosContratoItemApiList } from '../types/EmpenhosContratoItemTypes'
 import { EmpenhosHistoricoApiList } from '../types/EmpenhosHistoricoTypes'
 import { TravarItemPayload } from '../types/TravaItemPayload'
@@ -137,7 +137,7 @@ class EmpenhosService {
     });
   };
   aprovadorEmpenho = (item) => {
-    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<any>>({
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<EmpenhoRequestAprovadorEmpenho>>({
       url: '/aprovar-empenhos/aprovar-item-grade',
       method: 'PUT',
       data: item,

@@ -126,6 +126,27 @@ export interface EmpenhoItemIndividual {
   imagemAprovar: boolean;
 }
 
+export interface EmpenhoGradeItemAprovadorEmpenho {
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
+  contratoLicitacaoSeq: number;
+  empenhoCodigoId: string;
+  tipoPedidoId: string;
+  clienteIdFaturamento: number;
+  empenhoGradeSeq: number;
+  itemId: string;
+  tipoEnderecoId: string;
+  itemValorNegociado: number;
+  empenhoItemQtdeValor: number;
+  empenhoItemValidado: boolean;
+}
+
+export interface EmpenhoRequestAprovadorEmpenho {
+  empenhoGradeItens: EmpenhoGradeItemAprovadorEmpenho[];
+  empenhoMotivoAprovacao: string;
+}
+
 
 
 
