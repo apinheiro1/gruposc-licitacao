@@ -31,7 +31,6 @@ import {
   ChecklistProductItemData,
   ChecklistSchema,
   getCamposLiberados,
-  ListChecklistGridItemSchema,
 } from './PropostaForm.Schema';
 
 import { useQuery } from '@tanstack/react-query';
@@ -349,7 +348,10 @@ export default function PropostaForm() {
           .then((response) => {
             if (response.propostaId != null) {
               toast.success('Salvo com sucesso!');
-              navigate(`/proposta/${response?.propostaId}/edit`);
+              navigate(`/proposta/${response.propostaId}/edit`, { replace: true });
+              setTimeout(() => {
+                navigate(0);
+              }, 2000);
 
             } else {
               toast.error('Algo impediu de salvar o registro!');
@@ -477,27 +479,6 @@ export default function PropostaForm() {
     );
     handleCloseModal();
   };
-
-  function checkErrosOnGrid() {
-    const resultado = ListChecklistGridItemSchema.safeParse(productItems);
-
-    if (!resultado.success) {
-      const gridErrors = resultado.error.issues.reduce<
-        Record<string, string>[]
-      >((acc, issue) => {
-        const [idx, key] = issue.path;
-        if (typeof idx === 'number' && typeof key === 'string') {
-          acc[idx] = acc[idx] ?? {};
-          acc[idx][key] = issue.message;
-        }
-        return acc;
-      }, []);
-
-      return gridErrors;
-    }
-
-    return [];
-  }
 
   function applyApiErrors<T extends Record<string, any>>(
     errors: { field?: string; message?: string }[] | null | undefined,

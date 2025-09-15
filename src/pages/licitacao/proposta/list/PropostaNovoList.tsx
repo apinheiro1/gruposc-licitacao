@@ -153,7 +153,6 @@ export function PropostaNovoList() {
       { field: 'icms', headerName: 'ICMS', minWidth: 80 },
       { field: 'totalTitulo', headerName: 'TOTAL TITULOS', minWidth: 200 },
       { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 200 },
-      { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 200 },
       { field: "valorTotal", headerName: "Valor Total", minWidth: 200, cellRenderer: ({ data: row }) => formatCurrency(row.valorTotal) }, {
         field: 'dataCriacao',
         headerName: 'Data Lançamento',
