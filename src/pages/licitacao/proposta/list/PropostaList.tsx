@@ -550,7 +550,7 @@ export function PropostaList() {
 
       downloadBlobFile(
         response as BlobPart,
-        'SelecaoPropostas.xlsx',
+        'RelatorioPropostas.xlsx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
     } catch (e) {
