@@ -149,6 +149,7 @@ const CAMPOS_INICIAIS = [
 
 const CAMPOS_FINAIS = ["declaracoes", "pathArquivos", "empresaObs"];
 
+
 export const camposPorStatus: Partial<Record<StatusType, string[]>> = {
   pen: CAMPOS_INICIAIS,
   npa: CAMPOS_INICIAIS,

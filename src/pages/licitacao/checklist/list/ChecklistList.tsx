@@ -343,7 +343,7 @@ export function ChecklistList() {
 
   function handleSearch(data: ChecklistFilterForm) {
     const { dataCriacaoDe, dataCriacaoAte, dataAberturaDe, dataAberturaAte, checkListId } = data;
-    if (!checkListId){  
+    if (!checkListId) {
       if (!dataCriacaoDe && !dataCriacaoAte && !dataAberturaDe && !dataAberturaAte) {
         toast.error("Preencha pelo menos um campo de data (Criação ou Abertura).");
         return;
