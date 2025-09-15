@@ -296,28 +296,32 @@ export function EditarEmpenhoDeLicitacao() {
     setOpenDialogConfirm(true);
   }
 
-   function renderModalConfirm() {
-     return (
-       <DialogConfirm
-         open={openDialogConfirm}
-         title="Confirmar"
-         description="Deseja realmente excluir este item?"
-         buttonCancelText="Cancelar"
-         buttonConfirmText="Confirmar"
-         onCancel={() => {
-           setOpenDialogConfirm(false);
-           setItemToDelete(null);
-         }}
-         onConfirm={() => {
-           if (itemToDelete) {
-             deleteItemEmpenho(itemToDelete);
-           }
-           setOpenDialogConfirm(false);
-           setItemToDelete(null);
-         }}
-       />
-     );
-   }
+   const handleCancel = () => {
+      setOpenDialogConfirm(false);
+      setItemToDelete(null);
+    };
+
+    const handleConfirm = () => {
+      if (itemToDelete) {
+        deleteItemEmpenho(itemToDelete);
+      }
+      setOpenDialogConfirm(false);
+      setItemToDelete(null);
+    };
+
+    function renderModalConfirm() {
+      return (
+        <DialogConfirm
+          open={openDialogConfirm}
+          title="Confirmar"
+          description="Deseja realmente excluir este item?"
+          buttonCancelText="Cancelar"
+          buttonConfirmText="Confirmar"
+          onCancel={handleCancel}
+          onConfirm={handleConfirm}
+        />
+      );
+    }
 
   async function deleteItemEmpenho(item) {
     try {

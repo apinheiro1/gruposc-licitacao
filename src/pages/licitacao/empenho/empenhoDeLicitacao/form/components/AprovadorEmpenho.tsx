@@ -1,4 +1,4 @@
-import { Box, Stack, TextField, Typography } from '@mui/material'
+import { Stack, TextField, Typography } from '@mui/material'
 import { Button, Modal } from 'gruposc-ui'
 import { useState } from 'react'
 import { toast } from 'react-toastify'
@@ -61,6 +61,10 @@ export function AprovadorEmpenho({ open, onClose, dataEmpenhoList, itensEmpenhoA
     }
   }
 
+  const handleMotivoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setMotivo(e.target.value);
+  };
+
   return (
     <Modal
       maxWidth="xl"
@@ -69,20 +73,13 @@ export function AprovadorEmpenho({ open, onClose, dataEmpenhoList, itensEmpenhoA
       title="Item divergente X Motivo aprovação"
       open={open}
       onClose={onClose}
-      actions={
-        <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ p: 2, pt: 0 }}>
-          <Box display="inline-flex">
+      actions={[
             <Button variant="outlined" onClick={onClose}>
               Cancelar
-            </Button>
-          </Box>
-          <Box display="inline-flex">
+            </Button>,
             <Button variant="contained" onClick={handleSave}>
               Salvar
-            </Button>
-          </Box>
-        </Stack>
-      }
+            </Button>]}
     >
       <Stack spacing={2}>
         <Typography fontWeight="bold">
@@ -92,7 +89,7 @@ export function AprovadorEmpenho({ open, onClose, dataEmpenhoList, itensEmpenhoA
         <TextField
           label="Descrição:"
           value={motivo}
-          onChange={(e) => setMotivo(e.target.value)}
+          onChange={handleMotivoChange}
           multiline
           rows={15}
           fullWidth
