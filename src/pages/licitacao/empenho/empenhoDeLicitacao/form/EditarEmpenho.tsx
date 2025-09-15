@@ -122,7 +122,7 @@ export function EditarEmpenhoDeLicitacao() {
 
 
 
-  const { control, handleSubmit, reset, setValue } = useForm({
+  const { getValues, control, handleSubmit, reset, setValue } = useForm({
     defaultValues: defaultFilters,
   });
 
@@ -224,6 +224,7 @@ export function EditarEmpenhoDeLicitacao() {
           itens={items}
           documentos={empenhoDocumentoAnexos}
           saveLabel="Salvar"
+          getValues={getValues}
           onSuccess={() => {
             reset(defaultFilters)
           }}
@@ -749,6 +750,8 @@ export function EditarEmpenhoDeLicitacao() {
             control={control}
             label='Validade'
             name='contratoLicitacaoValidade'
+            mask='99/99/9999'
+            replacement={{"9": /\d/}}
           />
         </Grid>
         <Grid

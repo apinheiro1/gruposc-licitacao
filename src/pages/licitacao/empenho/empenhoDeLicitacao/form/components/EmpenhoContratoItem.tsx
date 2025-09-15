@@ -12,14 +12,13 @@ import {
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { FcCheckmark } from 'react-icons/fc'
+import { toast } from 'react-toastify'
 import AutoSizer from 'react-virtualized-auto-sizer'
 import EmpenhosService from '../../../services/EmpenhosService'
 import {
   DataEmpenhoList,
   EmpenhosContratoItemApiList,
 } from '../../../types/EmpenhosContratoItemTypes'
-import { toast } from 'react-toastify'
-import { de } from 'zod/v4/locales'
 
 interface EmpenhoContratoItemProps {
   item: EmpenhosContratoItemApiList;
@@ -216,10 +215,6 @@ function buildItemForParent(row: any) {
 
     return { tipoEnderecoId, clienteEnderecoSeq, descricao, estabelecimentoId };
   }
-
-
-
-
 
   function getTableColumns() {
     const columns: AgColDef<EmpenhosContratoItemApiList>[] = [

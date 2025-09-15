@@ -226,7 +226,7 @@ export function NovoEmpenhoDeLicitacao() {
       documentos={empenhoDocumentoAnexos}
       cancelHref="/empenho"
       saveLabel="Salvar"
-      getValues={getValues} 
+      getValues={getValues}
       onSuccess={() => {
         reset(defaultFilters)
         setData([])
@@ -678,6 +678,8 @@ export function NovoEmpenhoDeLicitacao() {
             control={control}
             label='Validade'
             name='contratoLicitacaoValidade'
+            mask='99/99/9999'
+            replacement={{"9": /\d/}}
           />
         </Grid>
         <Grid

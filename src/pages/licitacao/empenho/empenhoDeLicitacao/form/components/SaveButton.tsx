@@ -26,9 +26,11 @@ export function EmpenhoSaveButton({
     saveLabel = 'Salvar',
     onSuccess,
     onError,
-    getValues, 
+    getValues,
 }: EmpenhoSaveButtonProps) {
     const [saving, setSaving] = useState(false)
+
+    const formValues = getValues();
 
     async function handleSave() {
         try {
@@ -36,12 +38,12 @@ export function EmpenhoSaveButton({
                 toast.error('Selecione um contrato antes de salvar');
                 return;
             }
-            let payload 
+            let payload
             if(getValues !== undefined){
               payload = {
                 ...empenho,
                 empenhoCodigoId: String(getValues("propostaIdOrigem")),
-            } 
+            }
             } else {
               payload = empenho
             }
