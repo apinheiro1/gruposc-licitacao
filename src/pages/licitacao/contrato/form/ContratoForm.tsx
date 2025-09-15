@@ -137,6 +137,21 @@ export default function ContratoForm() {
   const [historicoLista, setHistoricoLista] = useState<
     ContratoHistoricoApiList[]
   >([]);
+  const [listaGridItens, setListaGridItens] = useState<ContratoItemFormData[]>(
+    []
+  );
+
+  const { qtdTotal, valorTotal } = useMemo(() => {
+    const totalQuantidade = listaGridItens.reduce((acc, item) => {
+      return acc + (item.quantidade ?? 0);
+    }, 0);
+
+    const totalValor = listaGridItens.reduce((acc, item) => {
+      return acc + (item.quantidade ?? 0) * (item.valorNegociado ?? 0);
+    }, 0);
+
+    return { qtdTotal: totalQuantidade, valorTotal: totalValor };
+  }, [listaGridItens]);
 
   const { data: cdLista, isLoading: isLoadingCds } = useQuery<
     SelectOptionTypeData[]
@@ -155,12 +170,17 @@ export default function ContratoForm() {
   const { data: listaEnderecosVinculados } = useQuery<ClienteEnderecoApi[]>({
     queryKey: ["listaEnderecosVinculados", cnpjFaturamentoVinculado?.clienteId],
     queryFn: () =>
-      ContratoService.buscaEnderecoVinculado([cnpjFaturamentoVinculado?.clienteId]).then((data) => {
-        console.log("buscaEnderecoVinculado", data);
+      ContratoService.buscaEnderecoVinculado([
+        cnpjFaturamentoVinculado?.clienteId,
+      ]).then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          return data;
+        }
 
-        return data;
+        return [];
       }),
-    enabled: cnpjFaturamentoVinculado != null
+    enabled: cnpjFaturamentoVinculado != null,
+    initialData: [],
   });
 
   const { data: fabricantesLista } = useQuery<SelectOptionTypeData[]>({
@@ -206,9 +226,6 @@ export default function ContratoForm() {
       status: "Aprovado",
     },
   ]);
-  const [listaGridItens, setListaGridItens] = useState<ContratoItemFormData[]>(
-    []
-  );
 
   const { data: subStatusLista } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["subStatusLista"],
@@ -257,8 +274,9 @@ export default function ContratoForm() {
     control: controlItem,
     watch: watchItem,
     reset: resetItem,
-    getValues: getValuesItem,
-  } = useForm<{ item: ItemPedidosApiList | null }>({});
+  } = useForm<{
+    item: ItemPedidosApiList | null;
+  }>({});
 
   const dialog = useDialogConfirm<{ index: number }>();
 
@@ -1135,12 +1153,14 @@ export default function ContratoForm() {
               getOptionLabel={(op) =>
                 op?.label != null ? String(op.label) : ""
               }
+              disabled={isEdit}
             />
             <Stack direction="row" alignItems="center" spacing={1}>
               <InputControl
                 control={control}
                 label="Contrato/Licitação"
                 name="contratoLicitacaoId"
+              disabled={isEdit}
               />
               <IconButton
                 size="small"
@@ -1164,6 +1184,7 @@ export default function ContratoForm() {
                   ? `${clienteIdHeader.clienteIdERP} - ${clienteIdHeader.clienteRazaoSocial}`
                   : null
               }
+              disabled={isEdit}
             />
 
             <AutocompleteControl
@@ -1501,12 +1522,14 @@ export default function ContratoForm() {
             minHeight={height}
             rowHeight={ROW_HEIGHT}
             getRowStyle={(params) => {
-              // if (params.data.status === "lib") {
-              //   return { color: green[600] };
-              // }
-              // if (params.data.status === "vincEmp") {
-              //   return { color: red[500] };
-              // }
+              const finded = listaEnderecosVinculados.find(
+                (item) =>
+                  item.clienteEnderecoSeq === params?.data?.clienteEnderecoSeq
+              );
+
+              if (finded) {
+                return { color: red[500] };
+              }
 
               return { color: green[600] };
 
@@ -1700,12 +1723,10 @@ export default function ContratoForm() {
                 xs: 12,
               }}
             >
-              <InputControl
-                control={control}
-                label="Quantidade Total"
-                name="acaoJudicial"
-                disabled
-              />
+              <Stack height="74px">
+                <InputLabel>Quantidade Total</InputLabel>
+                <Input value={qtdTotal} disabled />
+              </Stack>
             </Grid>
             <Grid
               size={{
@@ -1714,12 +1735,16 @@ export default function ContratoForm() {
                 xs: 12,
               }}
             >
-              <InputControl
-                control={control}
-                label="Valor Total"
-                name="acaoJudicial"
-                disabled
-              />
+              <Stack height="74px">
+                <InputLabel>Valor Total</InputLabel>
+                <Input
+                  value={valorTotal.toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                  })}
+                  disabled
+                />
+              </Stack>
             </Grid>
             <Grid
               size={{
