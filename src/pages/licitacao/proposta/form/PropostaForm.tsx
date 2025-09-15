@@ -534,29 +534,7 @@ export default function PropostaForm() {
     const columns: AgColDef<ChecklistItemFormData, any>[] = [
       { field: "sequencEdital", headerName: "Seq." },
       { field: "itemId", headerName: "item Id" },
-
-      {
-        field: "itemNome",
-        headerName: "Produto",
-        cellRenderer: (params) => {
-          const {
-            node: { rowIndex },
-            colDef: { field },
-          } = params;
-          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
-            "string",
-            params,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
-
-          return (
-            <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
-            </Box>
-          );
-        },
-      },
+      { field: "itemNome", headerName: "Produto" },
       {
         field: "licitLab",
         headerName: "Licit. Lab",
@@ -618,7 +596,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -640,7 +618,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -662,7 +640,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -684,7 +662,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -707,7 +685,7 @@ export default function PropostaForm() {
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
               <Input error={hasError} {...inputProps}
-                {...inputProps}
+                {...inputProps} disabled
               />
             </Box>
           );
@@ -730,7 +708,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -752,7 +730,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -777,7 +755,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -1165,7 +1143,7 @@ export default function PropostaForm() {
                                     </Card>
                                   </Stack>
                                   <Card>
-                                    <InputControl control={control} label="Validade do Produto" name="validadeProduto" multiline minRows={1} />
+                                    <InputControl control={control} label="Validade do Produto" name="validadeProduto" disabled={!camposLiberados.includes("validadeProduto")} multiline minRows={1} />
                                   </Card>
                                   <Card>
                                     <Grid size={{ lg: 12, md: 12, xs: 12 }}>
