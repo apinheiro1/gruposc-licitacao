@@ -26,6 +26,8 @@ import { PropostaList } from "../pages/licitacao/proposta/list/PropostaList"
 import { PropostaNovoList } from "../pages/licitacao/proposta/list/PropostaNovoList"
 import { LicitacaoList } from "../pages/licitacao/relatorios/licitacoes/list/LicitacaoList"
 import { LogEmpenhoList } from "../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList"
+import { AprovadoresContrato } from "@/pages/licitacao/aprovadores/contrato/AprovadoresContrato"
+import { AprovadoresEmpenho } from "@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho"
 
 const appRouter = createBrowserRouter(
   [
@@ -33,6 +35,15 @@ const appRouter = createBrowserRouter(
       path: "/",
       element: <Navigate to="/checklist" />,
     },
+    {
+      path: "/aprovadores/contrato",
+      element: <AprovadoresContrato />,
+    },
+    {
+      path: "/aprovadores/empenho",
+      element: <AprovadoresEmpenho />,
+    },
+    
     {
       path: "/checklist",
       element: <ChecklistList />,
