@@ -42,7 +42,18 @@ export function PropostaGeradorForm({
       onSave(item);
       ChecklistService.createProposta(item)
         .then((response) => {
-          toast.success('Proposta Gerada!');
+          const propostas = Array.isArray(response) ? response : [response];
+          const ids = propostas.map(p => p.propostaId).filter(id => id != null);
+          const mensagem =
+            ids.length > 1
+              ? `Propostas Geradas: ${ids.join(", ")}`
+              : `Proposta Gerada: ${ids[0]}`;
+
+          toast.success(mensagem, {
+            autoClose: false,
+            closeOnClick: true,
+          });
+
         })
         .catch(({ response }) => {
           if (response?.data) {
@@ -53,10 +64,9 @@ export function PropostaGeradorForm({
               messages = response.data.error
                 .split("\n")
                 .map((msg: string) => msg.trim())
-                .filter((msg: string) => msg.length > 0); // remove vazios
+                .filter((msg: string) => msg.length > 0);
             }
 
-            // Se também quiser exibir o "message" do backend
             if (response.data.message) {
               messages.unshift(response.data.message);
             }

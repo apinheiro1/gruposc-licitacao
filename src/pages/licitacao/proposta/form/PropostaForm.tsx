@@ -31,7 +31,6 @@ import {
   ChecklistProductItemData,
   ChecklistSchema,
   getCamposLiberados,
-  ListChecklistGridItemSchema,
 } from './PropostaForm.Schema';
 
 import { useQuery } from '@tanstack/react-query';
@@ -74,6 +73,7 @@ export default function PropostaForm() {
       [key: string]: string;
     }[]
   >([]);
+  type GridErrors = Record<number, Record<string, string>>;
 
   useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
 
@@ -336,10 +336,10 @@ export default function PropostaForm() {
   };
 
   function onSubmit(data: ChecklistFormData) {
-    const gridErrors = checkErrosOnGrid();
-    setErrosNaGrid(gridErrors);
+    // const gridErrors = checkErrosOnGrid();
+    // setErrosNaGrid(gridErrors);
     if (productItems.length > 0) {
-      if (gridErrors.length === 0) {
+      if (0 === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
           data,
           productItems
@@ -348,7 +348,10 @@ export default function PropostaForm() {
           .then((response) => {
             if (response.propostaId != null) {
               toast.success('Salvo com sucesso!');
-              navigate(`/proposta/${response?.propostaId}/edit`);
+              navigate(`/proposta/${response.propostaId}/edit`, { replace: true });
+              setTimeout(() => {
+                navigate(0);
+              }, 2000);
 
             } else {
               toast.error('Algo impediu de salvar o registro!');
@@ -361,6 +364,7 @@ export default function PropostaForm() {
               if (response?.data) {
                 const apiErrors = response.data as { field: string; message: string }[];
                 applyApiErrors<ChecklistFormData>(apiErrors, setError);
+                applyApiErrorsForGrid(apiErrors, setErrosNaGrid);
               }
 
               let messages: string[] = [];
@@ -476,27 +480,6 @@ export default function PropostaForm() {
     handleCloseModal();
   };
 
-  function checkErrosOnGrid() {
-    const resultado = ListChecklistGridItemSchema.safeParse(productItems);
-
-    if (!resultado.success) {
-      const gridErrors = resultado.error.issues.reduce<
-        Record<string, string>[]
-      >((acc, issue) => {
-        const [idx, key] = issue.path;
-        if (typeof idx === 'number' && typeof key === 'string') {
-          acc[idx] = acc[idx] ?? {};
-          acc[idx][key] = issue.message;
-        }
-        return acc;
-      }, []);
-
-      return gridErrors;
-    }
-
-    return [];
-  }
-
   function applyApiErrors<T extends Record<string, any>>(
     errors: { field?: string; message?: string }[] | null | undefined,
     setError: (name: keyof T, error: { type: string; message: string }) => void
@@ -513,33 +496,45 @@ export default function PropostaForm() {
     });
   }
 
+
+  function applyApiErrorsForGrid(
+    errors: { field?: string; message?: string }[] | null | undefined,
+    setGridErrors: React.Dispatch<React.SetStateAction<GridErrors>>
+  ) {
+    const list = Array.isArray(errors) ? errors : errors ? [errors] : [];
+    const gridErrors: GridErrors = {};
+
+    list.forEach(({ field, message }) => {
+      if (!field) return;
+
+      // Regex mais flexível para capturar índice e nome do campo
+      const match = field.match(/ListPropostaItem\[(\d+)\]\.(.+)/);
+
+      if (match) {
+        const rowIndex = parseInt(match[1], 10);
+        const rawFieldName = match[2];
+
+        // Converte apenas a primeira letra para minúscula
+        const fieldName =
+          rawFieldName.charAt(0).toLowerCase() + rawFieldName.slice(1);
+
+        gridErrors[rowIndex] = {
+          ...(gridErrors[rowIndex] ?? {}),
+          [fieldName]: message ?? `Preencha o campo ${fieldName}.`,
+        };
+      }
+    });
+
+    setGridErrors(gridErrors);
+  }
+
+
+
   function getTableColumns() {
     const columns: AgColDef<ChecklistItemFormData, any>[] = [
       { field: "sequencEdital", headerName: "Seq." },
       { field: "itemId", headerName: "item Id" },
-
-      {
-        field: "itemNome",
-        headerName: "Produto",
-        cellRenderer: (params) => {
-          const {
-            node: { rowIndex },
-            colDef: { field },
-          } = params;
-          const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
-            "string",
-            params,
-            setProductItems
-          );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
-
-          return (
-            <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
-            </Box>
-          );
-        },
-      },
+      { field: "itemNome", headerName: "Produto" },
       {
         field: "licitLab",
         headerName: "Licit. Lab",
@@ -553,11 +548,11 @@ export default function PropostaForm() {
             params,
             setProductItems,
           );
-          const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
+
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input  {...inputProps} />
             </Box>
           );
         },
@@ -601,7 +596,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -623,7 +618,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -645,7 +640,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -667,7 +662,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -689,7 +684,9 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps}
+                {...inputProps} disabled
+              />
             </Box>
           );
         },
@@ -711,7 +708,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -733,7 +730,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -758,7 +755,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled />
             </Box>
           );
         },
@@ -1146,7 +1143,7 @@ export default function PropostaForm() {
                                     </Card>
                                   </Stack>
                                   <Card>
-                                    <InputControl control={control} label="Validade do Produto" name="validadeProduto" multiline minRows={1} />
+                                    <InputControl control={control} label="Validade do Produto" name="validadeProduto" disabled={!camposLiberados.includes("validadeProduto")} multiline minRows={1} />
                                   </Card>
                                   <Card>
                                     <Grid size={{ lg: 12, md: 12, xs: 12 }}>

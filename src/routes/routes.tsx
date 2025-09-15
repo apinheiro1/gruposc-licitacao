@@ -28,6 +28,8 @@ import { LicitacaoList } from "../pages/licitacao/relatorios/licitacoes/list/Lic
 import { LogEmpenhoList } from "../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList"
 import PedidoDeVendaList from "@/pages/licitacao/pedidoDeVenda/list/PedidoDeVendaList"
 import PedidoDeVendaForm from "@/pages/licitacao/pedidoDeVenda/form/PedidoDeVendaForm"
+import { AprovadoresContrato } from "@/pages/licitacao/aprovadores/contrato/AprovadoresContrato"
+import { AprovadoresEmpenho } from "@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho"
 
 const appRouter = createBrowserRouter(
   [
@@ -46,6 +48,14 @@ const appRouter = createBrowserRouter(
     {
       path: "/checklist/:id/edit",
       element: <ChecklistForm />,
+    },
+    {
+      path: "/aprovadores/contrato",
+      element: <AprovadoresContrato />,
+    },
+    {
+      path: "/aprovadores/empenho",
+      element: <AprovadoresEmpenho />,
     },
     {
       path: "/aprovar-empenho",
