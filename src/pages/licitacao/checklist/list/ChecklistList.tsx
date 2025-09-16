@@ -286,7 +286,17 @@ export function ChecklistList() {
       { field: "razao", headerName: "Razão Social", minWidth: 150 },
       { field: "uf", headerName: "UF" },
       { field: "icms", headerName: "ICMS %" },
-      { field: "totalTitulo", headerName: "Total Títulos" },
+      {
+        field: "totalTitulo",
+        headerName: "Total Títulos",
+        cellRenderer: ({ data: row }) =>
+          row.totalTitulo.toLocaleString("pt-BR",
+            {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            }
+          ),
+      },
       { field: "responsCaptacao", headerName: "Resp. Captação", minWidth: 100 },
       {
         field: "valorTotal",

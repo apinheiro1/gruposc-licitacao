@@ -4,6 +4,7 @@ import { RouterProvider } from "react-router";
 import appRouter from "./routes/routes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastContainer } from "react-toastify";
+import { GrupoSCAuthProvider, userManager } from "@gruposc/auth";
 
 const queryClient = new QueryClient();
 const toastCloseButton: boolean = false;
@@ -21,9 +22,11 @@ export default function Root() {
         autoClose={toastAutoClose}
         limit={toastlimit}
       />
+      <GrupoSCAuthProvider userManager={userManager} skipSigninCallback>
         <QueryClientProvider client={queryClient}>
           <RouterProvider router={appRouter} />
         </QueryClientProvider>
+      </GrupoSCAuthProvider>
     </ThemeProvider>
   );
 }

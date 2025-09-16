@@ -12,7 +12,7 @@ module.exports = (webpackConfigEnv, argv) => {
   });
 
   return merge(defaultConfig, {
-    externals: ["@gruposc/env"],
+    externals: ["@gruposc/env","@gruposc/auth"],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "src"), // Define `@/` para apontar para `src/`

@@ -219,20 +219,28 @@ export default function ChecklistForm() {
   }, [isEdit, checklistData, formasEnvio, modalidades, responsaveis]);
 
   useEffect(() => {
-    setValue("razao", clienteCNPJ?.clienteRazaoSocial ?? "");
-    setValue("cod", clienteCNPJ?.clienteIdERP ?? "");
-    setValue("clienteIdSap", clienteCNPJ?.clienteIdSap ?? "");
-    setValue("clienteId", clienteCNPJ?.clienteId ?? "");
-    setValue("uf", clienteCNPJ?.ufId ?? "");
-    setValue("cnpj", clienteCNPJ?.clienteCNPJ ?? "");
-    setValue("totalTitulo", clienteCNPJ?.totalTitulo ?? 0);
+    if (!clienteCNPJ) {
+      setValue("icms", undefined);
+      return;
+    }
 
-    if (clienteCNPJ?.ufId) {
-      AliquotaService.list(clienteCNPJ?.ufId).then((icms) => {
+    setValue("razao", clienteCNPJ.clienteRazaoSocial ?? "");
+    setValue("cod", clienteCNPJ.clienteIdERP ?? "");
+    setValue("clienteIdSap", clienteCNPJ.clienteIdSap ?? "");
+    setValue("clienteId", clienteCNPJ.clienteId ?? "");
+    setValue("uf", clienteCNPJ.ufId ?? "");
+    setValue("cnpj", clienteCNPJ.clienteCNPJ ?? "");
+    setValue("totalTitulo", clienteCNPJ.totalTitulo ?? 0);
+
+    if (clienteCNPJ.ufId) {
+      AliquotaService.list(clienteCNPJ.ufId).then((icms) => {
         setValue("icms", icms);
       });
+    } else {
+      setValue("icms", undefined);
     }
-  }, [clienteCNPJ]);
+  }, [clienteCNPJ, setValue]);
+
 
   useEffect(() => {
     recalcularDadosListagemItens();
@@ -299,7 +307,8 @@ export default function ChecklistForm() {
     const isValid = await triggerForm();
 
     setErrosNaGrid(gridErrors);
-    if (productItems.length > 0 && isValid) {
+
+    if (productItems.length > 0 && !isValid) {
       if (gridErrors.length === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
           data,
@@ -308,7 +317,7 @@ export default function ChecklistForm() {
         );
         ChecklistService.save(payload)
           .then((response) => {
-            toast.success(response?.message);
+            toast.success("Salvo com sucesso!");
 
             if (!isEdit && response?.id != null) {
               navigate(`/checklist/${response?.id}/edit`);
@@ -1341,8 +1350,9 @@ export default function ChecklistForm() {
                         }}
                       >
                         <InputControl
+                          key={clienteCNPJ?.clienteId || 'empty'}
                           control={control}
-                          label="ICMS"
+                          label="ICMS s"
                           name="icms"
                           disabled
                         />
