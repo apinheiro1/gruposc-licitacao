@@ -290,7 +290,7 @@ export function ChecklistList() {
         field: "totalTitulo",
         headerName: "Total Títulos",
         cellRenderer: ({ data: row }) =>
-          row.valorTotal.toLocaleString("pt-BR",
+          row.totalTitulo.toLocaleString("pt-BR",
             {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2
