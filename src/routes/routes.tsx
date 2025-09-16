@@ -26,6 +26,8 @@ import { PropostaList } from "../pages/licitacao/proposta/list/PropostaList";
 import { PropostaNovoList } from "../pages/licitacao/proposta/list/PropostaNovoList";
 import { LicitacaoList } from "../pages/licitacao/relatorios/licitacoes/list/LicitacaoList";
 import { LogEmpenhoList } from "../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList";
+import PedidoDeVendaList from "@/pages/licitacao/pedidoDeVenda/list/PedidoDeVendaList";
+import PedidoDeVendaForm from "@/pages/licitacao/pedidoDeVenda/form/PedidoDeVendaForm";
 import { AprovadoresContrato } from "@/pages/licitacao/aprovadores/contrato/AprovadoresContrato";
 import { AprovadoresEmpenho } from "@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho";
 import { RequireAuth, roleConstants, RouteGuard } from "@gruposc/auth";
@@ -221,6 +223,30 @@ const appRouter = createBrowserRouter(
         {
           path: "/contrato/:id/edit",
           element: <ContratoForm />,
+        },
+        {
+          path: "/pedido-venda",
+          element: <PedidoDeVendaList />,
+        },
+        {
+          path: "/pedido-venda/new",
+          element: <PedidoDeVendaForm />,
+        },
+        {
+          path: "/pedido-venda/:id/edit",
+          element: <PedidoDeVendaForm />,
+        },
+        {
+          path: "/pedido-venda",
+          element: <PedidoDeVendaList />,
+        },
+        {
+          path: "/pedido-venda/new",
+          element: <PedidoDeVendaForm />,
+        },
+        {
+          path: "/pedido-venda/:id/edit",
+          element: <PedidoDeVendaForm />,
         },
       ],
     },
