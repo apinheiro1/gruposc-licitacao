@@ -18,6 +18,13 @@ export const propostaApi = axios.create({
   },
 });
 
+export const pedidoApi = axios.create({
+  baseURL: `${appConfig.gatewayUrl}/licitacao-pedido/api/v1`,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
 /**
  * Generic API base function for useQuery in TanStack
  */
@@ -48,6 +55,13 @@ export const apiBasePropostaMutation = async <
   requestConfig: AxiosRequestConfig<TData>
 ): Promise<TResponse> => {
   const response = await propostaApi.request<TResponse>(requestConfig);
+  return response?.data;
+};
+
+export const apiBasePedidoQuery = async <TResponse>(
+  requestConfig: AxiosRequestConfig
+): Promise<TResponse> => {
+  const response = await pedidoApi.request<TResponse>(requestConfig);
   return response?.data;
 };
 

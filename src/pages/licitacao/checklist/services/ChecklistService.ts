@@ -1,6 +1,7 @@
 import {
   apiBaseLicitacoesMutation,
   apiBaseLicitacoesQuery,
+  apiBasePropostaQuery,
 } from "@/utils/Api";
 import {
   ChecklistApiList,
@@ -12,12 +13,20 @@ import { removeUndefined } from "@/hooks/RemoveUndefinedParams";
 import { ExportarPageSize } from "@/constants/ExportarConstants";
 
 class ChecklistService {
+
   list = (params?: ChecklistGetParams) => {
     const cleanedParams = removeUndefined(params ?? {});
     return apiBaseLicitacoesQuery<ResponseHasNextType<ChecklistApiList>>({
       url: "/registros",
       method: "GET",
       params: cleanedParams,
+    });
+  };
+
+  qtdPropostaporChecklist = (id?: any) => {
+    return apiBasePropostaQuery<number>({
+      url: `/proposta/${id}/quantidade`,
+      method: "GET",
     });
   };
 
@@ -46,6 +55,14 @@ class ChecklistService {
       url: "/checklists",
       method: "POST",
       data,
+    });
+  };
+
+  updateProposta = (data?: any) => {
+    return apiBaseLicitacoesMutation<any>({
+      url: `/atualizar-proposta`,
+      method: "PUT",
+      data
     });
   };
 
