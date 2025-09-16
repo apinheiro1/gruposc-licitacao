@@ -28,7 +28,7 @@ import { LicitacaoList } from "../pages/licitacao/relatorios/licitacoes/list/Lic
 import { LogEmpenhoList } from "../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList";
 import { AprovadoresContrato } from "@/pages/licitacao/aprovadores/contrato/AprovadoresContrato";
 import { AprovadoresEmpenho } from "@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho";
-import { RequireAuth } from "@gruposc/auth";
+import { RequireAuth, roleConstants, RouteGuard } from "@gruposc/auth";
 
 const ProtectedLayout = () => (
   <RequireAuth>
@@ -67,7 +67,16 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/aprovar-empenho",
-          element: <AprovarEmpenhoList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.aprovar_empenho
+                  .ocx_vendas_licitacoes_aprovar_empenho_visualizar
+              }
+            >
+              <AprovarEmpenhoList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/empenho",
