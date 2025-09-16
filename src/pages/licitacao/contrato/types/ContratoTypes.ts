@@ -93,8 +93,6 @@ export interface ContratoDecisaoApiParams {
   estabelecimentoId: string;
   contratoLicitacaoSeq: number;
   motivo: string;
-  contratoSituacao: null;
-  usuarioId: null;
 }
 
 export interface ContratoHistoricoApiList {

@@ -993,8 +993,6 @@ export default function ContratoForm() {
           ? String(estabelecimentoId?.value)
           : "",
         motivo: infos.motivo,
-        contratoSituacao: null,
-        usuarioId: null,
       });
 
       setListaGridDescricaoAprRepDoContrato((prev) => [

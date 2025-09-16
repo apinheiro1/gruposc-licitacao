@@ -2,6 +2,7 @@ import {
   apiBaseLicitacoesMutation,
   apiBaseLicitacoesQuery,
   apiBaseContratoQuery,
+  apiBaseContratoMutation,
 } from "@/utils/Api";
 import {
   ContratoApiList,
@@ -38,7 +39,7 @@ class ContratoService {
   };
 
   create = (data?: any) => {
-    return apiBaseLicitacoesMutation<any>({
+    return apiBaseContratoMutation<any>({
       url: "/contrato/licitacoes/adicionar-contrato",
       method: "POST",
       data,
@@ -94,8 +95,8 @@ class ContratoService {
   };
 
   enviarDecisao = (data: ContratoDecisaoApiParams) => {
-    return apiBaseLicitacoesMutation<any>({
-      url: `/contrato/licitacoes/aprovar-contrato`,
+    return apiBaseContratoMutation<any>({
+      url: `/contrato/licitacoes/aprovar-reprovar-cancelar-contrato`,
       method: "POST",
       data,
     });

@@ -51,6 +51,18 @@ export const apiBasePropostaMutation = async <
   return response?.data;
 };
 
+/**
+ * Generic API base function for useMutation in TanStack
+ */
+export const apiBaseContratoMutation = async <
+  TResponse = unknown,
+  TData = unknown
+>(
+  requestConfig: AxiosRequestConfig<TData>
+): Promise<TResponse> => {
+  const response = await contratoApi.request<TResponse>(requestConfig);
+  return response?.data;
+};
 
 
 /** aprovar empenho apis */
