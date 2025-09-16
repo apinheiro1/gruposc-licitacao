@@ -905,7 +905,18 @@ export default function ChecklistForm() {
               alignItems="center"
               width="100%"
             >
-              <Select error={hasError} {...inputProps} fullWidth />
+              <Select
+                error={hasError}
+                {...inputProps}
+                fullWidth
+                MenuProps={{
+                  PaperProps: {
+                    sx: {
+                      maxHeight: 400
+                    }
+                  },
+                }}
+              />
             </Box>
           );
         },
