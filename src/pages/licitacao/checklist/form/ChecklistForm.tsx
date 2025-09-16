@@ -243,6 +243,20 @@ export default function ChecklistForm() {
     updateErrosGrid();
   }, [productItems]);
 
+  const [qtdPropostachecklist, setQuantidade] = useState<number>(0);
+  useEffect(() => {
+    async function carregarQuantidade() {
+      try {
+        const qtd = await ChecklistService.qtdPropostaporChecklist(id);
+        setQuantidade(qtd);
+      } catch (err) {
+        console.error("Erro ao buscar quantidade de propostas:", err);
+      }
+    }
+
+    carregarQuantidade();
+  }, [id]);
+
   const dialog = useDialogConfirm<{ index: number }>();
 
   const renderedDialogConfirmDelete = useMemo(() => {
@@ -394,6 +408,41 @@ export default function ChecklistForm() {
 
   function handleNewItem() {
     setOpenFormItem(true);
+  }
+
+
+  async function atualizarProposta() {
+    try {
+      const payload = {
+        checklistOrigem: id,
+      };
+
+      const response = await ChecklistService.updateProposta(payload);
+
+      if (response?.mensagemRetorno && response?.errosGerais?.length) {
+        const erros = response.errosGerais.join("\n");
+        toast.error(`${response.mensagemRetorno}\n${erros}`);
+        return;
+      }
+
+      toast.success("Proposta atualizada com sucesso!");
+      console.log("Response:", response);
+    } catch (error: any) {
+      console.error("Erro ao atualizar proposta:", error);
+
+      const data = error?.response?.data;
+      if (data?.mensagemRetorno) {
+        const erros = data.errosGerais?.join("\n") ?? "";
+        toast.error(`${data.mensagemRetorno}\n${erros}`);
+      } else {
+        toast.error("Erro ao atualizar proposta. Tente novamente.");
+      }
+    }
+  }
+
+
+  function quantidadePropostachecklist() {
+    ChecklistService.qtdPropostaporChecklist(id);
   }
 
   function handleClose() {
@@ -1117,6 +1166,12 @@ export default function ChecklistForm() {
                         {id && (
                           <Button variant="contained" color="primary">
                             Imprimir
+                          </Button>
+                        )}
+
+                        {qtdPropostachecklist > 0 && (
+                          <Button variant="contained" color="primary" onClick={() => atualizarProposta()}>
+                            Atualizar Proposta
                           </Button>
                         )}
 
