@@ -302,8 +302,13 @@ export function ContratoList() {
   }
 
   function handleClear() {
-    reset({ ...defaultFilters });
-    setFilters(defaultFilters);
+    const clearedFilters = { 
+      ...defaultFilters,
+      dataEmissaoInicio: "",
+      dataEmissaoFim: ""
+    };
+    reset({ ...clearedFilters });
+    setFilters(clearedFilters);
   }
 
   function handleSearch(data: ContratoFilterForm) {
