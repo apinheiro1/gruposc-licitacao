@@ -7,7 +7,7 @@ import { EmpenhoDeLicitacaoList } from "@/pages/licitacao/empenho/empenhoDeLicit
 import { ImportacaoDadosAdicionaisItensList } from "@/pages/licitacao/importacaoDadosAdicionaisItens/list/ImportacaoDadosAdicionaisItensList"
 import PropostaForm from "@/pages/licitacao/proposta/form/PropostaForm"
 import { OrdemCompraList } from "@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList"
-import { createBrowserRouter, Navigate } from "react-router"
+import { createBrowserRouter, Navigate, Outlet } from "react-router"
 import { AnalistaForm } from "../pages/licitacao/cadastro/analista/form/AnalistaForm"
 import { AnalistaList } from "../pages/licitacao/cadastro/analista/list/AnalistaList"
 import { DadosLojaForm } from "../pages/licitacao/cadastro/dadosLoja/form/DadosLojaForm"
@@ -26,6 +26,8 @@ import { PropostaList } from "../pages/licitacao/proposta/list/PropostaList"
 import { PropostaNovoList } from "../pages/licitacao/proposta/list/PropostaNovoList"
 import { LicitacaoList } from "../pages/licitacao/relatorios/licitacoes/list/LicitacaoList"
 import { LogEmpenhoList } from "../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList"
+import PedidoDeVendaList from "@/pages/licitacao/pedidoDeVenda/list/PedidoDeVendaList"
+import PedidoDeVendaForm from "@/pages/licitacao/pedidoDeVenda/form/PedidoDeVendaForm"
 import { AprovadoresContrato } from "@/pages/licitacao/aprovadores/contrato/AprovadoresContrato"
 import { AprovadoresEmpenho } from "@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho"
 
@@ -202,6 +204,18 @@ const appRouter = createBrowserRouter(
     {
       path: "/contrato/:id/edit",
       element: <ContratoForm />,
+    },
+    {
+        path: "/pedido-venda",
+        element: <PedidoDeVendaList />,
+    },
+    {
+        path: "/pedido-venda/new",
+        element: <PedidoDeVendaForm />
+    },
+      {
+        path: "/pedido-venda/:id/edit",
+        element: <PedidoDeVendaForm />
     },
   ],
   {
