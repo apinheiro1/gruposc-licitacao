@@ -211,23 +211,7 @@ export default function ContratoForm() {
     }[]
   >([]);
 
-  const [
-    listaGridDescricaoAprRepDoContrato,
-    setListaGridDescricaoAprRepDoContrato,
-  ] = useState<DescricaoAprRepDoContratoApiList[]>([
-    {
-      aprovador: "",
-      dataHora: dayjs().format("DD/MM/YYYY HH:mm:ss"),
-      descricao: "MOCK MOTIVO 1",
-      status: "Reprovado",
-    },
-    {
-      aprovador: "Fulano",
-      dataHora: dayjs().format("DD/MM/YYYY HH:mm:ss"),
-      descricao: "MOCK MOTIVO 2",
-      status: "Aprovado",
-    },
-  ]);
+  const [listaGridDescricaoAprRepDoContrato, setListaGridDescricaoAprRepDoContrato] = useState<DescricaoAprRepDoContratoApiList[]>([]);
 
   const { data: subStatusLista } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["subStatusLista"],
@@ -346,6 +330,10 @@ export default function ContratoForm() {
 
       if (Array.isArray(cnpjFaturamento) && cnpjFaturamento.length > 0) {
         setCnpjFaturamentoList(cnpjFaturamento);
+      }
+
+      if (Array.isArray(contratoData.aprovacao)) {
+        setListaGridDescricaoAprRepDoContrato(contratoData.aprovacao);
       }
     }
   }
@@ -526,61 +514,61 @@ export default function ContratoForm() {
     Partial<CnpjFaturamentoFormApi>,
     any
   >[] = [
-    { field: "clienteCNPJ", headerName: "CNPJ", maxWidth: 160, minWidth: 160 },
-    { field: "clienteRazaoSocial", headerName: "Razão Social" },
-    {
-      field: "clienteId",
-      headerName: "Ações",
-      maxWidth: 120,
-      minWidth: 120,
-      cellRenderer: (params: ICellRendererParams) => (
-        <Stack direction="row" gap="4px">
-          <Tooltip title="Remover">
-            <IconButton
-              color="error"
-              onClick={() => handleRemoveCNPJFaturamento(params.data)}
-            >
-              <IoClose size={24} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Vincular Endereços">
-            <IconButton
-              color="primary"
-              onClick={() => handleVincularEndereco(params.data)}
-            >
-              <FaArrowRight size={20} />
-            </IconButton>
-          </Tooltip>
-        </Stack>
-      ),
-    },
-  ];
+      { field: "clienteCNPJ", headerName: "CNPJ", maxWidth: 160, minWidth: 160 },
+      { field: "clienteRazaoSocial", headerName: "Razão Social" },
+      {
+        field: "clienteId",
+        headerName: "Ações",
+        maxWidth: 120,
+        minWidth: 120,
+        cellRenderer: (params: ICellRendererParams) => (
+          <Stack direction="row" gap="4px">
+            <Tooltip title="Remover">
+              <IconButton
+                color="error"
+                onClick={() => handleRemoveCNPJFaturamento(params.data)}
+              >
+                <IoClose size={24} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Vincular Endereços">
+              <IconButton
+                color="primary"
+                onClick={() => handleVincularEndereco(params.data)}
+              >
+                <FaArrowRight size={20} />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        ),
+      },
+    ];
 
   const columnsEnderecosFaturamentoList: AgColDef<
     Partial<ClienteEnderecoApi>,
     any
   >[] = [
-    { field: "tipoEnderecoDescricao", headerName: "Tipo" },
-    { field: "clienteEndereco", headerName: "Endereço" },
-    {
-      field: "clienteEnderecoSeq",
-      headerName: "Ações",
-      maxWidth: 80,
-      minWidth: 80,
-      cellRenderer: (params: ICellRendererParams) => (
-        <Stack direction="row">
-          <Tooltip title="Remover">
-            <IconButton
-              color="error"
-              onClick={() => handleRemoveSingleEndereco(params.data)}
-            >
-              <IoClose size={24} />
-            </IconButton>
-          </Tooltip>
-        </Stack>
-      ),
-    },
-  ];
+      { field: "tipoEnderecoDescricao", headerName: "Tipo" },
+      { field: "clienteEndereco", headerName: "Endereço" },
+      {
+        field: "clienteEnderecoSeq",
+        headerName: "Ações",
+        maxWidth: 80,
+        minWidth: 80,
+        cellRenderer: (params: ICellRendererParams) => (
+          <Stack direction="row">
+            <Tooltip title="Remover">
+              <IconButton
+                color="error"
+                onClick={() => handleRemoveSingleEndereco(params.data)}
+              >
+                <IoClose size={24} />
+              </IconButton>
+            </Tooltip>
+          </Stack>
+        ),
+      },
+    ];
 
   function processLineBeforeUpdating(
     row: ContratoItemFormData,
@@ -591,10 +579,10 @@ export default function ContratoForm() {
 
   const columnsAprRepDoContrato: AgColDef<DescricaoAprRepDoContratoApiList>[] =
     [
-      { field: "aprovador", headerName: "Aprovador", minWidth: 200 },
-      { field: "descricao", headerName: "Descrição / Motivo" },
-      { field: "status", headerName: "Status", minWidth: 200 },
-      { field: "dataHora", headerName: "Data / Hora", width: 200 },
+      { field: "usuarioId", headerName: "Aprovador", minWidth: 200 },
+      { field: "apvMotivo", headerName: "Descrição / Motivo" },
+      { field: "apvStatus", headerName: "Status", minWidth: 200 },
+      { field: "apvDataInclusao", headerName: "Data / Hora", width: 200 },
     ];
 
   const columnsContratoItemList: AgColDef<ContratoItemFormData>[] = [
@@ -935,7 +923,7 @@ export default function ContratoForm() {
       cellRenderer: () => (
         <Stack direction="row">
           <Tooltip title="Remover">
-            <IconButton color="error" onClick={() => {}}>
+            <IconButton color="error" onClick={() => { }}>
               <IoClose size={24} />
             </IconButton>
           </Tooltip>
@@ -996,18 +984,32 @@ export default function ContratoForm() {
       contratoData != null &&
       estabelecimentoId != null
     ) {
-     return ContratoService.enviarDecisao({
+      const response = await ContratoService.enviarDecisao({
         contratoStatusId: infos.decisao,
         clienteId: clienteIdHeader.clienteId,
-        contratoLicitacaoId:
-          contratoData?.contratoLicitacao?.contratoLicitacaoId,
-        contratoLicitacaoSeq:
-          contratoData?.contratoLicitacao?.contratoLicitacaoSeq,
-        estabelecimentoId: estabelecimentoId?.value ? String(estabelecimentoId?.value) : '',
+        contratoLicitacaoId: contratoData?.contratoLicitacao?.contratoLicitacaoId,
+        contratoLicitacaoSeq: contratoData?.contratoLicitacao?.contratoLicitacaoSeq,
+        estabelecimentoId: estabelecimentoId?.value
+          ? String(estabelecimentoId?.value)
+          : "",
         motivo: infos.motivo,
         contratoSituacao: null,
         usuarioId: null,
       });
+
+      setListaGridDescricaoAprRepDoContrato((prev) => [
+        ...prev,
+        {
+          usuarioId: USUARIO_AUTHENTICADO,
+          contratoLicitacaoId: contratoData.contratoLicitacao?.contratoLicitacaoId,
+          apvMotivo: infos.motivo,
+          apvStatus: infos.decisao,
+          apvDataInclusao: dayjs().toISOString(),
+          ...response,
+        },
+      ]);
+
+      return response;
     }
 
     return Promise.reject();

@@ -162,10 +162,11 @@ export interface ContratoItemApiList {
 }
 
 export interface DescricaoAprRepDoContratoApiList {
-  aprovador: string;
-  descricao: string;
-  status: string;
-  dataHora: string;
+  usuarioId: string
+  contratoLicitacaoId?: string
+  apvMotivo: string
+  apvStatus: string
+  apvDataInclusao: string
 }
 
 export interface ContratoApiList {
