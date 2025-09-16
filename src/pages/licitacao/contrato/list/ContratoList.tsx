@@ -42,6 +42,7 @@ import ContratoService from "../services/ContratoService";
 import FilialService from "../services/FilialService";
 import { PiPencilSimple } from "react-icons/pi";
 import { ProdutoApiList } from "../types/ProdutoTypes";
+import { toast } from "react-toastify";
 
 const STATUS_LAB = Object.values(StatusLab);
 
@@ -301,12 +302,24 @@ export function ContratoList() {
     return columns;
   }
 
+  const clearedFilters = { 
+      ...defaultFilters,
+      dataEmissaoInicio: "",
+      dataEmissaoFim: ""
+    };
+
   function handleClear() {
-    reset({ ...defaultFilters });
-    setFilters(defaultFilters);
+    reset({ ...clearedFilters });
+    setFilters(clearedFilters);
   }
 
   function handleSearch(data: ContratoFilterForm) {
+    const IsEmpty = JSON.stringify(data) === JSON.stringify(clearedFilters);
+
+    if(IsEmpty) {
+      toast.error("Nenhum filtro foi definido para a seleção dos dados.");
+      return;
+    }
     setFilters(data);
   }
 
