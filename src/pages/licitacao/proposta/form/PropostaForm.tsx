@@ -80,6 +80,19 @@ export default function PropostaForm() {
 
 
   function getDisabledFields(tipo: string) {
+
+    if (watch("statusProcesso")?.value === "per") {
+      return {
+        ean: true,
+        rms: true,
+        codGGREM: true,
+        validade: true,
+        procedencia: true,
+        unidade: true,
+        valorUnitOfertado: true,
+
+      }
+    }
     switch (tipo) {
       case "fra":
       case "gan":
