@@ -1,221 +1,245 @@
-import ChecklistForm from "@/pages/licitacao/checklist/form/ChecklistForm"
-import ContratoForm from "@/pages/licitacao/contrato/form/ContratoForm"
-import { AprovarEmpenhoList } from "@/pages/licitacao/empenho/aprovarEmpenho/list/AprovarEmpenhoList"
-import { EditarEmpenhoDeLicitacao } from '@/pages/licitacao/empenho/empenhoDeLicitacao/form/EditarEmpenho'
-import { NovoEmpenhoDeLicitacao } from "@/pages/licitacao/empenho/empenhoDeLicitacao/form/NovoEmpenho"
-import { EmpenhoDeLicitacaoList } from "@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList"
-import { ImportacaoDadosAdicionaisItensList } from "@/pages/licitacao/importacaoDadosAdicionaisItens/list/ImportacaoDadosAdicionaisItensList"
-import PropostaForm from "@/pages/licitacao/proposta/form/PropostaForm"
-import { OrdemCompraList } from "@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList"
-import { createBrowserRouter, Navigate, Outlet } from "react-router"
-import { AnalistaForm } from "../pages/licitacao/cadastro/analista/form/AnalistaForm"
-import { AnalistaList } from "../pages/licitacao/cadastro/analista/list/AnalistaList"
-import { DadosLojaForm } from "../pages/licitacao/cadastro/dadosLoja/form/DadosLojaForm"
-import { DadosLojaList } from "../pages/licitacao/cadastro/dadosLoja/list/DadosLojaList"
-import { ProcessoForm } from "../pages/licitacao/cadastro/processo/form/ProcessoForm"
-import { ProcessoList } from "../pages/licitacao/cadastro/processo/list/ProcessoList"
-import { SignatarioForm } from "../pages/licitacao/cadastro/signatario/form/SignatarioForm"
-import { SignatarioList } from "../pages/licitacao/cadastro/signatario/list/SignatarioList"
-import { ChecklistList } from "../pages/licitacao/checklist/list/ChecklistList"
-import { ContratoList } from "../pages/licitacao/contrato/list/ContratoList"
-import { ConcorrentesForm } from "../pages/licitacao/importacao/concorrentes/form/ConcorrentesForm"
-import { ConcorrenteList } from "../pages/licitacao/importacao/concorrentes/list/ConcorrentesList"
-import { ProdutosConcorrentesForm } from "../pages/licitacao/importacao/produtosConcorrentes/form/ProdutosConcorrentesForm"
-import { ProdutosConcorrenteList } from "../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList"
-import { PropostaList } from "../pages/licitacao/proposta/list/PropostaList"
-import { PropostaNovoList } from "../pages/licitacao/proposta/list/PropostaNovoList"
-import { LicitacaoList } from "../pages/licitacao/relatorios/licitacoes/list/LicitacaoList"
-import { LogEmpenhoList } from "../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList"
-import PedidoDeVendaList from "@/pages/licitacao/pedidoDeVenda/list/PedidoDeVendaList"
-import PedidoDeVendaForm from "@/pages/licitacao/pedidoDeVenda/form/PedidoDeVendaForm"
-import { AprovadoresContrato } from "@/pages/licitacao/aprovadores/contrato/AprovadoresContrato"
-import { AprovadoresEmpenho } from "@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho"
+import ChecklistForm from "@/pages/licitacao/checklist/form/ChecklistForm";
+import ContratoForm from "@/pages/licitacao/contrato/form/ContratoForm";
+import { AprovarEmpenhoList } from "@/pages/licitacao/empenho/aprovarEmpenho/list/AprovarEmpenhoList";
+import { EditarEmpenhoDeLicitacao } from "@/pages/licitacao/empenho/empenhoDeLicitacao/form/EditarEmpenho";
+import { NovoEmpenhoDeLicitacao } from "@/pages/licitacao/empenho/empenhoDeLicitacao/form/NovoEmpenho";
+import { EmpenhoDeLicitacaoList } from "@/pages/licitacao/empenho/empenhoDeLicitacao/list/EmpenhoDeLicitacaoList";
+import { ImportacaoDadosAdicionaisItensList } from "@/pages/licitacao/importacaoDadosAdicionaisItens/list/ImportacaoDadosAdicionaisItensList";
+import PropostaForm from "@/pages/licitacao/proposta/form/PropostaForm";
+import { OrdemCompraList } from "@/pages/licitacao/relatorios/ordemcompra/list/OrdemCompraList";
+import { createBrowserRouter, Navigate, Outlet } from "react-router";
+import { AnalistaForm } from "../pages/licitacao/cadastro/analista/form/AnalistaForm";
+import { AnalistaList } from "../pages/licitacao/cadastro/analista/list/AnalistaList";
+import { DadosLojaForm } from "../pages/licitacao/cadastro/dadosLoja/form/DadosLojaForm";
+import { DadosLojaList } from "../pages/licitacao/cadastro/dadosLoja/list/DadosLojaList";
+import { ProcessoForm } from "../pages/licitacao/cadastro/processo/form/ProcessoForm";
+import { ProcessoList } from "../pages/licitacao/cadastro/processo/list/ProcessoList";
+import { SignatarioForm } from "../pages/licitacao/cadastro/signatario/form/SignatarioForm";
+import { SignatarioList } from "../pages/licitacao/cadastro/signatario/list/SignatarioList";
+import { ChecklistList } from "../pages/licitacao/checklist/list/ChecklistList";
+import { ContratoList } from "../pages/licitacao/contrato/list/ContratoList";
+import { ConcorrentesForm } from "../pages/licitacao/importacao/concorrentes/form/ConcorrentesForm";
+import { ConcorrenteList } from "../pages/licitacao/importacao/concorrentes/list/ConcorrentesList";
+import { ProdutosConcorrentesForm } from "../pages/licitacao/importacao/produtosConcorrentes/form/ProdutosConcorrentesForm";
+import { ProdutosConcorrenteList } from "../pages/licitacao/importacao/produtosConcorrentes/list/ProdutosConcorrentesList";
+import { PropostaList } from "../pages/licitacao/proposta/list/PropostaList";
+import { PropostaNovoList } from "../pages/licitacao/proposta/list/PropostaNovoList";
+import { LicitacaoList } from "../pages/licitacao/relatorios/licitacoes/list/LicitacaoList";
+import { LogEmpenhoList } from "../pages/licitacao/relatorios/logempenho/list/LogEmpenhoList";
+import PedidoDeVendaList from "@/pages/licitacao/pedidoDeVenda/list/PedidoDeVendaList";
+import PedidoDeVendaForm from "@/pages/licitacao/pedidoDeVenda/form/PedidoDeVendaForm";
+import { AprovadoresContrato } from "@/pages/licitacao/aprovadores/contrato/AprovadoresContrato";
+import { AprovadoresEmpenho } from "@/pages/licitacao/aprovadores/empenho/AprovadoresEmpenho";
+import { RequireAuth } from "@gruposc/auth";
+
+const ProtectedLayout = () => (
+  <RequireAuth>
+    <Outlet />
+  </RequireAuth>
+);
 
 const appRouter = createBrowserRouter(
   [
     {
-      path: "/",
-      element: <Navigate to="/checklist" />,
-    },
-    {
-      path: "/checklist",
-      element: <ChecklistList />,
-    },
-    {
-      path: "/checklist/novo",
-      element: <ChecklistForm />,
-    },
-    {
-      path: "/checklist/:id/edit",
-      element: <ChecklistForm />,
-    },
-    {
-      path: "/aprovadores/contrato",
-      element: <AprovadoresContrato />,
-    },
-    {
-      path: "/aprovadores/empenho",
-      element: <AprovadoresEmpenho />,
-    },
-    {
-      path: "/aprovar-empenho",
-      element: <AprovarEmpenhoList />,
-    },
-    {
-      path: "/empenho",
-      element: <EmpenhoDeLicitacaoList />,
-    },
-    {
-      path: "/ordemcompra",
-      element: <OrdemCompraList />,
-    },
-    {
-      path: "/logempenho",
-      element: <LogEmpenhoList />,
-    },
-    {
-      path: "/importacao-concorrentes",
-      element: <ConcorrenteList />,
-    },
-    {
-      path: "/empenho/novo",
-      element: <NovoEmpenhoDeLicitacao />,
-    },
-    {
-      path: "/empenho/edit",
-      element: <EditarEmpenhoDeLicitacao />,
-    },
-    {
-      path: "/importacao-produtos-concorrentes",
-      element: <ProdutosConcorrenteList />,
-    },
-    {
-      path: "/importacao-produtos-concorrentes/edit",
-      element: <ProdutosConcorrentesForm />,
-    },
-    {
-      path: "/importacao-produtos-concorrentes/novo",
-      element: <ProdutosConcorrentesForm />,
-    },
-    {
-      path: "/importacao-concorrentes/edit",
-      element: <ConcorrentesForm />,
-    },
-    {
-      path: "/importacao-concorrentes/novo",
-      element: <ConcorrentesForm />,
-    },
-    {
-      path: "/analistaresponsavel",
-      element: <AnalistaList />,
-    },
-    {
-      path: "/analistaresponsavel/novo",
-      element: <AnalistaForm />,
-    },
+      element: <ProtectedLayout />,
+      children: [
+        {
+          path: "/",
+          element: <Navigate to="/checklist" />,
+        },
+        {
+          path: "/checklist",
+          element: <ChecklistList />,
+        },
+        {
+          path: "/checklist/novo",
+          element: <ChecklistForm />,
+        },
+        {
+          path: "/checklist/:id/edit",
+          element: <ChecklistForm />,
+        },
+        {
+          path: "/aprovadores/contrato",
+          element: <AprovadoresContrato />,
+        },
+        {
+          path: "/aprovadores/empenho",
+          element: <AprovadoresEmpenho />,
+        },
+        {
+          path: "/aprovar-empenho",
+          element: <AprovarEmpenhoList />,
+        },
+        {
+          path: "/empenho",
+          element: <EmpenhoDeLicitacaoList />,
+        },
+        {
+          path: "/ordemcompra",
+          element: <OrdemCompraList />,
+        },
+        {
+          path: "/logempenho",
+          element: <LogEmpenhoList />,
+        },
+        {
+          path: "/importacao-concorrentes",
+          element: <ConcorrenteList />,
+        },
+        {
+          path: "/empenho/novo",
+          element: <NovoEmpenhoDeLicitacao />,
+        },
+        {
+          path: "/empenho/edit",
+          element: <EditarEmpenhoDeLicitacao />,
+        },
+        {
+          path: "/importacao-produtos-concorrentes",
+          element: <ProdutosConcorrenteList />,
+        },
+        {
+          path: "/importacao-produtos-concorrentes/edit",
+          element: <ProdutosConcorrentesForm />,
+        },
+        {
+          path: "/importacao-produtos-concorrentes/novo",
+          element: <ProdutosConcorrentesForm />,
+        },
+        {
+          path: "/importacao-concorrentes/edit",
+          element: <ConcorrentesForm />,
+        },
+        {
+          path: "/importacao-concorrentes/novo",
+          element: <ConcorrentesForm />,
+        },
+        {
+          path: "/analistaresponsavel",
+          element: <AnalistaList />,
+        },
+        {
+          path: "/analistaresponsavel/novo",
+          element: <AnalistaForm />,
+        },
 
-    {
-      path: "/analistaresponsavel/edit",
-      element: <AnalistaForm />,
-    },
+        {
+          path: "/analistaresponsavel/edit",
+          element: <AnalistaForm />,
+        },
 
-    {
-      path: "/responsavelprocesso",
-      element: <ProcessoList />,
-    },
+        {
+          path: "/responsavelprocesso",
+          element: <ProcessoList />,
+        },
 
-    {
-      path: "/responsavelprocesso/novo",
-      element: <ProcessoForm />,
-    },
+        {
+          path: "/responsavelprocesso/novo",
+          element: <ProcessoForm />,
+        },
 
-    {
-      path: "/responsavelprocesso/edit",
-      element: <ProcessoForm />,
-    },
+        {
+          path: "/responsavelprocesso/edit",
+          element: <ProcessoForm />,
+        },
 
-    {
-      path: "/signatarioproposta",
-      element: <SignatarioList />,
-    },
+        {
+          path: "/signatarioproposta",
+          element: <SignatarioList />,
+        },
 
-    {
-      path: "/signatarioproposta/novo",
-      element: <SignatarioForm />,
-    },
+        {
+          path: "/signatarioproposta/novo",
+          element: <SignatarioForm />,
+        },
 
-    {
-      path: "/signatarioproposta/edit",
-      element: <SignatarioForm />,
-    },
+        {
+          path: "/signatarioproposta/edit",
+          element: <SignatarioForm />,
+        },
 
-    {
-      path: "/contrato",
-      element: <ContratoList />,
-    },
+        {
+          path: "/contrato",
+          element: <ContratoList />,
+        },
 
-    {
-      path: "/Relatorio-licitacoes",
-      element: <LicitacaoList />,
-    },
-    {
-      path: "/empenho/novo",
-      element: <NovoEmpenhoDeLicitacao />,
-    },
-    {
-      path: "/importacao-dados-adicionais-itens",
-      element: <ImportacaoDadosAdicionaisItensList />,
-    },
-    {
-      path: "/dadosloja",
-      element: <DadosLojaList />,
-    },
+        {
+          path: "/Relatorio-licitacoes",
+          element: <LicitacaoList />,
+        },
+        {
+          path: "/empenho/novo",
+          element: <NovoEmpenhoDeLicitacao />,
+        },
+        {
+          path: "/importacao-dados-adicionais-itens",
+          element: <ImportacaoDadosAdicionaisItensList />,
+        },
+        {
+          path: "/dadosloja",
+          element: <DadosLojaList />,
+        },
 
-    {
-      path: "/dadosloja/edit",
-      element: <DadosLojaForm />,
-    },
+        {
+          path: "/dadosloja/edit",
+          element: <DadosLojaForm />,
+        },
 
-    {
-      path: "/proposta",
-      element: <PropostaList />,
-    },
+        {
+          path: "/proposta",
+          element: <PropostaList />,
+        },
 
-    {
-      path: "/proposta/edit",
-      element: <PropostaForm />,
-    },
+        {
+          path: "/proposta/edit",
+          element: <PropostaForm />,
+        },
 
-    {
-      path: "/proposta/:id/edit",
-      element: <PropostaForm />,
-    },
+        {
+          path: "/proposta/:id/edit",
+          element: <PropostaForm />,
+        },
 
-    {
-      path: "/proposta/novo",
-      element: <PropostaNovoList />,
-    },
+        {
+          path: "/proposta/novo",
+          element: <PropostaNovoList />,
+        },
 
-    {
-      path: "/contrato/novo",
-      element: <ContratoForm />,
-    },
+        {
+          path: "/contrato/novo",
+          element: <ContratoForm />,
+        },
 
-    {
-      path: "/contrato/:id/edit",
-      element: <ContratoForm />,
-    },
-    {
-        path: "/pedido-venda",
-        element: <PedidoDeVendaList />,
-    },
-    {
-        path: "/pedido-venda/new",
-        element: <PedidoDeVendaForm />
-    },
-      {
-        path: "/pedido-venda/:id/edit",
-        element: <PedidoDeVendaForm />
+        {
+          path: "/contrato/:id/edit",
+          element: <ContratoForm />,
+        },
+        {
+          path: "/pedido-venda",
+          element: <PedidoDeVendaList />,
+        },
+        {
+          path: "/pedido-venda/new",
+          element: <PedidoDeVendaForm />,
+        },
+        {
+          path: "/pedido-venda/:id/edit",
+          element: <PedidoDeVendaForm />,
+        },
+        {
+          path: "/pedido-venda",
+          element: <PedidoDeVendaList />,
+        },
+        {
+          path: "/pedido-venda/new",
+          element: <PedidoDeVendaForm />,
+        },
+        {
+          path: "/pedido-venda/:id/edit",
+          element: <PedidoDeVendaForm />,
+        },
+      ],
     },
   ],
   {

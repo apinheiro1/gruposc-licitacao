@@ -1,7 +1,13 @@
 declare module "@gruposc/auth" {
-  import { PropsWithChildren, FC, JSX } from "react";
+  import { PropsWithChildren, FC } from "react";
   import { AuthProviderProps } from "react-oidc-context";
-  import { User, UserManager } from "oidc-client-ts";
+  import { UserManager } from "oidc-client-ts";
+
+  export interface RoleConstantsType {
+    licitacao: {
+
+    };
+  }
 
   export function GrupoSCAuthProvider(
     props: PropsWithChildren<{
@@ -10,9 +16,17 @@ declare module "@gruposc/auth" {
     }>
   ): JSX.Element;
   export function useGrupoSCAuth(): AuthProviderProps;
+  export function authRequestInterceptor(): Promise<AxiosRequestConfig>;
+  export function usePermission(): (role: string) => boolean;
+  export declare function useRolePermissions<T extends string>(
+    roles: RoleMap<T>
+  ): UseRolePermissionsResult<T>;
+  export const useUserManager: () => {
+    hasPermission: (role: string) => Promise<boolean>;
+    getCurrentUser(): User | null;
+  };
   export const RequireAuth: FC<{ children: JSX.Element }>;
-  export function OidcCallback(): JSX.Element;
   export const userManager: UserManager;
-  export function useSignOut(): () => void;
-  export function getCurrentUserSync(): User | null;
+  export const roleConstants: RoleConstantsType;
+  export const RouteGuard: FC<{ children: JSX.Element; role: string }>;
 }

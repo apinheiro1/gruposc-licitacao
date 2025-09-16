@@ -1,13 +1,17 @@
 {
   "extends": "ts-config-single-spa",
   "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "lib": ["dom", "esnext"],
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "skipLibCheck": true,
     "jsx": "react-jsx",
     "declarationDir": "dist",
     "paths": {
       "@/*": ["./src/*"]
-    },
-    "target": "es2022",
-    "lib": ["es2022", "dom"]
+    }
   },
   "files": ["src/gruposc-licitacao.tsx"],
   "include": ["src/**/*"],
