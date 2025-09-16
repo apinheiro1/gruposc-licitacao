@@ -1,101 +1,172 @@
-import { Box, Stack } from "@mui/system";
+import { useEffect, useState } from "react";
+import { Stack } from "@mui/system";
 import {
-  AutocompleteControl,
+  AgColDef,
+  AgTable,
   Button,
-  InputControl,
-  InputMoneyControl,
   Modal,
-  SelectOptionType,
 } from "gruposc-ui";
-import { useForm } from "react-hook-form";
-import {
-  ChecklistItemFormData,
-  ChecklistItemSchema
-} from "./PropostaForm.Schema";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Grid2 as Grid } from "@mui/material";
-import { number } from "zod";
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import AutoSizer from "react-virtualized-auto-sizer";
+import { ConcorrenteApiList } from "../types/ConcorrentesTypes";
+import ConcorrentesService from "../services/ConcorrenteService";
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import { IconButton } from "@mui/material";
 
 interface PropostaNewItemFormProps {
-  open: boolean
-  item: ChecklistItemFormData | null;
-  onSave: (itemId: number, valores: { precoUnitMinimo: number; valorInicial: number; valorFinal: number }) => void;
+  open: boolean;
+  item: number;
   onClose: () => void;
 }
 
+function novoConcorrente(posicao: number, colocacao: number): ConcorrenteApiList {
+  return {
+    propostaId: 0,
+    sequencEdital: "0",
+    posicao,
+    colocacao,
+    nomeConcorrente: "",
+    valorInicial: 0,
+    valorFinal: 0,
+    marcaProduto: "",
+    notas: "",
+  };
+}
 
-export function PropostaNewItemFormConcorrente({
-  open, item, onSave, onClose
-}: PropostaNewItemFormProps) {
-  const {
-    control,
-    handleSubmit,
-    reset
-  } = useForm<any>({
-    defaultValues: {
-      precoUnitMinimo: 0,
-      valorInicial: 0,
-      valorFinal: 0
-    }
-  });
+export function PropostaNewItemFormConcorrente({ open, onClose, item }: PropostaNewItemFormProps) {
+  const [historico, setHistorico] = useState<ConcorrenteApiList[]>([]);
 
-  useEffect(() => {
-    if (item) {
-      reset({
-        precoUnitMinimo: item.precoUnitMinimo ?? 0,
-        valorInicial: item.valorInicial ?? 0,
-        valorFinal: item.valorFinal ?? 0,
-      });
-    }
-  }, [item, reset]);
+  const handleClose = () => onClose?.();
 
-  const handleConfirm = (data: ChecklistItemFormData) => {
-    if (item) {
-      onSave(item.sequencia, {
-        precoUnitMinimo: data.precoUnitMinimo,
-        valorInicial: data.valorInicial,
-        valorFinal: data.valorFinal,
-      });
+  async function carregarConcorrentes() {
+    try {
+      const response = await ConcorrentesService.list(item.toString());
+      setHistorico(
+        response.map((c, index) => ({
+          ...c,
+          posicao: index + 1,
+        }))
+      );
+    } catch (error) {
+      console.error("Erro ao carregar concorrentes", error);
+      setHistorico([]);
     }
-    onClose();
+  }
+
+  const renumerar = (data: ConcorrenteApiList[]) => {
+    return data.map((item, idx) => ({ ...item, posicao: idx + 1 }));
   };
 
-  function renderCreateForm() {
-    return (
-      <Grid container columnSpacing={2} flexGrow={1} wrap="wrap">
+  const handleAdicionarConcorrente = () => {
+    setHistorico((prev) => {
+      const ultimaColocacao = prev.length > 0 ? prev[prev.length - 1].colocacao : 0;
+      return renumerar([...prev, novoConcorrente(prev.length + 1, ultimaColocacao + 1)]);
+    });
+  };
 
-      </Grid>
-    );
-  }
+  const handleCellEdit = (params: any) => {
+    const { rowIndex, colDef, newValue } = params;
+    setHistorico((prev) => {
+      let newData = prev.map((item, idx) =>
+        idx === rowIndex ? { ...item, [colDef.field]: newValue } : item
+      );
+      if (colDef.field === "posicao") {
+        newData = renumerar(newData.sort((a, b) => a.posicao - b.posicao));
+      }
+      return newData;
+    });
+  };
+
+  const handleRowDragEnd = (event: any) => {
+    const rows = event.api.getRenderedNodes().map((node: any) => node.data);
+    setHistorico(renumerar(rows));
+  };
+
+  useEffect(() => {
+    if (open) carregarConcorrentes();
+  }, [open]);
+
+  const columns: AgColDef<ConcorrenteApiList>[] = [
+    {
+      field: "posicao",
+      headerName: "Ordem",
+      editable: true,
+      rowDrag: true,
+      minWidth: 70,
+      maxWidth: 90,
+      suppressSizeToFit: true,
+      cellRenderer: (params: any) => {
+        const { data } = params;
+        const index = historico.findIndex(item => item.posicao === data.posicao);
+
+        // Primeira linha não mostra seta
+        if (index === 0) return <span>{data.posicao}</span>;
+
+        const moveUp = () => {
+          setHistorico((prev) => {
+            const newData = [...prev];
+            const current = newData[index];
+            const above = newData[index - 1];
+
+            // troca posicao e colocacao
+            [current.posicao, above.posicao] = [above.posicao, current.posicao];
+            [current.colocacao, above.colocacao] = [above.colocacao, current.colocacao];
+
+            // troca linhas
+            [newData[index - 1], newData[index]] = [current, above];
+
+            return newData;
+          });
+        };
+
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <IconButton size="small" onClick={moveUp}>
+              <ArrowUpwardIcon fontSize="small" />
+            </IconButton>
+            <span>{data.posicao}</span>
+          </div>
+        );
+      },
+    },
+    { field: "colocacao", headerName: "Colocação", editable: false },
+    { field: "nomeConcorrente", headerName: "Concorrente", editable: true },
+    { field: "valorInicial", headerName: "Valor Inicial", editable: true },
+    { field: "valorFinal", headerName: "Valor Final", editable: true },
+    { field: "marcaProduto", headerName: "Marca/Fabricante", editable: true },
+    { field: "notas", headerName: "Observação", editable: true },
+  ];
 
   return (
     <Modal
-      maxWidth="md"
+      maxWidth="xl"
       fullWidth
-      title={"Concorrentes"}
+      fullHeight
+      title="Concorrentes"
       open={open}
-      onClose={onClose}
-      actions={
-        <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ p: 2, pt: 0 }}>
-          <Box display="inline-flex">
-            <Button key="cancelar" variant="outlined" onClick={onClose}>
-              Fechar
-            </Button>
-          </Box>
-          <Box display="inline-flex">
-            <Button
-              key="salvar"
-              variant="contained"
-              onClick={handleSubmit(handleConfirm)} // ✅ importante
-            >
-              Gravar Concorrentes
-            </Button>
-          </Box>
-        </Stack>
-      }
+      onClose={handleClose}
+      actions={[
+        <Button key="fechar" variant="outlined" onClick={handleClose}>Fechar</Button>,
+        <Button key="adicionar" variant="contained" onClick={handleAdicionarConcorrente}>Adicionar Concorrente</Button>,
+      ]}
     >
-      {renderCreateForm()}
+      <Stack style={{ flexGrow: 1, height: "100%" }}>
+        <AutoSizer>
+          {({ height, width }) => (
+            <AgTable<ConcorrenteApiList>
+              columnDefs={columns}
+              rowData={historico}
+              paginationType="infinite"
+              height={height}
+              minHeight={height}
+              width={width}
+              onCellValueChanged={handleCellEdit}
+              rowDragManaged
+              animateRows
+              onRowDragEnd={handleRowDragEnd}
+            />
+          )}
+        </AutoSizer>
+      </Stack>
     </Modal>
   );
 }
