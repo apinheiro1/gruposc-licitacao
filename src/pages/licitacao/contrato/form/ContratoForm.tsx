@@ -582,7 +582,16 @@ export default function ContratoForm() {
       { field: "usuarioId", headerName: "Aprovador", minWidth: 200 },
       { field: "apvMotivo", headerName: "Descrição / Motivo" },
       { field: "apvStatus", headerName: "Status", minWidth: 200 },
-      { field: "apvDataInclusao", headerName: "Data / Hora", width: 200 },
+      {
+        field: "apvDataInclusao",
+        headerName: "Data / Hora",
+        width: 200,
+        cellRenderer: (params: ICellRendererParams) => {
+          if (!params.value) return null;
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format('DD/MM/YYYY') : params.value;
+        }
+      },
     ];
 
   const columnsContratoItemList: AgColDef<ContratoItemFormData>[] = [
