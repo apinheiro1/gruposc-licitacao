@@ -1169,11 +1169,12 @@ export default function ChecklistForm() {
                           </Button>
                         )}
 
-                        {qtdPropostachecklist > 0 && (
-                          <Button variant="contained" color="primary" onClick={() => atualizarProposta()}>
-                            Atualizar Proposta
-                          </Button>
-                        )}
+                        {qtdPropostachecklist > 0 &&
+                          (statusChecklist?.value === "ini" || statusChecklist?.value === "pro") && (
+                            <Button variant="contained" color="primary" onClick={() => atualizarProposta()}>
+                              Atualizar Proposta
+                            </Button>
+                          )}
 
                         <Button
                           component={RouterLink}

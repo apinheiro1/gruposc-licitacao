@@ -15,6 +15,7 @@ import {
   formatCurrency,
   useDialogConfirm,
   useCellInputWithDebounce,
+  InputMoney,
 
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -77,6 +78,34 @@ export default function PropostaForm() {
 
   useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
 
+
+  function getDisabledFields(tipo: string) {
+    switch (tipo) {
+      case "fra":
+      case "gan":
+      case "per":
+      case "rev":
+      case "des":
+        return {
+          ean: true,
+          rms: true,
+          codGGREM: true,
+          validade: true,
+          procedencia: true,
+          unidade: true,
+          valorUnitOfertado: true,
+        };
+      case "ses":
+      case "rec":
+        return {
+          unidade: true,
+          valorUnitOfertado: true,
+        };
+      default:
+        return {};
+    }
+  }
+
   const getProposta = async () => {
     const response = await ChecklistService.getPropostabyId(id);
     return response;
@@ -90,7 +119,6 @@ export default function PropostaForm() {
     },
     enabled: isEdit,
   });
-
 
   const { data: formasEnvio, isLoading: loadingFormasEnvio } = useQuery<
     SelectOptionType[]
@@ -426,13 +454,9 @@ export default function PropostaForm() {
 
   const handleSaveItemConcorrentes = (
     itemId: number,
-    valores: { precoUnitMinimo: number; valorInicial: number; valorFinal: number }
+
   ) => {
-    setProductItems((prev) =>
-      prev.map((item) =>
-        item.sequencia === itemId ? { ...item, ...valores } : item
-      )
-    );
+
     handleCloseModalConcorrentes();
   };
 
@@ -502,19 +526,17 @@ export default function PropostaForm() {
     setGridErrors: React.Dispatch<React.SetStateAction<GridErrors>>
   ) {
     const list = Array.isArray(errors) ? errors : errors ? [errors] : [];
+    const toastMessages: string[] = [];
     const gridErrors: GridErrors = {};
 
     list.forEach(({ field, message }) => {
       if (!field) return;
 
-      // Regex mais flexível para capturar índice e nome do campo
       const match = field.match(/ListPropostaItem\[(\d+)\]\.(.+)/);
 
       if (match) {
         const rowIndex = parseInt(match[1], 10);
         const rawFieldName = match[2];
-
-        // Converte apenas a primeira letra para minúscula
         const fieldName =
           rawFieldName.charAt(0).toLowerCase() + rawFieldName.slice(1);
 
@@ -522,10 +544,21 @@ export default function PropostaForm() {
           ...(gridErrors[rowIndex] ?? {}),
           [fieldName]: message ?? `Preencha o campo ${fieldName}.`,
         };
+        toastMessages.push(message ?? `Preencha o campo ${fieldName}.`);
       }
     });
 
     setGridErrors(gridErrors);
+
+    if (toastMessages.length > 0) {
+      toast.error(
+        <div>
+          {toastMessages.map((msg, i) => (
+            <div key={i}>{msg}</div>
+          ))}
+        </div>
+      );
+    }
   }
 
 
@@ -586,6 +619,7 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
             "string",
@@ -593,10 +627,10 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
-
+          const disabledFields = getDisabledFields(data.statusItem);
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} disabled />
+              <Input error={hasError} {...inputProps} disabled={disabledFields.ean ?? false} />
             </Box>
           );
         },
@@ -608,6 +642,7 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
             "string",
@@ -615,10 +650,11 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
+          const disabledFields = getDisabledFields(data.statusItem);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} disabled />
+              <Input error={hasError} {...inputProps} disabled={disabledFields.rms ?? false} />
             </Box>
           );
         },
@@ -630,6 +666,7 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
             "string",
@@ -637,10 +674,10 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
-
+          const disabledFields = getDisabledFields(data.statusItem);
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} disabled />
+              <Input error={hasError} {...inputProps} disabled={disabledFields.codGGREM ?? false} />
             </Box>
           );
         },
@@ -652,6 +689,7 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
             "string",
@@ -659,10 +697,10 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
-
+          const disabledFields = getDisabledFields(data.statusItem);
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} disabled />
+              <Input error={hasError} {...inputProps} disabled={disabledFields.validade ?? false} />
             </Box>
           );
         },
@@ -674,6 +712,7 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
             "string",
@@ -681,11 +720,11 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
-
+          const disabledFields = getDisabledFields(data.statusItem);
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
               <Input error={hasError} {...inputProps}
-                {...inputProps} disabled
+                {...inputProps} disabled={disabledFields.procedencia ?? false}
               />
             </Box>
           );
@@ -708,7 +747,7 @@ export default function PropostaForm() {
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} disabled />
+              <Input error={hasError} {...inputProps} />
             </Box>
           );
         },
@@ -720,6 +759,7 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
             "string",
@@ -727,10 +767,10 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
-
+          const disabledFields = getDisabledFields(data.statusItem);
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} disabled />
+              <Input error={hasError} {...inputProps} disabled={disabledFields.unidade ?? false} />
             </Box>
           );
         },
@@ -744,6 +784,7 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<ChecklistItemFormData>(
             "string",
@@ -752,10 +793,11 @@ export default function PropostaForm() {
             processLineBeforeUpdating
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
-
+          const disabledFields = getDisabledFields(data.statusItem);
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} disabled />
+              <InputMoney {...inputProps} value={data.valorUnitOfertado ?? 0} disabled={disabledFields.valorUnitOfertado ?? false} error={hasError}
+              />
             </Box>
           );
         },
@@ -1285,8 +1327,7 @@ export default function PropostaForm() {
       />
       <PropostaNewItemFormConcorrente
         open={openFormConcorrente}
-        item={selectedItemId}
-        onSave={handleSaveItemConcorrentes}
+        item={propostaId}
         onClose={handleCloseModalConcorrentes}
       />
 
