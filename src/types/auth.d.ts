@@ -14,5 +14,7 @@ declare module "@gruposc/auth" {
   export function OidcCallback(): JSX.Element;
   export const userManager: UserManager;
   export function useSignOut(): () => void;
-  export function getCurrentUserSync(): User | null;
+  export const useUserManager: () => {
+    getCurrentUser(): User | null;
+  };
 }

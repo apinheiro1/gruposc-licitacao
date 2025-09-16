@@ -84,6 +84,19 @@ export interface ContratoUfApiList {
   ufId: string;
 }
 
+export type StatusDecisaoApi = "Cadastrado" | "Cancelado" | "EmAndamento"| "Encerrado" | "PendenteAprovacao" | "NaoAprovado";
+
+export interface ContratoDecisaoApiParams {
+  contratoStatusId: StatusDecisaoApi;
+  contratoLicitacaoId: string;
+  clienteId: number;
+  estabelecimentoId: string;
+  contratoLicitacaoSeq: number;
+  motivo: string;
+  contratoSituacao: null;
+  usuarioId: null;
+}
+
 export interface ContratoHistoricoApiList {
   dataHora: string;
   contratoLicitacaoSeq: number;
@@ -111,17 +124,22 @@ export interface CnpjFaturamentoFormApi {
 
 export interface ContratoLicitacaoDocumentoFormApi {
   contratoLicitacaoId?: string;
-  clienteId?: number;
   file?: File;
-  contratoDoctoSeq?: number;
-  estabelecimentoId?: string;
-  contratoLicitacaoSeq?: number;
-  contratoDoctoNomeArquivo: string;
-  contratoDoctoArquivo: number[];
-  contratoDoctoExtensao: string;
-  contratoDoctoDataEmissao: string;
-  usuarioId?: string;
-  contratoDoctoObservacoes?: string;
+  clienteId?: number;
+  tipoDocumentoId?: string;
+  clienteDocumentoSeq?: number;
+  clienteIdERP?: string;
+  clienteDocumentoDataCadastro?: string;
+  clienteDocumentoValidade?: string;
+  clienteDocumentoNomeArquivo: string;
+  clienteDocumentoValido?: boolean;
+  clienteDocumentoObservacoes: string;
+  clienteDocumentoArquivo: string;
+  clienteDocumentoArquivoExtensao: string;
+  usuarioCadastrador?: string;
+  clienteDocumentoObrigatorio?: boolean;
+  tipoAcaoId?: number;
+  clienteDocumentoMensagemAcao?: string;
 }
 
 export interface ContratoItemApiList {
@@ -413,7 +431,7 @@ function toSaveApi(
       contratoLicitacaoFaturamentoSeq: item.contratoLicitacaoFaturamentoSeq,
     })),
     enderecos: enderecoFaturamentoList?.map((item) => ({
-      ...item
+      ...item,
     })),
     itens: [
       // {
