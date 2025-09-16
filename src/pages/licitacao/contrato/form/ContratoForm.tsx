@@ -189,23 +189,8 @@ export default function ContratoForm() {
     }[]
   >([]);
 
-  const [
-    listaGridDescricaoAprRepDoContrato,
-    setListaGridDescricaoAprRepDoContrato,
-  ] = useState<DescricaoAprRepDoContratoApiList[]>([
-    {
-      usuarioId: "",
-      apvDataInclusao: dayjs().format("DD/MM/YYYY HH:mm:ss"),
-      apvMotivo: "MOCK MOTIVO 1",
-      apvStatus: "Reprovado",
-    },
-    {
-      usuarioId: "Fulano",
-      apvDataInclusao: dayjs().format("DD/MM/YYYY HH:mm:ss"),
-      apvMotivo: "MOCK MOTIVO 2",
-      apvStatus: "Aprovado",
-    },
-  ]);
+  const [listaGridDescricaoAprRepDoContrato, setListaGridDescricaoAprRepDoContrato] = useState<DescricaoAprRepDoContratoApiList[]>([]);
+
   const [listaGridItens, setListaGridItens] = useState<ContratoItemFormData[]>(
     []
   );
@@ -395,6 +380,14 @@ export default function ContratoForm() {
 
       if (Array.isArray(cnpjFaturamento) && cnpjFaturamento.length > 0) {
         setCnpjFaturamentoList(cnpjFaturamento);
+      }
+
+      if (contratoData.aprovacao) {
+        const aprovacoesFormatadas = contratoData.aprovacao.map(apv => ({
+          ...apv,
+          apvDataInclusao: dayjs(apv.apvDataInclusao).format('DD/MM/YYYY HH:mm:ss')
+        }));
+        setListaGridDescricaoAprRepDoContrato(aprovacoesFormatadas);
       }
     }
   }
