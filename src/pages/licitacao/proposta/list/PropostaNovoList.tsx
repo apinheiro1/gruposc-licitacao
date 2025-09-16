@@ -162,7 +162,7 @@ export function PropostaNovoList() {
       },
       {
         field: 'dtAbertura',
-        headerName: 'Data Lançamento',
+        headerName: 'Data Abertura',
         minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataSessao).format('DD/MM/YYYY'),
