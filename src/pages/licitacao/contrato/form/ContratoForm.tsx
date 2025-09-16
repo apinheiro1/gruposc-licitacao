@@ -331,6 +331,10 @@ export default function ContratoForm() {
       if (Array.isArray(cnpjFaturamento) && cnpjFaturamento.length > 0) {
         setCnpjFaturamentoList(cnpjFaturamento);
       }
+
+      if (Array.isArray(contratoData.aprovacao)) {
+        setListaGridDescricaoAprRepDoContrato(contratoData.aprovacao);
+      }
     }
   }
 
@@ -980,18 +984,32 @@ export default function ContratoForm() {
       contratoData != null &&
       estabelecimentoId != null
     ) {
-      return ContratoService.enviarDecisao({
+      const response = await ContratoService.enviarDecisao({
         contratoStatusId: infos.decisao,
         clienteId: clienteIdHeader.clienteId,
-        contratoLicitacaoId:
-          contratoData?.contratoLicitacao?.contratoLicitacaoId,
-        contratoLicitacaoSeq:
-          contratoData?.contratoLicitacao?.contratoLicitacaoSeq,
-        estabelecimentoId: estabelecimentoId?.value ? String(estabelecimentoId?.value) : '',
+        contratoLicitacaoId: contratoData?.contratoLicitacao?.contratoLicitacaoId,
+        contratoLicitacaoSeq: contratoData?.contratoLicitacao?.contratoLicitacaoSeq,
+        estabelecimentoId: estabelecimentoId?.value
+          ? String(estabelecimentoId?.value)
+          : "",
         motivo: infos.motivo,
         contratoSituacao: null,
         usuarioId: null,
       });
+
+      setListaGridDescricaoAprRepDoContrato((prev) => [
+        ...prev,
+        {
+          usuarioId: USUARIO_AUTHENTICADO,
+          contratoLicitacaoId: contratoData.contratoLicitacao?.contratoLicitacaoId,
+          apvMotivo: infos.motivo,
+          apvStatus: infos.decisao,
+          apvDataInclusao: dayjs().toISOString(),
+          ...response,
+        },
+      ]);
+
+      return response;
     }
 
     return Promise.reject();
