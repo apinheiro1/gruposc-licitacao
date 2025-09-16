@@ -10,11 +10,13 @@ import {
   AgColDef,
   AgTable,
   Button,
+  DialogConfirm,
   ICellRendererParams,
   InputControl,
   Modal,
+  useDialogConfirm,
 } from "gruposc-ui";
-import { useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import AutoSizer from "react-virtualized-auto-sizer";
 import {
@@ -47,6 +49,8 @@ export function ContratoDocumentoUpload({
 }: ContratoDocumentoUploadProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
+
+  const dialog = useDialogConfirm<{ index: number }>();
 
   const { control, watch, handleSubmit, setValue, getValues, reset } =
     useForm<ContratoDocumentoFormData>({
@@ -133,6 +137,30 @@ export function ContratoDocumentoUpload({
     }
   }
 
+  const handleOnConfirmDelete = useCallback(() => {
+    if (dialog.data) {
+      onDelete(dialog.data.index);
+      dialog.handleClose();
+    }
+  }, [dialog, onDelete]);
+
+  const renderedDialogConfirmDelete = useMemo(() => {
+    const description = "Você tem certeza de que deseja excluir o documento?";
+    return (
+      <DialogConfirm
+        open={dialog.open}
+        title="Excluir"
+        description={description}
+        buttonCancelText="Não"
+        buttonConfirmText="Sim"
+        buttonConfirmVariant="contained"
+        onCancel={dialog.handleClose}
+        onConfirm={handleOnConfirmDelete}
+        maxWidth="xs"
+      />
+    );
+  }, [dialog.open, handleOnConfirmDelete]);
+
   const columns: AgColDef<ContratoLicitacaoDocumentoFormApi>[] = [
     {
       field: "clienteDocumentoDataCadastro",
@@ -163,7 +191,7 @@ export function ContratoDocumentoUpload({
             </IconButton>
           </Tooltip>
           <Tooltip title="Remover">
-            <IconButton color="primary" onClick={() => onDelete?.(rowIndex)}>
+            <IconButton color="primary" onClick={() => dialog.handleOpen({ index: rowIndex })}>
               <BsTrashFill size={18} />
             </IconButton>
           </Tooltip>
@@ -270,6 +298,7 @@ export function ContratoDocumentoUpload({
             )}
           </AutoSizer>
         </Stack>
+        {renderedDialogConfirmDelete}
       </Stack>
     </Modal>
   );
