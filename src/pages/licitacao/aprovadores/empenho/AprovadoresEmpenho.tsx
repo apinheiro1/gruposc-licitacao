@@ -1,10 +1,10 @@
-
 import { Stack } from "@mui/material";
-import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent'
-import { ListaNaoSelecionados } from './components/ListaNaoSelecionados'
-import { ListaSelecionados } from './components/ListaSelecionadoss'
+import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
+import { ListaNaoSelecionados } from "./components/ListaNaoSelecionados";
+import { ListaSelecionados } from "./components/ListaSelecionadoss";
 import { useEffect, useState, useCallback } from "react";
 import AprovadoresEmpenhoService from "../services/AprovadoresEmpenhoService";
+
 
 export function AprovadoresEmpenho() {
   useDispatchRouteChangeEvent({ data: { title: "Aprovadores Empenho" } });
@@ -39,8 +39,16 @@ export function AprovadoresEmpenho() {
 
   return (
     <Stack direction="row" spacing={2} width="100%">
-      <ListaNaoSelecionados tipoUsuario={tipoUsuario} refreshKey={refreshKey} onRefresh={handleRefresh} />
-      <ListaSelecionados tipoUsuario={tipoUsuario} refreshKey={refreshKey} onRefresh={handleRefresh} />
+      <ListaNaoSelecionados
+        tipoUsuario={tipoUsuario}
+        refreshKey={refreshKey}
+        onRefresh={handleRefresh}
+      />
+      <ListaSelecionados
+        tipoUsuario={tipoUsuario}
+        refreshKey={refreshKey}
+        onRefresh={handleRefresh}
+      />
     </Stack>
   );
 }
