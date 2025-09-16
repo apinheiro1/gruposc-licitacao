@@ -520,37 +520,91 @@ export default function PropostaForm() {
     });
   }
 
-
   function applyApiErrorsForGrid(
     errors: { field?: string; message?: string }[] | null | undefined,
-    setGridErrors: React.Dispatch<React.SetStateAction<GridErrors>>
+    setGridErrors: React.Dispatch<React.SetStateAction<GridErrors>>,
+    rows?: any[] // opcional: passe seu rowData (ex: historico) para casar os nomes exatamente
   ) {
     const list = Array.isArray(errors) ? errors : errors ? [errors] : [];
     const toastMessages: string[] = [];
     const gridErrors: GridErrors = {};
 
+    // se rows passado, extrai chaves do primeiro elemento (assume que todas linhas seguem o mesmo schema)
+    const schemaFields: string[] = Array.isArray(rows) && rows.length > 0 ? Object.keys(rows[0]) : [];
+
+    const lower = (s: string) => s.toLowerCase();
+    const lowerFirst = (s: string) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+    const toCamelFromSeparators = (s: string) => {
+      if (!s) return s;
+      const parts = s.split(/[_\-\s]+/).filter(Boolean);
+      return parts
+        .map((p, i) => (i === 0 ? p.toLowerCase() : p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()))
+        .join("");
+    };
+
+    const unique = (arr: string[]) => Array.from(new Set(arr));
+
+    function buildCandidates(raw: string) {
+      if (!raw) return [];
+      const candidates = [
+        raw,
+        raw.toUpperCase(),
+        raw.toLowerCase(),
+        lowerFirst(raw),
+        toCamelFromSeparators(raw),
+        raw.charAt(0).toLowerCase() + raw.slice(1),
+      ];
+      return unique(candidates);
+    }
+
+    function findFieldName(rawFieldName: string) {
+      if (!rawFieldName) return rawFieldName;
+
+
+      if (schemaFields.length > 0) {
+        const normalized = lower(rawFieldName);
+
+
+        const direct = schemaFields.find((f) => lower(f) === normalized);
+        if (direct) return direct;
+
+
+        const candidates = buildCandidates(rawFieldName);
+        for (const c of candidates) {
+          const found = schemaFields.find((f) => f === c);
+          if (found) return found;
+        }
+        const partial = schemaFields.find((f) => lower(f).includes(normalized) || normalized.includes(lower(f)));
+        if (partial) return partial;
+        return rawFieldName === rawFieldName.toUpperCase() ? rawFieldName : lowerFirst(rawFieldName);
+      }
+      return rawFieldName === rawFieldName.toUpperCase() ? rawFieldName : lowerFirst(rawFieldName);
+    }
+
     list.forEach(({ field, message }) => {
       if (!field) return;
 
-      const match = field.match(/ListPropostaItem\[(\d+)\]\.(.+)/);
 
-      if (match) {
-        const rowIndex = parseInt(match[1], 10);
-        const rawFieldName = match[2];
-        const fieldName =
-          rawFieldName.charAt(0).toLowerCase() + rawFieldName.slice(1);
+      const match = field.match(/ListPropostaItem\[(\d+)\]\.(.+)/i);
+      if (!match) return;
 
-        gridErrors[rowIndex] = {
-          ...(gridErrors[rowIndex] ?? {}),
-          [fieldName]: message ?? `Preencha o campo ${fieldName}.`,
-        };
-        toastMessages.push(message ?? `Preencha o campo ${fieldName}.`);
-      }
+      const rowIndex = parseInt(match[1], 10);
+      const rawFieldName = match[2];
+
+      const fieldName = findFieldName(rawFieldName);
+
+      gridErrors[rowIndex] = {
+        ...(gridErrors[rowIndex] ?? {}),
+        [fieldName]: message ?? `Preencha o campo ${fieldName}.`,
+      };
+
+      toastMessages.push(message ?? `Preencha o campo ${fieldName}.`);
     });
 
     setGridErrors(gridErrors);
 
     if (toastMessages.length > 0) {
+
       toast.error(
         <div>
           {toastMessages.map((msg, i) => (
@@ -560,8 +614,6 @@ export default function PropostaForm() {
       );
     }
   }
-
-
 
   function getTableColumns() {
     const columns: AgColDef<ChecklistItemFormData, any>[] = [
@@ -613,7 +665,7 @@ export default function PropostaForm() {
         },
       },
       {
-        field: "ean",
+        field: "EAN",
         headerName: "EAN",
         cellRenderer: (params) => {
           const {
@@ -636,7 +688,7 @@ export default function PropostaForm() {
         },
       },
       {
-        field: "rms",
+        field: "RMS",
         headerName: "RMS",
         cellRenderer: (params) => {
           const {

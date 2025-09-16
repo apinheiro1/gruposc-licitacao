@@ -1,5 +1,5 @@
-import { apiBasePropostaQuery } from "@/utils/Api";
 import { ConcorrenteApiList } from "../types/ConcorrentesTypes";
+import { apiBasePropostaQuery, apiBasePropostaMutation } from "@/utils/Api";
 
 class ConcorrentesService {
 
@@ -9,7 +9,17 @@ class ConcorrentesService {
       method: "GET",
     });
   };
+
+  createProposta = (data?: any) => {
+    return apiBasePropostaMutation<any>({
+      url: `/proposta/${data}`,
+      method: "Post",
+      data,
+    })
+  };
 }
+
+
 
 
 

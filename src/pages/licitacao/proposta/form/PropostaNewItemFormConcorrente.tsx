@@ -5,7 +5,10 @@ import {
   AgTable,
   Button,
   Modal,
+  Input,
+  useCellInputWithDebounce
 } from "gruposc-ui";
+import { Box } from '@mui/system';
 import AutoSizer from "react-virtualized-auto-sizer";
 import { ConcorrenteApiList } from "../types/ConcorrentesTypes";
 import ConcorrentesService from "../services/ConcorrenteService";
@@ -81,6 +84,28 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
     setHistorico(renumerar(rows));
   };
 
+  const handleSalvarConcorrentes = async () => {
+    try {
+      const payload = historico.map((c) => ({
+        propostaId: c.propostaId || item,
+        sequencEdital: c.sequencEdital ?? "string",
+        posicao: c.posicao,
+        colocacao: c.colocacao,
+        nomeConcorrente: c.nomeConcorrente,
+        marcaProduto: c.marcaProduto,
+        notas: c.notas,
+        valorInicial: Number(c.valorInicial),
+        valorFinal: Number(c.valorFinal),
+      }));
+
+      console.log("Payload enviado:", payload);
+      //await ConcorrentesService.save(payload); 
+      handleClose();
+    } catch (error) {
+      console.error("Erro ao salvar concorrentes", error);
+    }
+  };
+
   useEffect(() => {
     if (open) carregarConcorrentes();
   }, [open]);
@@ -98,7 +123,6 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
         const { data } = params;
         const index = historico.findIndex(item => item.posicao === data.posicao);
 
-        // Primeira linha não mostra seta
         if (index === 0) return <span>{data.posicao}</span>;
 
         const moveUp = () => {
@@ -107,11 +131,9 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
             const current = newData[index];
             const above = newData[index - 1];
 
-            // troca posicao e colocacao
             [current.posicao, above.posicao] = [above.posicao, current.posicao];
             [current.colocacao, above.colocacao] = [above.colocacao, current.colocacao];
 
-            // troca linhas
             [newData[index - 1], newData[index]] = [current, above];
 
             return newData;
@@ -129,11 +151,67 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
       },
     },
     { field: "colocacao", headerName: "Colocação", editable: false },
-    { field: "nomeConcorrente", headerName: "Concorrente", editable: true },
-    { field: "valorInicial", headerName: "Valor Inicial", editable: true },
-    { field: "valorFinal", headerName: "Valor Final", editable: true },
-    { field: "marcaProduto", headerName: "Marca/Fabricante", editable: true },
-    { field: "notas", headerName: "Observação", editable: true },
+    {
+      field: "nomeConcorrente", headerName: "Concorrente",
+      cellRenderer: (params) => {
+        const inputProps = useCellInputWithDebounce<ConcorrenteApiList>(
+          "string",
+          params,
+          setHistorico
+        );
+        return (
+          <Box height="100%" display="flex" justifyContent="center" alignItems="center">
+            <Input {...inputProps} />
+          </Box>
+        );
+      },
+    },
+    {
+      field: "valorInicial", headerName: "Valor Inicial",
+      cellRenderer: (params) => {
+        const inputProps = useCellInputWithDebounce<ConcorrenteApiList>(
+          "string",
+          params,
+          setHistorico
+        );
+        return (
+          <Box height="100%" display="flex" justifyContent="center" alignItems="center">
+            <Input {...inputProps} />
+          </Box>
+        );
+      },
+    },
+    {
+      field: "valorFinal", headerName: "Valor Final",
+      cellRenderer: (params) => {
+        const inputProps = useCellInputWithDebounce<ConcorrenteApiList>(
+          "string",
+          params,
+          setHistorico
+        );
+        return (
+          <Box height="100%" display="flex" justifyContent="center" alignItems="center">
+            <Input {...inputProps} />
+          </Box>
+        );
+      },
+    },
+    { field: "marcaProduto", headerName: "Marca/Fabricante" },
+    {
+      field: "notas", headerName: "Observação",
+      cellRenderer: (params) => {
+        const inputProps = useCellInputWithDebounce<ConcorrenteApiList>(
+          "string",
+          params,
+          setHistorico
+        );
+        return (
+          <Box height="100%" display="flex" justifyContent="center" alignItems="center">
+            <Input {...inputProps} />
+          </Box>
+        );
+      },
+    },
   ];
 
   return (
@@ -147,6 +225,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
       actions={[
         <Button key="fechar" variant="outlined" onClick={handleClose}>Fechar</Button>,
         <Button key="adicionar" variant="contained" onClick={handleAdicionarConcorrente}>Adicionar Concorrente</Button>,
+        <Button key="salvar" variant="contained" color="success" onClick={handleSalvarConcorrentes}>Salvar</Button>,
       ]}
     >
       <Stack style={{ flexGrow: 1, height: "100%" }}>
