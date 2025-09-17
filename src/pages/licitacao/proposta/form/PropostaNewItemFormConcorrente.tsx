@@ -269,19 +269,24 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
       field: "valorInicial",
       headerName: "Valor Inicial",
       cellRenderer: (params) => {
-        const {
-          node: { rowIndex },
-          colDef: { field },
-          data
-        } = params;
-        const inputProps = useCellInputWithDebounce<ConcorrenteApiList>(
-          "string",
-          params,
-          setconcorrente
-        );
+        const { node: { rowIndex }, data } = params;
+
+        const handleChange = (newValue: number) => {
+          setconcorrente((prev) =>
+            prev.map((item, idx) =>
+              idx === rowIndex
+                ? { ...item, valorInicial: newValue || 0 }
+                : item
+            )
+          );
+        };
+
         return (
           <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-            <InputMoney {...inputProps} value={data.valorInicial ?? 0} />
+            <InputMoney
+              value={data?.valorInicial ?? 0}
+              onChange={handleChange as any}
+            />
           </Box>
         );
       },
@@ -290,19 +295,24 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
       field: "valorFinal",
       headerName: "Valor Final",
       cellRenderer: (params) => {
-        const {
-          node: { rowIndex },
-          colDef: { field },
-          data
-        } = params;
-        const inputProps = useCellInputWithDebounce<ConcorrenteApiList>(
-          "string",
-          params,
-          setconcorrente
-        );
+        const { node: { rowIndex }, data } = params;
+
+        const handleChange = (newValue: number) => {
+          setconcorrente((prev) =>
+            prev.map((item, idx) =>
+              idx === rowIndex
+                ? { ...item, valorFinal: newValue || 0 }
+                : item
+            )
+          );
+        };
+
         return (
           <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-            <InputMoney {...inputProps} value={data.valorFinal ?? 0} />
+            <InputMoney
+              value={data?.valorFinal ?? 0}
+              onChange={handleChange as any}
+            />
           </Box>
         );
       },
