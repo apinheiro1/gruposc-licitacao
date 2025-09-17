@@ -7,7 +7,7 @@ const OptionSchema = z.object({
   disabled: z.boolean().optional(),
 });
 
-export const ChecklistGridItemSchema = z.object({
+export const PropostaGridItemSchema = z.object({
   propostaId: z.number(),
   sequencia: z.number(),
   sequencEdital: z.string(),
@@ -35,17 +35,7 @@ export const ChecklistGridItemSchema = z.object({
   precoUnitMinimo: z.number().optional(),
 });
 
-export const ListChecklistGridItemSchema = z.array(ChecklistGridItemSchema);
-
-
-export const ChecklistNewItemSchema = z.object({
-  itemNome: z.string(),
-  laboratorio: OptionSchema,
-  valorUnitario: z.number(),
-  regime: OptionSchema,
-});
-
-export const ChecklistItemSchema = z.object({
+export const PropostaItemSchema = z.object({
 
   propostaId: z.number(),
   sequencia: z.number(),
@@ -77,16 +67,8 @@ export const ChecklistItemSchema = z.object({
 
 });
 
-export const ChecklistProductItemSchema = z.object({
-  item: z.object({
-    itemId: z.string(),
-    itemDescricao: z.string(),
-    fabricanteNomeAbreviado: z.string(),
-    familiaComercialDescricao: z.string(),
-  }),
-});
 
-export const ChecklistSchema = z.object({
+export const PropostaSchema = z.object({
   propostaId: z.number().optional(),
   orgaoRazaoSocial: z.string(),
   orgaoCnpj: z.string(),
@@ -148,8 +130,6 @@ const CAMPOS_INICIAIS = [
 ];
 
 const CAMPOS_FINAIS = ["declaracoes", "pathArquivos", "empresaObs"];
-
-
 export const camposPorStatus: Partial<Record<StatusType, string[]>> = {
   pen: CAMPOS_INICIAIS,
   npa: CAMPOS_INICIAIS,
@@ -171,9 +151,7 @@ export function getCamposLiberados(status?: string | number): string[] {
   return camposPorStatus[status as keyof typeof camposPorStatus] ?? [];
 }
 
-export type ChecklistNewItemFormData = z.infer<typeof ChecklistNewItemSchema>;
-export type ChecklistItemFormData = z.infer<typeof ChecklistItemSchema>;
-export type ChecklistFormData = z.infer<typeof ChecklistSchema>;
-export type ChecklistProductItemData = z.infer<
-  typeof ChecklistProductItemSchema
->;
+
+export type PropostaItemFormData = z.infer<typeof PropostaItemSchema>;
+export type PropostaFormData = z.infer<typeof PropostaSchema>;
+

@@ -3,7 +3,7 @@ import { PropostaApiList, PropostaNovoApiList, PropostaGetApi, PropostaGetParams
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
-class ChecklistService {
+class PropostaService {
     list = (params?: PropostaGetParams) => {
         const cleanedParams = removeUndefined(params ?? {});
         return apiBasePropostaQuery<ResponseHasNextType<PropostaApiList>>({
@@ -104,4 +104,4 @@ class ChecklistService {
 
 }
 
-export default new ChecklistService();
+export default new PropostaService();

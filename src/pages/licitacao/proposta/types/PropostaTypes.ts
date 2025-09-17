@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import {
-  ChecklistFormData,
-  ChecklistItemFormData,
+  PropostaFormData,
+  PropostaItemFormData,
 } from "../form/PropostaForm.Schema";
 import {
   PropostaStatus
@@ -295,8 +295,8 @@ function toApiFilter(
 }
 
 function toSaveApi(
-  data: ChecklistFormData,
-  itens: ChecklistItemFormData[],
+  data: PropostaFormData,
+  itens: PropostaItemFormData[],
 
 ) {
   const payload = {
@@ -385,7 +385,7 @@ function toSaveApi(
 
 
 function loadDataForm(
-  checklistData: PropostaGetApi,
+  propostaData: PropostaGetApi,
   modalidades: SelectOptionType[],
   signatarios: SelectOptionType[],
   analistas: SelectOptionType[],
@@ -393,25 +393,25 @@ function loadDataForm(
 ) {
 
   const formData = {
-    ...checklistData,
+    ...propostaData,
     orgaoModalidadeId:
       modalidades.find(
-        (item) => String(item.value) === String(checklistData.orgaoModalidadeId)
+        (item) => String(item.value) === String(propostaData.orgaoModalidadeId)
       ) ?? undefined,
-    statusProcesso: PropostaStatus[checklistData.statusProcesso] ?? undefined,
+    statusProcesso: PropostaStatus[propostaData.statusProcesso] ?? undefined,
     analistaResponsavel: analistas.find(
-      (item) => String(item.value) === String(checklistData.analistaResponsavel)
+      (item) => String(item.value) === String(propostaData.analistaResponsavel)
     ) ?? undefined,
     orgaoSignatario: signatarios.find(
-      (item) => String(item.value) === String(checklistData.orgaoSignatario)
+      (item) => String(item.value) === String(propostaData.orgaoSignatario)
     ) ?? undefined,
     empresaDadosBancarios: dadosbancarios.find(
-      (item) => String(item.value) === String(checklistData.empresaDadosBancarios)
+      (item) => String(item.value) === String(propostaData.empresaDadosBancarios)
     ) ?? undefined,
 
   };
 
-  const prdItens: ChecklistItemFormData[] = checklistData.listPropostaItem.map((item) => ({
+  const prdItens: PropostaItemFormData[] = propostaData.listPropostaItem.map((item) => ({
     sequencia: item.sequencia,
     sequencEdital: item.sequencEdital,
     propostaId: item.propostaId,
@@ -443,7 +443,7 @@ function loadDataForm(
   return { formData, prdItens };
 }
 
-export const ChecklistTypesUtils = {
+export const PropostaTypesUtils = {
   toApiFilter,
   toSaveApi,
   loadDataForm,
