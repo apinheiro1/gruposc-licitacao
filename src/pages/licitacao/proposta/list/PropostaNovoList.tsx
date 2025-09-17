@@ -162,7 +162,7 @@ export function PropostaNovoList() {
       },
       {
         field: 'dtAbertura',
-        headerName: 'Data Lançamento',
+        headerName: 'Data Abertura',
         minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataSessao).format('DD/MM/YYYY'),
@@ -209,13 +209,20 @@ export function PropostaNovoList() {
     setFilters(data);
   }
 
-  function handleNewItem(item: any) {
-    if (item) {
-      setSelectedItem(item);
+   function handleNewItem(checkListId: string) {
+    if (checkListId) {
+      setSelectedItem(checkListId);
       setOpenFormItem(true);
+
+      setDataChecklist(prev =>
+      prev.map(item =>
+        item.checkListId === checkListId
+          ? { ...item, status: ChecklistStatus.pro.value } 
+          : item
+        )
+      );
     }
   }
-
 
   const handleCloseModal = () => {
     setOpenFormItem(false);

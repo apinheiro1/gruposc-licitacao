@@ -20,9 +20,11 @@ class EmpenhosService {
     const response = await apiBaseAprovarEmpenhoQuery<Blob>({
       url: '/relatorio-empenhos',
       method: 'GET',
+      responseType: 'blob',
       params: {
         ...params,
         pageSize: 99999999,
+        exportarComo: 'Excel',
       },
     });
 

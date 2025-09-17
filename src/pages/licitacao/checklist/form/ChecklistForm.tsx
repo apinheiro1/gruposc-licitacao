@@ -219,20 +219,28 @@ export default function ChecklistForm() {
   }, [isEdit, checklistData, formasEnvio, modalidades, responsaveis]);
 
   useEffect(() => {
-    setValue("razao", clienteCNPJ?.clienteRazaoSocial ?? "");
-    setValue("cod", clienteCNPJ?.clienteIdERP ?? "");
-    setValue("clienteIdSap", clienteCNPJ?.clienteIdSap ?? "");
-    setValue("clienteId", clienteCNPJ?.clienteId ?? "");
-    setValue("uf", clienteCNPJ?.ufId ?? "");
-    setValue("cnpj", clienteCNPJ?.clienteCNPJ ?? "");
-    setValue("totalTitulo", clienteCNPJ?.totalTitulo ?? 0);
+    if (!clienteCNPJ) {
+      setValue("icms", undefined);
+      return;
+    }
 
-    if (clienteCNPJ?.ufId) {
-      AliquotaService.list(clienteCNPJ?.ufId).then((icms) => {
+    setValue("razao", clienteCNPJ.clienteRazaoSocial ?? "");
+    setValue("cod", clienteCNPJ.clienteIdERP ?? "");
+    setValue("clienteIdSap", clienteCNPJ.clienteIdSap ?? "");
+    setValue("clienteId", clienteCNPJ.clienteId ?? "");
+    setValue("uf", clienteCNPJ.ufId ?? "");
+    setValue("cnpj", clienteCNPJ.clienteCNPJ ?? "");
+    setValue("totalTitulo", clienteCNPJ.totalTitulo ?? 0);
+
+    if (clienteCNPJ.ufId) {
+      AliquotaService.list(clienteCNPJ.ufId).then((icms) => {
         setValue("icms", icms);
       });
+    } else {
+      setValue("icms", undefined);
     }
-  }, [clienteCNPJ]);
+  }, [clienteCNPJ, setValue]);
+
 
   useEffect(() => {
     recalcularDadosListagemItens();
@@ -242,6 +250,20 @@ export default function ChecklistForm() {
     updateTotal();
     updateErrosGrid();
   }, [productItems]);
+
+  const [qtdPropostachecklist, setQuantidade] = useState<number>(0);
+  useEffect(() => {
+    async function carregarQuantidade() {
+      try {
+        const qtd = await ChecklistService.qtdPropostaporChecklist(id);
+        setQuantidade(qtd);
+      } catch (err) {
+        console.error("Erro ao buscar quantidade de propostas:", err);
+      }
+    }
+
+    carregarQuantidade();
+  }, [id]);
 
   const dialog = useDialogConfirm<{ index: number }>();
 
@@ -285,6 +307,7 @@ export default function ChecklistForm() {
     const isValid = await triggerForm();
 
     setErrosNaGrid(gridErrors);
+
     if (productItems.length > 0 && isValid) {
       if (gridErrors.length === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
@@ -394,6 +417,41 @@ export default function ChecklistForm() {
 
   function handleNewItem() {
     setOpenFormItem(true);
+  }
+
+
+  async function atualizarProposta() {
+    try {
+      const payload = {
+        checklistOrigem: id,
+      };
+
+      const response = await ChecklistService.updateProposta(payload);
+
+      if (response?.mensagemRetorno && response?.errosGerais?.length) {
+        const erros = response.errosGerais.join("\n");
+        toast.error(`${response.mensagemRetorno}\n${erros}`);
+        return;
+      }
+
+      toast.success("Proposta atualizada com sucesso!");
+      console.log("Response:", response);
+    } catch (error: any) {
+      console.error("Erro ao atualizar proposta:", error);
+
+      const data = error?.response?.data;
+      if (data?.mensagemRetorno) {
+        const erros = data.errosGerais?.join("\n") ?? "";
+        toast.error(`${data.mensagemRetorno}\n${erros}`);
+      } else {
+        toast.error("Erro ao atualizar proposta. Tente novamente.");
+      }
+    }
+  }
+
+
+  function quantidadePropostachecklist() {
+    ChecklistService.qtdPropostaporChecklist(id);
   }
 
   function handleClose() {
@@ -1120,6 +1178,13 @@ export default function ChecklistForm() {
                           </Button>
                         )}
 
+                        {qtdPropostachecklist > 0 &&
+                          (statusChecklist?.value === "ini" || statusChecklist?.value === "pro") && (
+                            <Button variant="contained" color="primary" onClick={() => atualizarProposta()}>
+                              Atualizar Proposta
+                            </Button>
+                          )}
+
                         <Button
                           component={RouterLink}
                           href="/checklist"
@@ -1285,6 +1350,7 @@ export default function ChecklistForm() {
                         }}
                       >
                         <InputControl
+                          key={clienteCNPJ?.clienteId || 'empty'}
                           control={control}
                           label="ICMS"
                           name="icms"
