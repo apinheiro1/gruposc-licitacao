@@ -308,7 +308,7 @@ export default function ChecklistForm() {
 
     setErrosNaGrid(gridErrors);
 
-    if (productItems.length > 0 && !isValid) {
+    if (productItems.length > 0 && isValid) {
       if (gridErrors.length === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
           data,
@@ -317,7 +317,7 @@ export default function ChecklistForm() {
         );
         ChecklistService.save(payload)
           .then((response) => {
-            toast.success("Salvo com sucesso!");
+            toast.success(response?.message);
 
             if (!isEdit && response?.id != null) {
               navigate(`/checklist/${response?.id}/edit`);
