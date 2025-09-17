@@ -1352,7 +1352,7 @@ export default function ChecklistForm() {
                         <InputControl
                           key={clienteCNPJ?.clienteId || 'empty'}
                           control={control}
-                          label="ICMS s"
+                          label="ICMS"
                           name="icms"
                           disabled
                         />
