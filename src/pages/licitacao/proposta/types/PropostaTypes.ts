@@ -7,17 +7,13 @@ import {
   PropostaStatus
 } from '../constants/PropostaConstants';
 
-import { ClienteApiList } from "./ClienteTypes";
 import { SelectOptionType } from "gruposc-ui";
 type Option<T = string> = {
   label: string;
   value: T;
 };
 
-type NullableOption<T = string> = Option<T> | null;
-
-
-export interface PropostaGetApi1 {
+export interface PropostaGetApi {
   propostaId: number;
   checklistOrigem: number;
   ksClienteId: number;
@@ -145,72 +141,7 @@ export interface ContratoLicitacao {
 
 
 
-export interface PropostaGetApi {
-  checkListId: number;
-  clienteCNPJ: string;
-  clienteId: number;
-  razao: string;
-  uf: string;
-  prazoEntregaDias: number;
-  nivelImportanciaId: string;
-  modalidadeId: string;
-  valorTotal: number;
-  icms: number;
-  totalTitulo: number;
-  titulosAcima: number;
-  vigencia: string;
-  tipoCliente: string;
-  cod: string;
-  dtAbertura: string;
-  dtLimite: string;
-  dtCredenc: string;
-  formaEnvioId: string;
-  cap: string;
-  processo: string;
-  edital: string;
-  dtEnvioDoc: string;
-  observacao: string;
-  responsCaptacao: string;
-  responsAutoriz: string;
-  responsConferenc1: string;
-  responsConferenc2: string;
-  status: string;
-  capPorcent: number;
-  obsSupervisor: string;
-  validadeExigida: string;
-  dataCriacao: string;
-  portalPago: string;
-  pathArquivos: string;
-  itens: {
-    itemLicitacaoId: number;
-    checkListId: number;
-    itemNome: string;
-    laboratorio: string;
-    valorUnitario: number;
-    valorTotal: number;
-    estabelecimentoId: string;
-    itemRegistrado: string;
-    sequencia: string;
-    itemId: string;
-    qtdUNDCXA: number;
-    qtdEdital: number;
-    desconto: number;
-    regime: string;
-    valorMinLance: number;
-    autorizado: string;
-    acaoJuridica: string;
-    descontAcaoJurid: number;
-    dataRetornoLab: string;
-    capAplicado: string;
-    valorUnitDesc: number;
-    licitLab: string;
-    fabricanteId: string;
-    valorCompraCx: number;
-    meEpp: string;
-    dataSolicitacao: string;
-    codigoSap: string;
-  }[];
-}
+
 
 export interface PropostaApiList {
   propostaId?: number;
@@ -454,11 +385,8 @@ function toSaveApi(
 
 
 function loadDataForm(
-  checklistData: PropostaGetApi1,
-  dataCnpj: ClienteApiList[],
-  formasEnvio: SelectOptionType[],
+  checklistData: PropostaGetApi,
   modalidades: SelectOptionType[],
-  responsaveis: SelectOptionType[],
   signatarios: SelectOptionType[],
   analistas: SelectOptionType[],
   dadosbancarios: SelectOptionType[],

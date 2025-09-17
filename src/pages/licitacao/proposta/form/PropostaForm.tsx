@@ -132,8 +132,8 @@ export default function PropostaForm() {
     return response;
   };
 
-  const { data: checklistData, isLoading: loadingChecklist, refetch: refetchChecklistData } = useQuery({
-    queryKey: ['checklistData', id],
+  const { data: propostaData, isLoading: loadingChecklist, refetch: refetchChecklistData } = useQuery({
+    queryKey: ['propostaData', id],
     queryFn: async () => {
       const checklistId = (await getProposta()).checklistOrigem;
       return ChecklistService.getChecklistProposta(checklistId.toString());
@@ -242,15 +242,7 @@ export default function PropostaForm() {
   const empresaUF = watch('empresaUF');
   const [camposLiberados, setCamposLiberados] = useState<string[]>([]);
   const initCamposLiberadosRef = useRef(false);
-  const {
-    control: controlItem,
-    handleSubmit: handleSubmitItem,
-    setValue: setValueItem,
-  } = useForm<ChecklistProductItemData>({
-    defaultValues: {
-      item: null,
-    },
-  });
+
 
   useEffect(() => {
     if (estabelecimentoId) {
@@ -273,15 +265,12 @@ export default function PropostaForm() {
 
   useEffect(() => {
     if (
-      checklistData != null
+      propostaData != null
     ) {
       {
         const { formData, prdItens } = ChecklistTypesUtils.loadDataForm(
-          checklistData[value],
-          null,
-          formasEnvio,
+          propostaData[value],
           modalidades,
-          responsaveis,
           signatários,
           analistas,
           dadosbancarios
@@ -300,24 +289,24 @@ export default function PropostaForm() {
         }
       };
     }
-  }, [isEdit, checklistData, formasEnvio, modalidades, responsaveis]);
+  }, [isEdit, propostaData, formasEnvio, modalidades, responsaveis]);
 
   const initialTab = useMemo(() => {
-    if (!id || !Array.isArray(checklistData)) return 0;
-    const idx = checklistData.findIndex((p) => String(p.propostaId) === id);
+    if (!id || !Array.isArray(propostaData)) return 0;
+    const idx = propostaData.findIndex((p) => String(p.propostaId) === id);
     return idx >= 0 ? idx : 0;
-  }, [id, checklistData]);
+  }, [id, propostaData]);
 
   useEffect(() => {
-    if (!id || !Array.isArray(checklistData)) return;
-    const idx = checklistData.findIndex((p) => String(p.propostaId) === id);
+    if (!id || !Array.isArray(propostaData)) return;
+    const idx = propostaData.findIndex((p) => String(p.propostaId) === id);
     if (idx >= 0) {
       setValue1(idx);
     }
-  }, [id, checklistData]);
+  }, [id, propostaData]);
 
 
-  const proposta = checklistData?.find((p) => String(p.propostaId) === id);
+  const proposta = propostaData?.find((p) => String(p.propostaId) === id);
   const mostrarBotao =
     proposta?.listPropostaItem?.some((item) => item.statusItem === "gan") &&
     initialStatus === "adj";
@@ -328,11 +317,8 @@ export default function PropostaForm() {
     {
       {
         const { formData, prdItens } = ChecklistTypesUtils.loadDataForm(
-          checklistData[newValue],
-          null,
-          formasEnvio,
+          propostaData[newValue],
           modalidades,
-          responsaveis,
           signatários,
           analistas,
           dadosbancarios
@@ -349,7 +335,7 @@ export default function PropostaForm() {
   }, [productItems]);
 
 
-  const checklistArray = Array.isArray(checklistData) ? checklistData : checklistData ? [checklistData] : [];
+  const propostalistArray = Array.isArray(propostaData) ? propostaData : propostaData ? [propostaData] : [];
   const dialog = useDialogConfirm<{ index: number }>();
 
   const [timbrado, setTimbrado] = useState(true);
@@ -1056,7 +1042,7 @@ export default function PropostaForm() {
             "& .MuiTab-root": { minHeight: 40, textTransform: "none" }
           }}
         >
-          {checklistArray?.map((p, index) => (
+          {propostalistArray?.map((p, index) => (
             <Tab
               value={index}
               key={index}
@@ -1068,7 +1054,7 @@ export default function PropostaForm() {
             />
           ))}
         </Tabs>
-        {checklistArray?.map((p, index) => (
+        {propostalistArray?.map((p, index) => (
           value === index && (
             <Stack direction='column' flexGrow={1} gap={'14px'}>
               <Stack>
