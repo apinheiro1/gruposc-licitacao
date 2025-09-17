@@ -1,29 +1,34 @@
 import axios, { AxiosRequestConfig } from "axios";
 import { appConfig } from "@gruposc/env";
+import { authRequestInterceptor } from "@gruposc/auth";
 
 /** checklist apis */
-export const licitacaoApi = axios.create({
+const licitacaoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-checklist/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
+licitacaoApi.interceptors.request.use(authRequestInterceptor);
 
-
-export const propostaApi = axios.create({
+const propostaApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-proposta/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const pedidoApi = axios.create({
+propostaApi.interceptors.request.use(authRequestInterceptor);
+
+const pedidoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-pedido/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
+
+pedidoApi.interceptors.request.use(authRequestInterceptor);
 
 /**
  * Generic API base function for useQuery in TanStack
@@ -65,22 +70,24 @@ export const apiBasePedidoQuery = async <TResponse>(
   return response?.data;
 };
 
-
-
 /** aprovar empenho apis */
-export const aprovarEmpenhoApi = axios.create({
+const aprovarEmpenhoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-empenho/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const ordemCompraApi = axios.create({
+aprovarEmpenhoApi.interceptors.request.use(authRequestInterceptor);
+
+const ordemCompraApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-ordem-compra/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
+
+ordemCompraApi.interceptors.request.use(authRequestInterceptor);
 
 export const logEmpenhoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-empenho/api/v1`,
@@ -89,19 +96,27 @@ export const logEmpenhoApi = axios.create({
   },
 });
 
-export const importacaoProdutosConcorrentesApi = axios.create({
+logEmpenhoApi.interceptors.request.use(authRequestInterceptor);
+
+const importacaoProdutosConcorrentesApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-produtos-concorrentes/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const importacaoConcorrentesApi = axios.create({
+importacaoProdutosConcorrentesApi.interceptors.request.use(
+  authRequestInterceptor
+);
+
+const importacaoConcorrentesApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-concorrentes/api/`,
   headers: {
     "Content-Type": "application/json",
   },
 });
+
+importacaoConcorrentesApi.interceptors.request.use(authRequestInterceptor);
 
 export const relatorioLicitacaoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-contrato/api/v1`,
@@ -110,61 +125,79 @@ export const relatorioLicitacaoApi = axios.create({
   },
 });
 
-export const analistaResponsavelApi = axios.create({
+relatorioLicitacaoApi.interceptors.request.use(authRequestInterceptor);
+
+const analistaResponsavelApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-analista-responsavel/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const responsavelProcessoApi = axios.create({
+analistaResponsavelApi.interceptors.request.use(authRequestInterceptor);
+
+const responsavelProcessoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-responsaveis-processo/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const signatarioApi = axios.create({
+responsavelProcessoApi.interceptors.request.use(authRequestInterceptor);
+
+const signatarioApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-signatario-proposta/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const dadosLojaApi = axios.create({
+signatarioApi.interceptors.request.use(authRequestInterceptor);
+
+const dadosLojaApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-dados-loja/api/`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const aprovadoresContratoApi = axios.create({
+dadosLojaApi.interceptors.request.use(authRequestInterceptor);
+
+const aprovadoresContratoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-contrato/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const contratoApi = axios.create({
+aprovadoresContratoApi.interceptors.request.use(authRequestInterceptor);
+
+const contratoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-contrato/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const itemPedidoApi = axios.create({
+contratoApi.interceptors.request.use(authRequestInterceptor);
+
+const itemPedidoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/item-pedido/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-export const empenhoApi = axios.create({
+itemPedidoApi.interceptors.request.use(authRequestInterceptor);
+
+const empenhoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-empenho/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
+
+empenhoApi.interceptors.request.use(authRequestInterceptor);
 
 /**
  * Generic API base function for useQuery in TanStack
@@ -397,8 +430,6 @@ export const apiBaseAprovadoresContratoQuery = async <TResponse>(
 export const apiBaseAprovadoresEmpenhoQuery = async <TResponse>(
   requestConfig: AxiosRequestConfig
 ): Promise<TResponse> => {
-  const response = await empenhoApi.request<TResponse>(
-    requestConfig
-  );
+  const response = await empenhoApi.request<TResponse>(requestConfig);
   return response?.data;
 };
