@@ -49,10 +49,7 @@ export function PropostaGeradorForm({
               ? `Propostas Geradas: ${ids.join(", ")}`
               : `Proposta Gerada: ${ids[0]}`;
 
-          toast.success(mensagem, {
-            autoClose: false,
-            closeOnClick: true,
-          });
+          toast.success(mensagem);
 
         })
         .catch(({ response }) => {

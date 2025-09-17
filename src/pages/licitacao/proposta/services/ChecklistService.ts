@@ -38,6 +38,13 @@ class ChecklistService {
         })
     };
 
+    gerarContrato = (contratatoLicitacaoId?: any, contratoLicitacaoVigencia?: any, propostaId?: any) => {
+        return apiBasePropostaMutation<any>({
+            url: `/proposta/GerarNovoContrato?contratatoLicitacaoId=${contratatoLicitacaoId}&contratoLicitacaoVigencia=${contratoLicitacaoVigencia}&propostaId=${propostaId}&author_LoginId=alessandro.ext`,
+            method: "Post"
+        })
+    };
+
     delete = (id: number) => {
         return apiBaseLicitacoesQuery<PropostaGetApi>({
             url: `/registros/${id}`,

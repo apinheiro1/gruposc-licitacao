@@ -45,6 +45,7 @@ import {
 } from '../constants/PropostaConstants';
 import FormaEnvioService from '../services/FormaEnvioService';
 import { PropostaNewItemForm } from './PropostaNewItemForm';
+import { ContratoGeradorForm } from './ContratoGeradorForm';
 import { PropostaNewItemFormConcorrente } from './PropostaNewItemFormConcorrente';
 import { toast } from 'react-toastify';
 import { ChecklistTypesUtils, PropostaApiList } from '../types/PropostaTypes';
@@ -70,6 +71,8 @@ export default function PropostaForm() {
   const [selectedItemId, setSelectedItem] = useState<ChecklistItemFormData | null>(null);
   const [initialStatus, setInitialStatus] = useState<string | null>(null);
   const [initialProductItems, setInitialProductItems] = useState<ChecklistItemFormData[]>([]);
+  const [openFormItemContrato, setOpenFormItemContrato] = useState(false);
+  const [selectedItemIdContrato, setSelectedItemContrato] = useState<string>(null);
   const [total, setTotal] = useState<number>(0);
   const [errosNaGrid, setErrosNaGrid] = useState<
     {
@@ -317,7 +320,7 @@ export default function PropostaForm() {
   const proposta = checklistData?.find((p) => String(p.propostaId) === id);
   const mostrarBotao =
     proposta?.listPropostaItem?.some((item) => item.statusItem === "gan") &&
-    watch("statusProcesso")?.value === "adj";
+    initialStatus === "adj";
 
   const [value, setValue1] = useState(initialTab);
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
@@ -386,8 +389,6 @@ export default function PropostaForm() {
   };
 
   function onSubmit(data: ChecklistFormData) {
-    // const gridErrors = checkErrosOnGrid();
-    // setErrosNaGrid(gridErrors);
     if (productItems.length > 0) {
       if (0 === 0) {
         const payload = ChecklistTypesUtils.toSaveApi(
@@ -477,12 +478,16 @@ export default function PropostaForm() {
     refetchChecklistData();
   };
 
-  const handleSaveItemConcorrentes = (
-    itemId: number,
+  function handleNewItemContrato(checkListId: string) {
+    if (checkListId) {
+      setSelectedItemContrato(checkListId);
+      setOpenFormItemContrato(true);
+    }
+  }
 
-  ) => {
-
-    handleCloseModalConcorrentes();
+  const handleCloseModalContrato = () => {
+    setOpenFormItemContrato(false);
+    setSelectedItemContrato(null);
   };
 
 
@@ -1151,7 +1156,7 @@ export default function PropostaForm() {
                                 <Stack direction="row" spacing={2}>
 
                                   {mostrarBotao && (
-                                    <Button variant='contained' color='primary'>
+                                    <Button variant='contained' color='primary' onClick={() => handleNewItemContrato(id)} >
                                       Gerar Contrato
                                     </Button>
                                   )}
@@ -1418,6 +1423,7 @@ export default function PropostaForm() {
         item={propostaId}
         onClose={handleCloseModalConcorrentes}
       />
+      <ContratoGeradorForm open={openFormItemContrato} item={id} onSave={handleNewItemContrato} onClose={handleCloseModalContrato} />
 
     </>
   );

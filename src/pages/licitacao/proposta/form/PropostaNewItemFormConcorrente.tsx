@@ -393,7 +393,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
                 columnDefs={columns}
                 rowData={concorrentes}
                 paginationType="infinite"
-                height={height - 50} // ajustar altura para o botão
+                height={height - 50}
                 minHeight={height - 50}
                 width={width}
                 onCellValueChanged={handleCellEdit}
