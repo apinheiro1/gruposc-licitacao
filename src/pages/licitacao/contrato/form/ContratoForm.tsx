@@ -57,7 +57,7 @@ import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
 import { ContratoPesquisaItem } from "./modals/ContratoPesquisaItem";
 import { Box } from "@mui/system";
 import dayjs from "dayjs";
-import { green, orange, purple, red } from "@mui/material/colors";
+import { green, orange, red } from "@mui/material/colors";
 import { ContratoHistorico } from "./modals/ContratoHistorico";
 import { ContratoDocumentoUpload } from "./modals/ContratoDocumentoUpload";
 import { ContratoEnderecoPesquisa } from "./modals/ContratoEnderecoPesquisa";
@@ -75,6 +75,10 @@ import {
 } from "../types/ItemPedidoTypes";
 import ItemPedidoService from "../services/ItemPedidoService";
 import { ContratoAprovarReprovar } from "./modals/ContratoAprovarReprovar";
+import {
+  ContratoCancelar,
+  ContratoCancelarRef,
+} from "./modals/ContratoCancelar";
 
 const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT";
 
@@ -98,6 +102,7 @@ function calcTotalGridHeight(
 
 export default function ContratoForm() {
   const itemSearchRef = useRef<AsyncAutocompleteRef>(null);
+  const contratoCancelarRef = useRef<ContratoCancelarRef>(null);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
@@ -211,7 +216,10 @@ export default function ContratoForm() {
     }[]
   >([]);
 
-  const [listaGridDescricaoAprRepDoContrato, setListaGridDescricaoAprRepDoContrato] = useState<DescricaoAprRepDoContratoApiList[]>([]);
+  const [
+    listaGridDescricaoAprRepDoContrato,
+    setListaGridDescricaoAprRepDoContrato,
+  ] = useState<DescricaoAprRepDoContratoApiList[]>([]);
 
   const { data: subStatusLista } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["subStatusLista"],
@@ -285,10 +293,6 @@ export default function ContratoForm() {
       ),
     enabled: clienteIdHeader != null,
   });
-
-  // console.log("enderecoPadraoClienteHeader", enderecoPadraoClienteHeader);
-  // console.log("cnpjFaturamento", cnpjFaturamento);
-  // console.log("clienteIdHeader", clienteIdHeader);
 
   useEffect(() => {
     if (isEdit && !isLoadingCds) {
@@ -514,61 +518,61 @@ export default function ContratoForm() {
     Partial<CnpjFaturamentoFormApi>,
     any
   >[] = [
-      { field: "clienteCNPJ", headerName: "CNPJ", maxWidth: 160, minWidth: 160 },
-      { field: "clienteRazaoSocial", headerName: "Razão Social" },
-      {
-        field: "clienteId",
-        headerName: "Ações",
-        maxWidth: 120,
-        minWidth: 120,
-        cellRenderer: (params: ICellRendererParams) => (
-          <Stack direction="row" gap="4px">
-            <Tooltip title="Remover">
-              <IconButton
-                color="error"
-                onClick={() => handleRemoveCNPJFaturamento(params.data)}
-              >
-                <IoClose size={24} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Vincular Endereços">
-              <IconButton
-                color="primary"
-                onClick={() => handleVincularEndereco(params.data)}
-              >
-                <FaArrowRight size={20} />
-              </IconButton>
-            </Tooltip>
-          </Stack>
-        ),
-      },
-    ];
+    { field: "clienteCNPJ", headerName: "CNPJ", maxWidth: 160, minWidth: 160 },
+    { field: "clienteRazaoSocial", headerName: "Razão Social" },
+    {
+      field: "clienteId",
+      headerName: "Ações",
+      maxWidth: 120,
+      minWidth: 120,
+      cellRenderer: (params: ICellRendererParams) => (
+        <Stack direction="row" gap="4px">
+          <Tooltip title="Remover">
+            <IconButton
+              color="error"
+              onClick={() => handleRemoveCNPJFaturamento(params.data)}
+            >
+              <IoClose size={24} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Vincular Endereços">
+            <IconButton
+              color="primary"
+              onClick={() => handleVincularEndereco(params.data)}
+            >
+              <FaArrowRight size={20} />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+      ),
+    },
+  ];
 
   const columnsEnderecosFaturamentoList: AgColDef<
     Partial<ClienteEnderecoApi>,
     any
   >[] = [
-      { field: "tipoEnderecoDescricao", headerName: "Tipo" },
-      { field: "clienteEndereco", headerName: "Endereço" },
-      {
-        field: "clienteEnderecoSeq",
-        headerName: "Ações",
-        maxWidth: 80,
-        minWidth: 80,
-        cellRenderer: (params: ICellRendererParams) => (
-          <Stack direction="row">
-            <Tooltip title="Remover">
-              <IconButton
-                color="error"
-                onClick={() => handleRemoveSingleEndereco(params.data)}
-              >
-                <IoClose size={24} />
-              </IconButton>
-            </Tooltip>
-          </Stack>
-        ),
-      },
-    ];
+    { field: "tipoEnderecoDescricao", headerName: "Tipo" },
+    { field: "clienteEndereco", headerName: "Endereço" },
+    {
+      field: "clienteEnderecoSeq",
+      headerName: "Ações",
+      maxWidth: 80,
+      minWidth: 80,
+      cellRenderer: (params: ICellRendererParams) => (
+        <Stack direction="row">
+          <Tooltip title="Remover">
+            <IconButton
+              color="error"
+              onClick={() => handleRemoveSingleEndereco(params.data)}
+            >
+              <IoClose size={24} />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+      ),
+    },
+  ];
 
   function processLineBeforeUpdating(
     row: ContratoItemFormData,
@@ -932,7 +936,9 @@ export default function ContratoForm() {
       cellRenderer: () => (
         <Stack direction="row">
           <Tooltip title="Remover">
-            <IconButton color="error" onClick={() => { }}>
+            <IconButton color="error" onClick={() => {
+              // TODO: Implementar o remover item na api para finalizar no front
+            }}>
               <IoClose size={24} />
             </IconButton>
           </Tooltip>
@@ -977,11 +983,19 @@ export default function ContratoForm() {
     return [];
   }
 
+  function handleOpenCancelDialog() {
+    contratoCancelarRef?.current?.startFlowCancel?.();
+  }
+
   function handleOpenConfirmAproveModal() {
     setOpenContratoAprovarReprovar(true);
   }
   function handleCloseConfirmAproveModal() {
     setOpenContratoAprovarReprovar(false);
+  }
+
+  async function handleCreate() {
+    return Promise.resolve(null)
   }
 
   async function handleDecisaoTomada(infos: {
@@ -996,8 +1010,10 @@ export default function ContratoForm() {
       const response = await ContratoService.enviarDecisao({
         contratoStatusId: infos.decisao,
         clienteId: clienteIdHeader.clienteId,
-        contratoLicitacaoId: contratoData?.contratoLicitacao?.contratoLicitacaoId,
-        contratoLicitacaoSeq: contratoData?.contratoLicitacao?.contratoLicitacaoSeq,
+        contratoLicitacaoId:
+          contratoData?.contratoLicitacao?.contratoLicitacaoId,
+        contratoLicitacaoSeq:
+          contratoData?.contratoLicitacao?.contratoLicitacaoSeq,
         estabelecimentoId: estabelecimentoId?.value
           ? String(estabelecimentoId?.value)
           : "",
@@ -1008,7 +1024,8 @@ export default function ContratoForm() {
         ...prev,
         {
           usuarioId: USUARIO_AUTHENTICADO,
-          contratoLicitacaoId: contratoData.contratoLicitacao?.contratoLicitacaoId,
+          contratoLicitacaoId:
+            contratoData.contratoLicitacao?.contratoLicitacaoId,
           apvMotivo: infos.motivo,
           apvStatus: infos.decisao,
           apvDataInclusao: dayjs().toISOString(),
@@ -1053,6 +1070,8 @@ export default function ContratoForm() {
       listaGridItens,
       cnpjFaturamento
     );
+
+    ContratoService.create(payload);
   }
 
   function fetchClientes(
@@ -1830,8 +1849,12 @@ export default function ContratoForm() {
   function renderActions() {
     return (
       <>
-        <Button variant="outlined" color="error">
-          Cancelar (?)
+        <Button
+          variant="outlined"
+          color="error"
+          onClick={handleOpenCancelDialog}
+        >
+          Cancelar
         </Button>
         <Button variant="outlined" color="primary">
           Limpar (?)
@@ -1893,6 +1916,14 @@ export default function ContratoForm() {
       {renderedModalContratoDocumentoUpload}
       {renderedDialogConfirmDelete}
       {renderedModalContratoAprovarReprovar}
+      <ContratoCancelar
+        ref={contratoCancelarRef}
+        onDecisaoTomada={handleDecisaoTomada}
+        cdLista={cdLista}
+        fetchClientes={fetchClientes}
+        renderClientOption={renderClientOption}
+        createNewContrato={handleCreate}
+      />
     </Stack>
   );
 }

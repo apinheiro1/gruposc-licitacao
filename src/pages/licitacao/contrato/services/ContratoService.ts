@@ -1,5 +1,4 @@
 import {
-  apiBaseLicitacoesMutation,
   apiBaseLicitacoesQuery,
   apiBaseContratoQuery,
   apiBaseContratoMutation,

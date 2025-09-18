@@ -1,6 +1,5 @@
 import { Stack } from "@mui/system";
 import {
-  AgColDef,
   Button,
   DialogConfirm,
   InputControl,
@@ -8,7 +7,6 @@ import {
   useDialogConfirm,
 } from "gruposc-ui";
 import {
-  ContratoHistoricoApiList,
   StatusDecisaoApi,
 } from "../../types/ContratoTypes";
 import { Typography } from "@mui/material";
@@ -45,11 +43,8 @@ export function ContratoAprovarReprovar({
   const user = getCurrentUser();
   const {
     control,
-    watch,
     reset,
-    trigger,
     getValues,
-    formState: { errors },
     handleSubmit,
   } = useForm<ContratoAprovarReprovarType>({
     resolver: zodResolver(ContratoAprovarReprovarSchema),
@@ -110,24 +105,17 @@ export function ContratoAprovarReprovar({
     onClose?.();
   }
 
-  function handleAprovar(data: ContratoAprovarReprovarType) {
+  function handleAprovar() {
     dialog.handleOpen({
       type: "APROVAR",
     });
   }
 
-  function handleReprovar(data: ContratoAprovarReprovarType) {
+  function handleReprovar() {
     dialog.handleOpen({
       type: "REPROVAR",
     });
   }
-
-  const columns: AgColDef<ContratoHistoricoApiList>[] = [
-    { field: "dataHora", headerName: "Data / Hora" },
-    { field: "usuario", headerName: "Usuário" },
-    { field: "contratoStatus", headerName: "Status" },
-    { field: "registros", headerName: "Registros" },
-  ];
 
   return (
     <Modal
