@@ -137,7 +137,6 @@ export default function PedidoDeVendaList() {
           delete parsedFilters[key];
         }
       }
-      console.log(parsedFilters);
       const { data: rows = [], hasNextPage = false } = await productTableService.pesquisaPedido({
         ...parsedFilters,
         pageNumber: page,
