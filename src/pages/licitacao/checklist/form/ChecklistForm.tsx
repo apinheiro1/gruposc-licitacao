@@ -79,7 +79,7 @@ export default function ChecklistForm() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
-
+  const [initialStatus, setInitialStatus] = useState<string | null>(null);
   const [openFormItem, setOpenFormItem] = useState(false);
   const [productItems, setProductItems] = useState<ChecklistItemFormData[]>([]);
   const [total, setTotal] = useState<number>(0);
@@ -99,7 +99,7 @@ export default function ChecklistForm() {
     });
   }
 
-  const { data: checklistData, isLoading: loadingChecklist } = useQuery({
+  const { data: checklistData, isLoading: loadingChecklist, refetch: refetchChecklistData } = useQuery({
     queryKey: ["checklist", id],
     queryFn: () => ChecklistService.getChecklist(id!),
     enabled: isEdit,
@@ -197,6 +197,8 @@ export default function ChecklistForm() {
       modalidades.length > 0 &&
       responsaveis.length > 0
     ) {
+      const status = typeof checklistData?.status === "string" ? checklistData.status : checklistData.status;
+      setInitialStatus(status);
       ClienteService.list({
         cliente: checklistData.clienteCNPJ,
       }).then((data) => {
@@ -214,6 +216,7 @@ export default function ChecklistForm() {
         });
 
         setProductItems(prdItens);
+
       });
     }
   }, [isEdit, checklistData, formasEnvio, modalidades, responsaveis]);
@@ -253,17 +256,8 @@ export default function ChecklistForm() {
 
   const [qtdPropostachecklist, setQuantidade] = useState<number>(0);
   useEffect(() => {
-    async function carregarQuantidade() {
-      try {
-        const qtd = await ChecklistService.qtdPropostaporChecklist(id);
-        setQuantidade(qtd);
-      } catch (err) {
-        console.error("Erro ao buscar quantidade de propostas:", err);
-      }
-    }
-
     carregarQuantidade();
-  }, [id]);
+  }, [initialStatus]);
 
   const dialog = useDialogConfirm<{ index: number }>();
 
@@ -299,6 +293,16 @@ export default function ChecklistForm() {
     setTotal(newTotal);
   }
 
+  async function carregarQuantidade() {
+    try {
+      const qtd = await ChecklistService.qtdPropostaporChecklist(id);
+      setQuantidade(qtd);
+    } catch (err) {
+      console.error("Erro ao buscar quantidade de propostas:", err);
+    }
+  }
+
+
   // ChecklistFormData
   async function onSubmit() {
     const gridErrors = checkErrosOnGrid();
@@ -318,6 +322,9 @@ export default function ChecklistForm() {
         ChecklistService.save(payload)
           .then((response) => {
             toast.success(response?.message);
+            const status = typeof checklistData?.status === "string" ? checklistData.status : checklistData.status;
+            setInitialStatus(status);
+            refetchChecklistData();
 
             if (!isEdit && response?.id != null) {
               navigate(`/checklist/${response?.id}/edit`);
@@ -447,11 +454,6 @@ export default function ChecklistForm() {
         toast.error("Erro ao atualizar proposta. Tente novamente.");
       }
     }
-  }
-
-
-  function quantidadePropostachecklist() {
-    ChecklistService.qtdPropostaporChecklist(id);
   }
 
   function handleClose() {
@@ -1179,7 +1181,7 @@ export default function ChecklistForm() {
                         )}
 
                         {qtdPropostachecklist > 0 &&
-                          (statusChecklist?.value === "ini" || statusChecklist?.value === "pro") && (
+                          (initialStatus === "ini" || initialStatus === "pro") && (
                             <Button variant="contained" color="primary" onClick={() => atualizarProposta()}>
                               Atualizar Proposta
                             </Button>
