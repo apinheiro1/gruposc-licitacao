@@ -231,7 +231,7 @@ for (const [key, value] of Object.entries(parsedFilters)
             name="clienteId"
             label="Cliente:"
             fetchOptions={productTableService.listClientes}
-            getOptionLabel={(opt) => `${opt.clienteCNPJ}`}
+            getOptionLabel={(opt) => `${opt.clienteId}`}
             getOptionKey={(opt) => opt.clienteId}
             paginated
             renderOption={renderClienteOption}
