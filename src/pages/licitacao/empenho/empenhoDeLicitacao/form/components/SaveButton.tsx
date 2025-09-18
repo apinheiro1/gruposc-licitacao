@@ -30,8 +30,6 @@ export function EmpenhoSaveButton({
 }: EmpenhoSaveButtonProps) {
     const [saving, setSaving] = useState(false)
 
-    const formValues = getValues();
-
     async function handleSave() {
         try {
             if (!empenho) {

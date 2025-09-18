@@ -79,7 +79,6 @@ export function NovoEmpenhoDeLicitacao() {
   const [count, setCount] = useState(0);
   const [observationsContract, setObservationsContract] = useState('');
   const [observationsCommitment, setObservationsCommitment] = useState('');
-  const [activeFields, setActiveFields] = useState(true);
   const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
     useState(false);
   const [empenho, setEmpenho] = useState<Empenho>()
@@ -91,9 +90,7 @@ export function NovoEmpenhoDeLicitacao() {
   const [showModalCNPJ, setShowModalCNPJ] = useState(false);
   const [itemCnpjCliente, setItemCnpjCliente] = useState<any>(null);
   const [shouldFetchCnpjFaturamento, setShouldFetchCnpjFaturamento] = useState(false);
-  const [loadingOC, setLoadingOC] = useState(false);
   const [itensEmpenhoAprovar, setItensEmpenhoAprovar]  = useState([]);
-  const [clienteIdFaturamento, setClienteIdFaturamento]  = useState([]);
 
   const { control, handleSubmit, reset, setValue, getValues } = useForm<any>({
     defaultValues: defaultFilters,
@@ -260,61 +257,6 @@ export function NovoEmpenhoDeLicitacao() {
     });
     toast.info(`Item ${row?.Codigo ?? ''} removido.`);
   }
-
-  // async function handleGerarOC() {
-  //   try {
-  //     if (!itemCnpjCliente) {
-  //       toast.error('Selecione um CNPJ/Contrato antes de gerar OC.');
-  //       return;
-  //     }
-  //     if (!data?.length) {
-  //       toast.error('Inclua ao menos um item antes de gerar OC.');
-  //       return;
-  //     }
-  //     const selected = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdERP'));
-  //     if (!selected) {
-  //       toast.error('Selecione um CNPJ de faturamento válido na lista.');
-  //       return;
-  //     }
-
-  //     setLoadingOC(true);
-
-  //     const payload = data.map((r: any) => ({
-  //       estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
-  //       itemId: String(r.Codigo),
-  //       empenhoItemQtd: Number(r.Qtde ?? 0),
-
-  //       tipoEnderecoId: r.__enderecoSelecionado?.tipoEnderecoId ?? undefined,
-  //       usuarioId: String(itemCnpjCliente.usuarioId || 'ADMINISTRADOR'),
-  //       contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
-  //       clienteId: Number(itemCnpjCliente.clienteId),
-  //       contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
-  //       empenhoCodigoId: String(getValues('propostaIdOrigem') || ''),
-  //       tipoPedidoId: String(itemCnpjCliente.tipoPedidoId || 'NORMAL'),
-
-  //       clienteIdFaturamento: Number(selected.value),
-
-  //       empenhoGradeSeq: r.__enderecoSelecionado?.clienteEnderecoSeq
-  //         ? String(r.__enderecoSelecionado?.clienteEnderecoSeq)
-  //         : undefined,
-
-  //       nfDevolucao: String(r.NFDevolucao || ''),
-  //       descontoCap: Number(r.descontoCap ?? 0),
-  //       precoCompra: Number(r.precoCompra ?? 0),
-
-  //       cnpjFaturamento: String(selected.cnpj),
-  //       contratoClienteNome: String(selected.razaoSocial),
-  //     }));
-
-  //     await NovoEmpenhosService.gerarOC(payload);
-  //     toast.success('Ordem de Compra gerada com sucesso!');
-  //   } catch (e: any) {
-  //     const status = e?.response?.status;
-  //     toast.error(`Erro ao gerar OC${status ? ` (${status})` : ''}.`);
-  //   } finally {
-  //     setLoadingOC(false);
-  //   }
-  // }
 
   function handleOpenEmpenhoContratoItem() {
     if (!itemCnpjCliente) {
@@ -890,10 +832,6 @@ export function NovoEmpenhoDeLicitacao() {
   function handleCloseEmpenhoDocumentoAnexo() {
     setShowModalEmpenhoDocumentoAnexo(false);
   }
-
-  // function handleCloseProcessoAnexo() {
-  //   setShowModalProcessoAnexo(false);
-  // }
 
   function handleCloseEmpenhoContratoItem() {
     setShowModalEmpenhoContratoItem(-1);
