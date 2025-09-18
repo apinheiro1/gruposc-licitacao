@@ -140,7 +140,7 @@ export const ContratoItemSchema = z.object({
   itemQtdEmbalagem: z.string().nullable().optional(),
   itemTipoCarga: z.string().nullable().optional(),
   licitLab: z.string().optional(),
-  statusLab: OptionSchema.nullable().optional(),
+  statusLab: z.string().nullable().optional(),
   fabricanteNomeAbreviado: z.string().optional(),
   fabricanteNome: z.string().optional(),
   faturados: z.number().optional(),
