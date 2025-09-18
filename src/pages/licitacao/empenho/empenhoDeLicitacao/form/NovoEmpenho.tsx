@@ -49,7 +49,7 @@ const defaultFilters: any = {
   propostaIdOrigem: '',
   modalidadeLicitacaoDescricao: '',
   contratoLicitacaoData: '',
-  clienteIdERP: '',
+  clienteIdFaturamento: '',
   contratoLicitacaoProcesso: '',
   contratoLicitacaoValidade: '',
   naturezaempenho: '',
@@ -103,6 +103,7 @@ export function NovoEmpenhoDeLicitacao() {
   const [pvTitulo, setPvTitulo] = useState<string | undefined>(undefined);
   const [cnpjDropdownOpened, setCnpjDropdownOpened] = useState(false);
   const [warnedNoCnpj, setWarnedNoCnpj] = useState(false);
+  const [clienteIdFaturamento, setClienteIdFaturamento] = useState<any>({});
 
   const totals = useMemo(() => {
     const totalQtde = (data ?? []).reduce((acc, r) => acc + Number(r?.empenhoItemQtd ?? 0), 0);
@@ -264,7 +265,7 @@ export function NovoEmpenhoDeLicitacao() {
       return;
     }
 
-    const selected = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdERP'));
+    const selected = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdFaturamento'));
     if (!selected) {
       toast.warning('Selecione um CNPJ de faturamento válido antes de adicionar itens do empenho.');
       return;
@@ -274,7 +275,7 @@ export function NovoEmpenhoDeLicitacao() {
   }
 
   const handleOpenEmpenhoDocumentoAnexoModal = () => {
-    const cliente = getValues('clienteIdERP') ?? itemCnpjCliente?.clienteIdFaturamento;
+    const cliente = getValues('clienteIdFaturamento') ?? itemCnpjCliente?.clienteIdFaturamento;
     const natureza = getValues('naturezaempenho');
     const contrato = getValues('contratoLicitacaoId') ?? itemCnpjCliente?.contratoLicitacaoId;
     const doc = getValues('propostaIdOrigem');
@@ -286,15 +287,13 @@ export function NovoEmpenhoDeLicitacao() {
     }
   };
 
-
-
   function handleOpenPedidosVinculados(row: any) {
     if (!itemCnpjCliente) {
       toast.error('Selecione um CNPJ/Contrato antes.');
       return;
     }
 
-    const selected = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdERP'));
+    const selected = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdFaturamento'));
     if (!selected) {
       toast.error('Selecione um CNPJ de faturamento válido na lista.');
       return;
@@ -316,7 +315,6 @@ export function NovoEmpenhoDeLicitacao() {
     setPvTitulo(`${row.Codigo} - ${row.Descricao}`);
     setShowModalPedidosVinculados(true);
   }
-
 
 
   function getTableColumns() {
@@ -425,20 +423,26 @@ export function NovoEmpenhoDeLicitacao() {
     setEmpenhoDocumentoAnexos(prev => prev.filter(anexo => anexo.id !== id));
   };
 
-
   function handleAddEmpenhoItems(itemsFromModal: any[]) {
     setData(prev => {
       const byId = new Map(prev.map((p: any) => [String(p.Codigo), p]));
       for (const m of itemsFromModal) {
         const key = String(m.Codigo);
+
+        const itemWithCliente = {
+          ...m,
+          clienteIdFaturamento: clienteIdFaturamento?.value,
+        };
+
         if (byId.has(key)) {
-          byId.set(key, { ...byId.get(key), ...m });
+          byId.set(key, { ...byId.get(key), ...itemWithCliente });
         } else {
-          byId.set(key, m);
+          byId.set(key, itemWithCliente);
         }
       }
       return Array.from(byId.values());
     });
+
     setCount(prev => {
       return new Set(itemsFromModal.map(i => String(i.Codigo))).size;
     });
@@ -576,9 +580,12 @@ export function NovoEmpenhoDeLicitacao() {
           <SelectControl
             control={control}
             label="CNPJ de faturamento"
-            name="clienteIdERP"
+            name="clienteIdFaturamento"
             options={cnpjFaturemento || []}
             onFocus={() => {
+              const selected = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdFaturamento'));
+              console.log('selected onFocus:', selected)
+              setClienteIdFaturamento(selected)
               setCnpjDropdownOpened(true);
               if (itemCnpjCliente && !shouldFetchCnpjFaturamento) {
                 setShouldFetchCnpjFaturamento(true);
@@ -862,8 +869,8 @@ export function NovoEmpenhoDeLicitacao() {
       contratoLicitacaoSeq: Number(item.contratoLicitacaoSeq),
       empenhoCodigoId: item.empenhoCodigoId,
       tipoPedidoId: String(item.tipoPedidoId),
-      clienteIdFaturamento: Number(item.clienteIdERP ?? 0),
-      empenhoStatusId: String(item.contratoStatusId),
+      clienteIdFaturamento: Number(item.clienteIdFaturamento ?? 0),
+      empenhoStatusId: 'Cadastrado',
       empenhoData: new Date().toISOString(),
       empenhoObservacao: observationsCommitment,
       usuarioId: String(item.usuarioId || 'ADMINISTRADOR'),
@@ -877,8 +884,8 @@ export function NovoEmpenhoDeLicitacao() {
     const naturezaValue =
       item.naturezaId ?? item.naturezaempenho ?? null;
     setValue('naturezaempenho', naturezaValue != null ? Number(naturezaValue) : null);
-    if (item.clienteIdERP != null) {
-      setValue('clienteIdERP', Number(item.clienteIdERP));
+    if (item.clienteIdFaturamento != null) {
+      setValue('clienteIdFaturamento', Number(item.clienteIdFaturamento));
     }
   }
 

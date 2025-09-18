@@ -7,7 +7,7 @@ import { Empenho } from '../../../types/SaveEmpenho'
 
 type EmpenhoSaveButtonProps = {
     empenho: Empenho
-    itens: any[]
+    itens: any
     documentos: any[]
     cancelHref?: string
     cancelLabel?: string
