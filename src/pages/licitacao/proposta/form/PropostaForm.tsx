@@ -72,6 +72,7 @@ export default function PropostaForm() {
   const [initialProductItems, setInitialProductItems] = useState<PropostaItemFormData[]>([]);
   const [openFormItemContrato, setOpenFormItemContrato] = useState(false);
   const [selectedItemIdContrato, setSelectedItemContrato] = useState<string>(null);
+  const [selectedSequencialEdital, setSelectedSequencialEdital] = useState<any>(null);
   const [total, setTotal] = useState<number>(0);
   const [errosNaGrid, setErrosNaGrid] = useState<
     {
@@ -452,14 +453,14 @@ export default function PropostaForm() {
   function handleNewItemConcorrente(item: any) {
     if (item) {
       const itemSequencia = productItems.find((i) => i.propostaId === item.propostaId && i.sequencia === item.sequencia);
-      setSelectedItem(itemSequencia);
+      setSelectedSequencialEdital(itemSequencia);
       setOpenFormConcorrente(true);
     }
   }
 
   const handleCloseModalConcorrentes = () => {
     setOpenFormConcorrente(false);
-    setSelectedItem(null);
+    setSelectedSequencialEdital(null);
     refetchChecklistData();
   };
 
@@ -538,13 +539,13 @@ export default function PropostaForm() {
   function applyApiErrorsForGrid(
     errors: { field?: string; message?: string }[] | null | undefined,
     setGridErrors: React.Dispatch<React.SetStateAction<GridErrors>>,
-    rows?: any[] // opcional: passe seu rowData (ex: historico) para casar os nomes exatamente
+    rows?: any[]
   ) {
     const list = Array.isArray(errors) ? errors : errors ? [errors] : [];
     const toastMessages: string[] = [];
     const gridErrors: GridErrors = {};
 
-    // se rows passado, extrai chaves do primeiro elemento (assume que todas linhas seguem o mesmo schema)
+
     const schemaFields: string[] = Array.isArray(rows) && rows.length > 0 ? Object.keys(rows[0]) : [];
 
     const lower = (s: string) => s.toLowerCase();
@@ -1405,7 +1406,7 @@ export default function PropostaForm() {
       />
       <PropostaNewItemFormConcorrente
         open={openFormConcorrente}
-        item={propostaId}
+        item={selectedSequencialEdital}
         onClose={handleCloseModalConcorrentes}
       />
       <ContratoGeradorForm open={openFormItemContrato} item={id} onSave={handleNewItemContrato} onClose={handleCloseModalContrato} />
