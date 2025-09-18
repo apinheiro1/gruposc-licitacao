@@ -133,7 +133,7 @@ export function PropostaList() {
     queryFn: () =>
       ProdutoService.list().then((data) =>
         data.map((item) => ({
-          label: `${item.itemDescricao} (${item.itemId})`,
+          label: `${item.itemId} - ${item.itemDescricao}`,
           value: item.itemId
         }))
       ),
@@ -164,10 +164,10 @@ export function PropostaList() {
   const { data: fabricantes } = useQuery<SelectOptionType[]>({
     queryKey: ['fabricantes'],
     queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.fabricanteNome,
-          value: item.fabricanteId,
+      FabricanteService.listFromPropostaItem().then((result) =>
+        result.data.map((item) => ({
+          label: item.descricao,
+          value: item.descricao,
         }))
       ),
   });
