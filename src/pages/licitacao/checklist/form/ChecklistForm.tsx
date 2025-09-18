@@ -197,8 +197,7 @@ export default function ChecklistForm() {
       modalidades.length > 0 &&
       responsaveis.length > 0
     ) {
-      const status = typeof checklistData?.status === "string" ? checklistData.status : checklistData.status;
-      setInitialStatus(status);
+      setInitialStatus(checklistData.status);
       ClienteService.list({
         cliente: checklistData.clienteCNPJ,
       }).then((data) => {
