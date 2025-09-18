@@ -338,6 +338,7 @@ export function EditarEmpenhoDeLicitacao() {
         usuarioId: dataEmpenhoList.usuarioId,
       })
 
+      setItems((prev) => prev.filter((row) => row.empenhoGradeSeq !== item.empenhoGradeSeq));
       setData((prev) => prev.filter((row) => row.empenhoGradeSeq !== item.empenhoGradeSeq));
 
     } catch (error) {
