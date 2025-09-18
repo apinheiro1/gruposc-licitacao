@@ -31,7 +31,6 @@ export function EmpenhoSaveButton({
     const [saving, setSaving] = useState(false)
 
     const formValues = getValues();
-    console.log('empenho 0so3:', empenho)
 
     async function handleSave() {
         try {

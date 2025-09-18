@@ -371,12 +371,61 @@ export function ChecklistList() {
             label="Código do checklist"
             name="checkListId"
           />
+          <Grid height="74px" container columnSpacing={1} size={{ lg: 12, md: 12, xs: 12 }}>
+            <Grid size={{ lg: 6, md: 6, xs: 6 }}>
+              <InputDateControl
+                control={control}
+                label="Data de criação de"
+                name="dataCriacaoDe"
+              />
+            </Grid>
+            <Grid size={{ lg: 6, md: 6, xs: 6 }}>
+              <InputDateControl
+                control={control}
+                label="até"
+                name="dataCriacaoAte"
+              />
+            </Grid>
+          </Grid>
+          <Grid height="74px" container columnSpacing={1} size={{ lg: 12, md: 12, xs: 12 }}>
+            <Grid size={{ lg: 6, md: 6, xs: 6 }}>
+              <InputDateControl
+                control={control}
+                label="Data de abertura de"
+                name="dataAberturaDe"
+              />
+            </Grid>
+            <Grid size={{ lg: 6, md: 6, xs: 6 }}>
+              <InputDateControl
+                control={control}
+                label="até"
+                name="dataAberturaAte"
+              />
+            </Grid>
+          </Grid>
         </Grid>
         <Grid size={{ lg: 3, md: 3, xs: 12 }}>
           <InputControl
             control={control}
             label="Código Edital (Pregão)"
             name="edital"
+          />
+          <AutocompleteControl
+            control={control}
+            label="Modalidade"
+            name="modalidade"
+            multiple
+            options={modalidades}
+          />
+          <InputControl
+            control={control}
+            label="Responsável Captação"
+            name="respCaptacao"
+          />
+          <InputControl
+            control={control}
+            label="Responsável Processos"
+            name="respProcessos"
           />
         </Grid>
         <Grid size={{ lg: 3, md: 3, xs: 12 }}>
@@ -387,6 +436,19 @@ export function ChecklistList() {
             multiple
             options={Object.values(ChecklistStatus)}
           />
+          <AutocompleteControl
+            control={control}
+            label="UF"
+            name="uf"
+            multiple
+            options={Object.values(EstadosBrasil)}
+          />
+          <InputControl
+            control={control}
+            label="Cliente/Razão Social"
+            name="razaoSocial"
+          />
+          <InputControl control={control} label="Cliente/CNPJ" name="cnpj" />
         </Grid>
         <Grid size={{ lg: 3, md: 3, xs: 12 }}>
           <AutocompleteControl
@@ -396,44 +458,6 @@ export function ChecklistList() {
             options={produtos}
             ref={produtoAutocompleteRef}
           />
-        </Grid>
-
-
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
-          <InputDateControl
-            control={control}
-            label="Data de criação de"
-            name="dataCriacaoDe"
-          />
-        </Grid>
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
-          <InputDateControl
-            control={control}
-            label="até"
-            name="dataCriacaoAte"
-          />
-        </Grid>
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
-          <AutocompleteControl
-            control={control}
-            label="Modalidade"
-            name="modalidade"
-            multiple
-            options={modalidades}
-          />
-        </Grid>
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
-          <AutocompleteControl
-            control={control}
-            label="UF"
-            name="uf"
-            multiple
-            options={Object.values(EstadosBrasil)}
-          />
-        </Grid>
-
-
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
           <AutocompleteControl
             control={control}
             label="Fabricante"
@@ -441,46 +465,6 @@ export function ChecklistList() {
             options={fabricantes}
             ref={fabricanteAutocompleteRef}
           />
-        </Grid>
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
-          <InputDateControl
-            control={control}
-            label="Data de abertura de"
-            name="dataAberturaDe"
-          />
-        </Grid>
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
-          <InputDateControl
-            control={control}
-            label="até"
-            name="dataAberturaAte"
-          />
-        </Grid>
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
-          <InputControl
-            control={control}
-            label="Responsável Captação"
-            name="respCaptacao"
-          />
-        </Grid>
-
-
-        <Grid size={{ lg: 4, md: 4, xs: 12 }}>
-          <InputControl
-            control={control}
-            label="Cliente/Razão Social"
-            name="razaoSocial"
-          />
-        </Grid>
-        <Grid size={{ lg: 4, md: 4, xs: 12 }}>
-          <InputControl
-            control={control}
-            label="Responsável Processos"
-            name="respProcessos"
-          />
-        </Grid>
-        <Grid size={{ lg: 4, md: 4, xs: 12 }}>
-          <InputControl control={control} label="Cliente/CNPJ" name="cnpj" />
         </Grid>
       </Grid>
     );

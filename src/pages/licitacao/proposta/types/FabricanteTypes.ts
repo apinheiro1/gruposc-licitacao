@@ -4,3 +4,15 @@ export interface FabricanteApiList {
   fabricanteNome: string;
   fabricanteNomeAbreviado: string;
 }
+
+export interface FabricanteApiListFromPropostaItemPaginated {
+  currentPage: number;
+  pageSize: number;
+  hasNextPage: boolean;
+  data: Fabricante[];
+}
+
+export interface Fabricante
+{
+  descricao: string;
+}

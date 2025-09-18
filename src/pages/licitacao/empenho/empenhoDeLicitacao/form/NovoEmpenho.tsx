@@ -93,6 +93,7 @@ export function NovoEmpenhoDeLicitacao() {
   const [shouldFetchCnpjFaturamento, setShouldFetchCnpjFaturamento] = useState(false);
   const [loadingOC, setLoadingOC] = useState(false);
   const [itensEmpenhoAprovar, setItensEmpenhoAprovar]  = useState([]);
+  const [clienteIdFaturamento, setClienteIdFaturamento]  = useState([]);
 
   const { control, handleSubmit, reset, setValue, getValues } = useForm<any>({
     defaultValues: defaultFilters,
@@ -923,7 +924,7 @@ export function NovoEmpenhoDeLicitacao() {
       contratoLicitacaoSeq: Number(item.contratoLicitacaoSeq),
       empenhoCodigoId: item.empenhoCodigoId,
       tipoPedidoId: String(item.tipoPedidoId),
-      clienteIdFaturamento: Number(item.clienteIdFaturamento ?? 0),
+      clienteIdFaturamento: Number(item.clienteIdERP ?? 0),
       empenhoStatusId: String(item.contratoStatusId),
       empenhoData: new Date().toISOString(),
       empenhoObservacao: observationsCommitment,
