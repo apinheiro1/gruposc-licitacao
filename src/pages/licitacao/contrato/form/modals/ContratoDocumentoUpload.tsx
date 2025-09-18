@@ -10,11 +10,13 @@ import {
   AgColDef,
   AgTable,
   Button,
+  DialogConfirm,
   ICellRendererParams,
   InputControl,
   Modal,
+  useDialogConfirm,
 } from "gruposc-ui";
-import { useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import AutoSizer from "react-virtualized-auto-sizer";
 import {
@@ -48,6 +50,8 @@ export function ContratoDocumentoUpload({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
 
+  const dialog = useDialogConfirm<{ index: number }>();
+
   const { control, watch, handleSubmit, setValue, getValues, reset } =
     useForm<ContratoDocumentoFormData>({
       resolver: zodResolver(ContratoDocumentoSchema),
@@ -59,28 +63,25 @@ export function ContratoDocumentoUpload({
 
   function handleAttach() {
     if (file != null) {
-      console.log("Fazer upload", file, getValues());
-
       const { nome, obs } = getValues();
       const nameSplited = file.name.split(".");
 
       const reader = new FileReader();
       reader.onload = async () => {
-        const arrayBuffer = reader.result as ArrayBuffer;
-        const bytes = new Uint8Array(arrayBuffer);
+        const result = reader.result as string;
+        const base64 = result.split(",")[1];
 
         onAddDocumento({
           file: file,
-          contratoDoctoArquivo: Array.from(bytes),
-          contratoDoctoDataEmissao: dayjs().format("YYYY-MM-DD"),
-          contratoDoctoExtensao: `.${nameSplited.at(-1)}`,
-          contratoDoctoNomeArquivo: nome,
-          contratoDoctoObservacoes: obs ?? "",
+          clienteDocumentoArquivo: base64,
+          clienteDocumentoArquivoExtensao: `.${nameSplited.at(-1)}`,
+          clienteDocumentoNomeArquivo: nome,
+          clienteDocumentoObservacoes: obs ?? "",
         });
 
         handleClear();
       };
-      reader.readAsArrayBuffer(file);
+      reader.readAsDataURL(file);
     } else {
       toast.error("Selecione o arquivo a ser anexado!");
     }
@@ -106,31 +107,91 @@ export function ContratoDocumentoUpload({
     }
   }
 
+  function handleDownload(doc: ContratoLicitacaoDocumentoFormApi) {
+    try {
+      const base64 = doc.clienteDocumentoArquivo;
+      const byteCharacters = atob(base64);
+      const byteNumbers = new Array(byteCharacters.length);
+
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+
+      const byteArray = new Uint8Array(byteNumbers);
+
+      const blob = new Blob([byteArray], {
+        type: "application/octet-stream",
+      });
+
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${doc.clienteDocumentoNomeArquivo}${doc.clienteDocumentoArquivoExtensao}`;
+      link.click();
+
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      toast.error("Erro ao baixar o arquivo");
+      console.error(err);
+    }
+  }
+
+  const handleOnConfirmDelete = useCallback(() => {
+    if (dialog.data) {
+      onDelete(dialog.data.index);
+      dialog.handleClose();
+    }
+  }, [dialog, onDelete]);
+
+  const renderedDialogConfirmDelete = useMemo(() => {
+    const description = "Você tem certeza de que deseja excluir o documento?";
+    return (
+      <DialogConfirm
+        open={dialog.open}
+        title="Excluir"
+        description={description}
+        buttonCancelText="Não"
+        buttonConfirmText="Sim"
+        buttonConfirmVariant="contained"
+        onCancel={dialog.handleClose}
+        onConfirm={handleOnConfirmDelete}
+        maxWidth="xs"
+      />
+    );
+  }, [dialog.open, handleOnConfirmDelete]);
+
   const columns: AgColDef<ContratoLicitacaoDocumentoFormApi>[] = [
     {
-      field: "contratoDoctoDataEmissao",
+      field: "clienteDocumentoDataCadastro",
       headerName: "Data",
       flex: 0,
       width: 120,
+      cellRenderer: ({ data }) => {
+        const date = data?.clienteDocumentoDataCadastro
+          ? dayjs(data.clienteDocumentoDataCadastro)
+          : dayjs(); // pega a data de hoje
+        return date.format("DD/MM/YYYY");
+      },
     },
-    { field: "contratoDoctoNomeArquivo", headerName: "Nome" },
-    { field: "contratoDoctoObservacoes", headerName: "Observações" },
+    { field: "clienteDocumentoNomeArquivo", headerName: "Nome" },
+    { field: "clienteDocumentoObservacoes", headerName: "Observações" },
     {
       field: "contratoLicitacaoId",
       headerName: "Ações",
       flex: 0,
       width: 120,
       cellRenderer: ({
-        node: { rowIndex },
+        data, node: { rowIndex },
       }: ICellRendererParams<ContratoLicitacaoDocumentoFormApi>) => (
         <Stack direction="row" gap="4px">
           <Tooltip title="Download">
-            <IconButton color="primary" onClick={() => {}}>
+            <IconButton color="primary" onClick={() => handleDownload(data)}>
               <PiDownloadSimple size={20} />
             </IconButton>
           </Tooltip>
           <Tooltip title="Remover">
-            <IconButton color="primary" onClick={() => onDelete?.(rowIndex)}>
+            <IconButton color="primary" onClick={() => dialog.handleOpen({ index: rowIndex })}>
               <BsTrashFill size={18} />
             </IconButton>
           </Tooltip>
@@ -237,6 +298,7 @@ export function ContratoDocumentoUpload({
             )}
           </AutoSizer>
         </Stack>
+        {renderedDialogConfirmDelete}
       </Stack>
     </Modal>
   );

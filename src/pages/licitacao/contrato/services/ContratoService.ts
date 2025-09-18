@@ -1,7 +1,7 @@
 import {
-  apiBaseLicitacoesMutation,
   apiBaseLicitacoesQuery,
   apiBaseContratoQuery,
+  apiBaseContratoMutation,
 } from "@/utils/Api";
 import {
   ContratoApiList,
@@ -10,6 +10,8 @@ import {
   ContratoStatusApiList,
   ContratoUfApiList,
   ContratoHistoricoApiList,
+  ContratoDecisaoApiParams,
+  ContratoApi,
 } from "../types/ContratoTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from "@/hooks/RemoveUndefinedParams";
@@ -26,7 +28,7 @@ class ContratoService {
   };
 
   getById = (id: number | string) => {
-    return apiBaseContratoQuery<any>({
+    return apiBaseContratoQuery<ContratoApi>({
       url: "/contrato/dados-contrato",
       method: "GET",
       params: {
@@ -36,7 +38,7 @@ class ContratoService {
   };
 
   create = (data?: any) => {
-    return apiBaseLicitacoesMutation<any>({
+    return apiBaseContratoMutation<any>({
       url: "/contrato/licitacoes/adicionar-contrato",
       method: "POST",
       data,
@@ -86,8 +88,16 @@ class ContratoService {
       url: `/contrato/licitacoes/buscaEnderecoVinculado`,
       method: "GET",
       params: {
-        idsEnderecos: clienteIds.join(',')
+        idsEnderecos: clienteIds.join(","),
       },
+    });
+  };
+
+  enviarDecisao = (data: ContratoDecisaoApiParams) => {
+    return apiBaseContratoMutation<any>({
+      url: `/contrato/licitacoes/aprovar-reprovar-cancelar-contrato`,
+      method: "POST",
+      data,
     });
   };
 }
