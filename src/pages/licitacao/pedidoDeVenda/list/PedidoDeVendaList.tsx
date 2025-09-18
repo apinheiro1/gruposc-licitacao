@@ -116,24 +116,28 @@ export default function PedidoDeVendaList() {
     setLoading(true);
     try {
       let parsedFilters = { ...filters } as any;
-      if (parsedFilters.estabelecimento) {
-        parsedFilters.estabelecimentoId = parsedFilters.estabelecimento.pedidoStatusId;
+      if(parsedFilters.clienteId) {
+        parsedFilters.clienteId = parsedFilters.clienteId.clienteId;
+      }
+      if (parsedFilters.estabelecimentoId) {
+        parsedFilters.estabelecimentoId = parsedFilters.estabelecimentoId.estabelecimentoId;
       }
       if (parsedFilters.status) {
-        parsedFilters.statusId = parsedFilters.status.pedidoStatusId;
+        parsedFilters.status = parsedFilters.status.pedidoStatusId;
       }
-      if (parsedFilters.atendente) {
-        parsedFilters.atendenteId = parsedFilters.atendente.pedidoStatusId;
+      if (parsedFilters.atendenteId) {
+        parsedFilters.atendenteId = parsedFilters.atendenteId.usuarioId;
       }
-      if (parsedFilters.item) {
-        parsedFilters.pedidoItemId = parsedFilters.item.id;
+      if (parsedFilters.pedidoItemId) {
+        parsedFilters.pedidoItemId = parsedFilters.pedidoItemId.id;
       }
-for (const [key, value] of Object.entries(parsedFilters)
-) {
-  if (value === undefined || value == "" || value == null) {
-    delete parsedFilters[key];
-  }
-}
+      for (const [key, value] of Object.entries(parsedFilters)
+      ) {
+        if (value === undefined || value == "" || value == null) {
+          delete parsedFilters[key];
+        }
+      }
+      console.log(parsedFilters);
       const { data: rows = [], hasNextPage = false } = await productTableService.pesquisaPedido({
         ...parsedFilters,
         pageNumber: page,
@@ -177,6 +181,18 @@ for (const [key, value] of Object.entries(parsedFilters)
               </Typography>
             </Grid>
           </Grid>
+        </Stack>
+      </li>
+    );
+  }
+
+  function renderCDOption(props, option: EstabelecimentoModel) {
+    return (
+      <li {...props} key={`${option.estabelecimentoId}`}>
+        <Stack direction="column" flexGrow={1}>
+          <Typography sx={{ fontSize: 12, fontWeight: 600 }} color="var(--mui-palette-primary-main)" >
+            {option.estabelecimentoId} - {option.estabelecimentoRazaoSocial}
+          </Typography>
         </Stack>
       </li>
     );
@@ -282,6 +298,7 @@ for (const [key, value] of Object.entries(parsedFilters)
             getOptionLabel={(opt: EstabelecimentoModel) => opt.estabelecimentoRazaoSocial}
             getOptionKey={(opt: EstabelecimentoModel) => opt.estabelecimentoId}
             paginated
+            renderOption={renderCDOption}
             ref={estabelecimentoRef}
           />
         </Grid>
