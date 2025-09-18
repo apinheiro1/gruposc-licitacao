@@ -29,14 +29,14 @@ import ConcorrentesService from "../services/ConcorrenteService";
 
 interface PropostaNewItemFormProps {
   open: boolean;
-  item: number;
+  item: any;
   onClose: () => void;
 }
 
-function novoConcorrente(posicao: number, colocacao: number): ConcorrenteApiList {
+function novoConcorrente(posicao: number, colocacao: number, item: any): ConcorrenteApiList {
   return {
     propostaId: 0,
-    sequencEdital: "1",
+    sequencEdital: item.sequencia,
     posicao,
     colocacao,
     nomeConcorrente: "",
@@ -54,14 +54,16 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
 
   async function carregarConcorrentes() {
     try {
-      const response = await ConcorrentesService.list(item.toString());
-      setconcorrente(
-        response.map((c, index) => ({
+      const response = await ConcorrentesService.list(item.propostaId.toString());
+      const concorrentesFiltrados = response
+        .filter(c => c.sequencEdital === item.sequencia)
+        .map((c, index) => ({
           ...c,
           posicao: index + 1,
           colocacao: index + 1,
-        }))
-      );
+        }));
+
+      setconcorrente(concorrentesFiltrados);
     } catch (error) {
       console.error("Erro ao carregar concorrentes", error);
       setconcorrente([]);
@@ -78,7 +80,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
   const handleAdicionarConcorrente = () => {
     setconcorrente((prev) => {
       const novaPosicao = prev.length + 1;
-      return [...prev, novoConcorrente(novaPosicao, novaPosicao)];
+      return [...prev, novoConcorrente(novaPosicao, novaPosicao, item)];
     });
   };
 
@@ -90,7 +92,6 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
         idx === rowIndex ? { ...item, [colDef.field]: colDef.field === "posicao" || colDef.field === "colocacao" ? Number(newValue) : newValue } : item
       );
 
-      // se editou a posição, renumera para manter a sequência
       if (colDef.field === "posicao") {
         newData = newData.sort((a, b) => a.posicao - b.posicao);
       }
@@ -105,7 +106,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
       FabricanteService.list().then((data) =>
         data.map((item) => ({
           label: item.fabricanteNome,
-          value: item.fabricanteId,
+          value: item.fabricanteNome,
         }))
       ),
   });
@@ -116,7 +117,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
       ProdutoService.list().then((data) =>
         data.map((item) => ({
           label: `${item.itemDescricao} (${item.itemId})`,
-          value: item.itemId
+          value: item.itemDescricao
         }))
       ),
   });
@@ -163,7 +164,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
   const handleSalvarConcorrentes = async () => {
     try {
       const payload = concorrentes.map((c) => ({
-        propostaId: c.propostaId || item,
+        propostaId: item.propostaId,
         sequencEdital: c.sequencEdital,
         posicao: c.posicao,
         colocacao: c.colocacao,
@@ -393,7 +394,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
                 columnDefs={columns}
                 rowData={concorrentes}
                 paginationType="infinite"
-                height={height - 50} // ajustar altura para o botão
+                height={height - 50}
                 minHeight={height - 50}
                 width={width}
                 onCellValueChanged={handleCellEdit}

@@ -9,8 +9,8 @@ import {
 } from "gruposc-ui";
 import { useForm } from "react-hook-form";
 import {
-  ChecklistItemFormData,
-  ChecklistItemSchema
+  PropostaItemFormData,
+  PropostaItemSchema
 } from "./PropostaForm.Schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Grid2 as Grid } from "@mui/material";
@@ -19,7 +19,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 interface PropostaNewItemFormProps {
   open: boolean
-  item: ChecklistItemFormData | null;
+  item: PropostaItemFormData | null;
   onSave: (itemId: number, valores: { precoUnitMinimo: number; valorInicial: number; valorFinal: number }) => void;
   onClose: () => void;
 }
@@ -50,7 +50,7 @@ export function PropostaNewItemForm({
     }
   }, [item, reset]);
 
-  const handleConfirm = (data: ChecklistItemFormData) => {
+  const handleConfirm = (data: PropostaItemFormData) => {
     if (item) {
       onSave(item.sequencia, {
         precoUnitMinimo: data.precoUnitMinimo,

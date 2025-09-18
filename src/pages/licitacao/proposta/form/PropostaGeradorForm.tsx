@@ -9,7 +9,7 @@ import { Grid2 as Grid } from "@mui/material";
 import { toast } from 'react-toastify';
 import React, { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import ChecklistService from '../services/ChecklistService';
+import ChecklistService from '../services/PropostaService';
 
 
 interface PropostaNewItemFormProps {
@@ -49,10 +49,7 @@ export function PropostaGeradorForm({
               ? `Propostas Geradas: ${ids.join(", ")}`
               : `Proposta Gerada: ${ids[0]}`;
 
-          toast.success(mensagem, {
-            autoClose: false,
-            closeOnClick: true,
-          });
+          toast.success(mensagem);
 
         })
         .catch(({ response }) => {
