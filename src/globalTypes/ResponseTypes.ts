@@ -4,3 +4,8 @@ export interface ResponseHasNextType<T> {
   pageNumber: number;
   pageSize: number;
 }
+
+export interface PaginationType {
+  pageNumber?: number;
+  pageSize?: number;
+}

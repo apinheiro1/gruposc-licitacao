@@ -1,9 +1,9 @@
 import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBasePropostaQuery, apiBasePropostaMutation } from "@/utils/Api";
-import { PropostaApiList, PropostaNovoApiList, PropostaGetApi, PropostaGetApi1, PropostaGetParams } from "../types/PropostaTypes";
+import { PropostaApiList, PropostaNovoApiList, PropostaGetApi, PropostaGetParams } from "../types/PropostaTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
-class ChecklistService {
+class PropostaService {
     list = (params?: PropostaGetParams) => {
         const cleanedParams = removeUndefined(params ?? {});
         return apiBasePropostaQuery<ResponseHasNextType<PropostaApiList>>({
@@ -38,6 +38,13 @@ class ChecklistService {
         })
     };
 
+    gerarContrato = (contratatoLicitacaoId?: any, contratoLicitacaoVigencia?: any, propostaId?: any) => {
+        return apiBasePropostaMutation<any>({
+            url: `/proposta/GerarNovoContrato?contratatoLicitacaoId=${contratatoLicitacaoId}&contratoLicitacaoVigencia=${contratoLicitacaoVigencia}&propostaId=${propostaId}`,
+            method: "Post"
+        })
+    };
+
     delete = (id: number) => {
         return apiBaseLicitacoesQuery<PropostaGetApi>({
             url: `/registros/${id}`,
@@ -46,7 +53,7 @@ class ChecklistService {
     };
 
     getChecklistProposta = (id: string) => {
-        return apiBasePropostaQuery<PropostaGetApi1[]>({
+        return apiBasePropostaQuery<PropostaGetApi[]>({
             url: `/proposta/${id}/proposta`,
             method: "GET",
         })
@@ -54,7 +61,7 @@ class ChecklistService {
 
 
     getChecklistPropostaConfirmacao = (id: string) => {
-        return apiBasePropostaQuery<PropostaGetApi1[]>({
+        return apiBasePropostaQuery<PropostaGetApi[]>({
             url: `/proposta/${id}/confirmacao`,
             method: "GET",
         })
@@ -62,7 +69,7 @@ class ChecklistService {
 
 
     getPropostabyId = (id: string) => {
-        return apiBasePropostaQuery<PropostaGetApi1>({
+        return apiBasePropostaQuery<PropostaGetApi>({
             url: `/proposta/${id}`,
             method: "GET",
         })
@@ -97,4 +104,4 @@ class ChecklistService {
 
 }
 
-export default new ChecklistService();
+export default new PropostaService();

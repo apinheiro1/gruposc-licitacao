@@ -20,14 +20,14 @@ import {
   PropostaApiList,
   PropostaNovoApiList,
   ChecklistFilterForm,
-  ChecklistTypesUtils,
+  PropostaTypesUtils,
 } from '../types/PropostaTypes';
 import { PropostaStatus } from '../constants/PropostaConstants';
 import ProdutoService from '../services/ProdutoService';
 import ModalidadeService from '../services/ModalidadeService';
 import FabricanteService from '../services/FabricanteService';
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
-import ChecklistService from '../services/ChecklistService';
+import PropostaService from '../services/PropostaService';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
@@ -80,8 +80,8 @@ export function PropostaNovoList() {
     setLoadingChecklist(true);
 
     try {
-      const response = await ChecklistService.listNovo(
-        ChecklistTypesUtils.toApiFilter(filters, {
+      const response = await PropostaService.listNovo(
+        PropostaTypesUtils.toApiFilter(filters, {
           pageNumber: page,
           pageSize,
         })
@@ -162,7 +162,7 @@ export function PropostaNovoList() {
       },
       {
         field: 'dtAbertura',
-        headerName: 'Data Lançamento',
+        headerName: 'Data Abertura',
         minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataSessao).format('DD/MM/YYYY'),
@@ -209,13 +209,20 @@ export function PropostaNovoList() {
     setFilters(data);
   }
 
-  function handleNewItem(item: any) {
-    if (item) {
-      setSelectedItem(item);
+  function handleNewItem(checkListId: string) {
+    if (checkListId) {
+      setSelectedItem(checkListId);
       setOpenFormItem(true);
+
+      setDataChecklist(prev =>
+        prev.map(item =>
+          item.checkListId === checkListId
+            ? { ...item, status: ChecklistStatus.pro.value }
+            : item
+        )
+      );
     }
   }
-
 
   const handleCloseModal = () => {
     setOpenFormItem(false);
@@ -371,11 +378,11 @@ export function PropostaNovoList() {
   }
 
   async function handleExportarRelatorio() {
-    const filtros = ChecklistTypesUtils.toApiFilter(filters);
+    const filtros = PropostaTypesUtils.toApiFilter(filters);
     try {
       let response;
 
-      response = await ChecklistService.gerarExcelchecklist({
+      response = await PropostaService.gerarExcelchecklist({
         ...filtros,
         exportarComo: 'Excel',
       });

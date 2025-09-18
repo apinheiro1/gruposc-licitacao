@@ -78,7 +78,7 @@ export const ContratoSchema = z.object({
   contratoLicitacaoValidade: z.string(),
   contratoLicitacaoPrazo: z.number(),
   contratoLicitacaoBancario: z.string(),
-  contratoLicitacaoDoctEfetivo: z.string(),
+  contratoLicitacaoDoctEfetivo: z.string().nullable().optional(),
   contratoLicitacaoObservacoes: z.string().nullable().optional(),
   contratoLicitacaoDataEmissao: z.string(),
   contratoStatusId: z.string().nullable().optional(),
@@ -89,8 +89,8 @@ export const ContratoSchema = z.object({
   ataRecebida: z.boolean().optional(),
   multa: z.boolean().optional(),
   contratoStatusDescricao: z.string().nullable().optional(),
-  pathArquivos: z.string(),
-  contratoSubStatusId: OptionSchema.nullable(),
+  pathArquivos: z.string().nullable().optional(),
+  contratoSubStatusId: OptionSchema.nullable().optional(),
 });
 
 export type ContratoFormData = z.infer<typeof ContratoSchema>;

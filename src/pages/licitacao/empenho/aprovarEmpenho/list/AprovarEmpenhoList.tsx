@@ -29,7 +29,6 @@ import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
 import { AprovarEmpenhoStatus } from "../../constants/AprovarEmpenhoConstants";
 import FabricanteService from "../../services/FabricanteService";
 import RepresentanteService from "../../services/RepresentanteService";
@@ -49,6 +48,7 @@ import {
 import { MotivoAprovarEmpenho } from "./MotivoAprovarEmpenho";
 import { RepresentanteApiList } from "../../types/RepresentanteTypes";
 import { FabricanteApiList } from "../../types/FabricanteTypes";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
 const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT";
 const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
@@ -59,8 +59,25 @@ const STATUS_APROVAR_EMPENHO = Object.values(AprovarEmpenhoStatus).reduce(
   {}
 );
 
+const componentRoles = {
+  aprovar:
+    roleConstants.licitacao.aprovar_empenho
+      .ocx_vendas_licitacoes_aprovar_empenho_aprovar,
+  reprovar:
+    roleConstants.licitacao.aprovar_empenho
+      .ocx_vendas_licitacoes_aprovar_empenho_reprovar,
+  exportar:
+    roleConstants.licitacao.aprovar_empenho
+      .ocx_vendas_licitacoes_aprovar_empenho_exportar,
+  log_visualizar:
+    roleConstants.licitacao.aprovar_empenho
+      .ocx_vendas_licitacoes_aprovar_empenho_log_visualizar,
+} as const;
+
 export function AprovarEmpenhoList() {
   useDispatchRouteChangeEvent({ data: { title: "Aprovar Empenho" } });
+
+  const { permissions } = useRolePermissions(componentRoles);
 
   const pageSize = 50;
   const [data, setData] = useState([]);
@@ -123,10 +140,9 @@ export function AprovarEmpenhoList() {
       nome: query,
       pageNumber: page,
       pageSize: 50,
-    })
-      .then((response: any) => {
-        return response.data ?? [];
-      })
+    }).then((response: any) => {
+      return response.data ?? [];
+    });
   }
 
   function fetchLaboratorios(query: string, page: number) {
@@ -134,10 +150,9 @@ export function AprovarEmpenhoList() {
       nome: query,
       pageNumber: page,
       pageSize: 50,
-    })
-      .then((response: any) => {
-        return response.data ?? [];
-      })
+    }).then((response: any) => {
+      return response.data ?? [];
+    });
   }
 
   function calcularPaginacao<T>(
@@ -254,224 +269,228 @@ export function AprovarEmpenhoList() {
     }
   }
 
-  function getTableColumns() {
-    const columns: AgColDef<AprovarEmpenhoApiList>[] = [
-      { field: "clienteIdERP", headerName: "Cód. Cliente ERP", minWidth: 150 },
-      {
-        field: "clienteRazaoSocial",
-        headerName: "Razão Social",
-        minWidth: 220,
+  const columns: AgColDef<AprovarEmpenhoApiList>[] = [
+    { field: "clienteIdERP", headerName: "Cód. Cliente ERP", minWidth: 150 },
+    {
+      field: "clienteRazaoSocial",
+      headerName: "Razão Social",
+      minWidth: 220,
+    },
+    {
+      field: "empenhoData",
+      headerName: "Data do Empenho",
+      minWidth: 150,
+      cellRenderer: ({ data: row }) =>
+        dayjs(row.empenhoData).format("DD/MM/YYYY"),
+    },
+    {
+      field: "empenhoCodigoId",
+      headerName: "Empenho/Documento",
+      maxWidth: 200,
+      minWidth: 200,
+    },
+    { field: "itemId", headerName: "Código", minWidth: 150 },
+    { field: "itemDescricao", headerName: "Descrição", minWidth: 150 },
+    {
+      field: "clienteEndereco",
+      headerName: "Endereço de Entrega",
+      minWidth: 220,
+    },
+    { field: "empenhoItemQtd", headerName: "Quantidade", minWidth: 150 },
+    {
+      field: "contratoLicitacaoId",
+      headerName: "Contrato/Licitação",
+      minWidth: 220,
+    },
+    {
+      field: "empenhoItemQtdeValor",
+      headerName: "Valor",
+      minWidth: 150,
+      cellRenderer: ({ value }) => {
+        if (typeof value !== "number") return "R$ 0,00";
+        return value.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
       },
-      {
-        field: "empenhoData",
-        headerName: "Data do Empenho",
-        minWidth: 150,
-        cellRenderer: ({ data: row }) =>
-          dayjs(row.empenhoData).format("DD/MM/YYYY"),
+    },
+    {
+      field: "empenhoItemQtdeValor",
+      headerName: "Valor Total",
+      minWidth: 150,
+      cellRenderer: ({ value }) => {
+        if (typeof value !== "number") return "R$ 0,00";
+        return value.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
       },
-      {
-        field: "empenhoCodigoId",
-        headerName: "Empenho/Documento",
-        maxWidth: 200,
-        minWidth: 200,
-      },
-      { field: "itemId", headerName: "Código", minWidth: 150 },
-      { field: "itemDescricao", headerName: "Descrição", minWidth: 150 },
-      {
-        field: "clienteEndereco",
-        headerName: "Endereço de Entrega",
-        minWidth: 220,
-      },
-      { field: "empenhoItemQtd", headerName: "Quantidade", minWidth: 150 },
-      {
-        field: "contratoLicitacaoId",
-        headerName: "Contrato/Licitação",
-        minWidth: 220,
-      },
-      {
-        field: "empenhoItemQtdeValor",
-        headerName: "Valor",
-        minWidth: 150,
-        cellRenderer: ({ value }) => {
-          if (typeof value !== "number") return "R$ 0,00";
-          return value.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL",
-          });
-        },
-      },
-      {
-        field: "empenhoItemQtdeValor",
-        headerName: "Valor Total",
-        minWidth: 150,
-        cellRenderer: ({ value }) => {
-          if (typeof value !== "number") return "R$ 0,00";
-          return value.toLocaleString("pt-BR", {
-            style: "currency",
-            currency: "BRL",
-          });
-        },
-      },
-      {
-        field: "usuarioId",
-        headerName: "Usuário",
-        minWidth: 150,
-        hide: mostrarHistorico,
-      },
-      {
-        field: "empenhoSituacao",
-        headerName: "Status",
-        minWidth: 150,
-        cellRenderer: ({ data: row }) => {
-          const label = STATUS_APROVAR_EMPENHO[row.empenhoSituacao];
-          let icon;
+    },
+    {
+      field: "usuarioId",
+      headerName: "Usuário",
+      minWidth: 150,
+      hide: mostrarHistorico,
+    },
+    {
+      field: "empenhoSituacao",
+      headerName: "Status",
+      minWidth: 150,
+      cellRenderer: ({ data: row }) => {
+        const label = STATUS_APROVAR_EMPENHO[row.empenhoSituacao];
+        let icon;
 
-          if (
-            row.empenhoSituacao ===
-            AprovarEmpenhoStatus.aguardandoAprovacao.value
-          ) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-warning-main)"
-                height="fill"
-              />
-            );
-          }
-          if (row.empenhoSituacao === AprovarEmpenhoStatus.aprovado.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-success-main)"
-                height="fill"
-              />
-            );
-          }
-          if (row.empenhoSituacao === AprovarEmpenhoStatus.reprovado.value) {
-            icon = (
-              <FaCircle
-                size={14}
-                color="var(--mui-palette-error-600)"
-                height="fill"
-              />
-            );
-          }
-
-          return (
-            <Chip icon={icon} label={label} size="small" variant="outlined" />
+        if (
+          row.empenhoSituacao === AprovarEmpenhoStatus.aguardandoAprovacao.value
+        ) {
+          icon = (
+            <FaCircle
+              size={14}
+              color="var(--mui-palette-warning-main)"
+              height="fill"
+            />
           );
-        },
+        }
+        if (row.empenhoSituacao === AprovarEmpenhoStatus.aprovado.value) {
+          icon = (
+            <FaCircle
+              size={14}
+              color="var(--mui-palette-success-main)"
+              height="fill"
+            />
+          );
+        }
+        if (row.empenhoSituacao === AprovarEmpenhoStatus.reprovado.value) {
+          icon = (
+            <FaCircle
+              size={14}
+              color="var(--mui-palette-error-600)"
+              height="fill"
+            />
+          );
+        }
+
+        return (
+          <Chip icon={icon} label={label} size="small" variant="outlined" />
+        );
       },
-      {
-        field: "usuarioAprovadorName",
-        headerName: "Usuário Aprovador",
-        minWidth: 150,
-      },
-      {
-        field: "empenhoMotivoAprovacao",
-        headerName: "Descrição/Motivo",
-        maxWidth: 220,
-        minWidth: 220,
-      },
-      {
-        field: "empenhoDataAprovacao",
-        headerName: "Data Aprov/Repro",
-        minWidth: 175,
-        cellRenderer: ({ data: row }) =>
-          row.empenhoDataAprovacao
-            ? dayjs(row.empenhoDataAprovacao).format("DD/MM/YYYY HH:mm:ss")
-            : "",
-      },
-      {
-        field: "clienteTipoCredito",
-        headerName: "Tipo Crédito",
-        minWidth: 150,
-        hide: mostrarHistorico,
-      },
-      {
-        field: "usuarioPodeAprovarReprovar",
-        headerName: "Aprovar",
-        maxWidth: 150,
-        minWidth: 150,
-        hide: mostrarHistorico,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => (
-          <Stack
-            direction="row"
-            gap="4px"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <IconButton
-              disabled={!row.usuarioPodeAprovarReprovar}
-              onClick={() => {
-                setMotivoAprovarIndex(rowIndex);
-                setApproveAction("APROVAR");
-              }}
+    },
+    {
+      field: "usuarioAprovadorName",
+      headerName: "Usuário Aprovador",
+      minWidth: 150,
+    },
+    {
+      field: "empenhoMotivoAprovacao",
+      headerName: "Descrição/Motivo",
+      maxWidth: 220,
+      minWidth: 220,
+    },
+    {
+      field: "empenhoDataAprovacao",
+      headerName: "Data Aprov/Repro",
+      minWidth: 175,
+      cellRenderer: ({ data: row }) =>
+        row.empenhoDataAprovacao
+          ? dayjs(row.empenhoDataAprovacao).format("DD/MM/YYYY HH:mm:ss")
+          : "",
+    },
+    {
+      field: "clienteTipoCredito",
+      headerName: "Tipo Crédito",
+      minWidth: 150,
+      hide: mostrarHistorico,
+    },
+    {
+      field: "usuarioPodeAprovarReprovar",
+      headerName: "Aprovar",
+      maxWidth: 150,
+      minWidth: 150,
+      hide: mostrarHistorico,
+      cellRenderer: ({ data: row, node: { rowIndex } }) => (
+        <>
+          {permissions.aprovar && (
+            <Stack
+              direction="row"
+              gap="4px"
+              justifyContent="center"
+              alignItems="center"
             >
-              <BsHandThumbsUpFill />
-            </IconButton>
-          </Stack>
-        ),
-      },
-      {
-        field: "usuarioPodeAprovarReprovar",
-        headerName: "Reprovar",
-        maxWidth: 150,
-        minWidth: 150,
-        hide: mostrarHistorico,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => (
-          <Stack
-            direction="row"
-            gap="4px"
-            justifyContent="center"
-            alignItems="center"
-          >
-            <IconButton
-              disabled={!row.usuarioPodeAprovarReprovar}
-              onClick={() => {
-                setMotivoAprovarIndex(rowIndex);
-                setApproveAction("REPROVAR");
-              }}
-            >
-              <BsHandThumbsDownFill />
-            </IconButton>
-          </Stack>
-        ),
-      },
-      {
-        field: "itemId",
-        headerName: "Log",
-        maxWidth: 150,
-        minWidth: 150,
-        hide: mostrarHistorico,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          if (
-            [
-              AprovarEmpenhoStatus.aprovado.value,
-              AprovarEmpenhoStatus.reprovado.value,
-            ].includes(row.empenhoSituacao)
-          ) {
-            return (
-              <Stack
-                direction="row"
-                gap="4px"
-                justifyContent="center"
-                alignItems="center"
+              <IconButton
+                disabled={!row.usuarioPodeAprovarReprovar}
+                onClick={() => {
+                  setMotivoAprovarIndex(rowIndex);
+                  setApproveAction("APROVAR");
+                }}
               >
-                <IconButton onClick={() => setLogIndex(rowIndex)}>
-                  <HiOutlineMagnifyingGlass />
-                </IconButton>
-              </Stack>
-            );
-          }
+                <BsHandThumbsUpFill />
+              </IconButton>
+            </Stack>
+          )}
+        </>
+      ),
+    },
+    {
+      field: "usuarioPodeAprovarReprovar",
+      headerName: "Reprovar",
+      maxWidth: 150,
+      minWidth: 150,
+      hide: mostrarHistorico,
+      cellRenderer: ({ data: row, node: { rowIndex } }) => (
+        <>
+          {permissions.reprovar && (
+            <Stack
+              direction="row"
+              gap="4px"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <IconButton
+                disabled={!row.usuarioPodeAprovarReprovar}
+                onClick={() => {
+                  setMotivoAprovarIndex(rowIndex);
+                  setApproveAction("REPROVAR");
+                }}
+              >
+                <BsHandThumbsDownFill />
+              </IconButton>
+            </Stack>
+          )}
+        </>
+      ),
+    },
+    {
+      field: "itemId",
+      headerName: "Log",
+      maxWidth: 150,
+      minWidth: 150,
+      hide: mostrarHistorico,
+      cellRenderer: ({ data: row, node: { rowIndex } }) => {
+        if (
+          permissions.log_visualizar &&
+          [
+            AprovarEmpenhoStatus.aprovado.value,
+            AprovarEmpenhoStatus.reprovado.value,
+          ].includes(row.empenhoSituacao)
+        ) {
+          return (
+            <Stack
+              direction="row"
+              gap="4px"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <IconButton onClick={() => setLogIndex(rowIndex)}>
+                <HiOutlineMagnifyingGlass />
+              </IconButton>
+            </Stack>
+          );
+        }
 
-          return null;
-        },
+        return null;
       },
-    ];
-
-    return columns;
-  }
+    },
+  ];
 
   function renderSingleFilter() {
     return (
@@ -736,16 +755,18 @@ export function AprovarEmpenhoList() {
   function renderHeaderButtons() {
     return (
       <>
-        <Button
-          onClick={() => {
-            handleDownloadExcelFilter();
-          }}
-          variant="contained"
-          color="secondary"
-          startIcon={<PiDownloadSimple />}
-        >
-          Exportar
-        </Button>
+        {permissions.exportar && (
+          <Button
+            onClick={() => {
+              handleDownloadExcelFilter();
+            }}
+            variant="contained"
+            color="secondary"
+            startIcon={<PiDownloadSimple />}
+          >
+            Exportar
+          </Button>
+        )}
       </>
     );
   }
@@ -771,7 +792,7 @@ export function AprovarEmpenhoList() {
         <AutoSizer>
           {({ height, width }) => (
             <AgTable<AprovarEmpenhoApiList>
-              columnDefs={getTableColumns()}
+              columnDefs={columns}
               rowData={data}
               totalCount={count}
               paginationType="infinite"
