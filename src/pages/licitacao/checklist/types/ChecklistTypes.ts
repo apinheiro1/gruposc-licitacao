@@ -123,9 +123,9 @@ export interface ChecklistGetParams {
   dataAberturaDe?: string;
   dataAberturaAte?: string;
   edital?: string;
-  modalidade?: string;
+  modalidades?: string;
   status?: string;
-  uf?: string;
+  ufs?: string;
   respCaptacao?: string;
   respProcessos?: string;
   razaoSocial?: string;
@@ -141,18 +141,18 @@ export interface ChecklistGetParams {
 export interface ChecklistFilterForm
   extends Omit<
     ChecklistGetParams,
-    | "modalidade"
+    | "modalidades"
     | "status"
-    | "uf"
+    | "ufs"
     | "produto"
     | "fabricante"
     | "aplicarPaginacao"
     | "pageSize"
     | "pageNumber"
   > {
-  modalidade: { label: string; value: number }[];
+  modalidades: { label: string; value: number }[];
   status: { label: string; value: string }[];
-  uf: { label: string; value: string }[];
+  ufs: { label: string; value: string }[];
   produto: { label: string; value: string } | null;
   fabricante: { label: string; value: string } | null;
 }
@@ -184,9 +184,9 @@ function toApiFilter(
 
   return {
     ...cleaned,
-    modalidade: cleaned.modalidade?.map?.((item) => item.value).join(","),
+    modalidades: cleaned.modalidades?.map?.((item) => item.value).join(","),
     status: cleaned.status?.map?.((item) => item.value).join(","),
-    uf: cleaned.uf?.map?.((item) => item.value).join(","),
+    ufs: cleaned.ufs?.map?.((item) => item.value).join(","),
     produto: cleaned.produto?.value,
     fabricante: cleaned.fabricante?.value,
     ...pagntion,
