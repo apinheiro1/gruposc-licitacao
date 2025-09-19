@@ -203,7 +203,7 @@ export const ChecklistSchema = z
       ctx.addIssue({
         path: ["dtLimite"],
         code: z.ZodIssueCode.custom,
-        message: "Valor deve ser anterior ou igual à Data de Abertura",
+        message: "A Data Limite tem que ser anterior ou igual a Data de Abertura.",
       });
     }
 
