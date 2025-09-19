@@ -94,7 +94,16 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/importacao-concorrentes",
-          element: <ConcorrenteList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.importacao
+                  .ocx_vendas_licitacoes_concorrentes_visualizar
+              }
+            >
+              <ConcorrenteList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/empenho/novo",
@@ -118,11 +127,29 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/importacao-concorrentes/edit",
-          element: <ConcorrentesForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.importacao
+                  .ocx_vendas_licitacoes_concorrentes_editar
+              }
+            >
+              <ConcorrentesForm />
+            </RouteGuard>
+          ),
         },
         {
           path: "/importacao-concorrentes/novo",
-          element: <ConcorrentesForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.importacao
+                  .ocx_vendas_licitacoes_concorrentes_criar
+              }
+            >
+              <ConcorrentesForm />
+            </RouteGuard>
+          ),
         },
         {
           path: "/analistaresponsavel",
