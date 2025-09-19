@@ -39,11 +39,27 @@ import { EstadosBrasil } from "@/globalTypes/EstadosDoBrasilConstants";
 import RelatorioSimplificadoService from "../services/RelatoriosExcelService";
 import { downloadBlobFile } from "@/utils/downloadBlobFile";
 import { toast } from "react-toastify";
+import { roleConstants } from "@gruposc/auth";
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
+
+const componentRoles = {
+  aprovar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_cadastrochecklist_visualizar,
+  reprovar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_cadastrochecklist_criar,
+  exportar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_cadastrochecklist_editar,
+  log_visualizar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_cadastrochecklist_excluir,
+} as const;
 
 const defaultFilters: Partial<ChecklistFilterForm> = {
   checkListId: "",

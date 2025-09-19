@@ -31,6 +31,12 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_signatario_criar: string;
         ocx_vendas_licitacoes_signatario_editar: string;
       };
+      checklist: {
+        ocx_vendas_licitacoes_cadastrochecklist_visualizar: string;
+        ocx_vendas_licitacoes_cadastrochecklist_criar: string;
+        ocx_vendas_licitacoes_cadastrochecklist_editar: string;
+        ocx_vendas_licitacoes_cadastrochecklist_excluir: string;
+      };
     };
   }
 

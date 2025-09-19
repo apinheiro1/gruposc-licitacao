@@ -49,15 +49,42 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/checklist",
-          element: <ChecklistList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.checklist
+                  .ocx_vendas_licitacoes_cadastrochecklist_visualizar
+              }
+            >
+              <ChecklistList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/checklist/novo",
-          element: <ChecklistForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.checklist
+                  .ocx_vendas_licitacoes_cadastrochecklist_criar
+              }
+            >
+              <ChecklistList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/checklist/:id/edit",
-          element: <ChecklistForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.checklist
+                  .ocx_vendas_licitacoes_cadastrochecklist_excluir
+              }
+            >
+              <ChecklistList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/aprovadores/contrato",
