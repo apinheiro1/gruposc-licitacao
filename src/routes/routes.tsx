@@ -126,46 +126,127 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/analistaresponsavel",
-          element: <AnalistaList />,
+           element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.analista
+                  .ocx_vendas_licitacoes_analistas_visualizar
+              }
+            >
+              <AnalistaList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/analistaresponsavel/novo",
-          element: <AnalistaForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.analista
+                  .ocx_vendas_licitacoes_analistas_criar
+              }
+            >
+              <AnalistaList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/analistaresponsavel/edit",
-          element: <AnalistaForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.analista
+                  .ocx_vendas_licitacoes_analistas_editar
+              }
+            >
+              <AnalistaList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/responsavelprocesso",
-          element: <ProcessoList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.processo
+                  .ocx_vendas_licitacoes_processo_visualizar
+              }
+            >
+              <ProcessoList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/responsavelprocesso/novo",
-          element: <ProcessoForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.processo
+                  .ocx_vendas_licitacoes_processo_criar
+              }
+            >
+              <ProcessoList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/responsavelprocesso/edit",
-          element: <ProcessoForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.processo
+                  .ocx_vendas_licitacoes_processo_editar
+              }
+            >
+              <ProcessoList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/signatarioproposta",
-          element: <SignatarioList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.signatario
+                  .ocx_vendas_licitacoes_signatario_visualizar
+              }
+            >
+              <SignatarioList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/signatarioproposta/novo",
-          element: <SignatarioForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.signatario
+                  .ocx_vendas_licitacoes_signatario_criar
+              }
+            >
+              <SignatarioList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/signatarioproposta/edit",
-          element: <SignatarioForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.signatario
+                  .ocx_vendas_licitacoes_signatario_editar
+              }
+            >
+              <SignatarioList />
+            </RouteGuard>
+          ),
         },
 
         {
@@ -187,12 +268,30 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/dadosloja",
-          element: <DadosLojaList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.dados_loja
+                  .ocx_vendas_licitacoes_dados_loja_visualizar
+              }
+            >
+              <DadosLojaList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/dadosloja/edit",
-          element: <DadosLojaForm />,
+           element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.dados_loja
+                  .ocx_vendas_licitacoes_dados_loja_editar
+              }
+            >
+              <DadosLojaList />
+            </RouteGuard>
+          ),
         },
 
         {

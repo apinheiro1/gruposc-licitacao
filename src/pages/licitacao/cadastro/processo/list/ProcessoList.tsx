@@ -14,7 +14,19 @@ import AutoSizer from "react-virtualized-auto-sizer";
 import { useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
 import { RouterLink } from "../../../../../components";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.processo
+      .ocx_vendas_licitacoes_processo_visualizar,
+    criar:
+    roleConstants.licitacao.processo
+      .ocx_vendas_licitacoes_processo_criar,
+    editar:
+    roleConstants.licitacao.processo
+      .ocx_vendas_licitacoes_processo_editar,
+} as const;
 
 function getApiFilters(filters: ResponsavelFilterForm) {
     const { ...apiFilters } = filters;
@@ -22,6 +34,7 @@ function getApiFilters(filters: ResponsavelFilterForm) {
 }
 
 export function ProcessoList() {
+    const { permissions } = useRolePermissions(componentRoles);
     const navigate = useNavigate();
     useDispatchRouteChangeEvent({ data: { title: "Responsáveis por Processo (Checklist)" } });
     const [data, setData] = useState([]);
@@ -36,8 +49,6 @@ export function ProcessoList() {
             state: { responsavelFilterForm },
         });
     };
-
-
 
     useEffect(() => {
         handleGetData(1);
@@ -128,15 +139,22 @@ export function ProcessoList() {
                 headerName: 'Actions',
                 minWidth: 140,
                 maxWidth: 140,
-                cellRenderer: ({ data: row }): React.JSX.Element => (
-                    <Stack direction='row' gap='4px'>
+                cellRenderer: ({ data: row }): React.JSX.Element | null => {
+                    if (
+                    permissions.editar
+                    ) {
+                    return (
+                        <Stack direction="row" gap="4px">
                         <IconButton onClick={() => handleEdit(row)}>
                             <PiPencilSimple />
                         </IconButton>
-                    </Stack>
-
-                ),
-            },
+                        </Stack>
+            );
+            }
+        
+            return null;
+        },
+        },
 
 
         ];
