@@ -316,7 +316,7 @@ export default function ContratoForm() {
     if (contratoData != null) {
       const data = await ContratoTypesUtils.loadDataForm(contratoData);
 
-      const { formData, cnpjFaturamento, enderecoFaturamento } = data;
+      const { formData, cnpjFaturamento, enderecoFaturamento, itens } = data;
 
       const cd = cdLista.find(
         (item) =>
@@ -342,6 +342,9 @@ export default function ContratoForm() {
 
       if (Array.isArray(enderecoFaturamento)) {
         setEnderecoFaturamentoList(enderecoFaturamento);
+      }
+      if (Array.isArray(itens)) {
+        setListaGridItens(itens);
       }
     }
   }
@@ -597,8 +600,8 @@ export default function ContratoForm() {
         cellRenderer: (params: ICellRendererParams) => {
           if (!params.value) return null;
           const date = dayjs(params.value);
-          return date.isValid() ? date.format('DD/MM/YYYY') : params.value;
-        }
+          return date.isValid() ? date.format("DD/MM/YYYY") : params.value;
+        },
       },
     ];
 
@@ -940,9 +943,12 @@ export default function ContratoForm() {
       cellRenderer: () => (
         <Stack direction="row">
           <Tooltip title="Remover">
-            <IconButton color="error" onClick={() => {
-              // TODO: Implementar o remover item na api para finalizar no front
-            }}>
+            <IconButton
+              color="error"
+              onClick={() => {
+                // TODO: Implementar o remover item na api para finalizar no front
+              }}
+            >
               <IoClose size={24} />
             </IconButton>
           </Tooltip>
@@ -999,7 +1005,7 @@ export default function ContratoForm() {
   }
 
   async function handleCreate() {
-    return Promise.resolve(null)
+    return Promise.resolve(null);
   }
 
   async function handleDecisaoTomada(infos: {
