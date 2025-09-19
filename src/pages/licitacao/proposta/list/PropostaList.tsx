@@ -124,6 +124,12 @@ export function PropostaList() {
       setCount(newCount);
       setLoadingChecklist(false);
     } catch (e) {
+      if (e.status === 400) {
+        const errorMessage = e.response.data?.error;
+        if (errorMessage.includes("Nenhum filtro foi definido")) {
+          toast.error("Erro ao obter propostas: Nenhum filtro foi definido para a seleção.")
+        };
+      }
       console.log('erro handleGetData', e);
     }
   }
