@@ -256,7 +256,7 @@ export default function ContratoForm() {
     resolver: zodResolver(ContratoSchema),
   });
 
-  // console.log("errors", errors);
+  console.log("errors", errors);
 
   const {
     control: controlCnpj,
@@ -316,7 +316,7 @@ export default function ContratoForm() {
     if (contratoData != null) {
       const data = await ContratoTypesUtils.loadDataForm(contratoData);
 
-      const { formData, cnpjFaturamento } = data;
+      const { formData, cnpjFaturamento, enderecoFaturamento } = data;
 
       const cd = cdLista.find(
         (item) =>
@@ -338,6 +338,10 @@ export default function ContratoForm() {
 
       if (Array.isArray(contratoData.aprovacao)) {
         setListaGridDescricaoAprRepDoContrato(contratoData.aprovacao);
+      }
+
+      if (Array.isArray(enderecoFaturamento)) {
+        setEnderecoFaturamentoList(enderecoFaturamento);
       }
     }
   }

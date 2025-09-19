@@ -5,10 +5,11 @@ import {
   ProdutoItemApiDetails,
   ProdutoItemsGetParams,
 } from "../types/ProdutoTypes";
+import { ProdutoApiListPaginated } from "../../checklist/types/ProdutoTypes";
 
 class ProdutoService {
   list = () => {
-    return apiBaseLicitacoesQuery<ProdutoApiList[]>({
+    return apiBaseLicitacoesQuery<ProdutoApiListPaginated>({
       url: "/produtos",
       method: "GET",
     });

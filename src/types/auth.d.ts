@@ -42,6 +42,13 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_contrato_criar: string;
         ocx_vendas_licitacoes_contrato_editar: string;
       };
+      importacao: {
+        ocx_vendas_licitacoes_concorrentes_visualizar: string;
+        ocx_vendas_licitacoes_concorrentes_criar: string;
+        ocx_vendas_licitacoes_concorrentes_editar: string;
+        ocx_vendas_licitacoes_concorrentes_excluir: string;
+        ocx_vendas_licitacoes_concorrentes_upload: string;
+      };
     };
   }
 
