@@ -14,7 +14,19 @@ import AutoSizer from "react-virtualized-auto-sizer";
 import {  useNavigate } from 'react-router';
 import { PiPencilSimple } from 'react-icons/pi';
 import { RouterLink } from "../../../../../components";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.signatario
+      .ocx_vendas_licitacoes_signatario_visualizar,
+    criar:
+    roleConstants.licitacao.signatario
+      .ocx_vendas_licitacoes_signatario_criar,
+    editar:
+    roleConstants.licitacao.signatario
+      .ocx_vendas_licitacoes_signatario_editar,
+} as const;
 
 function getApiFilters(filters: ResponsavelFilterForm) {
     const { ...apiFilters } = filters;
@@ -22,6 +34,8 @@ function getApiFilters(filters: ResponsavelFilterForm) {
 }
 
 export function SignatarioList() {
+    const { permissions } = useRolePermissions(componentRoles);
+
     const navigate = useNavigate();
     useDispatchRouteChangeEvent({ data: { title: "Signatários de Propostas de Licitação" } });
     const [data, setData] = useState([]);
@@ -124,14 +138,22 @@ export function SignatarioList() {
                 field: 'cpf',
                 headerName: 'Actions',
                 minWidth: 100,
-                cellRenderer: ({ data: row }): React.JSX.Element => (
-                    <Stack direction='row' gap='4px'>
+                cellRenderer: ({ data: row }): React.JSX.Element | null => {
+                    if (
+                    permissions.editar
+                    ) {
+                    return (
+                        <Stack direction="row" gap="4px">
                         <IconButton onClick={() => handleEdit(row)}>
                             <PiPencilSimple />
                         </IconButton>
-                    </Stack>
-                ),
-            },
+                        </Stack>
+            );
+            }
+        
+            return null;
+        },
+        },
 
 
         ];

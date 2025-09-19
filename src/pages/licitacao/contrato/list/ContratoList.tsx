@@ -42,6 +42,7 @@ import ContratoService from "../services/ContratoService";
 import FilialService from "../services/FilialService";
 import { PiPencilSimple } from "react-icons/pi";
 import { toast } from "react-toastify";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
 const STATUS_LAB = Object.values(StatusLab);
 
@@ -67,8 +68,23 @@ const defaultFilters: Partial<ContratoFilterForm> = {
   exportarComo: "",
 };
 
+const componentRoles = {
+  aprovar:
+    roleConstants.licitacao.contrato
+      .ocx_vendas_licitacoes_contrato_visualizar,
+  reprovar:
+    roleConstants.licitacao.contrato
+      .ocx_vendas_licitacoes_contrato_criar,
+  exportar:
+    roleConstants.licitacao.contrato
+      .ocx_vendas_licitacoes_contrato_editar,
+} as const;
+
 export function ContratoList() {
   useDispatchRouteChangeEvent({ data: { title: "Contrato/Licitação" } });
+
+  const { permissions } = useRolePermissions(componentRoles);
+
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("lg"));
 
@@ -272,17 +288,26 @@ export function ContratoList() {
         minWidth: 90,
         width: 90,
         flex: 0,
-        cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction="row" gap="4px">
-            <Tooltip title="Editar">
-              <Link to={`/contrato/${row.contratoLicitacaoSeq}/edit`}>
-                <IconButton>
-                  <PiPencilSimple />
-                </IconButton>
-              </Link>
-            </Tooltip>
-          </Stack>
-        ),
+        cellRenderer: ({ data: row }): React.JSX.Element | null => {
+          if (
+            permissions.editar
+          ) {
+            return (
+              <Stack direction="row" gap="4px">
+                <Tooltip title="Editar">
+                  <Link to={`/contrato/${row.contratoLicitacaoSeq}/edit`}>
+                    <IconButton>
+                      <PiPencilSimple />
+                    </IconButton>
+                  </Link>
+                </Tooltip>
+              </Stack>
+            );
+          }
+
+          return null;
+        },
+
       },
     ];
 

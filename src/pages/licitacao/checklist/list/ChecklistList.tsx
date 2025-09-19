@@ -39,11 +39,27 @@ import { EstadosBrasil } from "@/globalTypes/EstadosDoBrasilConstants";
 import RelatorioSimplificadoService from "../services/RelatoriosExcelService";
 import { downloadBlobFile } from "@/utils/downloadBlobFile";
 import { toast } from "react-toastify";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
+
+const componentRoles = {
+  aprovar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_cadastrochecklist_visualizar,
+  reprovar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_cadastrochecklist_criar,
+  exportar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_cadastrochecklist_editar,
+  log_visualizar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_cadastrochecklist_excluir,
+} as const;
 
 const defaultFilters: Partial<ChecklistFilterForm> = {
   checkListId: "",
@@ -65,6 +81,8 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
 
 export function ChecklistList() {
   useDispatchRouteChangeEvent({ data: { title: "Checklists" } });
+  
+  const { permissions } = useRolePermissions(componentRoles);
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,
@@ -320,18 +338,27 @@ export function ChecklistList() {
         field: "checkListId",
         headerName: "Actions",
         width: 120,
-        cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction="row" gap="4px">
-            <Link to={`/checklist/${row.checkListId}/edit`}>
-              <IconButton>
-                <PiPencilSimple />
-              </IconButton>
-            </Link>
-            <IconButton onClick={() => handleRemoveItem(row.checkListId)}>
-              <MdDelete />
-            </IconButton>
-          </Stack>
-        ),
+        cellRenderer: ({ data: row }): React.JSX.Element | null => {
+          if (
+            permissions.editar
+          ) {
+            return (
+              <Stack direction="row" gap="4px">
+                <Link to={`/checklist/${row.checkListId}/edit`}>
+                  <IconButton>
+                    <PiPencilSimple />
+                  </IconButton>
+                </Link>
+                <IconButton onClick={() => handleRemoveItem(row.checkListId)}>
+                  <MdDelete />
+                </IconButton>
+              </Stack>
+            );
+          }
+
+          return null;
+        },
+
       },
     ];
 

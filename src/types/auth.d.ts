@@ -12,6 +12,36 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_aprovar_empenho_exportar: string;
         ocx_vendas_licitacoes_aprovar_empenho_log_visualizar: string;
       };
+      analista: {
+        ocx_vendas_licitacoes_analistas_visualizar: string;
+        ocx_vendas_licitacoes_analistas_criar: string;
+        ocx_vendas_licitacoes_analistas_editar: string;
+      };
+      dados_loja: {
+        ocx_vendas_licitacoes_dados_loja_visualizar: string;
+        ocx_vendas_licitacoes_dados_loja_editar: string;
+      };
+      processo: {
+        ocx_vendas_licitacoes_processo_visualizar: string;
+        ocx_vendas_licitacoes_processo_criar: string;
+        ocx_vendas_licitacoes_processo_editar: string;
+      };
+      signatario: {
+        ocx_vendas_licitacoes_signatario_visualizar: string;
+        ocx_vendas_licitacoes_signatario_criar: string;
+        ocx_vendas_licitacoes_signatario_editar: string;
+      };
+      checklist: {
+        ocx_vendas_licitacoes_cadastrochecklist_visualizar: string;
+        ocx_vendas_licitacoes_cadastrochecklist_criar: string;
+        ocx_vendas_licitacoes_cadastrochecklist_editar: string;
+        ocx_vendas_licitacoes_cadastrochecklist_excluir: string;
+      };
+      contrato: {
+        ocx_vendas_licitacoes_contrato_visualizar: string;
+        ocx_vendas_licitacoes_contrato_criar: string;
+        ocx_vendas_licitacoes_contrato_editar: string;
+      };
       importacao: {
         ocx_vendas_licitacoes_concorrentes_visualizar: string;
         ocx_vendas_licitacoes_concorrentes_criar: string;
