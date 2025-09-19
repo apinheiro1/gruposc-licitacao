@@ -63,7 +63,7 @@ export const ContratoClienteIdSchema = z.object({
   representanteId: z.string(),
   representanteNome: z.string(),
   ufId: z.string().nullable().optional(),
-  clienteTipoCredito: z.string(),
+  clienteTipoCredito: z.string().nullable().optional(),
 });
 
 export type ClienteApiList = z.infer<typeof ContratoClienteIdSchema>;
