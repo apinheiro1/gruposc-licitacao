@@ -311,8 +311,13 @@ export default function ChecklistForm() {
 
     setErrosNaGrid(gridErrors);
 
-    if (productItems.length > 0 && isValid) {
-      if (gridErrors.length === 0) {
+    if (productItems.length === 0) {
+      toast.error("Devem existir itens adicionados");
+      return;
+      }
+    if (!isValid || gridErrors.length > 0) {
+          return;
+        }
         const payload = ChecklistTypesUtils.toSaveApi(
           data,
           productItems,
@@ -356,12 +361,6 @@ export default function ChecklistForm() {
               }
             }
           });
-      } else {
-        toast.error("Preencha corretamente todos os campos dos itens");
-      }
-    } else {
-      toast.error("Devem existir itens adicionados");
-    }
   }
 
   function handleAddItem(data: ChecklistProductItemData) {
