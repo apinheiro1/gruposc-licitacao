@@ -26,7 +26,7 @@ import {
   ChecklistTypesUtils,
 } from "../types/ChecklistTypes";
 import { ChecklistStatus } from "../constants/ChecklistConstants";
-import ProdutoService from "../services/ProdutoService";
+import { useProdutosLogic } from "@/hooks/useProdutosLogic";
 import ModalidadeService from "../services/ModalidadeService";
 import FabricanteService from "../services/FabricanteService";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
@@ -131,13 +131,7 @@ export function ChecklistList() {
     }
   }
 
-  const { data: produtos } = useQuery<SelectOptionType[]>({
-    queryKey: ["produtos"],
-    queryFn: () =>
-      ProdutoService.list().then((data) =>
-        data.map((item) => ({ label: `${item.itemId} - ${item.itemDescricao}`, value: item.itemId }))
-      ),
-  });
+  const { produtos } = useProdutosLogic();
 
   const { data: modalidades } = useQuery<SelectOptionType[]>({
     queryKey: ["modalidades"],
