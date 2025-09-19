@@ -12,6 +12,13 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_aprovar_empenho_exportar: string;
         ocx_vendas_licitacoes_aprovar_empenho_log_visualizar: string;
       };
+      importacao: {
+        ocx_vendas_licitacoes_concorrentes_visualizar: string;
+        ocx_vendas_licitacoes_concorrentes_criar: string;
+        ocx_vendas_licitacoes_concorrentes_editar: string;
+        ocx_vendas_licitacoes_concorrentes_excluir: string;
+        ocx_vendas_licitacoes_concorrentes_upload: string;
+      };
     };
   }
 
