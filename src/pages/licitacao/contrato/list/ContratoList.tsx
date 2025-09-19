@@ -29,7 +29,7 @@ import {
   ContratoTypesUtils,
 } from "../types/ContratoTypes";
 import { StatusLab } from "../constants/ContratoConstants";
-import ProdutoService from "../services/ProdutoService";
+import { useProdutosLogic } from "@/hooks/useProdutosLogic";
 import ModalidadeService from "../services/ModalidadeService";
 import FabricanteService from "../services/FabricanteService";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
@@ -41,7 +41,6 @@ import RepresentanteService from "../services/RepresentanteService";
 import ContratoService from "../services/ContratoService";
 import FilialService from "../services/FilialService";
 import { PiPencilSimple } from "react-icons/pi";
-import { ProdutoApiList } from "../types/ProdutoTypes";
 import { toast } from "react-toastify";
 
 const STATUS_LAB = Object.values(StatusLab);
@@ -108,6 +107,8 @@ export function ContratoList() {
       ),
   });
 
+  const { produtos } = useProdutosLogic();
+
   const { data: filiais } = useQuery<SelectOptionType[]>({
     queryKey: ["filiais"],
     queryFn: () =>
@@ -164,20 +165,6 @@ export function ContratoList() {
     setCount(0);
   }, [filters]);
 
-  function fetchProdutos(
-    query: string,
-    page: number
-  ): Promise<ProdutoApiList[]> {
-    if (query?.length >= 3) {
-      return ProdutoService.list({
-        item: query,
-        pageNumber: page,
-        pageSize: 50,
-      }).then((response) => response.data ?? []);
-    }
-
-    return Promise.resolve([]);
-  }
 
   async function handleGetData(page: number) {
     setLoadingContratos(true);
@@ -576,14 +563,12 @@ export function ContratoList() {
             xs: 12,
           }}
         >
-          <AsyncAutocompleteControl<ProdutoApiList>
+          <AutocompleteControl
             control={control}
             name="itemId"
             label="Produto"
-            fetchOptions={fetchProdutos}
-            getOptionLabel={(opt) => opt?.itemDescricao ?? ""}
-            getOptionKey={(opt) => opt.itemId}
-            paginated
+            options={produtos || []}
+            multiple
           />
         </Grid>
         <Grid
