@@ -2,16 +2,18 @@ import { apiBaseLicitacoesQuery } from "@/utils/Api";
 import {
   ItemDetailsGetParams,
   ProdutoApiList,
+  ProdutoApiListPaginated,
   ProdutoItemApiDetails,
   ProdutoItemsGetParams,
 } from "../types/ProdutoTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 
 class ProdutoService {
-  list = () => {
-    return apiBaseLicitacoesQuery<ProdutoApiList[]>({
+  list = (params?: { pageNumber?: number; pageSize?: number }) => {
+    return apiBaseLicitacoesQuery<ProdutoApiListPaginated>({
       url: "/produtos",
       method: "GET",
+      params,
     });
   };
 

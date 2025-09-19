@@ -36,3 +36,17 @@ export interface ItemDetailsGetParams {
   itemId: string;
   ufDestino: string;
 }
+
+export interface ProdutoApiListPaginated {
+  currentPage: number;
+  pageSize: number;
+  hasNextPage: boolean;
+  data: Produto[];
+}
+
+export interface Produto {
+  itemId: string;
+  itemDescricao: string;
+  fabricanteNomeAbreviado: string;
+  familiaComercialDescricao: string;
+}

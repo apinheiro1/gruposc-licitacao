@@ -20,7 +20,7 @@ import {
   PropostaTypesUtils,
 } from '../types/PropostaTypes';
 import { PropostaStatus, PropostaStatusItem } from '../constants/PropostaConstants';
-import ProdutoService from '../services/ProdutoService';
+import { useProdutosLogic } from '@/hooks/useProdutosLogic';
 import ModalidadeService from '../services/ModalidadeService';
 import AnalistaService from '../services/AnalistaService';
 import FabricanteService from '../services/FabricanteService';
@@ -128,16 +128,7 @@ export function PropostaList() {
     }
   }
 
-  const { data: produtos } = useQuery<SelectOptionType[]>({
-    queryKey: ['produtos'],
-    queryFn: () =>
-      ProdutoService.list().then((data) =>
-        data.map((item) => ({
-          label: `${item.itemId} - ${item.itemDescricao}`,
-          value: item.itemId
-        }))
-      ),
-  });
+  const { produtos } = useProdutosLogic();
 
   const { data: modalidades } = useQuery<SelectOptionType[]>({
     queryKey: ['modalidades'],
