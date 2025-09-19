@@ -6,8 +6,9 @@ import {
 } from "../form/ContratoForm.Schema";
 import ClienteService from "../services/ClienteService";
 import { ClienteEnderecoApi } from "./ClienteTypes";
+import dayjs from "dayjs";
 
-const USUARIO_AUTHENTICADO = "JOSE.NETO.EXT";
+const USUARIO_AUTHENTICADO = "jose.aletto";
 
 export interface ChecklistGetApi {
   checkListId: number;
@@ -320,7 +321,7 @@ export interface ContratoApi {
     vinculado: boolean;
   }[];
   contratoLicitacaoItem: [];
-  endereco: [];
+  enderecos: [];
 }
 
 function cleanFilter<T extends object>(obj: T): Partial<T> {
@@ -485,7 +486,11 @@ async function loadDataForm(data: ContratoApi): Promise<{
         value: data?.contratoLicitacao?.modalidadeLicitacaoId,
       },
       contratoLicitacaoVigencia:
-        data?.contratoLicitacao?.contratoLicitacaoVigencia,
+        data?.contratoLicitacao?.contratoLicitacaoVigencia != null
+          ? dayjs(data?.contratoLicitacao?.contratoLicitacaoVigencia).format(
+              "YYYY-MM-DD"
+            )
+          : null,
       contratoLicitacaoValidade:
         data?.contratoLicitacao?.contratoLicitacaoValidade,
       contratoLicitacaoPrazo: data?.contratoLicitacao?.contratoLicitacaoPrazo,
@@ -496,12 +501,20 @@ async function loadDataForm(data: ContratoApi): Promise<{
       contratoLicitacaoObservacoes:
         data?.contratoLicitacao?.contratoLicitacaoObservacoes ?? "",
       contratoLicitacaoDataEmissao:
-        data?.contratoLicitacao?.contratoLicitacaoDataEmissao,
+        data?.contratoLicitacao?.contratoLicitacaoDataEmissao != null
+          ? dayjs(data?.contratoLicitacao?.contratoLicitacaoDataEmissao).format(
+              "YYYY-MM-DD"
+            )
+          : null,
       contratoStatusId: data?.contratoLicitacao?.contratoStatusId,
       contratoLicitacaoProcesso:
         data?.contratoLicitacao?.contratoLicitacaoProcesso,
       contratoLicitacaoDataEncerramento:
-        data?.contratoLicitacao?.contratoLicitacaoDataEncerramento,
+        data?.contratoLicitacao?.contratoLicitacaoDataEncerramento != null
+          ? dayjs(
+              data?.contratoLicitacao?.contratoLicitacaoDataEncerramento
+            ).format("YYYY-MM-DD")
+          : null,
       propostaIdOrigem: data?.contratoLicitacao?.propostaIdOrigem,
       contratoStatusDescricao: data?.contratoLicitacao?.contratoStatusDescricao,
       pathArquivos: data?.contratoLicitacao?.pathArquivos,
@@ -527,9 +540,7 @@ async function loadDataForm(data: ContratoApi): Promise<{
       vinculado: item.vinculado,
       clienteIdFaturamento: Number(item.clienteIdFaturamento),
     })),
-    enderecoFaturamento: [
-      // TODO
-    ],
+    enderecoFaturamento: data.enderecos,
     documentos: [
       // TODO
     ],
