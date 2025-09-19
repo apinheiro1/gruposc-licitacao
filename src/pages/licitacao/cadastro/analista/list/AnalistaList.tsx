@@ -159,9 +159,7 @@ export function AnalistaList() {
 
                     return null;
                 },
-                },
-
-
+            },
         ];
 
         return columns;

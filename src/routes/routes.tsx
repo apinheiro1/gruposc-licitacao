@@ -278,7 +278,16 @@ const appRouter = createBrowserRouter(
 
         {
           path: "/contrato",
-          element: <ContratoList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.contrato
+                  .ocx_vendas_licitacoes_contrato_visualizar
+              }
+            >
+              <ContratoList />
+            </RouteGuard>
+          ),
         },
 
         {
@@ -343,12 +352,30 @@ const appRouter = createBrowserRouter(
 
         {
           path: "/contrato/novo",
-          element: <ContratoForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.contrato
+                  .ocx_vendas_licitacoes_contrato_criar
+              }
+            >
+              <ContratoList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/contrato/:id/edit",
-          element: <ContratoForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.contrato
+                  .ocx_vendas_licitacoes_contrato_editar
+              }
+            >
+              <ContratoList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/pedido-venda",

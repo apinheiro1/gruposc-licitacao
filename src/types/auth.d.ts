@@ -37,6 +37,11 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_cadastrochecklist_editar: string;
         ocx_vendas_licitacoes_cadastrochecklist_excluir: string;
       };
+      contrato: {
+        ocx_vendas_licitacoes_contrato_visualizar: string;
+        ocx_vendas_licitacoes_contrato_criar: string;
+        ocx_vendas_licitacoes_contrato_editar: string;
+      };
     };
   }
 
