@@ -17,7 +17,7 @@ import { RiAddFill } from 'react-icons/ri';
 import {
   PropostaApiList,
   ChecklistFilterForm,
-  ChecklistTypesUtils,
+  PropostaTypesUtils,
 } from '../types/PropostaTypes';
 import { PropostaStatus, PropostaStatusItem } from '../constants/PropostaConstants';
 import ProdutoService from '../services/ProdutoService';
@@ -25,7 +25,7 @@ import ModalidadeService from '../services/ModalidadeService';
 import AnalistaService from '../services/AnalistaService';
 import FabricanteService from '../services/FabricanteService';
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
-import ChecklistService from '../services/ChecklistService';
+import PropostaService from '../services/PropostaService';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
@@ -89,8 +89,8 @@ export function PropostaList() {
     setLoadingChecklist(true);
 
     try {
-      const response = await ChecklistService.list(
-        ChecklistTypesUtils.toApiFilter(filters, {
+      const response = await PropostaService.list(
+        PropostaTypesUtils.toApiFilter(filters, {
           pageNumber: page,
           pageSize,
         })
@@ -133,7 +133,7 @@ export function PropostaList() {
     queryFn: () =>
       ProdutoService.list().then((data) =>
         data.map((item) => ({
-          label: `${item.itemDescricao} (${item.itemId})`,
+          label: `${item.itemId} - ${item.itemDescricao}`,
           value: item.itemId
         }))
       ),
@@ -164,10 +164,10 @@ export function PropostaList() {
   const { data: fabricantes } = useQuery<SelectOptionType[]>({
     queryKey: ['fabricantes'],
     queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.fabricanteNome,
-          value: item.fabricanteId,
+      FabricanteService.listFromPropostaItem().then((result) =>
+        result.data.map((item) => ({
+          label: item.descricao,
+          value: item.descricao,
         }))
       ),
   });
@@ -539,11 +539,11 @@ export function PropostaList() {
   }
 
   async function handleExportarRelatorio() {
-    const filtros = ChecklistTypesUtils.toApiFilter(filters);
+    const filtros = PropostaTypesUtils.toApiFilter(filters);
     try {
       let response;
 
-      response = await ChecklistService.gerarExcel({
+      response = await PropostaService.gerarExcel({
         ...filtros,
         exportarComo: 'Excel',
       });
