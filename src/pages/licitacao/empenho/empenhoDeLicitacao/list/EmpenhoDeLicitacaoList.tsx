@@ -32,7 +32,7 @@ import FilialService from '../../services/FilialService'
 import ModalidadesService from '../../services/ModalidadesService'
 import RepresentanteService from '../../services/RepresentanteService'
 import UfsFaturamentoService from '../../services/UfsFaturamentoService'
-import { EmpenhoApiList, EmpenhoFilterForm } from '../../types/EmpenhoTypes'
+import { EmpenhoApiList, EmpenhoFilterForm, EmpenhoTypesUtils } from '../../types/EmpenhoTypes'
 import { FabricanteApiList } from '../../types/FabricanteTypes'
 import { RepresentanteApiList } from '../../types/RepresentanteTypes'
 import { OcEmpenho } from './OcEmpenho'
@@ -42,33 +42,27 @@ import ProdutosService from '../../services/ProdutosService'
 const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
 
-const defaultFilters: EmpenhoFilterForm = {
+const defaultFilters: Partial<EmpenhoFilterForm> = {
   dataInicio: dayjs().subtract(1, "month").format('YYYY-MM-DD'),
   dataFim: dayjs().format('YYYY-MM-DD'),
   contratoLicitacaoId: '',
   empenhoCodigoId: '',
-  empenhoStatusId: '',
-  empenhoSituacao: '',
-  estabelecimentoId: '',
-  ufsFaturamento: '',
+  empenhoStatusId: null,
+  empenhoSituacao: null,
+  estabelecimentoId: null,
+  ufsFaturamento: null,
   ordemCompraNumero: '',
   clienteIdsERP: '',
   clienteRazaoSocial: '',
   clienteCNPJ: '',
-  fabricanteId: {
-    fabricanteId: '',
-    fabricanteNome: '',
-  },
-  itemId: '',
-  representanteId: {
-    representanteId: '',
-    representanteNome: '',
-  },
-  modalidadeId: '',
+  fabricanteId: null,
+  itemId: null,
+  representanteId: null,
+  modalidadeId: null,
   usuarioId: '',
 };
 
-const emptyFilters: EmpenhoFilterForm = {
+const emptyFilters: Partial<EmpenhoFilterForm> = {
   ...defaultFilters,
   dataInicio: '',
   dataFim: '',
@@ -90,7 +84,7 @@ export function EmpenhoDeLicitacaoList() {
     defaultValues: defaultFilters,
   });
 
-  const [filters, setFilters] = useState<EmpenhoFilterForm>(defaultFilters);
+  const [filters, setFilters] = useState<Partial<EmpenhoFilterForm>>(defaultFilters);
 
   const filialRef = useRef<AsyncAutocompleteRef>(null);
   const modalidadeRef = useRef<AsyncAutocompleteRef>(null);
@@ -170,7 +164,12 @@ export function EmpenhoDeLicitacaoList() {
     setLoadingData(true);
 
     try {
-      const response = await EmpenhosService.list(filters);
+      const response = await EmpenhosService.list(
+        EmpenhoTypesUtils.toApiFilter(filters, {
+          pageNumber: page,
+          pageSize,
+        })
+      );
 
       const { data: rows, hasNextPage } = response;
 
@@ -452,7 +451,7 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label='Status do empenho'
             name='empenhoStatusId'
@@ -466,7 +465,7 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label='Status financeiro'
             name='empenhoSituacao'
@@ -496,7 +495,7 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label='UF Faturamento'
             name='ufsFaturamento'

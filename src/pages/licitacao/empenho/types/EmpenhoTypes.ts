@@ -1,3 +1,5 @@
+import { SelectOptionType } from "gruposc-ui";
+
 export interface EmpenhoApiList {
   contratoLicitacaoFormatado: string;
   empenhoDocumento: string;
@@ -14,7 +16,7 @@ export interface EmpenhoApiList {
   ordemCompraNumero: string;
 }
 
-export interface EmpenhoFilterForm {
+export interface EmpenhoGetParams {
   dataInicio?: Date | string;
   dataFim?: Date | string;
   contratoLicitacaoId?: string;
@@ -27,17 +29,84 @@ export interface EmpenhoFilterForm {
   clienteIdsERP?: string;
   clienteRazaoSocial?: string;
   clienteCNPJ?: string;
-  fabricanteId?: {
-    fabricanteId: string;
-    fabricanteNome: string;
-  };
+  fabricanteId?: string;
   itemId?: string;
-  representanteId?: {
-    representanteId: string;
-    representanteNome: string;
-  };
+  representanteId?: string;
   modalidadeId?: string;
   usuarioId?: string;
+  pageSize?: number;
+  pageNumber?: number;
+}
+
+export interface EmpenhoFilterForm
+  extends Omit<
+  EmpenhoGetParams,
+  | "empenhoStatusId" 
+  | "empenhoSituacao"
+  | "estabelecimentoId"
+  | "ufsFaturamento"
+  | "fabricanteId"
+  | "itemId"
+  | "representanteId"
+  | "modalidadeId"
+  | "pageSize"
+  | "pageNumber"
+  > {
+    empenhoStatusId: SelectOptionType | null;
+    empenhoSituacao: SelectOptionType | null;
+    estabelecimentoId: SelectOptionType | null;
+    ufsFaturamento: SelectOptionType | null;
+    fabricanteId: SelectOptionType | null;
+    itemId: SelectOptionType | null;
+    representanteId: SelectOptionType | null;
+    modalidadeId: SelectOptionType | null;
+}
+
+function toApiFilter(
+  filter: Partial<EmpenhoFilterForm>,
+  pagination?: { pageNumber: number; pageSize: number }
+): Partial<EmpenhoGetParams> {
+  const cleaned: any = cleanFilter(filter);
+  let pagntion = {};
+
+  if (pagination != null) {
+    pagntion = { ...pagination, applyPagination: true };
+  }
+
+  return {
+    ...cleaned,
+    empenhoStatusId:
+      filter.empenhoStatusId != null ? filter.empenhoStatusId.value : null,
+    empenhoSituacao:
+      filter.empenhoSituacao != null ? filter.empenhoSituacao.value : null,
+    estabelecimentoId:
+      filter.estabelecimentoId != null ? filter.estabelecimentoId.value : null,
+    ufsFaturamento:
+      filter.ufsFaturamento != null ? filter.ufsFaturamento.value : null,
+    fabricanteId:
+      filter.fabricanteId != null ? filter.fabricanteId.value : null,
+    itemId:
+      filter.itemId != null ? filter.itemId.value : null,
+    representanteId:
+      filter.representanteId != null ? filter.representanteId.value : null,
+    modalidadeId:
+      filter.modalidadeId != null ? filter.modalidadeId.value : null,
+    ...pagntion,
+  };
+}
+
+function cleanFilter<T extends object>(obj: T): Partial<T> {
+  return Object.entries(obj).reduce((acc, [key, value]) => {
+    const isEmptyArray = Array.isArray(value) && value.length === 0;
+    const isEmptyString = value === "";
+    const isNullOrUndefined = value === null || value === undefined;
+
+    if (!isEmptyArray && !isEmptyString && !isNullOrUndefined) {
+      acc[key as keyof T] = value;
+    }
+
+    return acc;
+  }, {} as Partial<T>);
 }
 
 export interface ItemEmpenho {
@@ -148,5 +217,8 @@ export interface EmpenhoRequestAprovadorEmpenho {
 }
 
 
+export const EmpenhoTypesUtils = {
+  toApiFilter,
+};
 
 
