@@ -200,7 +200,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_analistas_criar
               }
             >
-              <AnalistaList />
+              <AnalistaForm />
             </RouteGuard>
           ),
         },
@@ -214,7 +214,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_analistas_editar
               }
             >
-              <AnalistaList />
+              <AnalistaForm />
             </RouteGuard>
           ),
         },
