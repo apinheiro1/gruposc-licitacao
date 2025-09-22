@@ -48,7 +48,7 @@ const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
 const defaultFilters: Partial<ChecklistFilterForm> = {
   checkListId: "",
   edital: "",
-  modalidade: [],
+  modalidades: [],
   dataCriacaoDe: dayjs().subtract(3, "month").format("YYYY-MM-DD"),
   dataCriacaoAte: dayjs().format("YYYY-MM-DD"),
   respCaptacao: "",
@@ -58,7 +58,7 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   status: [],
   razaoSocial: "",
   cnpj: "",
-  uf: [],
+  ufs: [],
   produto: null,
   fabricante: null,
 };
@@ -135,7 +135,7 @@ export function ChecklistList() {
     queryKey: ["produtos"],
     queryFn: () =>
       ProdutoService.list().then((data) =>
-        data.map((item) => ({ label: item.itemDescricao, value: item.itemId }))
+        data.map((item) => ({ label: `${item.itemId} - ${item.itemDescricao}`, value: item.itemId }))
       ),
   });
 
@@ -413,7 +413,7 @@ export function ChecklistList() {
           <AutocompleteControl
             control={control}
             label="Modalidade"
-            name="modalidade"
+            name="modalidades"
             multiple
             options={modalidades}
           />
@@ -439,7 +439,7 @@ export function ChecklistList() {
           <AutocompleteControl
             control={control}
             label="UF"
-            name="uf"
+            name="ufs"
             multiple
             options={Object.values(EstadosBrasil)}
           />

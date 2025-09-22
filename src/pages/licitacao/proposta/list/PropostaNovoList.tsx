@@ -148,6 +148,7 @@ export function PropostaNovoList() {
         },
       },
       { field: 'clienteCNPJ', headerName: 'CNPJ', minWidth: 150 },
+      { field: 'clienteId', headerName: 'COD.CLIENTE', minWidth: 150 },
       { field: 'razao', headerName: 'RAZÃO SOCIAL', minWidth: 200 },
       { field: 'uf', headerName: 'UF', minWidth: 80 },
       { field: 'icms', headerName: 'ICMS', minWidth: 80 },
