@@ -19,13 +19,13 @@ import { roleConstants, useRolePermissions } from "@gruposc/auth";
 const componentRoles = {
   visualizar:
     roleConstants.licitacao.signatario_proposta
-      .ocx_vendas_licitacoes_signatario_proposta_visualizar,
+      .ocx_vendas_licitacoes_signatarioproposta_visualizar,
     criar:
     roleConstants.licitacao.signatario_proposta
-      .ocx_vendas_licitacoes_signatario_proposta_criar,
+      .ocx_vendas_licitacoes_signatarioproposta_criar,
     editar:
     roleConstants.licitacao.signatario_proposta
-      .ocx_vendas_licitacoes_signatario_proposta_editar,
+      .ocx_vendas_licitacoes_signatarioproposta_editar,
 } as const;
 
 function getApiFilters(filters: ResponsavelFilterForm) {

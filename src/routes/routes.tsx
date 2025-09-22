@@ -267,7 +267,7 @@ const appRouter = createBrowserRouter(
             <RouteGuard
               role={
                 roleConstants.licitacao.signatario_proposta
-                  .ocx_vendas_licitacoes_signatario_proposta_visualizar
+                  .ocx_vendas_licitacoes_signatarioproposta_visualizar
               }
             >
               <SignatarioList />
@@ -281,7 +281,7 @@ const appRouter = createBrowserRouter(
             <RouteGuard
               role={
                 roleConstants.licitacao.signatario_proposta
-                  .ocx_vendas_licitacoes_signatario_proposta_criar
+                  .ocx_vendas_licitacoes_signatarioproposta_criar
               }
             >
               <SignatarioList />
@@ -295,7 +295,7 @@ const appRouter = createBrowserRouter(
             <RouteGuard
               role={
                 roleConstants.licitacao.signatario_proposta
-                  .ocx_vendas_licitacoes_signatario_proposta_editar
+                  .ocx_vendas_licitacoes_signatarioproposta_editar
               }
             >
               <SignatarioList />

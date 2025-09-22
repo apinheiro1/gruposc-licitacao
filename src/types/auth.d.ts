@@ -27,9 +27,9 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_processo_editar: string;
       };
       signatario_proposta: {
-        ocx_vendas_licitacoes_signatario_proposta_visualizar: string;
-        ocx_vendas_licitacoes_signatario_proposta_criar: string;
-        ocx_vendas_licitacoes_signatario_proposta_editar: string;
+        ocx_vendas_licitacoes_signatarioproposta_visualizar: string;
+        ocx_vendas_licitacoes_signatarioproposta_criar: string;
+        ocx_vendas_licitacoes_signatarioproposta_editar: string;
       };
       cadastro_checklist: {
         ocx_vendas_licitacoes_cadastrochecklist_visualizar: string;
