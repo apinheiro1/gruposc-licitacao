@@ -38,7 +38,7 @@ function getApiFilters(filters: LicitacaoFilterForm) {
 }
 
 const componentRoles = {
-  aprovar:
+  visualizar:
     roleConstants.licitacao.relatorios_licitacao
       .ocx_financeiro_empenhos_log_visualizar,
   exportar:

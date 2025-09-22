@@ -38,7 +38,7 @@ function getApiFilters(filters: LogEmpenhoFilterForm) {
 }
 
 const componentRoles = {
-  aprovar:
+  visualizar:
     roleConstants.licitacao.log_empenho
       .ocx_financeiro_empenhos_log_visualizar,
   exportar:
