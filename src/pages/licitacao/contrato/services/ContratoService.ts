@@ -39,7 +39,7 @@ class ContratoService {
 
   create = (data?: any) => {
     return apiBaseContratoMutation<any>({
-      url: "/contrato/licitacoes/adicionar-contrato",
+      url: "/contrato/licitacoes/adicionar-atualizar-contrato",
       method: "POST",
       data,
     });
