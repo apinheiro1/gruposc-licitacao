@@ -312,8 +312,10 @@ export default function PropostaForm() {
 
   const proposta = propostaData?.find((p) => String(p.propostaId) === id);
   const mostrarBotaoContrato =
-    proposta?.listPropostaItem?.some((item) => item.statusItem === "gan") &&
-    initialStatus === "adj" && proposta?.contratoLicitacao.contratoStatusId == null;
+    Array.isArray(proposta?.listPropostaItem) &&
+    proposta.listPropostaItem.some((item) => item?.statusItem === "gan") &&
+    initialStatus === "adj" &&
+    (proposta?.contratoLicitacao?.contratoStatusId === undefined || proposta?.contratoLicitacao?.contratoStatusId === null || proposta?.contratoLicitacao?.contratoStatusId === "");
   const mostrarBotaoAtualizarContrato =
     proposta?.contratoLicitacao.contratoStatusId == 'PendenteAprovacao';
 
@@ -552,6 +554,7 @@ export default function PropostaForm() {
   const handleCloseModalContrato = () => {
     setOpenFormItemContrato(false);
     setSelectedItemContrato(null);
+    refetchChecklistData();
   };
 
 
