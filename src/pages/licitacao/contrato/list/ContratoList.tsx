@@ -69,13 +69,13 @@ const defaultFilters: Partial<ContratoFilterForm> = {
 };
 
 const componentRoles = {
-  aprovar:
+  visualizar:
     roleConstants.licitacao.contratos
       .ocx_vendas_licitacoes_contratos_visualizar,
-  reprovar:
+  criar:
     roleConstants.licitacao.contratos
       .ocx_vendas_licitacoes_contratos_criar,
-  exportar:
+  editar:
     roleConstants.licitacao.contratos
       .ocx_vendas_licitacoes_contratos_editar,
 } as const;

@@ -54,7 +54,7 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
 };
 
 const componentRoles = {
-  aprovar:
+  visualizar:
     roleConstants.licitacao.pedido_vendas
       .ocx_vendas_licitacoes_pedido_vendas_visualizar,
   cancelar:
