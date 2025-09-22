@@ -26,11 +26,24 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_processo_criar: string;
         ocx_vendas_licitacoes_processo_editar: string;
       };
+      responsavel_processo: {
+        ocx_vendas_licitacoes_processos_visualizar: string;
+        ocx_vendas_licitacoes_processos_criar: string;
+        ocx_vendas_licitacoes_processos_editar: string;
+      };
       signatario_proposta: {
         ocx_vendas_licitacoes_signatarioproposta_visualizar: string;
         ocx_vendas_licitacoes_signatarioproposta_criar: string;
         ocx_vendas_licitacoes_signatarioproposta_editar: string;
       };
+      checklist: {
+        ocx_vendas_licitacoes_checklists_visualizar: string;
+        ocx_vendas_licitacoes_checklists_criar: string;
+        ocx_vendas_licitacoes_checklists_editar: string;
+        ocx_vendas_licitacoes_checklists_remover: string;
+        ocx_vendas_licitacoes_checklists_exportar_detalhado: string;
+        ocx_vendas_licitacoes_checklists_exportar_resumido: string;
+      },
       cadastro_checklist: {
         ocx_vendas_licitacoes_cadastrochecklist_visualizar: string;
         ocx_vendas_licitacoes_cadastrochecklist_criar: string;
@@ -42,6 +55,12 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_contratos_criar: string;
         ocx_vendas_licitacoes_contratos_editar: string;
       };
+      empenho: {
+        ocx_vendas_licitacoes_empenhos_visualizar: string;
+        ocx_vendas_licitacoes_empenhos_editar: string;
+        ocx_vendas_licitacoes_empenhos_criar: string;
+        ocx_vendas_licitacoes_empenhos_exportar: string;
+    };
       importacao: {
         ocx_vendas_licitacoes_concorrentes_visualizar: string;
         ocx_vendas_licitacoes_concorrentes_criar: string;
@@ -70,6 +89,19 @@ declare module "@gruposc/auth" {
       relatorios_licitacao: {
         ocx_financeiro_empenhos_log_visualizar: string;
         ocx_financeiro_empenhos_log_exportar: string;
+      };
+      aprovadores_contrato: {
+        ocx_vendas_licitacoes_aprovadorescontrato_listanaoselecionados_visualizar: string;
+        ocx_vendas_licitacoes_aprovadorescontrato_listaselecionados_visualizar: string;
+        ocx_vendas_licitacoes_aprovadorescontrato_listanaoselecionados_adicionar: string;
+        ocx_vendas_licitacoes_aprovadorescontrato_listaselecionados_remover: string;
+      };
+      aprovadores_empenho: {
+        ocx_vendas_empenhos_aprovar_visualizar: string;
+        ocx_vendas_empenhos_aprovar_exportar: string;
+        ocx_vendas_empenhos_aprovar_aprovar: string;
+        ocx_vendas_empenhos_aprovar_reprovar: string;
+        ocx_vendas_empenhos_aprovar_log: string;
       };
     };
   }
