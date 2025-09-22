@@ -1,4 +1,8 @@
 import { SelectOptionType } from "gruposc-ui";
+import { FabricanteApiList } from "./FabricanteTypes";
+import { RepresentanteApiList } from "./RepresentanteTypes";
+import { ProdutosApiList } from "./ProdutosTypes";
+import { ModalidadesApiList } from "./ModalidadesTypes";
 
 export interface EmpenhoApiList {
   contratoLicitacaoFormatado: string;
@@ -56,9 +60,13 @@ export interface EmpenhoFilterForm
     empenhoSituacao: SelectOptionType | null;
     estabelecimentoId: SelectOptionType | null;
     ufsFaturamento: SelectOptionType | null;
+    fabricante: FabricanteApiList | null;
     fabricanteId: SelectOptionType | null;
+    item: ProdutosApiList | null;
     itemId: SelectOptionType | null;
+    representante: RepresentanteApiList | null;
     representanteId: SelectOptionType | null;
+    modalidade: ModalidadesApiList | null;
     modalidadeId: SelectOptionType | null;
 }
 
@@ -84,13 +92,17 @@ function toApiFilter(
     ufsFaturamento:
       filter.ufsFaturamento != null ? filter.ufsFaturamento.value : null,
     fabricanteId:
-      filter.fabricanteId != null ? filter.fabricanteId.value : null,
+      filter.fabricante != null ? filter.fabricante.fabricanteId : null,
+    fabricante: null,
     itemId:
-      filter.itemId != null ? filter.itemId.value : null,
+    filter.item != null ? filter.item.itemId : null,
+    item: null,
     representanteId:
-      filter.representanteId != null ? filter.representanteId.value : null,
+      filter.representante != null ? filter.representante.representanteId : null,
+    representante: null,
     modalidadeId:
-      filter.modalidadeId != null ? filter.modalidadeId.value : null,
+      filter.modalidade != null ? filter.modalidade.modalidadeLicitacaoId : null,
+    modalidade: null,
     ...pagntion,
   };
 }
