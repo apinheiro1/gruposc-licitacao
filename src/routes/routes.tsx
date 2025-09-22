@@ -374,7 +374,7 @@ const appRouter = createBrowserRouter(
 
         {
           path: "/proposta/novo",
-          element: <PropostaNovoList />,
+          element: <ContratoForm />,
         },
 
         {
@@ -386,7 +386,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_contratos_criar
               }
             >
-              <ContratoList />
+              <ContratoForm />
             </RouteGuard>
           ),
         },
@@ -400,7 +400,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_contratos_editar
               }
             >
-              <ContratoList />
+              <ContratoForm />
             </RouteGuard>
           ),
         },
