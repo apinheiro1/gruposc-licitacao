@@ -236,7 +236,7 @@ export interface ContratoGetParams {
   clienteRazaoSocial?: string;
   propostaIdOrigem?: string;
   checklistOrigem?: string;
-  licitLab?: string[];
+  licitLab?: string;
   exportarComo?: string;
   pageSize?: number;
   pageNumber?: number;
@@ -253,7 +253,6 @@ export interface ContratoFilterForm
     | "representanteId"
     | "contratoStatusId"
     | "estabelecimentoId"
-    | "licitLab"
     | "pageSize"
     | "pageNumber"
   > {
@@ -265,7 +264,6 @@ export interface ContratoFilterForm
   representanteId: SelectOptionType[];
   contratoStatusId: SelectOptionType | null;
   estabelecimentoId: SelectOptionType | null;
-  licitLab: SelectOptionType[];
 }
 
 export interface ContratoApi {
@@ -361,15 +359,11 @@ function toApiFilter(
         : null,
     statusLab:
       filter.statusLab.length > 0
-        ? filter.statusLab.map((item) => String(item.value)).join(",")
+        ? filter.statusLab.map((item) => String(item.label)).join(",")
         : null,
     representanteId:
       filter.representanteId.length > 0
         ? filter.representanteId.map((item) => String(item.value)).join(",")
-        : null,
-    licitLab:
-      filter.licitLab.length > 0
-        ? filter.licitLab.map((item) => String(item.value)).join(",")
         : null,
     itemId:
       filter.itemId.length > 0

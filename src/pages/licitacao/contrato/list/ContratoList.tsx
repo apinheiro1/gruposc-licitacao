@@ -8,7 +8,6 @@ import {
   AgColDef,
   AgTable,
   ICellRendererParams,
-  AsyncAutocompleteControl,
 } from "gruposc-ui";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { useForm } from "react-hook-form";
@@ -64,7 +63,7 @@ const defaultFilters: Partial<ContratoFilterForm> = {
   clienteRazaoSocial: "",
   propostaIdOrigem: "",
   checklistOrigem: "",
-  licitLab: [],
+  licitLab: "",
   exportarComo: "",
 };
 
