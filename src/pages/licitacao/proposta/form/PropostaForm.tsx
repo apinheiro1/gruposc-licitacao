@@ -98,6 +98,10 @@ export default function PropostaForm() {
         procedencia: true,
         unidade: true,
         valorUnitOfertado: true,
+        statusItem: true,
+        resultado: true,
+        statusLab: true,
+        fabricante: true,
 
       }
     }
@@ -307,9 +311,13 @@ export default function PropostaForm() {
 
 
   const proposta = propostaData?.find((p) => String(p.propostaId) === id);
-  const mostrarBotao =
+  const mostrarBotaoContrato =
     proposta?.listPropostaItem?.some((item) => item.statusItem === "gan") &&
-    initialStatus === "adj";
+    initialStatus === "adj" && proposta?.contratoLicitacao.contratoStatusId == null;
+  const mostrarBotaoAtualizarContrato =
+    proposta?.contratoLicitacao.contratoStatusId == 'PendenteAprovacao';
+
+
 
   const [value, setValue1] = useState(initialTab);
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
@@ -440,6 +448,76 @@ export default function PropostaForm() {
       toast.error('Devem existir itens adicionados');
     }
   }
+
+
+  function atualizarContrato(data: PropostaFormData) {
+    if (productItems.length > 0) {
+      if (0 === 0) {
+        const payload = PropostaTypesUtils.toSaveApi(
+          data,
+          productItems
+        );
+        PropostaService.atualizarContrato(payload)
+          .then((response) => {
+            if (response == "") {
+              toast.success('Salvo com sucesso!');
+              refetchChecklistData();
+              if (statusProcesso) {
+                const raw = statusProcesso?.value ?? statusProcesso;
+                const status = typeof raw === "string" ? raw : "";
+                setCamposLiberados(getCamposLiberados(status));
+              }
+
+            } else {
+              toast.error('Algo impediu de salvar o registro!');
+            }
+            return response;
+          })
+          .catch(({ response }) => {
+            if (response?.data) {
+
+              if (response?.data) {
+                const apiErrors = response.data as { field: string; message: string }[];
+                applyApiErrors<PropostaFormData>(apiErrors, setError);
+                applyApiErrorsForGrid(apiErrors, setErrosNaGrid);
+              }
+
+              let messages: string[] = [];
+              // Se vier como string única com "\n"
+              if (typeof response.data.error === "string") {
+                messages = response.data.error
+                  .split("\n")
+                  .map((msg: string) => msg.trim())
+                  .filter((msg: string) => msg.length > 0); // remove vazios
+              }
+
+              // Se também quiser exibir o "message" do backend
+              if (response.data.message) {
+                messages.unshift(response.data.message);
+              }
+
+              if (messages.length > 0) {
+                toast.error(() => (
+                  <Stack>
+                    {messages.map((msg, idx) => (
+                      <Typography key={idx} fontSize="0.8rem">
+                        {msg}
+                      </Typography>
+                    ))}
+                  </Stack>
+                ));
+              }
+            }
+          });
+      } else {
+        toast.error('Preencha corretamente todos os campos dos itens');
+      }
+    } else {
+      toast.error('Devem existir itens adicionados');
+    }
+  }
+
+
 
 
   function handleNewItem(item: any) {
@@ -643,17 +721,19 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<PropostaItemFormData>(
             "string",
             params,
             setProductItems,
           );
-
+          const originalItem = initialProductItems.find(item => item.propostaId === data.propostaId && item.sequencia === data.sequencia);
+          const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(data);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input  {...inputProps} />
+              <Input  {...inputProps} disabled={disabledFields.licitLab ?? false} />
             </Box>
           );
         },
@@ -813,6 +893,7 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<PropostaItemFormData>(
             "string",
@@ -820,10 +901,12 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
+          const originalItem = initialProductItems.find(item => item.propostaId === data.propostaId && item.sequencia === data.sequencia);
+          const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(data);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled={disabledFields.fabricante ?? false} />
             </Box>
           );
         },
@@ -887,6 +970,7 @@ export default function PropostaForm() {
         minWidth: 110,
         headerName: "Status",
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
+
           const inputProps = useCellSelectOnChange<PropostaItemFormData>(
             row!,
             "statusItem",
@@ -895,6 +979,8 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.["statusItem"]);
+          const originalItem = initialProductItems.find(item => item.propostaId === row.propostaId && item.sequencia === row.sequencia);
+          const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(row);
           return (
             <Box
               height="100%"
@@ -903,7 +989,7 @@ export default function PropostaForm() {
               alignItems="center"
               width="100%"
             >
-              <Select error={hasError} {...inputProps} fullWidth />
+              <Select error={hasError} {...inputProps} disabled={disabledFields.statusItem ?? false} fullWidth />
             </Box>
           );
         },
@@ -922,6 +1008,8 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.["resultado"]);
+          const originalItem = initialProductItems.find(item => item.propostaId === row.propostaId && item.sequencia === row.sequencia);
+          const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(row);
           return (
             <Box
               height="100%"
@@ -930,7 +1018,7 @@ export default function PropostaForm() {
               alignItems="center"
               width="100%"
             >
-              <Select error={hasError} {...inputProps} fullWidth />
+              <Select error={hasError} {...inputProps} disabled={disabledFields.resultado ?? false} fullWidth />
             </Box>
           );
         },
@@ -949,6 +1037,8 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.["statusLab"]);
+          const originalItem = initialProductItems.find(item => item.propostaId === row.propostaId && item.sequencia === row.sequencia);
+          const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(row);
           return (
             <Box
               height="100%"
@@ -957,7 +1047,7 @@ export default function PropostaForm() {
               alignItems="center"
               width="100%"
             >
-              <Select error={hasError} {...inputProps} fullWidth />
+              <Select error={hasError} {...inputProps} disabled={disabledFields.statusLab ?? false} fullWidth />
             </Box>
           );
         },
@@ -968,7 +1058,7 @@ export default function PropostaForm() {
         maxWidth: 50,
         cellRenderer: ({ data: row, node: { rowIndex } }): React.JSX.Element => (
           <Stack direction="row" alignItems="center" justifyContent="center" height="100%">
-            <IconButton>
+            <IconButton disabled={initialStatus === "per"}>
               <MdAddBox onClick={() => handleNewItem(row)} />
             </IconButton>
           </Stack>
@@ -988,7 +1078,7 @@ export default function PropostaForm() {
               cursor: "default",
             }}
           >
-            <Button variant="outlined" color="primary" onClick={() => handleNewItemConcorrente(row)}>
+            <Button variant="outlined" color="primary" disabled={initialStatus === "per"} onClick={() => handleNewItemConcorrente(row)}>
               {row?.listConcorrentes?.length} Concorrentes
             </Button>
           </Stack>
@@ -1141,9 +1231,15 @@ export default function PropostaForm() {
                               <Stack spacing={1} alignItems="center">
                                 <Stack direction="row" spacing={2}>
 
-                                  {mostrarBotao && (
+                                  {mostrarBotaoContrato && (
                                     <Button variant='contained' color='primary' onClick={() => handleNewItemContrato(id)} >
                                       Gerar Contrato
+                                    </Button>
+                                  )}
+
+                                  {mostrarBotaoAtualizarContrato && (
+                                    <Button variant='contained' color='primary' onClick={handleSubmit((data) => atualizarContrato(data))} >
+                                      Atualizar Contrato
                                     </Button>
                                   )}
 
