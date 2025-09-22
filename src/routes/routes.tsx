@@ -52,7 +52,7 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.checklist
+                roleConstants.licitacao.cadastro_checklist
                   .ocx_vendas_licitacoes_cadastrochecklist_visualizar
               }
             >
@@ -65,7 +65,7 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.checklist
+                roleConstants.licitacao.cadastro_checklist
                   .ocx_vendas_licitacoes_cadastrochecklist_criar
               }
             >
@@ -78,7 +78,7 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.checklist
+                roleConstants.licitacao.cadastro_checklist
                   .ocx_vendas_licitacoes_cadastrochecklist_excluir
               }
             >
@@ -266,8 +266,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.signatario
-                  .ocx_vendas_licitacoes_signatario_visualizar
+                roleConstants.licitacao.signatario_proposta
+                  .ocx_vendas_licitacoes_signatario_proposta_visualizar
               }
             >
               <SignatarioList />
@@ -280,8 +280,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.signatario
-                  .ocx_vendas_licitacoes_signatario_criar
+                roleConstants.licitacao.signatario_proposta
+                  .ocx_vendas_licitacoes_signatario_proposta_criar
               }
             >
               <SignatarioList />
@@ -294,8 +294,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.signatario
-                  .ocx_vendas_licitacoes_signatario_editar
+                roleConstants.licitacao.signatario_proposta
+                  .ocx_vendas_licitacoes_signatario_proposta_editar
               }
             >
               <SignatarioList />
@@ -308,8 +308,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.contrato
-                  .ocx_vendas_licitacoes_contrato_visualizar
+                roleConstants.licitacao.contratos
+                  .ocx_vendas_licitacoes_contratos_visualizar
               }
             >
               <ContratoList />
@@ -334,8 +334,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.dados_loja
-                  .ocx_vendas_licitacoes_dados_loja_visualizar
+                roleConstants.licitacao.estabelecimentos_cnpj
+                  .ocx_vendas_licitacoes_dadosloja_visualizar
               }
             >
               <DadosLojaList />
@@ -348,8 +348,8 @@ const appRouter = createBrowserRouter(
            element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.dados_loja
-                  .ocx_vendas_licitacoes_dados_loja_editar
+                roleConstants.licitacao.estabelecimentos_cnpj
+                  .ocx_vendas_licitacoes_dadosloja_editar
               }
             >
               <DadosLojaList />
@@ -382,8 +382,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.contrato
-                  .ocx_vendas_licitacoes_contrato_criar
+                roleConstants.licitacao.contratos
+                  .ocx_vendas_licitacoes_contratos_criar
               }
             >
               <ContratoList />
@@ -396,8 +396,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.contrato
-                  .ocx_vendas_licitacoes_contrato_editar
+                roleConstants.licitacao.contratos
+                  .ocx_vendas_licitacoes_contratos_editar
               }
             >
               <ContratoList />

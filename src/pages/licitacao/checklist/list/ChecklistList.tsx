@@ -48,16 +48,16 @@ const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
 
 const componentRoles = {
   aprovar:
-    roleConstants.licitacao.checklist
+    roleConstants.licitacao.cadastro_checklist
       .ocx_vendas_licitacoes_cadastrochecklist_visualizar,
   reprovar:
-    roleConstants.licitacao.checklist
+    roleConstants.licitacao.cadastro_checklist
       .ocx_vendas_licitacoes_cadastrochecklist_criar,
   exportar:
-    roleConstants.licitacao.checklist
+    roleConstants.licitacao.cadastro_checklist
       .ocx_vendas_licitacoes_cadastrochecklist_editar,
   log_visualizar:
-    roleConstants.licitacao.checklist
+    roleConstants.licitacao.cadastro_checklist
       .ocx_vendas_licitacoes_cadastrochecklist_excluir,
 } as const;
 

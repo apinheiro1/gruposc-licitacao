@@ -38,6 +38,7 @@ import { downloadBlobFile } from '@/utils/downloadBlobFile';
 import { toast } from 'react-toastify'
 import { ChecklistStatus } from '../constants/PropostaConstants';
 import { PropostaGeradorForm } from '../form/PropostaGeradorForm';
+import { roleConstants, useRolePermissions } from '@gruposc/auth';
 const STATUS_CHECKLIST_STATUS = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
@@ -52,8 +53,28 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   clienteCnpj: '',
 };
 
+const componentRoles = {
+  aprovar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_visualizar,
+  cancelar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_cancelar,
+  cadastrar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_cadastrar,
+  editar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_editar,
+  exportar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_exportar,
+} as const;
+
 export function PropostaNovoList() {
   useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
+
+  const { permissions } = useRolePermissions(componentRoles);
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,

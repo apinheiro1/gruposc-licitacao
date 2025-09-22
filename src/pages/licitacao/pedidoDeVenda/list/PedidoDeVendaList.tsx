@@ -14,9 +14,30 @@ import { AtendenteModel, ClienteModel, EstabelecimentoModel, ItemModel, StatusMo
 import { PiDownloadSimple, PiX } from "react-icons/pi";
 import ModalFollowUp from "./modals/ModalFollowUp";
 import ModalCancelarPedido from "./modals/ModalCancelar";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
+
+const componentRoles = {
+  aprovar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_visualizar,
+  cancelar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_cancelar,
+  cadastrar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_cadastrar,
+  editar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_editar,
+  exportar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_exportar,
+} as const;
 
 export default function PedidoDeVendaList() {
   const pageSize = 50;
+
+  const { permissions } = useRolePermissions(componentRoles);
 
   const columns: AgColDef<PedidoModel, any>[] = [
     {
@@ -47,10 +68,13 @@ export default function PedidoDeVendaList() {
       minWidth: 72,
       maxWidth: 72,
       resizable: false,
-      cellRenderer: ({ data }) => {
-        let enabled = data.ehCancelavel;
+      cellRenderer: ({ data }): React.JSX.Element | null => {
+      const enabled = data.ehCancelavel;
+      if (
+        permissions.log_visualizar
+      ) {
         return (
-          <Stack direction='row' gap='4px'>
+          <Stack direction="row" gap="4px">
             <IconButton
               onClick={() => openPedidoCancelamento(data.pedidoId)}
               color={enabled ? "error" : "default"}
@@ -60,15 +84,22 @@ export default function PedidoDeVendaList() {
             </IconButton>
           </Stack>
         );
-      },
+      }
+
+      return null;
+    },
+
     },
     {
       minWidth: 72,
       maxWidth: 72,
       resizable: false,
-      cellRenderer: ({ data }) => {
+      cellRenderer: ({ data }): React.JSX.Element | null => {
+      if (
+        permissions.visualizar
+      ) {
         return (
-          <Stack direction='row' gap='4px'>
+          <Stack direction="row" gap="4px">
             <Link to={`/pedido-venda/${data.pedidoId}/edit`}>
               <IconButton>
                 <HiOutlineMagnifyingGlass />
@@ -76,7 +107,11 @@ export default function PedidoDeVendaList() {
             </Link>
           </Stack>
         );
-      },
+      }
+
+      return null;
+    },
+
     },
   ];
 

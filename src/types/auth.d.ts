@@ -17,30 +17,30 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_analistas_criar: string;
         ocx_vendas_licitacoes_analistas_editar: string;
       };
-      dados_loja: {
-        ocx_vendas_licitacoes_dados_loja_visualizar: string;
-        ocx_vendas_licitacoes_dados_loja_editar: string;
+      estabelecimentos_cnpj: {
+        ocx_vendas_licitacoes_dadosloja_visualizar: string;
+        ocx_vendas_licitacoes_dadosloja_editar: string;
       };
       processo: {
         ocx_vendas_licitacoes_processo_visualizar: string;
         ocx_vendas_licitacoes_processo_criar: string;
         ocx_vendas_licitacoes_processo_editar: string;
       };
-      signatario: {
-        ocx_vendas_licitacoes_signatario_visualizar: string;
-        ocx_vendas_licitacoes_signatario_criar: string;
-        ocx_vendas_licitacoes_signatario_editar: string;
+      signatario_proposta: {
+        ocx_vendas_licitacoes_signatario_proposta_visualizar: string;
+        ocx_vendas_licitacoes_signatario_proposta_criar: string;
+        ocx_vendas_licitacoes_signatario_proposta_editar: string;
       };
-      checklist: {
+      cadastro_checklist: {
         ocx_vendas_licitacoes_cadastrochecklist_visualizar: string;
         ocx_vendas_licitacoes_cadastrochecklist_criar: string;
         ocx_vendas_licitacoes_cadastrochecklist_editar: string;
         ocx_vendas_licitacoes_cadastrochecklist_excluir: string;
       };
-      contrato: {
-        ocx_vendas_licitacoes_contrato_visualizar: string;
-        ocx_vendas_licitacoes_contrato_criar: string;
-        ocx_vendas_licitacoes_contrato_editar: string;
+      contratos: {
+        ocx_vendas_licitacoes_contratos_visualizar: string;
+        ocx_vendas_licitacoes_contratos_criar: string;
+        ocx_vendas_licitacoes_contratos_editar: string;
       };
       importacao: {
         ocx_vendas_licitacoes_concorrentes_visualizar: string;
@@ -48,6 +48,28 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_concorrentes_editar: string;
         ocx_vendas_licitacoes_concorrentes_excluir: string;
         ocx_vendas_licitacoes_concorrentes_upload: string;
+      };
+      pedido_vendas: {
+        ocx_vendas_licitacoes_pedido_vendas_visualizar: string;
+        ocx_vendas_licitacoes_pedido_vendas_cancelar: string;
+        ocx_vendas_licitacoes_pedido_vendas_cadastrar: string;
+        ocx_vendas_licitacoes_pedido_vendas_editar: string;
+        ocx_vendas_licitacoes_pedido_vendas_exportar: string;
+      };
+      propostas: {
+        ocx_vendas_licitacoes_proposta_visualizar: string;
+        ocx_vendas_licitacoes_propostas_criar: string;
+        ocx_vendas_licitacoes_propostas_editar: string;
+        ocx_vendas_licitacoes_propostas_resumido: string;
+        ocx_vendas_licitacoes_propostas_detalhado: string;
+      };
+      log_empenho: {
+        ocx_financeiro_empenhos_log_visualizar: string;
+        ocx_financeiro_empenhos_log_exportar: string;
+      };
+      relatorios_licitacao: {
+        ocx_financeiro_empenhos_log_visualizar: string;
+        ocx_financeiro_empenhos_log_exportar: string;
       };
     };
   }
