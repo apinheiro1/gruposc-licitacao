@@ -420,8 +420,8 @@ function toSaveApi(
       contratoStatusDescricao: formData.contratoStatusDescricao,
       contratoStatusId: formData.contratoStatusId ?? "PendenteAprovacao",
       contratoLicitacaoProcesso: formData.contratoLicitacaoProcesso,
-      usuarioIdAlteracao: "",
-      usuarioIdCancelamento: "",
+      usuarioIdAlteracao: null,
+      usuarioIdCancelamento: null,
       acaoJudicial: formData.acaoJudicial ?? false,
       propostaIdOrigem: formData.propostaIdOrigem,
       ataRecebida: formData.ataRecebida ?? false,
@@ -432,8 +432,6 @@ function toSaveApi(
     },
     faturamentos: cnpjFaturamentoList?.map((item) => ({
       clienteId: item.clienteId,
-      contratoLicitacaoFaturamentoSeq:
-        item.contratoLicitacaoFaturamentoSeq ?? null,
     })),
     enderecos: enderecoFaturamentoList,
     itens: listaGridItens.map((item) => ({
