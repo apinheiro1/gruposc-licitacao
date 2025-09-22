@@ -198,7 +198,7 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/analistaresponsavel",
-           element: (
+          element: (
             <RouteGuard
               role={
                 roleConstants.licitacao.analista
@@ -363,7 +363,7 @@ const appRouter = createBrowserRouter(
 
         {
           path: "/dadosloja/edit",
-           element: (
+          element: (
             <RouteGuard
               role={
                 roleConstants.licitacao.estabelecimentos_cnpj
@@ -392,7 +392,7 @@ const appRouter = createBrowserRouter(
 
         {
           path: "/proposta/novo",
-          element: <ContratoForm />,
+          element: <PropostaNovoList />,
         },
 
         {

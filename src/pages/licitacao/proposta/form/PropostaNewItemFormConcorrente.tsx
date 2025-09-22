@@ -56,7 +56,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
     try {
       const response = await ConcorrentesService.list(item.propostaId.toString());
       const concorrentesFiltrados = response
-        .filter(c => c.sequencEdital === item.sequencia)
+        .filter(c => c.sequencEdital === item.sequencia.toString())
         .map((c, index) => ({
           ...c,
           posicao: index + 1,
@@ -156,7 +156,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
     try {
       const payload = concorrentes.map((c) => ({
         propostaId: item.propostaId,
-        sequencEdital: c.sequencEdital,
+        sequencEdital: c.sequencEdital.toString(),
         posicao: c.posicao,
         colocacao: c.colocacao,
         nomeConcorrente: c.nomeConcorrente,

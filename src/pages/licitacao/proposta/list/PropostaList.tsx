@@ -69,16 +69,16 @@ const componentRoles = {
   visualizar:
     roleConstants.licitacao.propostas
       .ocx_vendas_licitacoes_proposta_visualizar,
-    criar:
+  criar:
     roleConstants.licitacao.propostas
       .ocx_vendas_licitacoes_propostas_criar,
-    editar:
+  editar:
     roleConstants.licitacao.propostas
       .ocx_vendas_licitacoes_propostas_editar,
-    resumido:
+  resumido:
     roleConstants.licitacao.propostas
       .ocx_vendas_licitacoes_propostas_resumido,
-    detalhado:
+  detalhado:
     roleConstants.licitacao.propostas
       .ocx_vendas_licitacoes_propostas_detalhado,
 } as const;
@@ -264,25 +264,25 @@ export function PropostaList() {
       { field: 'lojaDescr', headerName: 'Loja' },
       {
         field: 'propostaId',
-        headerName: 'Actions',
+        headerName: 'Ações',
         width: 120,
         cellRenderer: ({ data: row }): React.JSX.Element | null => {
-        if (
-          permissions.visualizar
-        ) {
-          return (
-            <Stack direction="row" gap="4px">
-              <Link to={`/proposta/${row.propostaId}/edit`}>
-                <IconButton>
-                  <PiPencilSimple />
-                </IconButton>
-              </Link>
-            </Stack>
-          );
-        }
+          if (
+            permissions.visualizar
+          ) {
+            return (
+              <Stack direction="row" gap="4px">
+                <Link to={`/proposta/${row.propostaId}/edit`}>
+                  <IconButton>
+                    <PiPencilSimple />
+                  </IconButton>
+                </Link>
+              </Stack>
+            );
+          }
 
-        return null;
-      },
+          return null;
+        },
       },
     ];
     return columns;
