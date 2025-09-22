@@ -19,7 +19,7 @@ import { IconButton } from "@mui/material";
 import { useQuery } from '@tanstack/react-query';
 import { MdDelete } from "react-icons/md";
 import AutoSizer from "react-virtualized-auto-sizer";
-import ProdutoService from '../services/ProdutoService';
+import { useProdutosLogic } from '@/hooks/useProdutosLogic';
 import FabricanteService from '../services/FabricanteService';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import { ConcorrenteApiList } from "../types/ConcorrentesTypes";
@@ -111,16 +111,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
       ),
   });
 
-  const { data: produtos } = useQuery<SelectOptionType[]>({
-    queryKey: ['produtos'],
-    queryFn: () =>
-      ProdutoService.list().then((data) =>
-        data.map((item) => ({
-          label: `${item.itemDescricao} (${item.itemId})`,
-          value: item.itemDescricao
-        }))
-      ),
-  });
+  const { produtos } = useProdutosLogic();
 
 
   const dialog = useDialogConfirm<{ index: number }>();

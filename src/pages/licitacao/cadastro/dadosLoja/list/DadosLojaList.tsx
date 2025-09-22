@@ -23,6 +23,16 @@ import dadosLojaService from "../services/DadosLojaService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { useNavigate } from "react-router";
 import { PiPencilSimple } from "react-icons/pi";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
+
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.estabelecimentos_cnpj
+      .ocx_vendas_licitacoes_dadosloja_visualizar,
+  editar:
+    roleConstants.licitacao.estabelecimentos_cnpj
+      .ocx_vendas_licitacoes_dadosloja_editar,
+} as const;
 
 function getApiFilters(filters: DadosLojaFormList) {
   const { ...apiFilters } = filters;
@@ -30,6 +40,8 @@ function getApiFilters(filters: DadosLojaFormList) {
 }
 
 export function DadosLojaList() {
+  const { permissions } = useRolePermissions(componentRoles);
+
   const navigate = useNavigate();
   useDispatchRouteChangeEvent({ data: { title: "Estabelecimentos CNPJ" } });
   const [data, setData] = useState([]);
@@ -183,14 +195,22 @@ export function DadosLojaList() {
         headerName: "Actions",
         minWidth: 140,
         maxWidth: 140,
-        cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction="row" gap="4px">
-            <IconButton onClick={() => handleEdit(row)}>
-              <PiPencilSimple />
-            </IconButton>
-          </Stack>
-        ),
-      },
+        cellRenderer: ({ data: row }): React.JSX.Element | null => {
+            if (
+            permissions.editar
+            ) {
+            return (
+                <Stack direction="row" gap="4px">
+                <IconButton onClick={() => handleEdit(row)}>
+                    <PiPencilSimple />
+                </IconButton>
+                </Stack>
+            );
+            }
+        
+            return null;
+        },
+        },
     ];
 
     return columns;

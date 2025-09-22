@@ -29,7 +29,7 @@ import {
   ContratoTypesUtils,
 } from "../types/ContratoTypes";
 import { StatusLab } from "../constants/ContratoConstants";
-import ProdutoService from "../services/ProdutoService";
+import { useProdutosLogic } from "@/hooks/useProdutosLogic";
 import ModalidadeService from "../services/ModalidadeService";
 import FabricanteService from "../services/FabricanteService";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
@@ -41,8 +41,8 @@ import RepresentanteService from "../services/RepresentanteService";
 import ContratoService from "../services/ContratoService";
 import FilialService from "../services/FilialService";
 import { PiPencilSimple } from "react-icons/pi";
-import { ProdutoApiList } from "../types/ProdutoTypes";
 import { toast } from "react-toastify";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
 const STATUS_LAB = Object.values(StatusLab);
 
@@ -68,8 +68,23 @@ const defaultFilters: Partial<ContratoFilterForm> = {
   exportarComo: "",
 };
 
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.contratos
+      .ocx_vendas_licitacoes_contratos_visualizar,
+  criar:
+    roleConstants.licitacao.contratos
+      .ocx_vendas_licitacoes_contratos_criar,
+  editar:
+    roleConstants.licitacao.contratos
+      .ocx_vendas_licitacoes_contratos_editar,
+} as const;
+
 export function ContratoList() {
   useDispatchRouteChangeEvent({ data: { title: "Contrato/Licitação" } });
+
+  const { permissions } = useRolePermissions(componentRoles);
+
   const theme = useTheme();
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("lg"));
 
@@ -107,6 +122,8 @@ export function ContratoList() {
         }))
       ),
   });
+
+  const { produtos } = useProdutosLogic();
 
   const { data: filiais } = useQuery<SelectOptionType[]>({
     queryKey: ["filiais"],
@@ -164,20 +181,6 @@ export function ContratoList() {
     setCount(0);
   }, [filters]);
 
-  function fetchProdutos(
-    query: string,
-    page: number
-  ): Promise<ProdutoApiList[]> {
-    if (query?.length >= 3) {
-      return ProdutoService.list({
-        item: query,
-        pageNumber: page,
-        pageSize: 50,
-      }).then((response) => response.data ?? []);
-    }
-
-    return Promise.resolve([]);
-  }
 
   async function handleGetData(page: number) {
     setLoadingContratos(true);
@@ -285,17 +288,26 @@ export function ContratoList() {
         minWidth: 90,
         width: 90,
         flex: 0,
-        cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction="row" gap="4px">
-            <Tooltip title="Editar">
-              <Link to={`/contrato/${row.contratoLicitacaoSeq}/edit`}>
-                <IconButton>
-                  <PiPencilSimple />
-                </IconButton>
-              </Link>
-            </Tooltip>
-          </Stack>
-        ),
+        cellRenderer: ({ data: row }): React.JSX.Element | null => {
+          if (
+            permissions.editar
+          ) {
+            return (
+              <Stack direction="row" gap="4px">
+                <Tooltip title="Editar">
+                  <Link to={`/contrato/${row.contratoLicitacaoSeq}/edit`}>
+                    <IconButton>
+                      <PiPencilSimple />
+                    </IconButton>
+                  </Link>
+                </Tooltip>
+              </Stack>
+            );
+          }
+
+          return null;
+        },
+
       },
     ];
 
@@ -576,14 +588,12 @@ export function ContratoList() {
             xs: 12,
           }}
         >
-          <AsyncAutocompleteControl<ProdutoApiList>
+          <AutocompleteControl
             control={control}
             name="itemId"
             label="Produto"
-            fetchOptions={fetchProdutos}
-            getOptionLabel={(opt) => opt?.itemDescricao ?? ""}
-            getOptionKey={(opt) => opt.itemId}
-            paginated
+            options={produtos || []}
+            multiple
           />
         </Grid>
         <Grid

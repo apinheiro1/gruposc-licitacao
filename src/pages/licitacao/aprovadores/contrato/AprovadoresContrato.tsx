@@ -5,9 +5,27 @@ import { ListaNaoSelecionados } from './components/ListaNaoSelecionados'
 import { ListaSelecionados } from './components/ListaSelecionadoss'
 import { useEffect, useState, useCallback } from "react";
 import AprovadoresContratoService from "../services/AprovadoresContratoService";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
+
+const componentRoles = {
+  listanaoselecionados_visualizar:
+    roleConstants.licitacao.aprovadores_contrato
+      .ocx_vendas_licitacoes_aprovadorescontrato_listanaoselecionados_visualizar,
+  listaselecionados_visualizar:
+    roleConstants.licitacao.aprovadores_contrato
+      .ocx_vendas_licitacoes_aprovadorescontrato_listaselecionados_visualizar,
+  adicionar:
+    roleConstants.licitacao.aprovadores_contrato
+      .ocx_vendas_licitacoes_aprovadorescontrato_listanaoselecionados_adicionar,
+  remover:
+    roleConstants.licitacao.aprovadores_contrato
+      .ocx_vendas_licitacoes_aprovadorescontrato_listaselecionados_remover,
+} as const;
 
 export function AprovadoresContrato() {
   useDispatchRouteChangeEvent({ data: { title: "Aprovadores Contrato" } });
+
+  const { permissions } = useRolePermissions(componentRoles);
 
   const [tipoUsuario, setTipoUsuario] = useState<
     { label: string; value: string }[]

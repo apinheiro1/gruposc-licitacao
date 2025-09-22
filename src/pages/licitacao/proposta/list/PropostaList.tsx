@@ -20,7 +20,7 @@ import {
   PropostaTypesUtils,
 } from '../types/PropostaTypes';
 import { PropostaStatus, PropostaStatusItem } from '../constants/PropostaConstants';
-import ProdutoService from '../services/ProdutoService';
+import { useProdutosLogic } from '@/hooks/useProdutosLogic';
 import ModalidadeService from '../services/ModalidadeService';
 import AnalistaService from '../services/AnalistaService';
 import FabricanteService from '../services/FabricanteService';
@@ -34,6 +34,8 @@ import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
 import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
 import { toast } from 'react-toastify'
+import { roleConstants, useRolePermissions } from '@gruposc/auth';
+import { AprovarEmpenhoStatus } from '../../empenho/constants/AprovarEmpenhoConstants';
 
 const STATUS_PROCESSO = Object.values(PropostaStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
@@ -63,8 +65,28 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
   checkListOrigem: ''
 };
 
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.propostas
+      .ocx_vendas_licitacoes_proposta_visualizar,
+    criar:
+    roleConstants.licitacao.propostas
+      .ocx_vendas_licitacoes_propostas_criar,
+    editar:
+    roleConstants.licitacao.propostas
+      .ocx_vendas_licitacoes_propostas_editar,
+    resumido:
+    roleConstants.licitacao.propostas
+      .ocx_vendas_licitacoes_propostas_resumido,
+    detalhado:
+    roleConstants.licitacao.propostas
+      .ocx_vendas_licitacoes_propostas_detalhado,
+} as const;
+
 export function PropostaList() {
   useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
+
+  const { permissions } = useRolePermissions(componentRoles);
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,
@@ -124,20 +146,17 @@ export function PropostaList() {
       setCount(newCount);
       setLoadingChecklist(false);
     } catch (e) {
+      if (e.status === 400) {
+        const errorMessage = e.response.data?.error;
+        if (errorMessage.includes("Nenhum filtro foi definido")) {
+          toast.error("Erro ao obter propostas: Nenhum filtro foi definido para a seleção.")
+        };
+      }
       console.log('erro handleGetData', e);
     }
   }
 
-  const { data: produtos } = useQuery<SelectOptionType[]>({
-    queryKey: ['produtos'],
-    queryFn: () =>
-      ProdutoService.list().then((data) =>
-        data.map((item) => ({
-          label: `${item.itemId} - ${item.itemDescricao}`,
-          value: item.itemId
-        }))
-      ),
-  });
+  const { produtos } = useProdutosLogic();
 
   const { data: modalidades } = useQuery<SelectOptionType[]>({
     queryKey: ['modalidades'],
@@ -247,15 +266,23 @@ export function PropostaList() {
         field: 'propostaId',
         headerName: 'Actions',
         width: 120,
-        cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction='row' gap='4px'>
-            <Link to={`/proposta/${row.propostaId}/edit`}>
-              <IconButton>
-                <PiPencilSimple />
-              </IconButton>
-            </Link>
-          </Stack>
-        ),
+        cellRenderer: ({ data: row }): React.JSX.Element | null => {
+        if (
+          permissions.visualizar
+        ) {
+          return (
+            <Stack direction="row" gap="4px">
+              <Link to={`/proposta/${row.propostaId}/edit`}>
+                <IconButton>
+                  <PiPencilSimple />
+                </IconButton>
+              </Link>
+            </Stack>
+          );
+        }
+
+        return null;
+      },
       },
     ];
     return columns;

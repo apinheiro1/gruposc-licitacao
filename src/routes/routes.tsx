@@ -49,23 +49,68 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/checklist",
-          element: <ChecklistList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.checklist
+                  .ocx_vendas_licitacoes_checklists_visualizar
+              }
+            >
+              <ChecklistList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/checklist/novo",
-          element: <ChecklistForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.checklist
+                  .ocx_vendas_licitacoes_checklists_criar
+              }
+            >
+              <ChecklistForm />
+            </RouteGuard>
+          ),
         },
         {
           path: "/checklist/:id/edit",
-          element: <ChecklistForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.checklist
+                  .ocx_vendas_licitacoes_checklists_editar
+              }
+            >
+              <ChecklistForm />
+            </RouteGuard>
+          ),
         },
         {
           path: "/aprovadores/contrato",
-          element: <AprovadoresContrato />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.aprovadores_contrato
+                  .ocx_vendas_licitacoes_aprovadorescontrato_listanaoselecionados_visualizar
+              }
+            >
+              <AprovadoresContrato />
+            </RouteGuard>
+          ),
         },
         {
           path: "/aprovadores/empenho",
-          element: <AprovadoresEmpenho />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.aprovadores_empenho
+                  .ocx_vendas_empenhos_aprovar_visualizar
+              }
+            >
+              <AprovadoresEmpenho />
+            </RouteGuard>
+          ),
         },
         {
           path: "/aprovar-empenho",
@@ -94,7 +139,16 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/importacao-concorrentes",
-          element: <ConcorrenteList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.importacao
+                  .ocx_vendas_licitacoes_concorrentes_visualizar
+              }
+            >
+              <ConcorrenteList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/empenho/novo",
@@ -118,59 +172,167 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/importacao-concorrentes/edit",
-          element: <ConcorrentesForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.importacao
+                  .ocx_vendas_licitacoes_concorrentes_editar
+              }
+            >
+              <ConcorrentesForm />
+            </RouteGuard>
+          ),
         },
         {
           path: "/importacao-concorrentes/novo",
-          element: <ConcorrentesForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.importacao
+                  .ocx_vendas_licitacoes_concorrentes_criar
+              }
+            >
+              <ConcorrentesForm />
+            </RouteGuard>
+          ),
         },
         {
           path: "/analistaresponsavel",
-          element: <AnalistaList />,
+           element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.analista
+                  .ocx_vendas_licitacoes_analistas_visualizar
+              }
+            >
+              <AnalistaList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/analistaresponsavel/novo",
-          element: <AnalistaForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.analista
+                  .ocx_vendas_licitacoes_analistas_criar
+              }
+            >
+              <AnalistaForm />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/analistaresponsavel/edit",
-          element: <AnalistaForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.analista
+                  .ocx_vendas_licitacoes_analistas_editar
+              }
+            >
+              <AnalistaForm />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/responsavelprocesso",
-          element: <ProcessoList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.responsavel_processo
+                  .ocx_vendas_licitacoes_processos_visualizar
+              }
+            >
+              <ProcessoList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/responsavelprocesso/novo",
-          element: <ProcessoForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.responsavel_processo
+                  .ocx_vendas_licitacoes_processos_criar
+              }
+            >
+              <ProcessoForm />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/responsavelprocesso/edit",
-          element: <ProcessoForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.responsavel_processo
+                  .ocx_vendas_licitacoes_processos_editar
+              }
+            >
+              <ProcessoForm />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/signatarioproposta",
-          element: <SignatarioList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.signatario_proposta
+                  .ocx_vendas_licitacoes_signatarioproposta_visualizar
+              }
+            >
+              <SignatarioList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/signatarioproposta/novo",
-          element: <SignatarioForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.signatario_proposta
+                  .ocx_vendas_licitacoes_signatarioproposta_criar
+              }
+            >
+              <SignatarioForm />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/signatarioproposta/edit",
-          element: <SignatarioForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.signatario_proposta
+                  .ocx_vendas_licitacoes_signatarioproposta_editar
+              }
+            >
+              <SignatarioForm />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/contrato",
-          element: <ContratoList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.contratos
+                  .ocx_vendas_licitacoes_contratos_visualizar
+              }
+            >
+              <ContratoList />
+            </RouteGuard>
+          ),
         },
 
         {
@@ -187,12 +349,30 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/dadosloja",
-          element: <DadosLojaList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.estabelecimentos_cnpj
+                  .ocx_vendas_licitacoes_dadosloja_visualizar
+              }
+            >
+              <DadosLojaList />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/dadosloja/edit",
-          element: <DadosLojaForm />,
+           element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.estabelecimentos_cnpj
+                  .ocx_vendas_licitacoes_dadosloja_editar
+              }
+            >
+              <DadosLojaList />
+            </RouteGuard>
+          ),
         },
 
         {
@@ -212,17 +392,35 @@ const appRouter = createBrowserRouter(
 
         {
           path: "/proposta/novo",
-          element: <PropostaNovoList />,
+          element: <ContratoForm />,
         },
 
         {
           path: "/contrato/novo",
-          element: <ContratoForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.contratos
+                  .ocx_vendas_licitacoes_contratos_criar
+              }
+            >
+              <ContratoForm />
+            </RouteGuard>
+          ),
         },
 
         {
           path: "/contrato/:id/edit",
-          element: <ContratoForm />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.contratos
+                  .ocx_vendas_licitacoes_contratos_editar
+              }
+            >
+              <ContratoForm />
+            </RouteGuard>
+          ),
         },
         {
           path: "/pedido-venda",

@@ -26,7 +26,7 @@ import {
   ChecklistTypesUtils,
 } from "../types/ChecklistTypes";
 import { ChecklistStatus } from "../constants/ChecklistConstants";
-import ProdutoService from "../services/ProdutoService";
+import { useProdutosLogic } from "@/hooks/useProdutosLogic";
 import ModalidadeService from "../services/ModalidadeService";
 import FabricanteService from "../services/FabricanteService";
 import useDispatchRouteChangeEvent from "@/hooks/useDispatchRouteChangeEvent";
@@ -39,11 +39,33 @@ import { EstadosBrasil } from "@/globalTypes/EstadosDoBrasilConstants";
 import RelatorioSimplificadoService from "../services/RelatoriosExcelService";
 import { downloadBlobFile } from "@/utils/downloadBlobFile";
 import { toast } from "react-toastify";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
 const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
+
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_checklists_visualizar,
+  criar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_checklists_criar,
+  editar:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_checklists_editar,
+  remover:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_checklists_remover,
+  exportar_detalhado:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_checklists_exportar_detalhado,
+  exportar_resumido:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_checklists_exportar_resumido,
+} as const;
 
 const defaultFilters: Partial<ChecklistFilterForm> = {
   checkListId: "",
@@ -65,6 +87,8 @@ const defaultFilters: Partial<ChecklistFilterForm> = {
 
 export function ChecklistList() {
   useDispatchRouteChangeEvent({ data: { title: "Checklists" } });
+  
+  const { permissions } = useRolePermissions(componentRoles);
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,
@@ -131,13 +155,7 @@ export function ChecklistList() {
     }
   }
 
-  const { data: produtos } = useQuery<SelectOptionType[]>({
-    queryKey: ["produtos"],
-    queryFn: () =>
-      ProdutoService.list().then((data) =>
-        data.map((item) => ({ label: `${item.itemId} - ${item.itemDescricao}`, value: item.itemId }))
-      ),
-  });
+  const { produtos } = useProdutosLogic();
 
   const { data: modalidades } = useQuery<SelectOptionType[]>({
     queryKey: ["modalidades"],
@@ -326,18 +344,27 @@ export function ChecklistList() {
         field: "checkListId",
         headerName: "Actions",
         width: 120,
-        cellRenderer: ({ data: row }): React.JSX.Element => (
-          <Stack direction="row" gap="4px">
-            <Link to={`/checklist/${row.checkListId}/edit`}>
-              <IconButton>
-                <PiPencilSimple />
-              </IconButton>
-            </Link>
-            <IconButton onClick={() => handleRemoveItem(row.checkListId)}>
-              <MdDelete />
-            </IconButton>
-          </Stack>
-        ),
+        cellRenderer: ({ data: row }): React.JSX.Element | null => {
+          if (
+            permissions.editar
+          ) {
+            return (
+              <Stack direction="row" gap="4px">
+                <Link to={`/checklist/${row.checkListId}/edit`}>
+                  <IconButton>
+                    <PiPencilSimple />
+                  </IconButton>
+                </Link>
+                <IconButton onClick={() => handleRemoveItem(row.checkListId)}>
+                  <MdDelete />
+                </IconButton>
+              </Stack>
+            );
+          }
+
+          return null;
+        },
+
       },
     ];
 
