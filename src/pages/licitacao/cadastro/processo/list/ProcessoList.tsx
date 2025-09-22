@@ -18,14 +18,14 @@ import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
 const componentRoles = {
   visualizar:
-    roleConstants.licitacao.processo
-      .ocx_vendas_licitacoes_processo_visualizar,
+    roleConstants.licitacao.responsavel_processo
+      .ocx_vendas_licitacoes_processos_visualizar,
     criar:
-    roleConstants.licitacao.processo
-      .ocx_vendas_licitacoes_processo_criar,
+    roleConstants.licitacao.responsavel_processo
+      .ocx_vendas_licitacoes_processos_criar,
     editar:
-    roleConstants.licitacao.processo
-      .ocx_vendas_licitacoes_processo_editar,
+    roleConstants.licitacao.responsavel_processo
+      .ocx_vendas_licitacoes_processos_editar,
 } as const;
 
 function getApiFilters(filters: ResponsavelFilterForm) {

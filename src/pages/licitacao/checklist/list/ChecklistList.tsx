@@ -47,18 +47,24 @@ const STATUS_CHECKLIST = Object.values(ChecklistStatus).reduce((acc, item) => {
 }, {});
 
 const componentRoles = {
-  aprovar:
+  visualizar:
     roleConstants.licitacao.checklist
-      .ocx_vendas_licitacoes_cadastrochecklist_visualizar,
-  reprovar:
+      .ocx_vendas_licitacoes_checklists_visualizar,
+  criar:
     roleConstants.licitacao.checklist
-      .ocx_vendas_licitacoes_cadastrochecklist_criar,
-  exportar:
+      .ocx_vendas_licitacoes_checklists_criar,
+  editar:
     roleConstants.licitacao.checklist
-      .ocx_vendas_licitacoes_cadastrochecklist_editar,
-  log_visualizar:
+      .ocx_vendas_licitacoes_checklists_editar,
+  remover:
     roleConstants.licitacao.checklist
-      .ocx_vendas_licitacoes_cadastrochecklist_excluir,
+      .ocx_vendas_licitacoes_checklists_remover,
+  exportar_detalhado:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_checklists_exportar_detalhado,
+  exportar_resumido:
+    roleConstants.licitacao.checklist
+      .ocx_vendas_licitacoes_checklists_exportar_resumido,
 } as const;
 
 const defaultFilters: Partial<ChecklistFilterForm> = {

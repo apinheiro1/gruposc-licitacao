@@ -53,7 +53,7 @@ const appRouter = createBrowserRouter(
             <RouteGuard
               role={
                 roleConstants.licitacao.checklist
-                  .ocx_vendas_licitacoes_cadastrochecklist_visualizar
+                  .ocx_vendas_licitacoes_checklists_visualizar
               }
             >
               <ChecklistList />
@@ -66,10 +66,10 @@ const appRouter = createBrowserRouter(
             <RouteGuard
               role={
                 roleConstants.licitacao.checklist
-                  .ocx_vendas_licitacoes_cadastrochecklist_criar
+                  .ocx_vendas_licitacoes_checklists_criar
               }
             >
-              <ChecklistList />
+              <ChecklistForm />
             </RouteGuard>
           ),
         },
@@ -79,20 +79,38 @@ const appRouter = createBrowserRouter(
             <RouteGuard
               role={
                 roleConstants.licitacao.checklist
-                  .ocx_vendas_licitacoes_cadastrochecklist_excluir
+                  .ocx_vendas_licitacoes_checklists_editar
               }
             >
-              <ChecklistList />
+              <ChecklistForm />
             </RouteGuard>
           ),
         },
         {
           path: "/aprovadores/contrato",
-          element: <AprovadoresContrato />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.aprovadores_contrato
+                  .ocx_vendas_licitacoes_aprovadorescontrato_listanaoselecionados_visualizar
+              }
+            >
+              <AprovadoresContrato />
+            </RouteGuard>
+          ),
         },
         {
           path: "/aprovadores/empenho",
-          element: <AprovadoresEmpenho />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.aprovadores_empenho
+                  .ocx_vendas_empenhos_aprovar_visualizar
+              }
+            >
+              <AprovadoresEmpenho />
+            </RouteGuard>
+          ),
         },
         {
           path: "/aprovar-empenho",
@@ -180,7 +198,7 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/analistaresponsavel",
-           element: (
+          element: (
             <RouteGuard
               role={
                 roleConstants.licitacao.analista
@@ -200,7 +218,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_analistas_criar
               }
             >
-              <AnalistaList />
+              <AnalistaForm />
             </RouteGuard>
           ),
         },
@@ -214,7 +232,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_analistas_editar
               }
             >
-              <AnalistaList />
+              <AnalistaForm />
             </RouteGuard>
           ),
         },
@@ -224,8 +242,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.processo
-                  .ocx_vendas_licitacoes_processo_visualizar
+                roleConstants.licitacao.responsavel_processo
+                  .ocx_vendas_licitacoes_processos_visualizar
               }
             >
               <ProcessoList />
@@ -238,11 +256,11 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.processo
-                  .ocx_vendas_licitacoes_processo_criar
+                roleConstants.licitacao.responsavel_processo
+                  .ocx_vendas_licitacoes_processos_criar
               }
             >
-              <ProcessoList />
+              <ProcessoForm />
             </RouteGuard>
           ),
         },
@@ -252,11 +270,11 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.processo
-                  .ocx_vendas_licitacoes_processo_editar
+                roleConstants.licitacao.responsavel_processo
+                  .ocx_vendas_licitacoes_processos_editar
               }
             >
-              <ProcessoList />
+              <ProcessoForm />
             </RouteGuard>
           ),
         },
@@ -266,8 +284,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.signatario
-                  .ocx_vendas_licitacoes_signatario_visualizar
+                roleConstants.licitacao.signatario_proposta
+                  .ocx_vendas_licitacoes_signatarioproposta_visualizar
               }
             >
               <SignatarioList />
@@ -280,11 +298,11 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.signatario
-                  .ocx_vendas_licitacoes_signatario_criar
+                roleConstants.licitacao.signatario_proposta
+                  .ocx_vendas_licitacoes_signatarioproposta_criar
               }
             >
-              <SignatarioList />
+              <SignatarioForm />
             </RouteGuard>
           ),
         },
@@ -294,11 +312,11 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.signatario
-                  .ocx_vendas_licitacoes_signatario_editar
+                roleConstants.licitacao.signatario_proposta
+                  .ocx_vendas_licitacoes_signatarioproposta_editar
               }
             >
-              <SignatarioList />
+              <SignatarioForm />
             </RouteGuard>
           ),
         },
@@ -308,8 +326,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.contrato
-                  .ocx_vendas_licitacoes_contrato_visualizar
+                roleConstants.licitacao.contratos
+                  .ocx_vendas_licitacoes_contratos_visualizar
               }
             >
               <ContratoList />
@@ -334,8 +352,8 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.dados_loja
-                  .ocx_vendas_licitacoes_dados_loja_visualizar
+                roleConstants.licitacao.estabelecimentos_cnpj
+                  .ocx_vendas_licitacoes_dadosloja_visualizar
               }
             >
               <DadosLojaList />
@@ -345,11 +363,11 @@ const appRouter = createBrowserRouter(
 
         {
           path: "/dadosloja/edit",
-           element: (
+          element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.dados_loja
-                  .ocx_vendas_licitacoes_dados_loja_editar
+                roleConstants.licitacao.estabelecimentos_cnpj
+                  .ocx_vendas_licitacoes_dadosloja_editar
               }
             >
               <DadosLojaList />
@@ -382,11 +400,11 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.contrato
-                  .ocx_vendas_licitacoes_contrato_criar
+                roleConstants.licitacao.contratos
+                  .ocx_vendas_licitacoes_contratos_criar
               }
             >
-              <ContratoList />
+              <ContratoForm />
             </RouteGuard>
           ),
         },
@@ -396,11 +414,11 @@ const appRouter = createBrowserRouter(
           element: (
             <RouteGuard
               role={
-                roleConstants.licitacao.contrato
-                  .ocx_vendas_licitacoes_contrato_editar
+                roleConstants.licitacao.contratos
+                  .ocx_vendas_licitacoes_contratos_editar
               }
             >
-              <ContratoList />
+              <ContratoForm />
             </RouteGuard>
           ),
         },

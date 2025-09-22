@@ -30,15 +30,27 @@ import LogEmpennhoService from "../../services/RelatorioService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import FilialService from "../../services/FilialService";
 import dayjs from "dayjs";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
 function getApiFilters(filters: LogEmpenhoFilterForm) {
   const { ...apiFilters } = filters;
   return apiFilters;
 }
 
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.log_empenho
+      .ocx_financeiro_empenhos_log_visualizar,
+  exportar:
+    roleConstants.licitacao.log_empenho
+      .ocx_financeiro_empenhos_log_exportar,
+} as const;
+
 export function LogEmpenhoList() {
   useDispatchRouteChangeEvent({ data: { title: "Log Empenho" } });
 
+  const { permissions } = useRolePermissions(componentRoles);
+  
   const [dataPesquisaGrade, setDataPesquisaGrade] = useState([]);
   const [dataPesquisa, setDataPesquisa] = useState([]);
   const [loadingData, setLoadingData] = useState(true);

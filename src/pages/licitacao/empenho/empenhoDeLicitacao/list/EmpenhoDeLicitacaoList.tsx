@@ -39,6 +39,7 @@ import { OcEmpenho } from './OcEmpenho'
 import { ProdutosApiList } from '../../types/ProdutosTypes'
 import ProdutosService from '../../services/ProdutosService'
 import { ModalidadesApiList } from '../../types/ModalidadesTypes'
+import { roleConstants, useRolePermissions } from '@gruposc/auth'
 
 const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
@@ -69,8 +70,22 @@ const emptyFilters: Partial<EmpenhoFilterForm> = {
   dataFim: '',
 };
 
+const componentRoles = {
+  editar:
+    roleConstants.licitacao.empenho
+      .ocx_vendas_licitacoes_empenhos_editar,
+  criar:
+    roleConstants.licitacao.empenho
+      .ocx_vendas_licitacoes_empenhos_criar,
+  exportar:
+    roleConstants.licitacao.empenho
+      .ocx_vendas_licitacoes_empenhos_exportar,
+} as const;
+
 export function EmpenhoDeLicitacaoList() {
   useDispatchRouteChangeEvent({ data: { title: 'Empenhos' } });
+
+  const { permissions } = useRolePermissions(componentRoles);
 
   const navigate = useNavigate();
 
@@ -274,39 +289,49 @@ export function EmpenhoDeLicitacaoList() {
       {
         field: 'ordemCompraNumero',
         headerName: 'OC',
-        cellRenderer: ({ data: row, node: { rowIndex } }) => {
-          return (
-            <Stack
-              direction='row'
-              gap='4px'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <IconButton>
-                <HiOutlineMagnifyingGlass
-                  onClick={() => setOcIndex(rowIndex)}
-                />
-              </IconButton>
-            </Stack>
-          );
+        cellRenderer: ({ data: row, node: { rowIndex } }): React.JSX.Element | null => {
+          if (
+            permissions.visualizar
+          ) {
+            return (
+              <Stack
+                direction="row"
+                gap="4px"
+                justifyContent="center"
+                alignItems="center"
+              >
+                <IconButton>
+                  <HiOutlineMagnifyingGlass onClick={() => setOcIndex(rowIndex)} />
+                </IconButton>
+              </Stack>
+            );
+          }
+
+          return null;
         },
       },
       {
         field: 'ordemCompraNumero',
         headerName: '',
-        cellRenderer: ({ data: row }) => {
-          return (
-            <Stack
-              direction='row'
-              gap='4px'
-              justifyContent='center'
-              alignItems='center'
-            >
-              <IconButton onClick={() => handleEdit(row)}>
-                <HiOutlineMagnifyingGlass />
-              </IconButton>
-            </Stack>
-          );
+        cellRenderer: ({ data: row }): React.JSX.Element | null => {
+          if (
+            permissions.visualizar
+          ) {
+            return (
+              <Stack
+                direction="row"
+                gap="4px"
+                justifyContent="center"
+                alignItems="center"
+              >
+                <IconButton onClick={() => handleEdit(row)}>
+                  <HiOutlineMagnifyingGlass />
+                </IconButton>
+              </Stack>
+            );
+          }
+
+          return null;
         },
       },
     ];

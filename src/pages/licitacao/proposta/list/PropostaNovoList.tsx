@@ -4,7 +4,6 @@ import {
   CardFilter,
   InputControl,
   AutocompleteControl,
-  SelectOptionType,
   AgColDef,
   AgTable,
   formatCurrency,
@@ -17,43 +16,58 @@ import { MdAddBox } from 'react-icons/md';
 import { FaCircle } from 'react-icons/fa';
 import { RouterLink } from '@/components';
 import {
-  PropostaApiList,
   PropostaNovoApiList,
   ChecklistFilterForm,
   PropostaTypesUtils,
 } from '../types/PropostaTypes';
-import { PropostaStatus } from '../constants/PropostaConstants';
-import ProdutoService from '../services/ProdutoService';
-import ModalidadeService from '../services/ModalidadeService';
-import FabricanteService from '../services/FabricanteService';
+
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
 import PropostaService from '../services/PropostaService';
-import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
-import { Link } from 'react-router';
-import { EstadosBrasil } from '@/globalTypes/EstadosDoBrasilConstants';
-import RelatorioSimplificadoService from '../services/RelatoriosExcelService';
 import { downloadBlobFile } from '@/utils/downloadBlobFile';
-import { toast } from 'react-toastify'
 import { ChecklistStatus } from '../constants/PropostaConstants';
 import { PropostaGeradorForm } from '../form/PropostaGeradorForm';
+import { roleConstants, useRolePermissions } from '@gruposc/auth';
+
 const STATUS_CHECKLIST_STATUS = Object.values(ChecklistStatus).reduce((acc, item) => {
   acc[item.value] = item.label;
   return acc;
 }, {});
+
 
 const defaultFilters: Partial<ChecklistFilterForm> = {
   checkListId: '',
   dataCriacaoDe: dayjs().subtract(3, 'month').format('YYYY-MM-DD'),
   dataCriacaoAte: dayjs().format('YYYY-MM-DD'),
   clienteNome: '',
-  status: [],
+  status: '',
   clienteCnpj: '',
 };
 
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_visualizar,
+  cancelar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_cancelar,
+  cadastrar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_cadastrar,
+  editar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_editar,
+  exportar:
+    roleConstants.licitacao.pedido_vendas
+      .ocx_vendas_licitacoes_pedido_vendas_exportar,
+} as const;
+
+
 export function PropostaNovoList() {
   useDispatchRouteChangeEvent({ data: { title: 'Propostas de Licitação' } });
+
+  const { permissions } = useRolePermissions(componentRoles);
 
   const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
     defaultValues: defaultFilters,
@@ -78,10 +92,18 @@ export function PropostaNovoList() {
 
   async function handleGetData(page: number) {
     setLoadingChecklist(true);
+    const newObject = {
+      dataCriacaoDe: filters.dataCriacaoDe,
+      dataCriacaoAte: filters.dataCriacaoAte,
+      checkListOrigem: filters.checkListOrigem,
+      clienteCnpj: filters.clienteCnpj,
+      clienteNome: filters.clienteNome,
+      status: filters.status || "",
+    };
 
     try {
       const response = await PropostaService.listNovo(
-        PropostaTypesUtils.toApiFilter(filters, {
+        PropostaTypesUtils.toApiFilter(newObject, {
           pageNumber: page,
           pageSize,
         })
@@ -153,17 +175,17 @@ export function PropostaNovoList() {
       { field: 'uf', headerName: 'UF', minWidth: 80 },
       { field: 'icms', headerName: 'ICMS', minWidth: 80 },
       { field: 'totalTitulo', headerName: 'TOTAL TITULOS', minWidth: 200 },
-      { field: 'responsCaptacao', headerName: 'Respons. Captação', minWidth: 200 },
-      { field: "valorTotal", headerName: "Valor Total", minWidth: 200, cellRenderer: ({ data: row }) => formatCurrency(row.valorTotal) }, {
+      { field: 'responsCaptacao', headerName: 'RESPONS.CAPTAÇÃO', minWidth: 200 },
+      { field: "valorTotal", headerName: "VALOR TOTAL", minWidth: 200, cellRenderer: ({ data: row }) => formatCurrency(row.valorTotal) }, {
         field: 'dataCriacao',
-        headerName: 'Data Lançamento',
+        headerName: 'DATA LANÇAMENTO',
         minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataSessao).format('DD/MM/YYYY'),
       },
       {
         field: 'dtAbertura',
-        headerName: 'Data Abertura',
+        headerName: 'DATA ABERTURA',
         minWidth: 150,
         cellRenderer: ({ data: row }) =>
           dayjs(row.dataSessao).format('DD/MM/YYYY'),
@@ -171,7 +193,7 @@ export function PropostaNovoList() {
 
       {
         field: 'propostaId',
-        headerName: 'Actions',
+        headerName: 'Ações',
         minWidth: 170,
         cellRenderer: ({ data: row }): React.JSX.Element | null => {
           if (row.status !== ChecklistStatus.lib.value) {
@@ -314,14 +336,9 @@ export function PropostaNovoList() {
             control={control}
             label='Status'
             name='status'
-            options={Object.values(ChecklistStatus)}
-            getOptionLabel={(option) => {
-              if (option == null) return '';
-              if (typeof option === 'string') return option;
-              return option.label || '';
-            }}
+            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
             isOptionEqualToValue={(option, value) => option.value === value.value}
-            multiple
+            options={Object.values(ChecklistStatus)}
           />
         </Grid>
 

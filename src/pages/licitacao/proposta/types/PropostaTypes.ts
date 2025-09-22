@@ -139,10 +139,6 @@ export interface ContratoLicitacao {
   contratoSubStatusId: string;
 }
 
-
-
-
-
 export interface PropostaApiList {
   propostaId?: number;
   dataSessao?: string;
@@ -231,7 +227,6 @@ export interface ChecklistFilterForm
     PropostaGetParams,
     | "modalidadeId"
     | "modalidade"
-    | "status"
     | "statusItens"
     | "statusProcesso"
     | "orgaoUf"
@@ -245,7 +240,6 @@ export interface ChecklistFilterForm
 
   modalidade: Option<number>[];
   modalidadeId: Option<number>[];
-  status: Option[];
   statusItens: Option[];
   statusProcesso: Option[];
   orgaoUf: Option[];
@@ -283,13 +277,14 @@ function toApiFilter(
     ...cleaned,
     modalidade: cleaned.modalidade?.map?.((item) => item.value).join(','),
     modalidadeId: cleaned.modalidadeId?.map?.((item) => item.value).join(','),
-    status: cleaned.status?.map?.((item) => item.value).join(','),
     statusItens: cleaned.statusItens?.map?.((item) => item.value).join(','),
     statusProcesso: cleaned.statusProcesso?.map?.((item) => item.value).join(','),
     orgaoUf: cleaned.orgaoUf?.map?.((item) => item.value).join(','),
     itensId: cleaned.itensId?.map?.((item) => item.value).join(','),
     fabricantes: cleaned.fabricantes?.map?.((item) => item.value).join(','),
     analistasResponsaveis: cleaned.analistasResponsaveis?.map?.((item) => item.value).join(','),
+    status: (cleaned as any).status?.value ?? "",
+
     ...pagntion,
   };
 }

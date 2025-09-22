@@ -4,6 +4,14 @@ import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
 class PropostaService {
+
+    listHistorico = (id?: any) => {
+        return apiBasePropostaQuery<ResponseHasNextType<PropostaNovoApiList>>({
+            url: `/${id}/historico`,
+            method: "GET"
+        })
+    };
+
     list = (params?: PropostaGetParams) => {
         const cleanedParams = removeUndefined(params ?? {});
         return apiBasePropostaQuery<ResponseHasNextType<PropostaApiList>>({
@@ -42,6 +50,14 @@ class PropostaService {
         return apiBasePropostaMutation<any>({
             url: `/proposta/GerarNovoContrato?contratatoLicitacaoId=${contratatoLicitacaoId}&contratoLicitacaoVigencia=${contratoLicitacaoVigencia}&propostaId=${propostaId}`,
             method: "Post"
+        })
+    };
+
+    atualizarContrato = (data?: any) => {
+        return apiBasePropostaMutation<any>({
+            url: `/proposta/AtualizarContrato`,
+            method: "PUT",
+            data,
         })
     };
 

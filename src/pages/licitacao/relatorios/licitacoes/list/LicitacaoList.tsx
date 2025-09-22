@@ -30,14 +30,26 @@ import {
   LicitacaoDefaultFilters,
   LicitacaoFilterForm,
 } from "../../types/LicitacaoTypes"
+import { roleConstants, useRolePermissions } from "@gruposc/auth"
 
 function getApiFilters(filters: LicitacaoFilterForm) {
   const { ...apiFilters } = filters;
   return apiFilters;
 }
 
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.relatorios_licitacao
+      .ocx_financeiro_empenhos_log_visualizar,
+  exportar:
+    roleConstants.licitacao.relatorios_licitacao
+      .ocx_financeiro_empenhos_log_exportar,
+} as const;
+
 export function LicitacaoList() {
   useDispatchRouteChangeEvent({ data: { title: "Relatório de Licitações" } });
+
+  const { permissions } = useRolePermissions(componentRoles);
 
   const [data, setData] = useState([]);
   const [loadingData, setLoadingData] = useState(true);

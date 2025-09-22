@@ -27,11 +27,11 @@ import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
 const componentRoles = {
   visualizar:
-    roleConstants.licitacao.dados_loja
-      .ocx_vendas_licitacoes_dados_loja_visualizar,
+    roleConstants.licitacao.estabelecimentos_cnpj
+      .ocx_vendas_licitacoes_dadosloja_visualizar,
   editar:
-    roleConstants.licitacao.dados_loja
-      .ocx_vendas_licitacoes_dados_loja_editar,
+    roleConstants.licitacao.estabelecimentos_cnpj
+      .ocx_vendas_licitacoes_dadosloja_editar,
 } as const;
 
 function getApiFilters(filters: DadosLojaFormList) {

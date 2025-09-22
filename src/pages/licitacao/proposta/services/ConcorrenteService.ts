@@ -11,7 +11,7 @@ class ConcorrentesService {
   };
   save = (data?: any, propostaId?: any, sequencEdital?: any) => {
     return apiBasePropostaMutation<any>({
-      url: `/concorrente/${propostaId}/${sequencEdital}/alessandro.ext`,
+      url: `/concorrente/${propostaId}/${sequencEdital}`,
       method: "POST",
       data,
     })

@@ -54,30 +54,9 @@ export function PropostaGeradorForm({
         })
         .catch(({ response }) => {
           if (response?.data) {
-
-            let messages: string[] = [];
-
-            if (typeof response.data.error === "string") {
-              messages = response.data.error
-                .split("\n")
-                .map((msg: string) => msg.trim())
-                .filter((msg: string) => msg.length > 0);
-            }
-
-            if (response.data.message) {
-              messages.unshift(response.data.message);
-            }
-
-            if (messages.length > 0) {
-              toast.error(() => (
-                <Stack>
-                  {messages.map((msg, idx) => (
-                    <Typography key={idx} fontSize="0.8rem">
-                      {msg}
-                    </Typography>
-                  ))}
-                </Stack>
-              ));
+            const { error } = response.data;
+            if (typeof error === "string" && error.trim().length > 0) {
+              toast.error(error.trim());
             }
           }
         });
