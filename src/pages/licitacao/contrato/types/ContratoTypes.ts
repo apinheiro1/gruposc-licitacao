@@ -8,7 +8,7 @@ import ClienteService from "../services/ClienteService";
 import { ClienteEnderecoApi } from "./ClienteTypes";
 import dayjs from "dayjs";
 
-const USUARIO_AUTHENTICADO = "jose.aletto";
+const USUARIO_AUTHENTICADO = "jose.neto.ext";
 
 export interface ChecklistGetApi {
   checkListId: number;
@@ -320,7 +320,7 @@ export interface ContratoApi {
     representanteNomeFaturamento: string;
     vinculado: boolean;
   }[];
-  contratoLicitacaoItem: [];
+  itens: [];
   enderecos: [];
 }
 
@@ -410,8 +410,15 @@ function toSaveApi(
       contratoLicitacaoDoctEfetivo: formData.contratoLicitacaoDoctEfetivo,
       contratoLicitacaoObservacoes: formData.contratoLicitacaoObservacoes ?? "",
       usuarioId: USUARIO_AUTHENTICADO,
+      contratoLicitacaoData: formData.contratoLicitacaoData,
       contratoLicitacaoDataEmissao: formData.contratoLicitacaoDataEmissao,
-      contratoStatusId: "PendenteAprovacao",
+      contratoLicitacaoDataAlteracao: formData.contratoLicitacaoDataAlteracao,
+      contratoLicitacaoDataCancelamento:
+        formData.contratoLicitacaoDataCancelamento,
+      contratoLicitacaoDataEncerramento:
+        formData.contratoLicitacaoDataEncerramento,
+      contratoStatusDescricao: formData.contratoStatusDescricao,
+      contratoStatusId: formData.contratoStatusId ?? "PendenteAprovacao",
       contratoLicitacaoProcesso: formData.contratoLicitacaoProcesso,
       usuarioIdAlteracao: "",
       usuarioIdCancelamento: "",
@@ -428,12 +435,11 @@ function toSaveApi(
       contratoLicitacaoFaturamentoSeq:
         item.contratoLicitacaoFaturamentoSeq ?? null,
     })),
-    enderecos: enderecoFaturamentoList?.map((item) => ({
+    enderecos: enderecoFaturamentoList,
+    itens: listaGridItens.map((item) => ({
       ...item,
+      itemIsentoIcms: item.itemIsentoIcms ?? false,
     })),
-    itens: [
-      // TODO
-    ],
     documentos: [
       // TODO
     ],
@@ -446,6 +452,7 @@ async function loadDataForm(data: ContratoApi): Promise<{
   cnpjFaturamento: Partial<CnpjFaturamentoFormApi>[];
   enderecoFaturamento: Partial<ClienteEnderecoApi>[];
   documentos: ContratoLicitacaoDocumentoFormApi[];
+  itens: ContratoItemFormData[];
 }> {
   const clienteId: ClienteApiList = {
     clienteId: data?.contratoLicitacao?.clienteId,
@@ -471,6 +478,24 @@ async function loadDataForm(data: ContratoApi): Promise<{
 
   return Promise.resolve({
     formData: {
+      contratoLicitacaoData:
+        data?.contratoLicitacao?.contratoLicitacaoData != null
+          ? dayjs(data?.contratoLicitacao?.contratoLicitacaoData).format(
+              "YYYY-MM-DD"
+            )
+          : null,
+      contratoLicitacaoDataAlteracao:
+        data?.contratoLicitacao?.contratoLicitacaoDataAlteracao != null
+          ? dayjs(
+              data?.contratoLicitacao?.contratoLicitacaoDataAlteracao
+            ).format("YYYY-MM-DD")
+          : null,
+      contratoLicitacaoDataCancelamento:
+        data?.contratoLicitacao?.contratoLicitacaoDataCancelamento != null
+          ? dayjs(
+              data?.contratoLicitacao?.contratoLicitacaoDataCancelamento
+            ).format("YYYY-MM-DD")
+          : null,
       acaoJudicial: data?.contratoLicitacao?.acaoJudicial ?? false,
       ataRecebida: data?.contratoLicitacao?.ataRecebida ?? false,
       multa: data?.contratoLicitacao?.multa ?? false,
@@ -544,6 +569,8 @@ async function loadDataForm(data: ContratoApi): Promise<{
     documentos: [
       // TODO
     ],
+    itens: data.itens,
+    // TEMOS QUE VER REMOÇÂO DE ITENS, ENDEREÇOS NA SEGUNDA!
   });
 }
 
