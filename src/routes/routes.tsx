@@ -200,7 +200,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_analistas_criar
               }
             >
-              <AnalistaList />
+              <AnalistaForm />
             </RouteGuard>
           ),
         },
@@ -214,7 +214,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_analistas_editar
               }
             >
-              <AnalistaList />
+              <AnalistaForm />
             </RouteGuard>
           ),
         },
@@ -242,7 +242,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_processo_criar
               }
             >
-              <ProcessoList />
+              <ProcessoForm />
             </RouteGuard>
           ),
         },
@@ -256,7 +256,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_processo_editar
               }
             >
-              <ProcessoList />
+              <ProcessoForm />
             </RouteGuard>
           ),
         },
@@ -284,7 +284,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_signatarioproposta_criar
               }
             >
-              <SignatarioList />
+              <SignatarioForm />
             </RouteGuard>
           ),
         },
@@ -298,7 +298,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_signatarioproposta_editar
               }
             >
-              <SignatarioList />
+              <SignatarioForm />
             </RouteGuard>
           ),
         },
@@ -374,7 +374,7 @@ const appRouter = createBrowserRouter(
 
         {
           path: "/proposta/novo",
-          element: <PropostaNovoList />,
+          element: <ContratoForm />,
         },
 
         {
@@ -386,7 +386,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_contratos_criar
               }
             >
-              <ContratoList />
+              <ContratoForm />
             </RouteGuard>
           ),
         },
@@ -400,7 +400,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_contratos_editar
               }
             >
-              <ContratoList />
+              <ContratoForm />
             </RouteGuard>
           ),
         },
