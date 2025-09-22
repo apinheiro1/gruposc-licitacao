@@ -242,7 +242,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_processo_criar
               }
             >
-              <ProcessoList />
+              <ProcessoForm />
             </RouteGuard>
           ),
         },
@@ -256,7 +256,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_processo_editar
               }
             >
-              <ProcessoList />
+              <ProcessoForm />
             </RouteGuard>
           ),
         },
@@ -284,7 +284,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_signatarioproposta_criar
               }
             >
-              <SignatarioList />
+              <SignatarioForm />
             </RouteGuard>
           ),
         },
@@ -298,7 +298,7 @@ const appRouter = createBrowserRouter(
                   .ocx_vendas_licitacoes_signatarioproposta_editar
               }
             >
-              <SignatarioList />
+              <SignatarioForm />
             </RouteGuard>
           ),
         },
