@@ -51,7 +51,7 @@ const defaultFilters: Partial<EmpenhoFilterForm> = {
   empenhoSituacao: null,
   estabelecimentoId: null,
   ufsFaturamento: null,
-  ordemCompraNumero: '',
+  empenhoOCNumero: '',
   clienteIdsERP: '',
   clienteRazaoSocial: '',
   clienteCNPJ: '',
@@ -119,7 +119,7 @@ export function EmpenhoDeLicitacaoList() {
           const id = String(item.estabelecimentoId).padStart(2, '0');
           return {
             label: `${id} - ${item.estabelecimentoRazaoSocial}`,
-            value: `${item.estabelecimentoId}-${item.estabelecimentoRazaoSocial}`,
+            value: item.estabelecimentoId,
           };
         })
       ),
@@ -160,10 +160,15 @@ export function EmpenhoDeLicitacaoList() {
     handleGetData(1);
   }, [filters]);
 
+  function removeCnpjMask(cnpj: string): string {
+    return cnpj.replace(/\D/g, '');
+  }
+
   async function handleGetData(page: number) {
     setLoadingData(true);
 
     try {
+      filters.clienteCNPJ = removeCnpjMask(filters.clienteCNPJ);
       const response = await EmpenhosService.list(
         EmpenhoTypesUtils.toApiFilter(filters, {
           pageNumber: page,
@@ -509,7 +514,7 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label='OC' name='ordemCompraNumero' />
+          <InputControl control={control} label='OC' name='empenhoOCNumero' />
         </Grid>
         <Grid
           size={{

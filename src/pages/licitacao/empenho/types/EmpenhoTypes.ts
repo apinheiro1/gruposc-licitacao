@@ -25,7 +25,7 @@ export interface EmpenhoGetParams {
   empenhoSituacao?: string;
   estabelecimentoId?: string;
   ufsFaturamento?: string;
-  ordemCompraNumero?: string;
+  empenhoOCNumero?: string;
   clienteIdsERP?: string;
   clienteRazaoSocial?: string;
   clienteCNPJ?: string;
