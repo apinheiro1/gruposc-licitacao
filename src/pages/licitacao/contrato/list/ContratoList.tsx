@@ -314,11 +314,11 @@ export function ContratoList() {
     return columns;
   }
 
-  const clearedFilters = { 
-      ...defaultFilters,
-      dataEmissaoInicio: "",
-      dataEmissaoFim: ""
-    };
+  const clearedFilters = {
+    ...defaultFilters,
+    dataEmissaoInicio: "",
+    dataEmissaoFim: ""
+  };
 
   function handleClear() {
     reset({ ...clearedFilters });
@@ -328,7 +328,7 @@ export function ContratoList() {
   function handleSearch(data: ContratoFilterForm) {
     const IsEmpty = JSON.stringify(data) === JSON.stringify(clearedFilters);
 
-    if(IsEmpty) {
+    if (IsEmpty) {
       toast.error("Nenhum filtro foi definido para a seleção dos dados.");
       return;
     }
@@ -363,278 +363,221 @@ export function ContratoList() {
   function renderAllFilters() {
     return (
       <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Data de lancamento de"
-            name="dataEmissaoInicio"
-            type="date"
-          />
+        <Grid size={{ lg: 4, md: 4, xs: 12 }}>
+          <Grid height="74px" container columnSpacing={1} size={{ lg: 12, md: 12, xs: 12 }}>
+            <Grid
+              size={{ lg: 6, md: 6, xs: 6, }}
+            >
+              <InputControl
+                control={control}
+                label="Data de lancamento de"
+                name="dataEmissaoInicio"
+                type="date"
+              />
+            </Grid>
+            <Grid
+              size={{ lg: 6, md: 6, xs: 6, }}
+            >
+              <InputControl
+                control={control}
+                label="até"
+                name="dataEmissaoFim"
+                type="date"
+              />
+            </Grid>
+          </Grid>
+          <Grid height="74px" container columnSpacing={1} size={{ lg: 12, md: 12, xs: 12 }}>
+            <Grid
+              size={{ lg: 6, md: 6, xs: 6, }}
+            >
+              <InputControl
+                control={control}
+                label="Data de Vigência de"
+                name="dataVigenciaIni"
+                type="date"
+              />
+            </Grid>
+            <Grid
+              size={{ lg: 6, md: 6, xs: 6, }}
+            >
+              <InputControl
+                control={control}
+                label="até"
+                name="dataVigenciaFim"
+                type="date"
+              />
+            </Grid>
+          </Grid>
+          <Grid container columnSpacing={1} size={{ lg: 12, md: 12, xs: 12 }}>
+            <Grid
+              size={{ lg: 6, md: 6, xs: 12, }}
+            >
+              <InputControl
+                control={control}
+                label="Proposta Origem"
+                name="propostaIdOrigem"
+              />
+            </Grid>
+            <Grid
+              size={{ lg: 6, md: 6, xs: 12, }}
+            >
+              <InputControl
+                control={control}
+                label="Checklist Origem"
+                name="checklistOrigem"
+              />
+            </Grid>
+          </Grid>
+          <Grid container columnSpacing={1} size={{ lg: 12, md: 12, xs: 12, }}>
+            <Grid
+              size={{ lg: 6, md: 6, xs: 12, }}
+            >
+              <AutocompleteControl
+                control={control}
+                label="Filial"
+                name="estabelecimentoId"
+                options={filiais}
+                getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+              />
+            </Grid>
+            <Grid
+              size={{ lg: 6, md: 6, xs: 12, }}
+            >
+              <InputControl control={control} label="Licit. Lab" name="licitLab" />
+            </Grid>
+          </Grid>
         </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="até"
-            name="dataEmissaoFim"
-            type="date"
-          />
+        <Grid size={{ lg: 2, md: 2, xs: 12 }}>
+          <Grid
+            size={{ lg: 12, md: 12, xs: 12, }}
+          >
+            <InputControl
+              control={control}
+              label="Contrato/Licitação"
+              name="contratoLicitacaoId"
+            />
+          </Grid>
+          <Grid
+            size={{ lg: 12, md: 12, xs: 12, }}
+          >
+            <AutocompleteControl
+              control={control}
+              label="Status do Contrato"
+              name="contratoStatusId"
+              options={contratoStatus}
+            />
+          </Grid>
+          <Grid
+            size={{ lg: 12, md: 12, xs: 12, }}
+          >
+            <InputControl control={control} label="CNPJ" name="clienteCNPJ" />
+          </Grid>
         </Grid>
-
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Data de Vigência de"
-            name="dataVigenciaIni"
-            type="date"
-          />
+        <Grid size={{ lg: 2, md: 2, xs: 12 }}>
+          <Grid
+            size={{ lg: 12, md: 12, xs: 12, }}
+          >
+            <AutocompleteControl
+              control={control}
+              label="Laboratório"
+              name="fabricanteId"
+              options={fabricantes}
+              alwaysSelectedAtTheTop
+              getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+              renderOption={(props, option) =>
+                renderGenericOption(props, option, fabricantesSelecionados)
+              }
+              multiple
+            />
+          </Grid>
+          <Grid
+            size={{ lg: 12, md: 12, xs: 12, }}
+          >
+            <AutocompleteControl
+              control={control}
+              name="itemId"
+              label="Produto"
+              options={produtos || []}
+              multiple
+            />
+          </Grid>
+          <Grid
+            size={{ lg: 12, md: 12, xs: 12, }}
+          >
+            <InputControl
+              control={control}
+              label="Razão Social"
+              name="clienteRazaoSocial"
+            />
+          </Grid>
         </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="até"
-            name="dataVigenciaFim"
-            type="date"
-          />
+        <Grid size={{ lg: 2, md: 2, xs: 12 }}>
+          <Grid
+            size={{ lg: 12, md: 12, xs: 12, }}
+          >
+            <AutocompleteControl
+              control={control}
+              label="Modalidade"
+              name="modalidadeId"
+              options={modalidades}
+              alwaysSelectedAtTheTop
+              getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+              renderOption={(props, option) =>
+                renderGenericOption(props, option, modalidadesSelecionadas)
+              }
+              multiple
+            />
+          </Grid>
+          <Grid
+            size={{ lg: 12, md: 12, xs: 12, }}
+          >
+            <AutocompleteControl
+              control={control}
+              label="UF do Cliente"
+              name="ufCliente"
+              options={ufsCliente}
+              alwaysSelectedAtTheTop
+              getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+              renderOption={(props, option) =>
+                renderGenericOption(props, option, ufClienteSelecionados)
+              }
+              multiple
+            />
+          </Grid>
         </Grid>
-
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Contrato/Licitação"
-            name="contratoLicitacaoId"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label="Status do Contrato"
-            name="contratoStatusId"
-            options={contratoStatus}
-          />
-        </Grid>
-
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Proposta Origem"
-            name="propostaIdOrigem"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Checklist Origem"
-            name="checklistOrigem"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label="Filial"
-            name="estabelecimentoId"
-            options={filiais}
-            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl control={control} label="Licit. Lab" name="licitLab" />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl control={control} label="CNPJ" name="clienteCNPJ" />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <InputControl
-            control={control}
-            label="Razão Social"
-            name="clienteRazaoSocial"
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label="Laboratório"
-            name="fabricanteId"
-            options={fabricantes}
-            alwaysSelectedAtTheTop
-            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
-            renderOption={(props, option) =>
-              renderGenericOption(props, option, fabricantesSelecionados)
-            }
-            multiple
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label="Modalidade"
-            name="modalidadeId"
-            options={modalidades}
-            alwaysSelectedAtTheTop
-            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
-            renderOption={(props, option) =>
-              renderGenericOption(props, option, modalidadesSelecionadas)
-            }
-            multiple
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label="Status Lab"
-            name="statusLab"
-            options={STATUS_LAB}
-            alwaysSelectedAtTheTop
-            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
-            renderOption={(props, option) =>
-              renderGenericOption(props, option, statusLabSelecionadas)
-            }
-            multiple
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            name="itemId"
-            label="Produto"
-            options={produtos || []}
-            multiple
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label="UF do Cliente"
-            name="ufCliente"
-            options={ufsCliente}
-            alwaysSelectedAtTheTop
-            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
-            renderOption={(props, option) =>
-              renderGenericOption(props, option, ufClienteSelecionados)
-            }
-            multiple
-          />
-        </Grid>
-        <Grid
-          size={{
-            lg: 2,
-            md: 3,
-            xs: 12,
-          }}
-        >
-          <AutocompleteControl
-            control={control}
-            label="Representante"
-            name="representanteId"
-            options={representantes}
-            alwaysSelectedAtTheTop
-            getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
-            renderOption={(props, option) =>
-              renderGenericOption(props, option, representantesSelecionados)
-            }
-            multiple
-          />
+        <Grid size={{ lg: 2, md: 2, xs: 12 }}>
+          <Grid
+            size={{ lg: 12, md: 12, xs: 12, }}
+          >
+            <AutocompleteControl
+              control={control}
+              label="Status Lab"
+              name="statusLab"
+              options={STATUS_LAB}
+              alwaysSelectedAtTheTop
+              getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+              renderOption={(props, option) =>
+                renderGenericOption(props, option, statusLabSelecionadas)
+              }
+              multiple
+            />
+          </Grid>
+          <Grid
+            size={{ lg: 12, md: 12, xs: 12, }}
+          >
+            <AutocompleteControl
+              control={control}
+              label="Representante"
+              name="representanteId"
+              options={representantes}
+              alwaysSelectedAtTheTop
+              getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
+              renderOption={(props, option) =>
+                renderGenericOption(props, option, representantesSelecionados)
+              }
+              multiple
+            />
+          </Grid>
         </Grid>
       </Grid>
     );
