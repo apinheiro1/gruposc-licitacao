@@ -314,53 +314,50 @@ export default function ChecklistForm() {
     if (productItems.length === 0) {
       toast.error("Devem existir itens adicionados");
       return;
-      }
+    }
     if (!isValid || gridErrors.length > 0) {
-          return;
+      return;
+    }
+    const payload = ChecklistTypesUtils.toSaveApi(
+      data,
+      productItems,
+      total
+    );
+    ChecklistService.save(payload)
+      .then((response) => {
+        toast.success(response?.message);
+        setInitialStatus(payload.status);
+        refetchChecklistData();
+        if (!isEdit && response?.id != null) {
+          navigate(`/checklist/${response?.id}/edit`);
         }
-        const payload = ChecklistTypesUtils.toSaveApi(
-          data,
-          productItems,
-          total
-        );
-        ChecklistService.save(payload)
-          .then((response) => {
-            toast.success(response?.message);
-            const status = typeof checklistData?.status === "string" ? checklistData.status : checklistData.status;
-            setInitialStatus(status);
-            refetchChecklistData();
+      })
+      .catch(({ response }) => {
+        if (response?.data?.retornoValidacao?.errosGerais != null) {
+          const { errosGerais } = response.data.retornoValidacao;
 
-            if (!isEdit && response?.id != null) {
-              navigate(`/checklist/${response?.id}/edit`);
+          if (Array.isArray(errosGerais) && errosGerais.length > 0) {
+            const messages = [];
+
+            errosGerais.forEach((item) => {
+              messages.push(...item.split(";"));
+            });
+
+            if (messages.length > 0) {
+              toast.error(() => (
+                <Stack>
+                  <Typography fontSize="1rem">
+                    Ocorreram alguns erros ao salvar:
+                  </Typography>
+                  {messages.map((msg) => (
+                    <Typography fontSize="0.8rem">- {msg}</Typography>
+                  ))}
+                </Stack>
+              ));
             }
-            return response;
-          })
-          .catch(({ response }) => {
-            if (response?.data?.retornoValidacao?.errosGerais != null) {
-              const { errosGerais } = response.data.retornoValidacao;
-
-              if (Array.isArray(errosGerais) && errosGerais.length > 0) {
-                const messages = [];
-
-                errosGerais.forEach((item) => {
-                  messages.push(...item.split(";"));
-                });
-
-                if (messages.length > 0) {
-                  toast.error(() => (
-                    <Stack>
-                      <Typography fontSize="1rem">
-                        Ocorreram alguns erros ao salvar:
-                      </Typography>
-                      {messages.map((msg) => (
-                        <Typography fontSize="0.8rem">- {msg}</Typography>
-                      ))}
-                    </Stack>
-                  ));
-                }
-              }
-            }
-          });
+          }
+        }
+      });
   }
 
   function handleAddItem(data: ChecklistProductItemData) {
