@@ -16,6 +16,8 @@ import {
   useDialogConfirm,
   useCellInputWithDebounce,
   InputMoney,
+  InputDateControl,
+  InputNumber
 
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -98,6 +100,10 @@ export default function PropostaForm() {
         procedencia: true,
         unidade: true,
         valorUnitOfertado: true,
+        statusItem: true,
+        resultado: true,
+        statusLab: true,
+        fabricante: true,
 
       }
     }
@@ -307,9 +313,15 @@ export default function PropostaForm() {
 
 
   const proposta = propostaData?.find((p) => String(p.propostaId) === id);
-  const mostrarBotao =
-    proposta?.listPropostaItem?.some((item) => item.statusItem === "gan") &&
-    initialStatus === "adj";
+  const mostrarBotaoContrato =
+    Array.isArray(proposta?.listPropostaItem) &&
+    proposta.listPropostaItem.some((item) => item?.statusItem === "gan") &&
+    initialStatus === "adj" &&
+    (proposta?.contratoLicitacao?.contratoStatusId === undefined || proposta?.contratoLicitacao?.contratoStatusId === null || proposta?.contratoLicitacao?.contratoStatusId === "");
+  const mostrarBotaoAtualizarContrato =
+    proposta?.contratoLicitacao.contratoStatusId == 'PendenteAprovacao';
+
+
 
   const [value, setValue1] = useState(initialTab);
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
@@ -442,6 +454,76 @@ export default function PropostaForm() {
   }
 
 
+  function atualizarContrato(data: PropostaFormData) {
+    if (productItems.length > 0) {
+      if (0 === 0) {
+        const payload = PropostaTypesUtils.toSaveApi(
+          data,
+          productItems
+        );
+        PropostaService.atualizarContrato(payload)
+          .then((response) => {
+            if (response == "") {
+              toast.success('Salvo com sucesso!');
+              refetchChecklistData();
+              if (statusProcesso) {
+                const raw = statusProcesso?.value ?? statusProcesso;
+                const status = typeof raw === "string" ? raw : "";
+                setCamposLiberados(getCamposLiberados(status));
+              }
+
+            } else {
+              toast.error('Algo impediu de salvar o registro!');
+            }
+            return response;
+          })
+          .catch(({ response }) => {
+            if (response?.data) {
+
+              if (response?.data) {
+                const apiErrors = response.data as { field: string; message: string }[];
+                applyApiErrors<PropostaFormData>(apiErrors, setError);
+                applyApiErrorsForGrid(apiErrors, setErrosNaGrid);
+              }
+
+              let messages: string[] = [];
+              // Se vier como string única com "\n"
+              if (typeof response.data.error === "string") {
+                messages = response.data.error
+                  .split("\n")
+                  .map((msg: string) => msg.trim())
+                  .filter((msg: string) => msg.length > 0); // remove vazios
+              }
+
+              // Se também quiser exibir o "message" do backend
+              if (response.data.message) {
+                messages.unshift(response.data.message);
+              }
+
+              if (messages.length > 0) {
+                toast.error(() => (
+                  <Stack>
+                    {messages.map((msg, idx) => (
+                      <Typography key={idx} fontSize="0.8rem">
+                        {msg}
+                      </Typography>
+                    ))}
+                  </Stack>
+                ));
+              }
+            }
+          });
+      } else {
+        toast.error('Preencha corretamente todos os campos dos itens');
+      }
+    } else {
+      toast.error('Devem existir itens adicionados');
+    }
+  }
+
+
+
+
   function handleNewItem(item: any) {
     if (item) {
       const itemSequencia = productItems.find((i) => i.propostaId === item.propostaId && i.sequencia === item.sequencia);
@@ -474,6 +556,7 @@ export default function PropostaForm() {
   const handleCloseModalContrato = () => {
     setOpenFormItemContrato(false);
     setSelectedItemContrato(null);
+    refetchChecklistData();
   };
 
 
@@ -643,17 +726,19 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<PropostaItemFormData>(
             "string",
             params,
             setProductItems,
           );
-
+          const originalItem = initialProductItems.find(item => item.propostaId === data.propostaId && item.sequencia === data.sequencia);
+          const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(data);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input  {...inputProps} />
+              <Input  {...inputProps} disabled={disabledFields.licitLab ?? false} />
             </Box>
           );
         },
@@ -813,6 +898,7 @@ export default function PropostaForm() {
           const {
             node: { rowIndex },
             colDef: { field },
+            data
           } = params;
           const inputProps = useCellInputWithDebounce<PropostaItemFormData>(
             "string",
@@ -820,10 +906,12 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.[field!]);
+          const originalItem = initialProductItems.find(item => item.propostaId === data.propostaId && item.sequencia === data.sequencia);
+          const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(data);
 
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <Input error={hasError} {...inputProps} />
+              <Input error={hasError} {...inputProps} disabled={disabledFields.fabricante ?? false} />
             </Box>
           );
         },
@@ -864,8 +952,8 @@ export default function PropostaForm() {
             colDef: { field },
             data
           } = params;
-          const inputProps = useCellInputWithDebounce<PropostaItemFormData>(
-            "string",
+          const { value, ...inputProps } = useCellInputWithDebounce<PropostaItemFormData>(
+            "number",
             params,
             setProductItems,
             processLineBeforeUpdating
@@ -875,7 +963,14 @@ export default function PropostaForm() {
           const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(data);
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <InputMoney {...inputProps} value={data.valorUnitOfertado ?? 0} disabled={disabledFields.valorUnitOfertado ?? false} error={hasError}
+              <InputNumber
+                error={hasError}
+                min={0}
+                maxLength={18}
+                decimalScale={2}
+                value={value as number}
+                disabled={disabledFields.valorUnitOfertado ?? false}
+                {...inputProps}
               />
             </Box>
           );
@@ -887,6 +982,7 @@ export default function PropostaForm() {
         minWidth: 110,
         headerName: "Status",
         cellRenderer: ({ data: row, node: { rowIndex } }) => {
+
           const inputProps = useCellSelectOnChange<PropostaItemFormData>(
             row!,
             "statusItem",
@@ -895,6 +991,8 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.["statusItem"]);
+          const originalItem = initialProductItems.find(item => item.propostaId === row.propostaId && item.sequencia === row.sequencia);
+          const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(row);
           return (
             <Box
               height="100%"
@@ -903,7 +1001,7 @@ export default function PropostaForm() {
               alignItems="center"
               width="100%"
             >
-              <Select error={hasError} {...inputProps} fullWidth />
+              <Select error={hasError} {...inputProps} disabled={disabledFields.statusItem ?? false} fullWidth />
             </Box>
           );
         },
@@ -922,6 +1020,8 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.["resultado"]);
+          const originalItem = initialProductItems.find(item => item.propostaId === row.propostaId && item.sequencia === row.sequencia);
+          const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(row);
           return (
             <Box
               height="100%"
@@ -930,7 +1030,7 @@ export default function PropostaForm() {
               alignItems="center"
               width="100%"
             >
-              <Select error={hasError} {...inputProps} fullWidth />
+              <Select error={hasError} {...inputProps} disabled={disabledFields.resultado ?? false} fullWidth />
             </Box>
           );
         },
@@ -949,6 +1049,8 @@ export default function PropostaForm() {
             setProductItems
           );
           const hasError = Boolean(errosNaGrid[rowIndex]?.["statusLab"]);
+          const originalItem = initialProductItems.find(item => item.propostaId === row.propostaId && item.sequencia === row.sequencia);
+          const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(row);
           return (
             <Box
               height="100%"
@@ -957,7 +1059,7 @@ export default function PropostaForm() {
               alignItems="center"
               width="100%"
             >
-              <Select error={hasError} {...inputProps} fullWidth />
+              <Select error={hasError} {...inputProps} disabled={disabledFields.statusLab ?? false} fullWidth />
             </Box>
           );
         },
@@ -968,7 +1070,7 @@ export default function PropostaForm() {
         maxWidth: 50,
         cellRenderer: ({ data: row, node: { rowIndex } }): React.JSX.Element => (
           <Stack direction="row" alignItems="center" justifyContent="center" height="100%">
-            <IconButton>
+            <IconButton disabled={initialStatus === "per"}>
               <MdAddBox onClick={() => handleNewItem(row)} />
             </IconButton>
           </Stack>
@@ -988,7 +1090,7 @@ export default function PropostaForm() {
               cursor: "default",
             }}
           >
-            <Button variant="outlined" color="primary" onClick={() => handleNewItemConcorrente(row)}>
+            <Button variant="outlined" color="primary" disabled={initialStatus === "per"} onClick={() => handleNewItemConcorrente(row)}>
               {row?.listConcorrentes?.length} Concorrentes
             </Button>
           </Stack>
@@ -1141,9 +1243,15 @@ export default function PropostaForm() {
                               <Stack spacing={1} alignItems="center">
                                 <Stack direction="row" spacing={2}>
 
-                                  {mostrarBotao && (
+                                  {mostrarBotaoContrato && (
                                     <Button variant='contained' color='primary' onClick={() => handleNewItemContrato(id)} >
                                       Gerar Contrato
+                                    </Button>
+                                  )}
+
+                                  {mostrarBotaoAtualizarContrato && (
+                                    <Button variant='contained' color='primary' onClick={handleSubmit((data) => atualizarContrato(data))} >
+                                      Atualizar Contrato
                                     </Button>
                                   )}
 
@@ -1286,7 +1394,7 @@ export default function PropostaForm() {
                                 <Card>
                                   <Grid container spacing={2}>
                                     {/* Coluna 1 */}
-                                    <Grid size={{ lg: 6, md: 6, xs: 12 }}>
+                                    <Grid size={{ lg: 4, md: 4, xs: 8 }}>
                                       <InputControl control={control} label="Edital" name="edital" disabled />
                                       <InputControl control={control} label="Processo" name="processo" disabled />
                                       <Controller
@@ -1323,7 +1431,7 @@ export default function PropostaForm() {
                                       />
                                     </Grid>
                                     {/* Coluna 2 */}
-                                    <Grid size={{ lg: 6, md: 6, xs: 12 }}>
+                                    <Grid size={{ lg: 8, md: 8, xs: 12 }}>
                                       <AutocompleteControl control={control} label="Signatário" name="orgaoSignatario" options={signatários} disabled={!camposLiberados.includes("orgaoSignatario")} />
                                       <AutocompleteControl control={control} label="Analista Responsável" name="analistaResponsavel" options={analistas} disabled={!camposLiberados.includes("analistaResponsavel")} sx={{ ' .MuiFormHelperText-root': { fontSize: '0.5rem' } }} />
                                       <InputControl control={control} label="Portal Pago" name="portalPago" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
@@ -1341,12 +1449,12 @@ export default function PropostaForm() {
                                     <Grid container spacing={2}>
                                       {/* Coluna 1 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                        <InputControl control={control} label="Data da Proposta" name="dataProposta" type="datetime-local" disabled={!camposLiberados.includes("dataProposta")} />
-                                        <InputControl control={control} label="Data da Sessão" name="dataSessao" type="datetime-local" disabled />
-                                        <InputControl control={control} label="Data da Retomada" name="dataRetomada" type="datetime-local" disabled={!camposLiberados.includes("dataRetomada")} />
-                                        <InputControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" type="datetime-local" disabled={!camposLiberados.includes("dataAdjudicacao")} />
-                                        <InputControl control={control} label="Data Homologação" name="dataHomologacao" type="datetime-local" disabled={!camposLiberados.includes("dataHomologacao")} />
-                                        <InputControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" type="datetime-local" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
+                                        <InputDateControl control={control} label="Data da Proposta" name="dataProposta" disabled={!camposLiberados.includes("dataProposta")} />
+                                        <InputDateControl control={control} label="Data da Sessão" name="dataSessao" disabled />
+                                        <InputDateControl control={control} label="Data da Retomada" name="dataRetomada" disabled={!camposLiberados.includes("dataRetomada")} />
+                                        <InputDateControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" disabled={!camposLiberados.includes("dataAdjudicacao")} />
+                                        <InputDateControl control={control} label="Data Homologação" name="dataHomologacao" disabled={!camposLiberados.includes("dataHomologacao")} />
+                                        <InputDateControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
                                       </Grid>
                                       {/* Coluna 2 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
