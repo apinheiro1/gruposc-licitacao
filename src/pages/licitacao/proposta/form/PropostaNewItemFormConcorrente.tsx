@@ -59,8 +59,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
         .filter(c => c.sequencEdital === item.sequencia.toString())
         .map((c, index) => ({
           ...c,
-          posicao: index + 1,
-          colocacao: index + 1,
+          posicao: index + 1
         }));
 
       setconcorrente(concorrentesFiltrados);
