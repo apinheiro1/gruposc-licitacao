@@ -219,7 +219,8 @@ export function EmpenhoDeLicitacaoList() {
       setCount(newCount);
       setLoadingData(false);
     } catch (e) {
-      console.log('erro handleGetData', e);
+      setData([]);
+      setLoadingData(false);
     }
   }
 
@@ -707,6 +708,7 @@ export function EmpenhoDeLicitacaoList() {
               height={height}
               width={width}
               minHeight={height}
+              overlayNoRowsTemplate='Nenhum arquivo encontrado'
             />
           )}
         </AutoSizer>

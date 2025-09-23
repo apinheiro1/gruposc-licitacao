@@ -153,7 +153,8 @@ export function PropostaList() {
           toast.error("Erro ao obter propostas: Nenhum filtro foi definido para a seleção.")
         };
       }
-      console.log('erro handleGetData', e);
+      setDataChecklist([]);
+      setLoadingChecklist(false);
     }
   }
 

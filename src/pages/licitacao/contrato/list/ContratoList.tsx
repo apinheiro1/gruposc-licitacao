@@ -221,7 +221,8 @@ export function ContratoList() {
       setCount(newCount);
       setLoadingContratos(false);
     } catch (e) {
-      console.log("erro handleGetData", e);
+      setDataContratos([]);
+      setLoadingContratos(false);
     }
   }
 
