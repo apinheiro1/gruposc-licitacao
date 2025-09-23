@@ -149,6 +149,7 @@ export function EditarEmpenhoDeLicitacao() {
       setLoadingData(false);
     }
   }, [dataEmpenhoList]);
+  console.log(dataEmpenhoList);
 
   useEffect(() => {
     if (dataEmpenhoList) {
@@ -167,6 +168,71 @@ export function EditarEmpenhoDeLicitacao() {
       });
     }
   }, [dataEmpenhoList]);
+
+  useEffect(() => {
+  if (!dataEmpenhoList || !Array.isArray(items) || items.length === 0) return;
+
+  
+  const needsNormalize = items.some((it: any) =>
+    it?.contratoLicitacaoFaturamento ||         
+    it?.clienteId == null ||
+    it?.tipoPedidoId == null ||
+    it?.empenhoCodigoId == null ||
+    it?.empenhoStatusId == null ||
+    it?.estabelecimentoId == null ||
+    it?.contratoLicitacaoId == null
+  );
+
+  if (!needsNormalize) return;
+
+  const next = items.map((it: any) => {
+    const { contratoLicitacaoFaturamento, ...rest } = it || {};
+    const nestedFat =
+      Array.isArray(contratoLicitacaoFaturamento) && contratoLicitacaoFaturamento[0]
+        ? contratoLicitacaoFaturamento[0]
+        : {};
+
+    return {
+      ...rest,
+
+      clienteId: Number(dataEmpenhoList?.clienteId) || undefined,
+      tipoPedidoId: String(dataEmpenhoList?.tipoPedidoId) || undefined,
+      empenhoCodigoId: String(dataEmpenhoList?.empenhoCodigoId ?? ""),
+      empenhoStatusId: String(dataEmpenhoList?.statusEmpenho ?? ""),
+      estabelecimentoId: String(dataEmpenhoList?.estabelecimentoId ?? ""),
+      contratoLicitacaoId: String(dataEmpenhoList?.contratoLicitacaoId ?? ""),
+      contratoLicitacaoSeq: Number(dataEmpenhoList?.contratoLicitacaoSeq) || undefined,
+
+      clienteIdFaturamento:
+        Number(rest?.clienteIdFaturamento ??
+               nestedFat?.clienteIdFaturamento ??
+               dataEmpenhoList?.clienteIdFaturamento) || undefined,
+
+      clienteCNPJFaturamento:
+        rest?.clienteCNPJFaturamento ??
+        nestedFat?.clienteCNPJ ??
+        dataEmpenhoList?.clienteCNPJFaturamento,
+
+      clienteRazaoSocialFaturamento:
+        rest?.clienteRazaoSocialFaturamento ??
+        nestedFat?.clienteRazaoSocial ??
+        dataEmpenhoList?.clienteRazaoSocialFaturamento,
+      usuarioId: String(dataEmpenhoList?.emissor ?? dataEmpenhoList?.usuarioId ?? "ADMINISTRADOR"),
+
+        empenhoGradeSeq: rest?.empenhoGradeSeq != null ? Number(rest.empenhoGradeSeq) : undefined,
+  clienteEnderecoSeq: rest?.clienteEnderecoSeq != null ? Number(rest.clienteEnderecoSeq) : undefined,
+
+      empenhoItemQtd: rest?.empenhoItemQtd != null ? Number(rest.empenhoItemQtd) : undefined,
+      empenhoItemSaldo: rest?.empenhoItemSaldo != null ? Number(rest.empenhoItemSaldo) : undefined,
+      empenhoItemQtdeValor: rest?.empenhoItemQtdeValor != null ? Number(rest.empenhoItemQtdeValor) : undefined,
+      itemSaldoContrato: rest?.itemSaldoContrato != null ? Number(rest.itemSaldoContrato) : undefined,
+      quantidadeLiberada: rest?.quantidadeLiberada != null ? Number(rest.quantidadeLiberada) : undefined,
+    };
+  });
+
+  setItems(next);
+}, [items, dataEmpenhoList]);
+
 
   const { data: naturezaempenho } = useQuery<SelectOptionType[]>({
     queryKey: ["naturezaempenho"],
@@ -648,7 +714,7 @@ export function EditarEmpenhoDeLicitacao() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label='CD' name='lojaFormatada' disabled />
+          <InputControl control={control} label='CD' name='filial' disabled />
         </Grid>
         <Grid
           size={{
