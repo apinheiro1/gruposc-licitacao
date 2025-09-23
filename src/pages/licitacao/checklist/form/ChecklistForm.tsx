@@ -24,6 +24,7 @@ import {
   InputDateControl,
   InputDateTimeControl,
   InputDate,
+  Modal,
 } from "gruposc-ui";
 import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -75,6 +76,67 @@ const OPTIONS_NIVEL_IMPORTANCIA = Object.values(NivelImportancia);
 const OPTIONS_ME_EPP = Object.values(MeEPP);
 const OPTIONS_AUTORIZADO_GRID = Object.values(AutorizadoGrid);
 
+interface ErrorModalProps {
+  open: boolean;
+  onClose: () => void;
+  errors: string[];
+}
+
+function ErrorModal({ open, onClose, errors }: ErrorModalProps) {
+  return (
+    <Modal
+      maxWidth="sm"
+      fullWidth
+      title="Erros de Validação"
+      open={open}
+      onClose={onClose}
+      actions={
+        <Stack
+          direction="row"
+          spacing={1}
+          justifyContent="flex-end"
+          sx={{ p: 2, pt: 0 }}
+        >
+          <Button variant="contained" onClick={onClose}>
+            Fechar
+          </Button>
+        </Stack>
+      }
+    >
+      <Stack spacing={2}>
+        <Typography>
+          Por favor, corrija os seguintes erros antes de salvar:
+        </Typography>
+        <Box
+          sx={{
+            maxHeight: 300,
+            overflow: 'auto',
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 1,
+            p: 2
+          }}
+        >
+          <Stack spacing={1}>
+            {errors.map((error, index) => (
+              <Typography
+                key={index}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  color: 'error.main'
+                }}
+              >
+                • {error}
+              </Typography>
+            ))}
+          </Stack>
+        </Box>
+      </Stack>
+    </Modal>
+  );
+}
+
 export default function ChecklistForm() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -88,6 +150,8 @@ export default function ChecklistForm() {
       [key: string]: string;
     }[]
   >([]);
+  const [openErrorModal, setOpenErrorModal] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
   if (isEdit) {
     useDispatchRouteChangeEvent({
@@ -315,9 +379,34 @@ export default function ChecklistForm() {
       toast.error("Devem existir itens adicionados");
       return;
     }
+
+    const allErrors: string[] = [];
+
+    if (productItems.length === 0) {
+      allErrors.push("É necessário adicionar pelo menos um item");
+    }
+
+    if (errors && Object.keys(errors).length > 0) {
+      Object.entries(errors).forEach(([fieldName, error]) => {
+        if (error && error.message) {
+          allErrors.push(`Campo "${fieldName}": ${error.message}`);
+        }
+      });
+    }
+
+    if (gridErrors.length > 0) {
+      gridErrors.forEach((gridError, index) => {
+        Object.entries(gridError).forEach(([fieldName, errorMessage]) => {
+          allErrors.push(`Item ${index + 1}, campo "${fieldName}": ${errorMessage}`);
+        });
+      });
+    }
     if (!isValid || gridErrors.length > 0) {
+      setValidationErrors(allErrors);
+      setOpenErrorModal(true);
       return;
     }
+
     const payload = ChecklistTypesUtils.toSaveApi(
       data,
       productItems,
@@ -326,11 +415,14 @@ export default function ChecklistForm() {
     ChecklistService.save(payload)
       .then((response) => {
         toast.success(response?.message);
-        setInitialStatus(payload.status);
+        const status = typeof checklistData?.status === "string" ? checklistData.status : checklistData.status;
+        setInitialStatus(status);
         refetchChecklistData();
+
         if (!isEdit && response?.id != null) {
           navigate(`/checklist/${response?.id}/edit`);
         }
+        return response;
       })
       .catch(({ response }) => {
         if (response?.data?.retornoValidacao?.errosGerais != null) {
@@ -1817,6 +1909,11 @@ export default function ChecklistForm() {
           </Grid>
         </Stack>
       </Stack>
+      <ErrorModal
+        open={openErrorModal}
+        onClose={() => setOpenErrorModal(false)}
+        errors={validationErrors}
+      />
       <ChecklistNewItemForm
         open={openFormItem}
         onClose={handleClose}
