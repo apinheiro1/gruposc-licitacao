@@ -137,6 +137,8 @@ export function EditarEmpenhoDeLicitacao() {
   useEffect(() => {
     if (!dataEmpenhoList) return;
 
+    console.log('dataEmpenhoList:', dataEmpenhoList)
+
     setStatusSupervisor(dataEmpenhoList.statusEmpenho === 'SUPERVISOR');
     setCanDelete(dataEmpenhoList.statusFinanceiro === 'ENCERRADO' ? false : true);
 
