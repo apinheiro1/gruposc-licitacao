@@ -277,7 +277,6 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
               decimalScale={2}
               value={value as number}
               {...inputProps}
-              tabIndex={2}
             />
           </Box>
         );
@@ -305,7 +304,6 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
               decimalScale={2}
               value={value as number}
               {...inputProps}
-              tabIndex={3} autoFocus
             />
           </Box>
         );
