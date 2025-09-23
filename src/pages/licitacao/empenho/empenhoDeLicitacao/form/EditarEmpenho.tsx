@@ -149,7 +149,6 @@ export function EditarEmpenhoDeLicitacao() {
       setLoadingData(false);
     }
   }, [dataEmpenhoList]);
-  console.log(dataEmpenhoList);
 
   useEffect(() => {
     if (dataEmpenhoList) {
