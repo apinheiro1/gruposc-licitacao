@@ -64,7 +64,7 @@ const defaultFilters: Partial<ContratoFilterForm> = {
   clienteRazaoSocial: "",
   propostaIdOrigem: "",
   checklistOrigem: "",
-  licitLab: [],
+  licitLab: "",
   exportarComo: "",
 };
 
@@ -184,6 +184,8 @@ export function ContratoList() {
 
   async function handleGetData(page: number) {
     setLoadingContratos(true);
+
+    console.log(filters);
 
     try {
       const response = await ContratoService.list(
