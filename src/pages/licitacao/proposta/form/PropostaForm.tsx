@@ -16,7 +16,8 @@ import {
   useDialogConfirm,
   useCellInputWithDebounce,
   InputMoney,
-  InputDateControl
+  InputDateControl,
+  InputNumber
 
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -951,8 +952,8 @@ export default function PropostaForm() {
             colDef: { field },
             data
           } = params;
-          const inputProps = useCellInputWithDebounce<PropostaItemFormData>(
-            "string",
+          const { value, ...inputProps } = useCellInputWithDebounce<PropostaItemFormData>(
+            "number",
             params,
             setProductItems,
             processLineBeforeUpdating
@@ -962,7 +963,14 @@ export default function PropostaForm() {
           const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(data);
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <InputMoney {...inputProps} value={data.valorUnitOfertado ?? 0} disabled={disabledFields.valorUnitOfertado ?? false} error={hasError}
+              <InputNumber
+                error={hasError}
+                min={0}
+                maxLength={18}
+                decimalScale={2}
+                value={value as number}
+                disabled={disabledFields.valorUnitOfertado ?? false}
+                {...inputProps}
               />
             </Box>
           );
