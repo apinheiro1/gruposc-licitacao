@@ -1,5 +1,5 @@
 import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBasePropostaQuery, apiBasePropostaMutation } from "@/utils/Api";
-import { PropostaApiList, PropostaNovoApiList, PropostaGetApi, PropostaGetParams } from "../types/PropostaTypes";
+import { PropostaApiList, PropostaNovoApiList, PropostaGetApi, PropostaGetParams, PropostaNovoGetParams } from "../types/PropostaTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
@@ -21,7 +21,7 @@ class PropostaService {
         })
     };
 
-    listNovo = (params?: PropostaGetParams) => {
+    listNovo = (params?: PropostaNovoGetParams) => {
         const cleanedParams = removeUndefined(params ?? {});
         return apiBasePropostaQuery<ResponseHasNextType<PropostaNovoApiList>>({
             url: "/checklist/nova-proposta",
