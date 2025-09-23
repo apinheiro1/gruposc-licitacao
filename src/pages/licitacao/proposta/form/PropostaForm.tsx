@@ -16,6 +16,8 @@ import {
   useDialogConfirm,
   useCellInputWithDebounce,
   InputMoney,
+  InputDateControl,
+  InputNumber
 
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -312,8 +314,10 @@ export default function PropostaForm() {
 
   const proposta = propostaData?.find((p) => String(p.propostaId) === id);
   const mostrarBotaoContrato =
-    proposta?.listPropostaItem?.some((item) => item.statusItem === "gan") &&
-    initialStatus === "adj" && proposta?.contratoLicitacao.contratoStatusId == null;
+    Array.isArray(proposta?.listPropostaItem) &&
+    proposta.listPropostaItem.some((item) => item?.statusItem === "gan") &&
+    initialStatus === "adj" &&
+    (proposta?.contratoLicitacao?.contratoStatusId === undefined || proposta?.contratoLicitacao?.contratoStatusId === null || proposta?.contratoLicitacao?.contratoStatusId === "");
   const mostrarBotaoAtualizarContrato =
     proposta?.contratoLicitacao.contratoStatusId == 'PendenteAprovacao';
 
@@ -552,6 +556,7 @@ export default function PropostaForm() {
   const handleCloseModalContrato = () => {
     setOpenFormItemContrato(false);
     setSelectedItemContrato(null);
+    refetchChecklistData();
   };
 
 
@@ -947,8 +952,8 @@ export default function PropostaForm() {
             colDef: { field },
             data
           } = params;
-          const inputProps = useCellInputWithDebounce<PropostaItemFormData>(
-            "string",
+          const { value, ...inputProps } = useCellInputWithDebounce<PropostaItemFormData>(
+            "number",
             params,
             setProductItems,
             processLineBeforeUpdating
@@ -958,7 +963,14 @@ export default function PropostaForm() {
           const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(data);
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <InputMoney {...inputProps} value={data.valorUnitOfertado ?? 0} disabled={disabledFields.valorUnitOfertado ?? false} error={hasError}
+              <InputNumber
+                error={hasError}
+                min={0}
+                maxLength={18}
+                decimalScale={2}
+                value={value as number}
+                disabled={disabledFields.valorUnitOfertado ?? false}
+                {...inputProps}
               />
             </Box>
           );
@@ -1382,7 +1394,7 @@ export default function PropostaForm() {
                                 <Card>
                                   <Grid container spacing={2}>
                                     {/* Coluna 1 */}
-                                    <Grid size={{ lg: 6, md: 6, xs: 12 }}>
+                                    <Grid size={{ lg: 4, md: 4, xs: 8 }}>
                                       <InputControl control={control} label="Edital" name="edital" disabled />
                                       <InputControl control={control} label="Processo" name="processo" disabled />
                                       <Controller
@@ -1419,7 +1431,7 @@ export default function PropostaForm() {
                                       />
                                     </Grid>
                                     {/* Coluna 2 */}
-                                    <Grid size={{ lg: 6, md: 6, xs: 12 }}>
+                                    <Grid size={{ lg: 8, md: 8, xs: 12 }}>
                                       <AutocompleteControl control={control} label="Signatário" name="orgaoSignatario" options={signatários} disabled={!camposLiberados.includes("orgaoSignatario")} />
                                       <AutocompleteControl control={control} label="Analista Responsável" name="analistaResponsavel" options={analistas} disabled={!camposLiberados.includes("analistaResponsavel")} sx={{ ' .MuiFormHelperText-root': { fontSize: '0.5rem' } }} />
                                       <InputControl control={control} label="Portal Pago" name="portalPago" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
@@ -1437,12 +1449,12 @@ export default function PropostaForm() {
                                     <Grid container spacing={2}>
                                       {/* Coluna 1 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                        <InputControl control={control} label="Data da Proposta" name="dataProposta" type="datetime-local" disabled={!camposLiberados.includes("dataProposta")} />
-                                        <InputControl control={control} label="Data da Sessão" name="dataSessao" type="datetime-local" disabled />
-                                        <InputControl control={control} label="Data da Retomada" name="dataRetomada" type="datetime-local" disabled={!camposLiberados.includes("dataRetomada")} />
-                                        <InputControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" type="datetime-local" disabled={!camposLiberados.includes("dataAdjudicacao")} />
-                                        <InputControl control={control} label="Data Homologação" name="dataHomologacao" type="datetime-local" disabled={!camposLiberados.includes("dataHomologacao")} />
-                                        <InputControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" type="datetime-local" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
+                                        <InputDateControl control={control} label="Data da Proposta" name="dataProposta" disabled={!camposLiberados.includes("dataProposta")} />
+                                        <InputDateControl control={control} label="Data da Sessão" name="dataSessao" disabled />
+                                        <InputDateControl control={control} label="Data da Retomada" name="dataRetomada" disabled={!camposLiberados.includes("dataRetomada")} />
+                                        <InputDateControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" disabled={!camposLiberados.includes("dataAdjudicacao")} />
+                                        <InputDateControl control={control} label="Data Homologação" name="dataHomologacao" disabled={!camposLiberados.includes("dataHomologacao")} />
+                                        <InputDateControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
                                       </Grid>
                                       {/* Coluna 2 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>

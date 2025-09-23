@@ -7,6 +7,7 @@ import {
   SelectOptionType,
   AgColDef,
   AgTable,
+  InputDateControl
 } from 'gruposc-ui';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
@@ -307,11 +308,10 @@ export function PropostaList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Data da Sessão'
             name='dataSessaoInicio'
-            type='date'
           />
         </Grid>
         <Grid
@@ -321,11 +321,10 @@ export function PropostaList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Até'
             name='dataSessaoFim'
-            type='date'
           />
         </Grid>
         <Grid
@@ -527,11 +526,11 @@ export function PropostaList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Data da Sessão'
             name='dataSessaoInicio'
-            type='date'
+
           />
         </Grid>
         <Grid
@@ -541,11 +540,10 @@ export function PropostaList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='até'
             name='dataSessaoFim'
-            type='date'
           />
         </Grid>
         <Grid
