@@ -231,7 +231,7 @@ export function EmpenhoDeLicitacaoList() {
   function getTableColumns() {
     const columns: AgColDef<EmpenhoApiList, any>[] = [
       {
-        field: 'contratoLicitacaoFormatado',
+        field: 'contratoLicitacaoId',
         headerName: 'Contrato/Licitação',
         minWidth: 200,
       },

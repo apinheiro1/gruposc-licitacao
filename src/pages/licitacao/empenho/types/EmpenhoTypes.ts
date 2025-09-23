@@ -5,6 +5,7 @@ import { ProdutosApiList } from "./ProdutosTypes";
 import { ModalidadesApiList } from "./ModalidadesTypes";
 
 export interface EmpenhoApiList {
+  contratoLicitacaoId: string;
   contratoLicitacaoFormatado: string;
   empenhoDocumento: string;
   clienteCNPJFaturamento: string;
