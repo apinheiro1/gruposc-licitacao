@@ -129,22 +129,16 @@ export interface CnpjFaturamentoFormApi {
 
 export interface ContratoLicitacaoDocumentoFormApi {
   contratoLicitacaoId?: string;
-  file?: File;
   clienteId?: number;
-  tipoDocumentoId?: string;
-  clienteDocumentoSeq?: number;
-  clienteIdERP?: string;
-  clienteDocumentoDataCadastro?: string;
-  clienteDocumentoValidade?: string;
-  clienteDocumentoNomeArquivo: string;
-  clienteDocumentoValido?: boolean;
-  clienteDocumentoObservacoes: string;
-  clienteDocumentoArquivo: string;
-  clienteDocumentoArquivoExtensao: string;
-  usuarioCadastrador?: string;
-  clienteDocumentoObrigatorio?: boolean;
-  tipoAcaoId?: number;
-  clienteDocumentoMensagemAcao?: string;
+  estabelecimentoId?: string;
+  contratoLicitacaoSeq?: number;
+  contratoDoctoSeq?: number;
+  contratoDoctoNomeArquivo?: string;
+  contratoDoctoArquivo?: string;
+  contratoDoctoExtensao?: string;
+  contratoDoctoDataEmissao?: string;
+  usuarioId?: string;
+  contratoDoctoObservacoes?: string;
 }
 
 export interface ContratoItemApiList {
@@ -322,6 +316,19 @@ export interface ContratoApi {
   }[];
   itens: [];
   enderecos: [];
+  documentos: {
+    clienteId: number;
+    contratoDoctoArquivo: string;
+    contratoDoctoDataEmissao: string;
+    contratoDoctoExtensao: string;
+    contratoDoctoNomeArquivo: string;
+    contratoDoctoObservacoes: string;
+    contratoDoctoSeq: number;
+    contratoLicitacaoId: string;
+    contratoLicitacaoSeq: number;
+    estabelecimentoId: string;
+    usuarioId: string;
+  }[];
 }
 
 function cleanFilter<T extends object>(obj: T): Partial<T> {
@@ -412,7 +419,8 @@ function toSaveApi(
       usuarioId: USUARIO_AUTHENTICADO,
       contratoLicitacaoData: formData.contratoLicitacaoData,
       contratoLicitacaoDataEmissao: formData.contratoLicitacaoDataEmissao,
-      contratoLicitacaoDataAlteracao: formData.contratoLicitacaoDataAlteracao ?? null,
+      contratoLicitacaoDataAlteracao:
+        formData.contratoLicitacaoDataAlteracao ?? null,
       contratoLicitacaoDataCancelamento:
         formData.contratoLicitacaoDataCancelamento ?? null,
       contratoLicitacaoDataEncerramento:
@@ -436,28 +444,26 @@ function toSaveApi(
     enderecos: enderecoFaturamentoList,
     itens: listaGridItens.map((item) => ({
       ...item,
-      itemIsentoIcms: item.itemIsentoIcms ?? false,
+      contratoLicitacaoId: item.contratoLicitacaoId ?? formData.contratoLicitacaoId ?? null,
+      clienteId: item.clienteId ?? formData.clienteId?.clienteId,
+      estabelecimentoId: item.estabelecimentoId ?? formData.estabelecimentoId.value,
+      contratoLicitacaoSeq: item.contratoLicitacaoSeq ?? formData.contratoLicitacaoSeq ?? null,
     })),
     documentos: [
-      ...documentosList.map(item => ({
-        clienteId: formData.clienteId?.clienteId,
-        tipoDocumentoId: null,
-        clienteDocumentoSeq: null,
-        clienteIdERP: formData.clienteId?.clienteIdERP,
-        clienteDocumentoDataCadastro: null,
-        clienteDocumentoValidade: null,
-        clienteDocumentoNomeArquivo: item.clienteDocumentoNomeArquivo,
-        clienteDocumentoValido: true,
-        clienteDocumentoObservacoes: item.clienteDocumentoObservacoes,
-        // clienteDocumentoArquivo: null,
-        clienteDocumentoArquivo: item.clienteDocumentoArquivo,
-        // clienteDocumentoArquivo: '0x67697420636865636B6F757420666561747572652F76616C696461636F65732D66696E616973202320566169207061726120737561206272616E6368',
-        clienteDocumentoArquivoExtensao: item.clienteDocumentoArquivoExtensao,
-        usuarioCadastrador: USUARIO_AUTHENTICADO,
-        clienteDocumentoObrigatorio: true,
-        tipoAcaoId: null,
-        clienteDocumento: null,
-      }))
+      ...documentosList.map((item) => ({
+        contratoLicitacaoId: item.contratoLicitacaoId ?? null,
+        clienteId: item.clienteId ?? formData.clienteId?.clienteId,
+        estabelecimentoId:
+          item.estabelecimentoId ?? formData.estabelecimentoId.value,
+        contratoLicitacaoSeq: item.contratoLicitacaoSeq ?? null,
+        contratoDoctoSeq: item.contratoDoctoSeq ?? null,
+        contratoDoctoNomeArquivo: item.contratoDoctoNomeArquivo,
+        contratoDoctoArquivo: item.contratoDoctoArquivo,
+        contratoDoctoExtensao: item.contratoDoctoExtensao,
+        contratoDoctoDataEmissao: item.contratoDoctoDataEmissao ?? null,
+        usuarioId: item.usuarioId ?? USUARIO_AUTHENTICADO,
+        contratoDoctoObservacoes: item.contratoDoctoObservacoes,
+      })),
     ],
   };
   return payload;
@@ -583,7 +589,35 @@ async function loadDataForm(data: ContratoApi): Promise<{
     })),
     enderecoFaturamento: data.enderecos,
     documentos: [
-      // TODO
+      ...data.documentos.map((item) => ({
+        contratoLicitacaoId: item.contratoLicitacaoId,
+        clienteId: item.clienteId,
+        estabelecimentoId: item.estabelecimentoId,
+        contratoLicitacaoSeq: item.contratoLicitacaoSeq,
+        contratoDoctoSeq: item.contratoDoctoSeq,
+        contratoDoctoNomeArquivo: item.contratoDoctoNomeArquivo,
+        contratoDoctoArquivo: item.contratoDoctoArquivo,
+        contratoDoctoExtensao: item.contratoDoctoExtensao,
+        contratoDoctoDataEmissao: item.contratoDoctoDataEmissao,
+        usuarioId: item.usuarioId,
+        contratoDoctoObservacoes: item.contratoDoctoObservacoes,
+
+        // file?: File;
+        // tipoDocumentoId?: string;
+        // clienteDocumentoSeq?: number;
+        // clienteIdERP?: string;
+        // clienteDocumentoDataCadastro?: string;
+        // clienteDocumentoValidade?: string;
+        // clienteDocumentoNomeArquivo: string;
+        // clienteDocumentoValido?: boolean;
+        // clienteDocumentoObservacoes: string;
+        // clienteDocumentoArquivo: string;
+        // clienteDocumentoArquivoExtensao: string;
+        // usuarioCadastrador?: string;
+        // clienteDocumentoObrigatorio?: boolean;
+        // tipoAcaoId?: number;
+        // clienteDocumentoMensagemAcao?: string;
+      })),
     ],
     itens: data.itens,
     // TEMOS QUE VER REMOÇÂO DE ITENS, ENDEREÇOS NA SEGUNDA!
