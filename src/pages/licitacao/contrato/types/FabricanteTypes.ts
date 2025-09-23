@@ -133,3 +133,9 @@ export interface FabricanteItemParams {
   pageNumber?: number;
   pageSize?: number;
 }
+
+export interface FabricanteGetParams {
+  fabricanteNome?: string;
+  pageNumber?: number;
+  pageSize?: number;
+}
