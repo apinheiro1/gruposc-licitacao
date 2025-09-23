@@ -16,6 +16,7 @@ import {
   useDialogConfirm,
   useCellInputWithDebounce,
   InputMoney,
+  InputDateControl
 
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -1385,7 +1386,7 @@ export default function PropostaForm() {
                                 <Card>
                                   <Grid container spacing={2}>
                                     {/* Coluna 1 */}
-                                    <Grid size={{ lg: 6, md: 6, xs: 12 }}>
+                                    <Grid size={{ lg: 4, md: 4, xs: 8 }}>
                                       <InputControl control={control} label="Edital" name="edital" disabled />
                                       <InputControl control={control} label="Processo" name="processo" disabled />
                                       <Controller
@@ -1422,7 +1423,7 @@ export default function PropostaForm() {
                                       />
                                     </Grid>
                                     {/* Coluna 2 */}
-                                    <Grid size={{ lg: 6, md: 6, xs: 12 }}>
+                                    <Grid size={{ lg: 8, md: 8, xs: 12 }}>
                                       <AutocompleteControl control={control} label="Signatário" name="orgaoSignatario" options={signatários} disabled={!camposLiberados.includes("orgaoSignatario")} />
                                       <AutocompleteControl control={control} label="Analista Responsável" name="analistaResponsavel" options={analistas} disabled={!camposLiberados.includes("analistaResponsavel")} sx={{ ' .MuiFormHelperText-root': { fontSize: '0.5rem' } }} />
                                       <InputControl control={control} label="Portal Pago" name="portalPago" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
@@ -1440,12 +1441,12 @@ export default function PropostaForm() {
                                     <Grid container spacing={2}>
                                       {/* Coluna 1 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                        <InputControl control={control} label="Data da Proposta" name="dataProposta" type="datetime-local" disabled={!camposLiberados.includes("dataProposta")} />
-                                        <InputControl control={control} label="Data da Sessão" name="dataSessao" type="datetime-local" disabled />
-                                        <InputControl control={control} label="Data da Retomada" name="dataRetomada" type="datetime-local" disabled={!camposLiberados.includes("dataRetomada")} />
-                                        <InputControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" type="datetime-local" disabled={!camposLiberados.includes("dataAdjudicacao")} />
-                                        <InputControl control={control} label="Data Homologação" name="dataHomologacao" type="datetime-local" disabled={!camposLiberados.includes("dataHomologacao")} />
-                                        <InputControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" type="datetime-local" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
+                                        <InputDateControl control={control} label="Data da Proposta" name="dataProposta" disabled={!camposLiberados.includes("dataProposta")} />
+                                        <InputDateControl control={control} label="Data da Sessão" name="dataSessao" disabled />
+                                        <InputDateControl control={control} label="Data da Retomada" name="dataRetomada" disabled={!camposLiberados.includes("dataRetomada")} />
+                                        <InputDateControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" disabled={!camposLiberados.includes("dataAdjudicacao")} />
+                                        <InputDateControl control={control} label="Data Homologação" name="dataHomologacao" disabled={!camposLiberados.includes("dataHomologacao")} />
+                                        <InputDateControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
                                       </Grid>
                                       {/* Coluna 2 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
