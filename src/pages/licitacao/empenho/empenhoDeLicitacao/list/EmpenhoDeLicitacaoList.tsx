@@ -291,7 +291,7 @@ export function EmpenhoDeLicitacaoList() {
         headerName: 'OC',
         cellRenderer: ({ data: row, node: { rowIndex } }): React.JSX.Element | null => {
           if (
-            permissions.visualizar
+            permissions.editar
           ) {
             return (
               <Stack
@@ -315,7 +315,7 @@ export function EmpenhoDeLicitacaoList() {
         headerName: '',
         cellRenderer: ({ data: row }): React.JSX.Element | null => {
           if (
-            permissions.visualizar
+            permissions.editar
           ) {
             return (
               <Stack
