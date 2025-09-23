@@ -401,7 +401,6 @@ export default function ChecklistForm() {
         });
       });
     }
-
     if (!isValid || gridErrors.length > 0) {
       setValidationErrors(allErrors);
       setOpenErrorModal(true);
