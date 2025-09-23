@@ -36,6 +36,10 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_signatarioproposta_criar: string;
         ocx_vendas_licitacoes_signatarioproposta_editar: string;
       };
+      consulta_oc: {
+        ocx_vendas_consulta_oc_visualizar: string;
+        ocx_vendas_consulta_oc_exportar: string;
+      };
       checklist: {
         ocx_vendas_licitacoes_checklists_visualizar: string;
         ocx_vendas_licitacoes_checklists_criar: string;
@@ -67,6 +71,12 @@ declare module "@gruposc/auth" {
         ocx_vendas_licitacoes_concorrentes_editar: string;
         ocx_vendas_licitacoes_concorrentes_excluir: string;
         ocx_vendas_licitacoes_concorrentes_upload: string;
+      };
+      importacao_dados: {
+        ocx_vendas_licitacoes_importacao_dados_visualizar: string;
+        ocx_vendas_licitacoes_importacao_dados_criar: string;
+        ocx_vendas_licitacoes_importacao_dados_editar: string;
+        ocx_vendas_licitacoes_importacao_dados_upload: string;
       };
       pedido_vendas: {
         ocx_vendas_licitacoes_pedido_vendas_visualizar: string;

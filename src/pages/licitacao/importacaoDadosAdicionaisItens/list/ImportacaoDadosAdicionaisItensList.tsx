@@ -22,13 +22,31 @@ import { Link } from "react-router";
 import { LuFileUp } from "react-icons/lu";
 import { toast } from "react-toastify";
 import { UploadArquivoItensAdicionaisItens } from "../componente/UploadArquivoItensAdicionaisItens";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
 const defaultFilters = {
   itemId: "",
   itemDescricao: "",
 };
 
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.importacao_dados
+      .ocx_vendas_licitacoes_importacao_dados_visualizar,
+  criar:
+    roleConstants.licitacao.importacao_dados
+      .ocx_vendas_licitacoes_importacao_dados_criar,
+  editar:
+    roleConstants.licitacao.importacao_dados
+      .ocx_vendas_licitacoes_importacao_dados_editar,
+  upload:
+    roleConstants.licitacao.importacao_dados
+      .ocx_vendas_licitacoes_importacao_dados_upload,
+} as const;
+
 export function ImportacaoDadosAdicionaisItensList() {
+  const { permissions } = useRolePermissions(componentRoles);
+
   useDispatchRouteChangeEvent({
     data: { title: "Importação - Dados Adicionais Itens (Propostas)" },
   });
@@ -177,18 +195,27 @@ export function ImportacaoDadosAdicionaisItensList() {
         maxWidth: 120,
         minWidth: 120,
         width: 120,
-        cellRenderer: ({ data: row, node: { rowIndex } }) => (
-          <Stack direction="row" gap="4px">
-            <IconButton
-              onClick={() => {
-                setItemIndex(rowIndex);
-                setShowModalNovoItem(true);
-              }}
-            >
-              <PiPencilSimple />
-            </IconButton>
-          </Stack>
-        ),
+        cellRenderer: ({ data: row, node: { rowIndex } }): React.JSX.Element | null => {
+          if (
+            permissions.editar
+          ) {
+            return (
+              <Stack direction="row" gap="4px">
+                <IconButton
+                  onClick={() => {
+                    setItemIndex(rowIndex);
+                    setShowModalNovoItem(true);
+                  }}
+                >
+                  <PiPencilSimple />
+                </IconButton>
+              </Stack>
+            );
+          }
+
+          return null;
+        },
+
       },
     ];
 
