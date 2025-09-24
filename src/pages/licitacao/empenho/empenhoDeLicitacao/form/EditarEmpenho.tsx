@@ -1102,13 +1102,14 @@ export function EditarEmpenhoDeLicitacao() {
       </Stack>
 
       <Stack direction='row' spacing={2}>
-        <TextField
+        <InputControl
+          control={control}
           label='Observações do contrato'
-          value={observationsContract}
-          onChange={(e) => setObservationsContract(e.target.value)}
+          name="contratoLicitacaoObservacao"
           multiline
           rows={3}
           fullWidth
+          disabled
         />
         <TextField
           label='Observações do empenho'
