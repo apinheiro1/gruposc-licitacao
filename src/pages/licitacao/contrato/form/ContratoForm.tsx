@@ -193,8 +193,8 @@ export default function ContratoForm() {
   const { data: fabricantesLista } = useQuery<SelectOptionTypeData[]>({
     queryKey: ["fabricantes"],
     queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item) => ({
+      FabricanteService.list().then((result) =>
+        result.data.map((item) => ({
           label: item.fabricanteNome,
           value: item.fabricanteId,
           data: item,

@@ -7,6 +7,7 @@ import {
 import ClienteService from "../services/ClienteService";
 import { ClienteEnderecoApi } from "./ClienteTypes";
 import dayjs from "dayjs";
+import { FabricanteApiList } from "./FabricanteTypes";
 
 const USUARIO_AUTHENTICADO = "jose.neto.ext";
 
@@ -255,6 +256,7 @@ export interface ContratoFilterForm
   statusLab: SelectOptionType[];
   itemId: SelectOptionType[];
   fabricanteId: SelectOptionType[];
+  fabricantes: FabricanteApiList[] | null;
   representanteId: SelectOptionType[];
   contratoStatusId: SelectOptionType | null;
   estabelecimentoId: SelectOptionType | null;
@@ -357,9 +359,8 @@ function toApiFilter(
   return {
     ...cleaned,
     fabricanteId:
-      filter.fabricanteId.length > 0
-        ? filter.fabricanteId.map((item) => String(item.value)).join(",")
-        : null,
+      filter.fabricantes != null ? filter.fabricantes.map((item) => item.fabricanteId).join(",") : null,
+    fabricantes: null,
     modalidadeId:
       filter.modalidadeId.length > 0
         ? filter.modalidadeId.map((item) => String(item.value)).join(",")

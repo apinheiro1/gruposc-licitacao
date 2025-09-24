@@ -1,6 +1,7 @@
 import { apiBaseContratoQuery } from "@/utils/Api";
 import {
   FabricanteApiList,
+  FabricanteGetParams,
   FabricanteItemApiList,
   FabricanteItemParams,
   FabricanteNomesComerciaisApiList,
@@ -11,10 +12,11 @@ import {
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 
 class FabricanteService {
-  list = () => {
-    return apiBaseContratoQuery<FabricanteApiList[]>({
-      url: "/fabricante/fabricante",
+  list = (params?: FabricanteGetParams) => {
+    return apiBaseContratoQuery<ResponseHasNextType<FabricanteApiList>>({
+      url: "/fabricante",
       method: "GET",
+      params,
     });
   };
 
