@@ -96,7 +96,7 @@ export function PropostaHistorico({ open, onClose, idProposta }: PropostaHistori
       cellRenderer: ({ data: row }) => row?.dataHora ? dayjs(row.dataHora).format('DD/MM/YYYY HH:mm:ss') : ''
     },
     { field: "usuario", headerName: "Usuário" },
-    { field: "contratoStatus", headerName: "Status" },
+    { field: "statusProcesso", headerName: "Status" },
     { field: "registros", headerName: "Registros" },
   ];
 

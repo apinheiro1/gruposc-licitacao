@@ -446,9 +446,7 @@ export const PropostaTypesUtils = {
 
 export interface PropostaHistoricoApiList {
   dataHora: string;
-  contratoLicitacaoSeq: number;
   usuario: string;
-  contratoStatusId: string;
-  contratoStatus: string;
+  statusProcesso: string;
   registros: string;
 }
