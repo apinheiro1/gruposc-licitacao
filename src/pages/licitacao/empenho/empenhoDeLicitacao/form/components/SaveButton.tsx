@@ -7,7 +7,7 @@ import { Empenho } from '../../../types/SaveEmpenho'
 
 type EmpenhoSaveButtonProps = {
     empenho: Empenho
-    itens: any[]
+    itens: any
     documentos: any[]
     cancelHref?: string
     cancelLabel?: string
@@ -26,7 +26,7 @@ export function EmpenhoSaveButton({
     saveLabel = 'Salvar',
     onSuccess,
     onError,
-    getValues, 
+    getValues,
 }: EmpenhoSaveButtonProps) {
     const [saving, setSaving] = useState(false)
 
@@ -44,12 +44,12 @@ export function EmpenhoSaveButton({
                 toast.error('Adicione ao menos um item antes de salvar');
                 return;
             }
-            let payload 
+            let payload
             if(getValues !== undefined){
               payload = {
                 ...empenho,
                 empenhoCodigoId: String(getValues("propostaIdOrigem")),
-            } 
+            }
             } else {
               payload = empenho
             }

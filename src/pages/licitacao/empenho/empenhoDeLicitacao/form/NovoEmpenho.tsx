@@ -19,6 +19,7 @@ import {
   CardFilter,
   formatCurrency,
   InputControl,
+  InputDateTimeControl,
   SelectControl,
   SelectOptionType,
   SubHeader
@@ -49,7 +50,7 @@ const defaultFilters: any = {
   propostaIdOrigem: '',
   modalidadeLicitacaoDescricao: '',
   contratoLicitacaoData: '',
-  clienteIdERP: '',
+  clienteIdFaturamento: '',
   contratoLicitacaoProcesso: '',
   contratoLicitacaoValidade: '',
   naturezaempenho: '',
@@ -79,7 +80,6 @@ export function NovoEmpenhoDeLicitacao() {
   const [count, setCount] = useState(0);
   const [observationsContract, setObservationsContract] = useState('');
   const [observationsCommitment, setObservationsCommitment] = useState('');
-  const [activeFields, setActiveFields] = useState(true);
   const [showModalEmpenhoDocumentoAnexo, setShowModalEmpenhoDocumentoAnexo] =
     useState(false);
   const [empenho, setEmpenho] = useState<Empenho>()
@@ -91,8 +91,7 @@ export function NovoEmpenhoDeLicitacao() {
   const [showModalCNPJ, setShowModalCNPJ] = useState(false);
   const [itemCnpjCliente, setItemCnpjCliente] = useState<any>(null);
   const [shouldFetchCnpjFaturamento, setShouldFetchCnpjFaturamento] = useState(false);
-  const [loadingOC, setLoadingOC] = useState(false);
-  const [itensEmpenhoAprovar, setItensEmpenhoAprovar] = useState([]);
+  const [itensEmpenhoAprovar, setItensEmpenhoAprovar]  = useState([]);
 
   const { control, handleSubmit, reset, setValue, getValues } = useForm<any>({
     defaultValues: defaultFilters,
@@ -105,7 +104,11 @@ export function NovoEmpenhoDeLicitacao() {
   const [pvTitulo, setPvTitulo] = useState<string | undefined>(undefined);
   const [cnpjDropdownOpened, setCnpjDropdownOpened] = useState(false);
   const [warnedNoCnpj, setWarnedNoCnpj] = useState(false);
+  const [clienteIdFaturamento, setClienteIdFaturamento] = useState<any>({});
   const [selectedCnpjFaturamento, setSelectedCnpjFaturamento] = useState<any | null>(null);
+  const [cnpjFaturamento, setCnpjFaturamento] = useState<string | null>(null);
+  const [clienteIdERP, setClienteIdERP] = useState('');
+  const [clienteRazaoSocial, setClienteRazaoSocial] = useState('');
 
   const totals = useMemo(() => {
     const totalQtde = (data ?? []).reduce((acc, r) => acc + Number(r?.empenhoItemQtd ?? 0), 0);
@@ -255,61 +258,6 @@ export function NovoEmpenhoDeLicitacao() {
     toast.info(`Item ${row?.Codigo ?? ''} removido.`);
   }
 
-  // async function handleGerarOC() {
-  //   try {
-  //     if (!itemCnpjCliente) {
-  //       toast.error('Selecione um CNPJ/Contrato antes de gerar OC.');
-  //       return;
-  //     }
-  //     if (!data?.length) {
-  //       toast.error('Inclua ao menos um item antes de gerar OC.');
-  //       return;
-  //     }
-  //     const selected = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdERP'));
-  //     if (!selected) {
-  //       toast.error('Selecione um CNPJ de faturamento válido na lista.');
-  //       return;
-  //     }
-
-  //     setLoadingOC(true);
-
-  //     const payload = data.map((r: any) => ({
-  //       estabelecimentoId: String(itemCnpjCliente.estabelecimentoId),
-  //       itemId: String(r.Codigo),
-  //       empenhoItemQtd: Number(r.Qtde ?? 0),
-
-  //       tipoEnderecoId: r.__enderecoSelecionado?.tipoEnderecoId ?? undefined,
-  //       usuarioId: String(itemCnpjCliente.usuarioId || 'ADMINISTRADOR'),
-  //       contratoLicitacaoId: String(itemCnpjCliente.contratoLicitacaoId),
-  //       clienteId: Number(itemCnpjCliente.clienteId),
-  //       contratoLicitacaoSeq: Number(itemCnpjCliente.contratoLicitacaoSeq),
-  //       empenhoCodigoId: String(getValues('propostaIdOrigem') || ''),
-  //       tipoPedidoId: String(itemCnpjCliente.tipoPedidoId || 'NORMAL'),
-
-  //       clienteIdFaturamento: Number(selected.value),
-
-  //       empenhoGradeSeq: r.__enderecoSelecionado?.clienteEnderecoSeq
-  //         ? String(r.__enderecoSelecionado?.clienteEnderecoSeq)
-  //         : undefined,
-
-  //       nfDevolucao: String(r.NFDevolucao || ''),
-  //       descontoCap: Number(r.descontoCap ?? 0),
-  //       precoCompra: Number(r.precoCompra ?? 0),
-
-  //       cnpjFaturamento: String(selected.cnpj),
-  //       contratoClienteNome: String(selected.razaoSocial),
-  //     }));
-
-  //     await NovoEmpenhosService.gerarOC(payload);
-  //     toast.success('Ordem de Compra gerada com sucesso!');
-  //   } catch (e: any) {
-  //     const status = e?.response?.status;
-  //     toast.error(`Erro ao gerar OC${status ? ` (${status})` : ''}.`);
-  //   } finally {
-  //     setLoadingOC(false);
-  //   }
-  // }
-
   function handleOpenEmpenhoContratoItem() {
     if (!itemCnpjCliente) {
       toast.error('Selecione um CNPJ/Contrato antes.');
@@ -326,7 +274,7 @@ export function NovoEmpenhoDeLicitacao() {
   }
 
   const handleOpenEmpenhoDocumentoAnexoModal = () => {
-    const cliente = getValues('clienteIdERP') ?? itemCnpjCliente?.clienteIdFaturamento;
+    const cliente = getValues('clienteIdFaturamento') ?? itemCnpjCliente?.clienteIdFaturamento;
     const natureza = getValues('naturezaempenho');
     const contrato = getValues('contratoLicitacaoId') ?? itemCnpjCliente?.contratoLicitacaoId;
     const doc = getValues('propostaIdOrigem');
@@ -338,15 +286,13 @@ export function NovoEmpenhoDeLicitacao() {
     }
   };
 
-
-
   function handleOpenPedidosVinculados(row: any) {
     if (!itemCnpjCliente) {
       toast.error('Selecione um CNPJ/Contrato antes.');
       return;
     }
 
-    
+
     if (!selectedCnpjFaturamento) {
       toast.error('Selecione um CNPJ de faturamento válido na lista.');
       return;
@@ -368,7 +314,6 @@ export function NovoEmpenhoDeLicitacao() {
     setPvTitulo(`${row.Codigo} - ${row.Descricao}`);
     setShowModalPedidosVinculados(true);
   }
-
 
 
   function getTableColumns() {
@@ -502,6 +447,10 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
 }
 
   function renderSingleFilter() {
+    function resolveFaturamentoOption (cnpjFaturemento: any[], arg1: any) {
+      throw new Error('Function not implemented.')
+    }
+
     return (
       <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
         <Grid
@@ -511,29 +460,31 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
             xs: 12,
           }}
         >
-          <Stack direction='column' spacing={1}>
+          <Stack direction='row' spacing={1} alignItems='center'>
             <Typography variant='body2' fontWeight='bold'>
               CNPJ:
             </Typography>
+              {cnpjFaturamento ?? ''}
           </Stack>
         </Grid>
         <Grid
           size={{
-            lg: 6,
-            md: 6,
+            lg: 7,
+            md: 7,
             xs: 12,
           }}
         >
-          <Stack direction='column' spacing={1}>
+          <Stack direction='row' spacing={1}>
             <IconButton onClick={() => setShowModalCNPJ(true)}>
               <HiOutlineMagnifyingGlass />
             </IconButton>
+            <Typography>{clienteIdERP + ' - ' + clienteRazaoSocial}</Typography>
           </Stack>
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 3,
+            md: 3,
             xs: 12,
           }}
         >
@@ -640,6 +591,9 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
               raw: item,
             }))}
             onFocus={() => {
+              const selected = resolveFaturamentoOption(cnpjFaturemento, getValues('clienteIdFaturamento'));
+              console.log('selected onFocus:', selected)
+              setClienteIdFaturamento(selected)
               setCnpjDropdownOpened(true);
               if (itemCnpjCliente && !shouldFetchCnpjFaturamento) {
                 setShouldFetchCnpjFaturamento(true);
@@ -689,7 +643,7 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateTimeControl
             control={control}
             label='Validade'
             name='contratoLicitacaoValidade'
@@ -903,15 +857,16 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
     setShowModalEmpenhoDocumentoAnexo(false);
   }
 
-  // function handleCloseProcessoAnexo() {
-  //   setShowModalProcessoAnexo(false);
-  // }
-
   function handleCloseEmpenhoContratoItem() {
     setShowModalEmpenhoContratoItem(-1);
   }
 
   function populateForm(item) {
+
+    setCnpjFaturamento(item.clienteCNPJ || null);
+    setClienteIdERP(item.clienteIdERP || '');
+    setClienteRazaoSocial(item.clienteRazaoSocial || '');
+
     if (!item) return;
 
     setItemCnpjCliente({ ...item });
@@ -937,7 +892,7 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
       empenhoCodigoId: item.empenhoCodigoId,
       tipoPedidoId: String(item.tipoPedidoId),
       clienteIdFaturamento: Number(item.clienteIdFaturamento ?? 0),
-      empenhoStatusId: String(item.contratoStatusId),
+      empenhoStatusId: 'Cadastrado',
       empenhoData: new Date().toISOString(),
       empenhoObservacao: observationsCommitment,
       usuarioId: String(item.usuarioId || 'ADMINISTRADOR'),
@@ -951,8 +906,8 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
     const naturezaValue =
       item.naturezaId ?? item.naturezaempenho ?? null;
     setValue('naturezaempenho', naturezaValue != null ? Number(naturezaValue) : null);
-    if (item.clienteIdERP != null) {
-      setValue('clienteIdERP', Number(item.clienteIdERP));
+    if (item.clienteIdFaturamento != null) {
+      setValue('clienteIdFaturamento', Number(item.clienteIdFaturamento));
     }
   }
 

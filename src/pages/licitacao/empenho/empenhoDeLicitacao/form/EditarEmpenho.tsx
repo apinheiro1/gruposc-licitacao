@@ -23,6 +23,7 @@ import {
   DialogConfirm,
   formatCurrency,
   InputControl,
+  InputDateControl,
   SelectControl,
   SelectOptionType,
   SubHeader
@@ -122,7 +123,7 @@ export function EditarEmpenhoDeLicitacao() {
 
 
 
-  const { control, handleSubmit, reset, setValue } = useForm({
+  const { getValues, control, handleSubmit, reset, setValue } = useForm({
     defaultValues: defaultFilters,
   });
 
@@ -289,6 +290,7 @@ export function EditarEmpenhoDeLicitacao() {
           itens={items}
           documentos={empenhoDocumentoAnexos}
           saveLabel="Salvar"
+          getValues={getValues}
           onSuccess={() => {
             reset(defaultFilters)
           }}
@@ -402,6 +404,7 @@ export function EditarEmpenhoDeLicitacao() {
         usuarioId: dataEmpenhoList.usuarioId,
       })
 
+      setItems((prev) => prev.filter((row) => row.empenhoGradeSeq !== item.empenhoGradeSeq));
       setData((prev) => prev.filter((row) => row.empenhoGradeSeq !== item.empenhoGradeSeq));
 
     } catch (error) {
@@ -658,8 +661,8 @@ export function EditarEmpenhoDeLicitacao() {
       <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
         <Grid
           size={{
-            lg: 3,
-            md: 3,
+            lg: 2,
+            md: 2,
             xs: 12,
           }}
         >
@@ -670,21 +673,22 @@ export function EditarEmpenhoDeLicitacao() {
         </Grid>
         <Grid
           size={{
-            lg: 5,
-            md: 5,
+            lg: 7,
+            md: 7,
             xs: 12,
           }}
         >
-          <Stack direction='column' spacing={1}>
+          <Stack direction='row' spacing={1} alignItems='center'>
             <IconButton disabled>
               <HiOutlineMagnifyingGlass />
             </IconButton>
+            {dataEmpenhoList.clienteIdERP + ' - ' + dataEmpenhoList.clienteRazaoSocialFaturamento}
           </Stack>
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 3,
+            md: 3,
             xs: 12,
           }}
         >
@@ -811,7 +815,7 @@ export function EditarEmpenhoDeLicitacao() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Validade'
             name='contratoLicitacaoValidade'
