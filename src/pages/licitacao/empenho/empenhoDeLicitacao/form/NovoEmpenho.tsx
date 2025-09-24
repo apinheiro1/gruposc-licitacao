@@ -423,28 +423,28 @@ export function NovoEmpenhoDeLicitacao() {
   };
 
 
-function handleAddEmpenhoItems(itemsFromModal: any[]) {
-  setData(prev => {
-    const byId = new Map(prev.map((p: any) => [String(p.Codigo), p]));
-    for (const m of itemsFromModal) {
-      const key = String(m.Codigo);
-      const enrichedItem = {
-        ...m,
-        clienteIdFaturamento: selectedCnpjFaturamento?.clienteIdFaturamento ?? null,
-      };
-      if (byId.has(key)) {
-        byId.set(key, { ...byId.get(key), ...enrichedItem });
-      } else {
-        byId.set(key, enrichedItem);
+  function handleAddEmpenhoItems(itemsFromModal: any[]) {
+    setData(prev => {
+      const byId = new Map(prev.map((p: any) => [String(p.Codigo), p]));
+      for (const m of itemsFromModal) {
+        const key = String(m.Codigo);
+        const enrichedItem = {
+          ...m,
+          clienteIdFaturamento: selectedCnpjFaturamento?.clienteIdFaturamento ?? null,
+        };
+        if (byId.has(key)) {
+          byId.set(key, { ...byId.get(key), ...enrichedItem });
+        } else {
+          byId.set(key, enrichedItem);
+        }
       }
-    }
-    return Array.from(byId.values());
-  });
+      return Array.from(byId.values());
+    });
 
-  setCount(prev => {
-    return new Set(itemsFromModal.map(i => String(i.Codigo))).size;
-  });
-}
+    setCount(prev => {
+      return new Set(itemsFromModal.map(i => String(i.Codigo))).size;
+    });
+  }
 
   function renderSingleFilter() {
     function resolveFaturamentoOption (cnpjFaturemento: any[], arg1: any) {
@@ -883,6 +883,7 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
     setValue('contratoLicitacaoPrazo', item.contratoLicitacaoPrazo);
     setValue('contratoLicitacaoDoctEfetivo', item.contratoLicitacaoDoctEfetivo);
     setValue('contratoLicitacaoDataLimite', item.contratoLicitacaoDataLimite?.split('T')[0] ?? '');
+    setValue('contratoLicitacaoObservacao', item.contratoLicitacaoObservacoes);
 
     setEmpenho({
       contratoLicitacaoId: String(item.contratoLicitacaoId),
@@ -938,12 +939,13 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
       </Stack>
 
       <Stack direction='row' spacing={2}>
-        <TextField
+        <InputControl
+          control={control}
           label='Observações do contrato'
-          value={observationsContract}
-          onChange={(e) => setObservationsContract(e.target.value)}
+          name='contratoLicitacaoObservacao'
+          disabled
           multiline
-          rows={3}
+          minRows={3}
           fullWidth
         />
         <TextField

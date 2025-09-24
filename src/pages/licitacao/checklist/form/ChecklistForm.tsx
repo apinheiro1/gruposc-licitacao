@@ -225,8 +225,9 @@ export default function ChecklistForm() {
     watch,
     setValue,
     reset,
-    trigger: triggerForm,
+    trigger,
     getValues,
+    handleSubmit,
     formState: { errors },
   } = useForm<ChecklistFormData>({
     resolver: zodResolver(ChecklistSchema),
@@ -391,20 +392,13 @@ export default function ChecklistForm() {
   };
 
   // ChecklistFormData
-  async function onSubmit() {
+  async function onSubmit(data: ChecklistFormData) {
     const gridErrors = checkErrosOnGrid();
-
-    const data = getValues();
-    const isValid = await triggerForm();
-
     setErrosNaGrid(gridErrors);
 
     const allErrors: string[] = [];
 
-    if (productItems.length === 0) {
-      allErrors.push("É necessário adicionar pelo menos um item");
-    }
-
+    // Erros do react-hook-form
     if (errors && Object.keys(errors).length > 0) {
       Object.entries(errors).forEach(([fieldName, error]) => {
         if (error && error.message) {
@@ -414,6 +408,7 @@ export default function ChecklistForm() {
       });
     }
 
+    // Erros da grid
     if (gridErrors.length > 0) {
       gridErrors.forEach((gridError, index) => {
         if (Object.keys(gridError).length > 0) {
@@ -422,14 +417,13 @@ export default function ChecklistForm() {
       });
     }
 
-    if (!isValid || gridErrors.length > 0) {
+    if (allErrors.length > 0) {
       setValidationErrors(allErrors);
       setOpenErrorModal(true);
 
       if (productItems.length === 0) {
         toast.error("Devem existir itens adicionados");
       }
-
       return;
     }
 
@@ -438,44 +432,67 @@ export default function ChecklistForm() {
       productItems,
       total
     );
-    ChecklistService.save(payload)
-      .then((response) => {
-        toast.success(response?.message);
-        setInitialStatus(payload);
-        refetchChecklistData();
 
-        if (!isEdit && response?.id != null) {
-          navigate(`/checklist/${response?.id}/edit`);
+    try {
+      const response = await ChecklistService.save(payload);
+      toast.success(response?.message);
+      setInitialStatus(payload);
+      refetchChecklistData();
+
+      if (!isEdit && response?.id != null) {
+        navigate(`/checklist/${response?.id}/edit`);
+      }
+    } catch ({ response }) {
+      if (response?.data?.retornoValidacao?.errosGerais != null) {
+        const { errosGerais } = response.data.retornoValidacao;
+
+        if (Array.isArray(errosGerais) && errosGerais.length > 0) {
+          const messages = errosGerais.flatMap((item) => item.split(";"));
+          toast.error(() => (
+            <Stack>
+              <Typography fontSize="1rem">Ocorreram alguns erros ao salvar:</Typography>
+              {messages.map((msg, i) => (
+                <Typography key={i} fontSize="0.8rem">- {msg}</Typography>
+              ))}
+            </Stack>
+          ));
         }
-        return response;
-      })
-      .catch(({ response }) => {
-        if (response?.data?.retornoValidacao?.errosGerais != null) {
-          const { errosGerais } = response.data.retornoValidacao;
+      }
+    }
+  }
 
-          if (Array.isArray(errosGerais) && errosGerais.length > 0) {
-            const messages = [];
+  function onInvalid(errors: Record<string, any>) {
+    const allErrors: string[] = [];
 
-            errosGerais.forEach((item) => {
-              messages.push(...item.split(";"));
-            });
+    Object.entries(errors).forEach(([fieldName, error]) => {
+      if (error?.message) {
+        const label = fieldLabels[fieldName] ?? fieldName;
+        allErrors.push(`${label}: ${error.message}`);
+      }
+    });
 
-            if (messages.length > 0) {
-              toast.error(() => (
-                <Stack>
-                  <Typography fontSize="1rem">
-                    Ocorreram alguns erros ao salvar:
-                  </Typography>
-                  {messages.map((msg) => (
-                    <Typography fontSize="0.8rem">- {msg}</Typography>
-                  ))}
-                </Stack>
-              ));
-            }
-          }
+    // ainda checa a grid
+    const gridErrors = checkErrosOnGrid();
+    if (gridErrors.length > 0) {
+      gridErrors.forEach((gridError, index) => {
+        if (Object.keys(gridError).length > 0) {
+          allErrors.push(`Item ${index + 1} possui campos obrigatórios ou inválidos`);
         }
       });
+      setErrosNaGrid(gridErrors);
+    }
+
+    if (productItems.length === 0) {
+      allErrors.push("Devem existir itens adicionados");
+    }
+
+    if (allErrors.length > 0) {
+      setValidationErrors(allErrors);
+      setOpenErrorModal(true);
+    }
   }
+
+
 
   function handleAddItem(data: ChecklistProductItemData) {
     if (data.item != null && clienteCNPJ != null && clienteCNPJ.ufId != null) {
@@ -1363,7 +1380,7 @@ export default function ChecklistForm() {
                         <Button
                           variant="contained"
                           color="primary"
-                          onClick={onSubmit}
+                          onClick={handleSubmit(onSubmit, onInvalid)}
                         >
                           Salvar
                         </Button>
