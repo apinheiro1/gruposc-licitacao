@@ -29,14 +29,26 @@ import OrdemCompraService from "../../services/RelatorioService";
 import AutoSizer from "react-virtualized-auto-sizer";
 import FilialService from "../../services/FilialService";
 import dayjs from "dayjs";
+import { roleConstants, useRolePermissions } from "@gruposc/auth";
 
 function getApiFilters(filters: OrdemCompraFilterForm) {
   const { ...apiFilters } = filters;
   return apiFilters;
 }
 
+const componentRoles = {
+  visualizar:
+    roleConstants.licitacao.consulta_oc
+      .ocx_vendas_consulta_oc_visualizar,
+  exportar:
+    roleConstants.licitacao.consulta_oc
+      .ocx_vendas_consulta_oc_exportar,
+} as const;
+
 export function OrdemCompraList() {
   useDispatchRouteChangeEvent({ data: { title: "Consulta OC Geradas" } });
+
+  const { permissions } = useRolePermissions(componentRoles);
 
   const [data, setData] = useState([]);
   const [loadingData, setLoadingData] = useState(true);

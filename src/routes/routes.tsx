@@ -131,7 +131,16 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/ordemcompra",
-          element: <OrdemCompraList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.consulta_oc
+                  .ocx_vendas_consulta_oc_visualizar
+              }
+            >
+              <OrdemCompraList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/logempenho",
@@ -345,7 +354,16 @@ const appRouter = createBrowserRouter(
         },
         {
           path: "/importacao-dados-adicionais-itens",
-          element: <ImportacaoDadosAdicionaisItensList />,
+          element: (
+            <RouteGuard
+              role={
+                roleConstants.licitacao.importacao_dados
+                  .ocx_vendas_licitacoes_importacao_dados_visualizar
+              }
+            >
+              <ImportacaoDadosAdicionaisItensList />
+            </RouteGuard>
+          ),
         },
         {
           path: "/dadosloja",
