@@ -39,7 +39,6 @@ export function PropostaGeradorForm({
 
   const handleConfirm = (data: string) => {
     if (item) {
-      onSave(item);
       ChecklistService.createProposta(item)
         .then((response) => {
           const propostas = Array.isArray(response) ? response : [response];
@@ -50,7 +49,7 @@ export function PropostaGeradorForm({
               : `Proposta Gerada: ${ids[0]}`;
 
           toast.success(mensagem);
-
+          onSave(item);
         })
         .catch(({ response }) => {
           if (response?.data) {

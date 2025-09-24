@@ -230,14 +230,6 @@ export function PropostaNovoList() {
     if (checkListId) {
       setSelectedItem(checkListId);
       setOpenFormItem(true);
-
-      setDataChecklist(prev =>
-        prev.map(item =>
-          item.checkListId === checkListId
-            ? { ...item, status: ChecklistStatus.pro.value }
-            : item
-        )
-      );
     }
   }
 
@@ -246,9 +238,14 @@ export function PropostaNovoList() {
     setSelectedItem(null);
   };
 
-  const handleSaveItem = (
-    checkListId: string,
-  ) => {
+  const handleSaveItem = (checkListId: string) => {
+    setDataChecklist(prev =>
+      prev.map(item =>
+        item.checkListId === checkListId
+          ? { ...item, status: ChecklistStatus.pro.value }
+          : item
+      )
+    );
     handleCloseModal();
   };
 
