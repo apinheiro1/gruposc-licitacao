@@ -5,10 +5,12 @@ import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
 class PropostaService {
 
-    listHistorico = (id?: any) => {
-        return apiBasePropostaQuery<PropostaHistoricoApiList[]>({
-            url: `/${id}/historico`,
-            method: "GET"
+    listHistorico = (params?: PropostaGetParams) => {
+        const cleanedParams = removeUndefined(params ?? {});
+        return apiBasePropostaQuery<ResponseHasNextType<PropostaHistoricoApiList>>({
+            url: `proposta/${params.propostaId}/historico`,
+            method: "GET",
+            params: cleanedParams,
         })
     };
 

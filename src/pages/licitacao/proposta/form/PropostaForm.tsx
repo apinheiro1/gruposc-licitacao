@@ -77,7 +77,7 @@ export default function PropostaForm() {
   const [selectedItemIdContrato, setSelectedItemContrato] = useState<string>(null);
   const [selectedSequencialEdital, setSelectedSequencialEdital] = useState<any>(null);
   const [openPropostaHistorico, setOpenPropostaHistorico] = useState(false);
-  const [historicoLista, setHistoricoLista] = useState<PropostaHistoricoApiList[]>([]);
+  const [historico, setHistorico] = useState<string>("");
   const [total, setTotal] = useState<number>(0);
   const [errosNaGrid, setErrosNaGrid] = useState<
     {
@@ -259,13 +259,7 @@ export default function PropostaForm() {
     }
   }, [estabelecimentoId, setValue]);
 
-  const { refetch: fetchHistorico } = useQuery({
-    queryKey: ["propostaHistorico", id],
-    queryFn: () =>
-      PropostaService.listHistorico(id).then((data) =>
-        setHistoricoLista(data)
-      ),
-  });
+
 
   const { data: dadosbancarios = [], isLoading: loadingdadosbancarios } = useQuery<SelectOptionType[]>({
     queryKey: ['dadosbancarios'],
@@ -319,10 +313,10 @@ export default function PropostaForm() {
       <PropostaHistorico
         open={openPropostaHistorico}
         onClose={() => setOpenPropostaHistorico(false)}
-        historico={historicoLista}
+        idProposta={propostaId}
       />
     );
-  }, [openPropostaHistorico, historicoLista]);
+  }, [openPropostaHistorico, propostaId]);
 
 
   useEffect(() => {
@@ -379,16 +373,9 @@ export default function PropostaForm() {
     return html;
   };
 
-
   function handleShowHistorico() {
-    if (id) {
-      fetchHistorico().then(() => {
-        setOpenPropostaHistorico(true);
-      });
-    } else {
-      setOpenPropostaHistorico(true);
-      setHistoricoLista([]);
-    }
+    setOpenPropostaHistorico(true);
+    setHistorico(propostaId.toString());
   }
 
   const handleVisualizar = async (propostaId: number) => {
