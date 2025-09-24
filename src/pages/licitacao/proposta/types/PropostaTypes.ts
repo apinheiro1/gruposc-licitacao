@@ -486,3 +486,10 @@ export const PropostaTypesUtils = {
   toSaveApi,
   loadDataForm,
 };
+
+export interface PropostaHistoricoApiList {
+  dataHora: string;
+  usuario: string;
+  statusProcesso: string;
+  registros: string;
+}

@@ -365,6 +365,30 @@ export default function ChecklistForm() {
     }
   }
 
+  const fieldLabels: Record<string, string> = {
+    cnpj: "CNPJ",
+    clienteCNPJ: "Cliente CNPJ",
+    clienteId: "Código Cliente",
+    razao: "Razão Social",
+    uf: "UF",
+    vigencia: "Vigência do contrato",
+    cod: "Código ERP",
+    dtAbertura: "Data de abertura",
+    dtLimite: "Data limite",
+    prazoEntregaDias: "Prazo entrega (dias)",
+    dtCredenc: "Data de credenciamento",
+    nivelImportanciaId: "Importância",
+    modalidadeId: "Modalidade",
+    cap: "Desconto CAP",
+    processo: "Código do processo",
+    edital: "Código edital",
+    responsCaptacao: "Responsável captação",
+    status: "Status do Checklist",
+    validadeExigida: "Validade exigida",
+    portalPago: "Portal Pago",
+    clienteIdSap: "Código SAP",
+    icms: "ICMS",
+  };
 
   // ChecklistFormData
   async function onSubmit() {
@@ -375,11 +399,6 @@ export default function ChecklistForm() {
 
     setErrosNaGrid(gridErrors);
 
-    if (productItems.length === 0) {
-      toast.error("Devem existir itens adicionados");
-      return;
-    }
-
     const allErrors: string[] = [];
 
     if (productItems.length === 0) {
@@ -389,21 +408,28 @@ export default function ChecklistForm() {
     if (errors && Object.keys(errors).length > 0) {
       Object.entries(errors).forEach(([fieldName, error]) => {
         if (error && error.message) {
-          allErrors.push(`Campo "${fieldName}": ${error.message}`);
+          const label = fieldLabels[fieldName] ?? fieldName;
+          allErrors.push(`${label}: ${error.message}`);
         }
       });
     }
 
     if (gridErrors.length > 0) {
       gridErrors.forEach((gridError, index) => {
-        Object.entries(gridError).forEach(([fieldName, errorMessage]) => {
-          allErrors.push(`Item ${index + 1}, campo "${fieldName}": ${errorMessage}`);
-        });
+        if (Object.keys(gridError).length > 0) {
+          allErrors.push(`Item ${index + 1} possui campos obrigatórios ou inválidos`);
+        }
       });
     }
+
     if (!isValid || gridErrors.length > 0) {
       setValidationErrors(allErrors);
       setOpenErrorModal(true);
+
+      if (productItems.length === 0) {
+        toast.error("Devem existir itens adicionados");
+      }
+
       return;
     }
 
@@ -415,8 +441,7 @@ export default function ChecklistForm() {
     ChecklistService.save(payload)
       .then((response) => {
         toast.success(response?.message);
-        const status = typeof checklistData?.status === "string" ? checklistData.status : checklistData.status;
-        setInitialStatus(status);
+        setInitialStatus(payload);
         refetchChecklistData();
 
         if (!isEdit && response?.id != null) {

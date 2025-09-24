@@ -9,6 +9,8 @@ import {
   AgTable,
   ICellRendererParams,
   AsyncAutocompleteControl,
+  InputDate,
+  InputDateControl,
 } from "gruposc-ui";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { useForm } from "react-hook-form";
@@ -64,7 +66,7 @@ const defaultFilters: Partial<ContratoFilterForm> = {
   clienteRazaoSocial: "",
   propostaIdOrigem: "",
   checklistOrigem: "",
-  licitLab: [],
+  licitLab: "",
   exportarComo: "",
 };
 
@@ -368,21 +370,19 @@ export function ContratoList() {
             <Grid
               size={{ lg: 6, md: 6, xs: 6, }}
             >
-              <InputControl
+              <InputDateControl
                 control={control}
                 label="Data de lancamento de"
                 name="dataEmissaoInicio"
-                type="date"
               />
             </Grid>
             <Grid
               size={{ lg: 6, md: 6, xs: 6, }}
             >
-              <InputControl
+              <InputDateControl
                 control={control}
                 label="até"
                 name="dataEmissaoFim"
-                type="date"
               />
             </Grid>
           </Grid>
@@ -390,21 +390,19 @@ export function ContratoList() {
             <Grid
               size={{ lg: 6, md: 6, xs: 6, }}
             >
-              <InputControl
+              <InputDateControl
                 control={control}
                 label="Data de Vigência de"
                 name="dataVigenciaIni"
-                type="date"
               />
             </Grid>
             <Grid
               size={{ lg: 6, md: 6, xs: 6, }}
             >
-              <InputControl
+              <InputDateControl
                 control={control}
                 label="até"
                 name="dataVigenciaFim"
-                type="date"
               />
             </Grid>
           </Grid>
