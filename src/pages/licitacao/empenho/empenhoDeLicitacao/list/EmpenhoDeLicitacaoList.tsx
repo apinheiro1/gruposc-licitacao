@@ -104,6 +104,9 @@ export function EmpenhoDeLicitacaoList() {
 
   const filialRef = useRef<AsyncAutocompleteRef>(null);
   const modalidadeRef = useRef<AsyncAutocompleteRef>(null);
+  const laboratorioRef = useRef<AsyncAutocompleteRef>(null);
+  const produtoRef = useRef<AsyncAutocompleteRef>(null);
+  const representanteRef = useRef<AsyncAutocompleteRef>(null);
 
   const { data: ufsFaturamento } = useQuery({
     queryKey: ['ufsFaturamento'],
@@ -350,6 +353,11 @@ export function EmpenhoDeLicitacaoList() {
     setFilters(emptyFilters);
     filialRef.current?.cleanInput();
     modalidadeRef.current?.cleanInput();
+    filialRef.current?.cleanInput();
+    modalidadeRef.current?.cleanInput();
+    laboratorioRef.current?.cleanInput();
+    produtoRef.current?.cleanInput();
+    representanteRef.current?.cleanInput();
   }
 
   function handleSearch(data: EmpenhoFilterForm) {
@@ -590,10 +598,11 @@ export function EmpenhoDeLicitacaoList() {
           <AsyncAutocompleteControl
             control={control}
             label='Laboratório'
-            name='fabricante'
+            name='fabricanteId'
             fetchOptions={fetchLaboratorios}
             getOptionLabel={(opt: FabricanteApiList) => opt.fabricanteNome}
             getOptionKey={(opt: FabricanteApiList) => opt.fabricanteId}
+            ref={laboratorioRef}
             paginated
           />
         </Grid>
@@ -607,10 +616,11 @@ export function EmpenhoDeLicitacaoList() {
           <AsyncAutocompleteControl
             control={control}
             label='Produto'
-            name='item'
+            name='itemId'
             fetchOptions={fetchProdutos}
             getOptionLabel={(opt: ProdutosApiList) => `${opt.itemId} - ${opt.itemDescricao}`}
             getOptionKey={(opt: ProdutosApiList) => opt?.itemId ?? ''}
+            ref={produtoRef}
             paginated
           />
         </Grid>
@@ -624,12 +634,13 @@ export function EmpenhoDeLicitacaoList() {
           <AsyncAutocompleteControl
             control={control}
             label='Representante'
-            name='representante'
+            name='representanteId'
             fetchOptions={fetchRepresentantes}
             getOptionLabel={(opt: RepresentanteApiList) =>
               opt.representanteNome
             }
             getOptionKey={(opt: RepresentanteApiList) => opt.representanteId}
+            ref={representanteRef}
             paginated
           />
         </Grid>
@@ -643,10 +654,11 @@ export function EmpenhoDeLicitacaoList() {
           <AsyncAutocompleteControl
             control={control}
             label='Modalidade'
-            name='modalidade'
+            name='modalidadeId'
             fetchOptions={fetchModalidades}
             getOptionLabel={(opt: ModalidadesApiList) => opt.modalidadeLicitacaoDescricao}
             getOptionKey={(opt: ModalidadesApiList) => opt.modalidadeLicitacaoId}
+            ref={modalidadeRef}
             paginated
           />
         </Grid>
