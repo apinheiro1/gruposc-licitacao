@@ -47,6 +47,8 @@ function novoConcorrente(posicao: number, colocacao: number, item: any): Concorr
   };
 }
 
+
+
 export function PropostaNewItemFormConcorrente({ open, onClose, item }: PropostaNewItemFormProps) {
   const [concorrentes, setconcorrente] = useState<ConcorrenteApiList[]>([]);
 
