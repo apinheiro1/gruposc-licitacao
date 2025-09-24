@@ -36,7 +36,7 @@ export function EmpenhoSaveButton({
                 toast.error('Selecione um contrato antes de salvar');
                 return;
             }
-            if(documentos.length === 0){
+            if(documentos.length === 0 && empenho.empenhoCodigoId === undefined){
                 toast.error('Adicione ao menos um documento antes de salvar');
                 return;
             }
