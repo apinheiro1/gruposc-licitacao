@@ -73,7 +73,7 @@ const componentRoles = {
     roleConstants.licitacao.aprovar_empenho
       .ocx_vendas_licitacoes_aprovar_empenho_log_visualizar,
 } as const;
-
+ 
 export function AprovarEmpenhoList() {
   useDispatchRouteChangeEvent({ data: { title: "Aprovar Empenho" } });
 
