@@ -1,16 +1,14 @@
 import { apiBaseLicitacoesMutation, apiBaseLicitacoesQuery, apiBasePropostaQuery, apiBasePropostaMutation } from "@/utils/Api";
-import { PropostaApiList, PropostaNovoApiList, PropostaGetApi, PropostaGetParams, PropostaHistoricoApiList } from "../types/PropostaTypes";
+import { PropostaApiList, PropostaNovoApiList, PropostaGetApi, PropostaGetParams } from "../types/PropostaTypes";
 import { ResponseHasNextType } from "@/globalTypes/ResponseTypes";
 import { removeUndefined } from '@/hooks/RemoveUndefinedParams'
 
 class PropostaService {
 
-    listHistorico = (params?: PropostaGetParams) => {
-        const cleanedParams = removeUndefined(params ?? {});
-        return apiBasePropostaQuery<ResponseHasNextType<PropostaHistoricoApiList>>({
-            url: `proposta/${params.propostaId}/historico`,
-            method: "GET",
-            params: cleanedParams,
+    listHistorico = (id?: any) => {
+        return apiBasePropostaQuery<ResponseHasNextType<PropostaNovoApiList>>({
+            url: `/${id}/historico`,
+            method: "GET"
         })
     };
 

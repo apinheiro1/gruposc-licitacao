@@ -16,8 +16,6 @@ import {
   useDialogConfirm,
   useCellInputWithDebounce,
   InputMoney,
-  InputDateControl,
-  InputNumber
 
 } from 'gruposc-ui';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -49,14 +47,13 @@ import { PropostaNewItemForm } from './PropostaNewItemForm';
 import { ContratoGeradorForm } from './ContratoGeradorForm';
 import { PropostaNewItemFormConcorrente } from './PropostaNewItemFormConcorrente';
 import { toast } from 'react-toastify';
-import { PropostaTypesUtils, PropostaApiList, PropostaHistoricoApiList } from '../types/PropostaTypes';
+import { PropostaTypesUtils, PropostaApiList } from '../types/PropostaTypes';
 import PropostaService from '../services/PropostaService';
 import { useCellSelectOnChange } from './useCellSelectOnChange';
 import EstabelecimentosService from '../services/EstabelecimentosService';
 import AnalistaService from '../services/AnalistaService';
 import SignatarioService from '../services/SignatarioService';
 import DadosBancarioService from '../services/DadosBancarioService';
-import { PropostaHistorico } from './PropostaHistorico';
 
 const OPTIONS_STATUS = Object.values(PropostaStatus);
 const OPTIONS_PROPOSTA_ITEM = Object.values(PropostaStatusItem);
@@ -76,8 +73,6 @@ export default function PropostaForm() {
   const [openFormItemContrato, setOpenFormItemContrato] = useState(false);
   const [selectedItemIdContrato, setSelectedItemContrato] = useState<string>(null);
   const [selectedSequencialEdital, setSelectedSequencialEdital] = useState<any>(null);
-  const [openPropostaHistorico, setOpenPropostaHistorico] = useState(false);
-  const [historico, setHistorico] = useState<string>("");
   const [total, setTotal] = useState<number>(0);
   const [errosNaGrid, setErrosNaGrid] = useState<
     {
@@ -259,8 +254,6 @@ export default function PropostaForm() {
     }
   }, [estabelecimentoId, setValue]);
 
-
-
   const { data: dadosbancarios = [], isLoading: loadingdadosbancarios } = useQuery<SelectOptionType[]>({
     queryKey: ['dadosbancarios'],
     queryFn: () =>
@@ -308,17 +301,6 @@ export default function PropostaForm() {
     return idx >= 0 ? idx : 0;
   }, [id, propostaData]);
 
-  const renderedModalPropostaHistorico = useMemo(() => {
-    return (
-      <PropostaHistorico
-        open={openPropostaHistorico}
-        onClose={() => setOpenPropostaHistorico(false)}
-        idProposta={propostaId}
-      />
-    );
-  }, [openPropostaHistorico, propostaId]);
-
-
   useEffect(() => {
     if (!id || !Array.isArray(propostaData)) return;
     const idx = propostaData.findIndex((p) => String(p.propostaId) === id);
@@ -330,10 +312,8 @@ export default function PropostaForm() {
 
   const proposta = propostaData?.find((p) => String(p.propostaId) === id);
   const mostrarBotaoContrato =
-    Array.isArray(proposta?.listPropostaItem) &&
-    proposta.listPropostaItem.some((item) => item?.statusItem === "gan") &&
-    initialStatus === "adj" &&
-    (proposta?.contratoLicitacao?.contratoStatusId === undefined || proposta?.contratoLicitacao?.contratoStatusId === null || proposta?.contratoLicitacao?.contratoStatusId === "");
+    proposta?.listPropostaItem?.some((item) => item.statusItem === "gan") &&
+    initialStatus === "adj" && proposta?.contratoLicitacao.contratoStatusId == null;
   const mostrarBotaoAtualizarContrato =
     proposta?.contratoLicitacao.contratoStatusId == 'PendenteAprovacao';
 
@@ -372,11 +352,6 @@ export default function PropostaForm() {
     const html = await response.toString();
     return html;
   };
-
-  function handleShowHistorico() {
-    setOpenPropostaHistorico(true);
-    setHistorico(propostaId.toString());
-  }
 
   const handleVisualizar = async (propostaId: number) => {
     try {
@@ -577,7 +552,6 @@ export default function PropostaForm() {
   const handleCloseModalContrato = () => {
     setOpenFormItemContrato(false);
     setSelectedItemContrato(null);
-    refetchChecklistData();
   };
 
 
@@ -973,8 +947,8 @@ export default function PropostaForm() {
             colDef: { field },
             data
           } = params;
-          const { value, ...inputProps } = useCellInputWithDebounce<PropostaItemFormData>(
-            "number",
+          const inputProps = useCellInputWithDebounce<PropostaItemFormData>(
+            "string",
             params,
             setProductItems,
             processLineBeforeUpdating
@@ -984,14 +958,7 @@ export default function PropostaForm() {
           const disabledFields = originalItem ? getDisabledFields(originalItem) : getDisabledFields(data);
           return (
             <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-              <InputNumber
-                error={hasError}
-                min={0}
-                maxLength={18}
-                decimalScale={2}
-                value={value as number}
-                disabled={disabledFields.valorUnitOfertado ?? false}
-                {...inputProps}
+              <InputMoney {...inputProps} value={data.valorUnitOfertado ?? 0} disabled={disabledFields.valorUnitOfertado ?? false} error={hasError}
               />
             </Box>
           );
@@ -1277,7 +1244,7 @@ export default function PropostaForm() {
                                   )}
 
                                   {id && (
-                                    <Button variant='contained' color='primary' onClick={() => handleShowHistorico()}>
+                                    <Button variant='contained' color='primary'>
                                       Histórico
                                     </Button>
                                   )}
@@ -1415,7 +1382,7 @@ export default function PropostaForm() {
                                 <Card>
                                   <Grid container spacing={2}>
                                     {/* Coluna 1 */}
-                                    <Grid size={{ lg: 4, md: 4, xs: 8 }}>
+                                    <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                                       <InputControl control={control} label="Edital" name="edital" disabled />
                                       <InputControl control={control} label="Processo" name="processo" disabled />
                                       <Controller
@@ -1452,7 +1419,7 @@ export default function PropostaForm() {
                                       />
                                     </Grid>
                                     {/* Coluna 2 */}
-                                    <Grid size={{ lg: 8, md: 8, xs: 12 }}>
+                                    <Grid size={{ lg: 6, md: 6, xs: 12 }}>
                                       <AutocompleteControl control={control} label="Signatário" name="orgaoSignatario" options={signatários} disabled={!camposLiberados.includes("orgaoSignatario")} />
                                       <AutocompleteControl control={control} label="Analista Responsável" name="analistaResponsavel" options={analistas} disabled={!camposLiberados.includes("analistaResponsavel")} sx={{ ' .MuiFormHelperText-root': { fontSize: '0.5rem' } }} />
                                       <InputControl control={control} label="Portal Pago" name="portalPago" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
@@ -1470,12 +1437,12 @@ export default function PropostaForm() {
                                     <Grid container spacing={2}>
                                       {/* Coluna 1 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
-                                        <InputDateControl control={control} label="Data da Proposta" name="dataProposta" disabled={!camposLiberados.includes("dataProposta")} />
-                                        <InputDateControl control={control} label="Data da Sessão" name="dataSessao" disabled />
-                                        <InputDateControl control={control} label="Data da Retomada" name="dataRetomada" disabled={!camposLiberados.includes("dataRetomada")} />
-                                        <InputDateControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" disabled={!camposLiberados.includes("dataAdjudicacao")} />
-                                        <InputDateControl control={control} label="Data Homologação" name="dataHomologacao" disabled={!camposLiberados.includes("dataHomologacao")} />
-                                        <InputDateControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
+                                        <InputControl control={control} label="Data da Proposta" name="dataProposta" type="datetime-local" disabled={!camposLiberados.includes("dataProposta")} />
+                                        <InputControl control={control} label="Data da Sessão" name="dataSessao" type="datetime-local" disabled />
+                                        <InputControl control={control} label="Data da Retomada" name="dataRetomada" type="datetime-local" disabled={!camposLiberados.includes("dataRetomada")} />
+                                        <InputControl control={control} label="Data de Adjudicação" name="dataAdjudicacao" type="datetime-local" disabled={!camposLiberados.includes("dataAdjudicacao")} />
+                                        <InputControl control={control} label="Data Homologação" name="dataHomologacao" type="datetime-local" disabled={!camposLiberados.includes("dataHomologacao")} />
+                                        <InputControl control={control} label="Data Liberação do Contrato" name="dataLiberacaoContrato" type="datetime-local" disabled={!camposLiberados.includes("dataLiberacaoContrato")} />
                                       </Grid>
                                       {/* Coluna 2 */}
                                       <Grid size={{ lg: 6, md: 6, xs: 12 }}>
@@ -1527,7 +1494,6 @@ export default function PropostaForm() {
           )))
         }
       </Stack >
-      {renderedModalPropostaHistorico}
       <PropostaNewItemForm
         open={openFormItem}
         item={selectedItemId}

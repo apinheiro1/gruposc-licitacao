@@ -1,13 +1,12 @@
 import { apiBaseAprovarEmpenhoQuery } from "@/utils/Api";
-import { ModalidadesApiList, ModalidadesGetParams } from "../types/ModalidadesTypes";
+import { ModalidadesApiList } from "../types/ModalidadesTypes";
 import { ResponseHasNextType } from '@/globalTypes/ResponseTypes'
 
 class ModalidadesService {
-  list = (params?: ModalidadesGetParams) => {
-    return apiBaseAprovarEmpenhoQuery<ModalidadesApiList[]>({
+  list = () => {
+    return apiBaseAprovarEmpenhoQuery<ResponseHasNextType<ModalidadesApiList>>({
       url: "/modalidades",
       method: "GET",
-      params,
     })
   };
 }
