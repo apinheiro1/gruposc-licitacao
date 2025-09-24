@@ -23,6 +23,7 @@ import {
   DialogConfirm,
   formatCurrency,
   InputControl,
+  InputDateControl,
   SelectControl,
   SelectOptionType,
   SubHeader
@@ -814,12 +815,10 @@ export function EditarEmpenhoDeLicitacao() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Validade'
             name='contratoLicitacaoValidade'
-            mask='99/99/9999'
-            replacement={{"9": /\d/}}
           />
         </Grid>
         <Grid

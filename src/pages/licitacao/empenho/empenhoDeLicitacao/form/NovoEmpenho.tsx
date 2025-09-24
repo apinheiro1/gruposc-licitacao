@@ -19,6 +19,7 @@ import {
   CardFilter,
   formatCurrency,
   InputControl,
+  InputDateTimeControl,
   SelectControl,
   SelectOptionType,
   SubHeader
@@ -642,12 +643,10 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateTimeControl
             control={control}
             label='Validade'
             name='contratoLicitacaoValidade'
-            mask='99/99/9999'
-            replacement={{"9": /\d/}}
           />
         </Grid>
         <Grid
