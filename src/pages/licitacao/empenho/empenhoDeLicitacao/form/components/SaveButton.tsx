@@ -36,6 +36,14 @@ export function EmpenhoSaveButton({
                 toast.error('Selecione um contrato antes de salvar');
                 return;
             }
+            if(documentos.length === 0){
+                toast.error('Adicione ao menos um documento antes de salvar');
+                return;
+            }
+            if(itens.length === 0){
+                toast.error('Adicione ao menos um item antes de salvar');
+                return;
+            }
             let payload 
             if(getValues !== undefined){
               payload = {
