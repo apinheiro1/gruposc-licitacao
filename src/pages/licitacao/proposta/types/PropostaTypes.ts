@@ -443,3 +443,12 @@ export const PropostaTypesUtils = {
   toSaveApi,
   loadDataForm,
 };
+
+export interface PropostaHistoricoApiList {
+  dataHora: string;
+  contratoLicitacaoSeq: number;
+  usuario: string;
+  contratoStatusId: string;
+  contratoStatus: string;
+  registros: string;
+}

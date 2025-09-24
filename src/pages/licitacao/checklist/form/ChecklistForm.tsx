@@ -441,8 +441,7 @@ export default function ChecklistForm() {
     ChecklistService.save(payload)
       .then((response) => {
         toast.success(response?.message);
-        const status = typeof checklistData?.status === "string" ? checklistData.status : checklistData.status;
-        setInitialStatus(status);
+        setInitialStatus(payload);
         refetchChecklistData();
 
         if (!isEdit && response?.id != null) {
