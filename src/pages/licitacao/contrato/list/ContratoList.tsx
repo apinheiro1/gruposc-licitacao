@@ -66,7 +66,7 @@ const defaultFilters: Partial<ContratoFilterForm> = {
   clienteRazaoSocial: "",
   propostaIdOrigem: "",
   checklistOrigem: "",
-  licitLab: [],
+  licitLab: "",
   exportarComo: "",
 };
 
