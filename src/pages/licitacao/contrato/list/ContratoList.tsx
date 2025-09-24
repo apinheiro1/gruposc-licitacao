@@ -8,6 +8,7 @@ import {
   AgColDef,
   AgTable,
   ICellRendererParams,
+  AsyncAutocompleteControl,
   InputDate,
   InputDateControl,
 } from "gruposc-ui";
@@ -44,6 +45,7 @@ import FilialService from "../services/FilialService";
 import { PiPencilSimple } from "react-icons/pi";
 import { toast } from "react-toastify";
 import { roleConstants, useRolePermissions } from "@gruposc/auth";
+import { FabricanteApiList } from "../types/FabricanteTypes";
 
 const STATUS_LAB = Object.values(StatusLab);
 
@@ -113,16 +115,15 @@ export function ContratoList() {
       ),
   });
 
-  const { data: fabricantes } = useQuery<SelectOptionType[]>({
-    queryKey: ["fabricantes"],
-    queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.fabricanteNome,
-          value: item.fabricanteId,
-        }))
-      ),
-  });
+  function fetchLaboratorios(query: string, page: number) {
+    return FabricanteService.list({
+      fabricanteNome: query,
+      pageNumber: page,
+      pageSize: 50,
+    }).then((response: any) => {
+      return response.data ?? [];
+    });
+  }
 
   const { produtos } = useProdutosLogic();
 
@@ -222,7 +223,8 @@ export function ContratoList() {
       setCount(newCount);
       setLoadingContratos(false);
     } catch (e) {
-      console.log("erro handleGetData", e);
+      setDataContratos([]);
+      setLoadingContratos(false);
     }
   }
 
@@ -474,17 +476,15 @@ export function ContratoList() {
           <Grid
             size={{ lg: 12, md: 12, xs: 12, }}
           >
-            <AutocompleteControl
+            <AsyncAutocompleteControl
               control={control}
-              label="Laboratório"
-              name="fabricanteId"
-              options={fabricantes}
-              alwaysSelectedAtTheTop
-              getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
-              renderOption={(props, option) =>
-                renderGenericOption(props, option, fabricantesSelecionados)
-              }
+              label='Laboratório'
+              name='fabricantes'
+              fetchOptions={fetchLaboratorios}
+              getOptionLabel={(opt: FabricanteApiList) => opt.fabricanteNome}
+              getOptionKey={(opt: FabricanteApiList) => opt.fabricanteId}
               multiple
+              paginated
             />
           </Grid>
           <Grid

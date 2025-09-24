@@ -32,44 +32,39 @@ import FilialService from '../../services/FilialService'
 import ModalidadesService from '../../services/ModalidadesService'
 import RepresentanteService from '../../services/RepresentanteService'
 import UfsFaturamentoService from '../../services/UfsFaturamentoService'
-import { EmpenhoApiList, EmpenhoFilterForm } from '../../types/EmpenhoTypes'
+import { EmpenhoApiList, EmpenhoFilterForm, EmpenhoTypesUtils } from '../../types/EmpenhoTypes'
 import { FabricanteApiList } from '../../types/FabricanteTypes'
 import { RepresentanteApiList } from '../../types/RepresentanteTypes'
 import { OcEmpenho } from './OcEmpenho'
 import { ProdutosApiList } from '../../types/ProdutosTypes'
 import ProdutosService from '../../services/ProdutosService'
+import { ModalidadesApiList } from '../../types/ModalidadesTypes'
 import { roleConstants, useRolePermissions } from '@gruposc/auth'
 
 const STATUS_EMPENHO = Object.values(EmpenhoStatus);
 const STATUS_FINANCEIRO = Object.values(FinanceiroStatus);
 
-const defaultFilters: EmpenhoFilterForm = {
+const defaultFilters: Partial<EmpenhoFilterForm> = {
   dataInicio: dayjs().subtract(1, "month").format('YYYY-MM-DD'),
   dataFim: dayjs().format('YYYY-MM-DD'),
   contratoLicitacaoId: '',
   empenhoCodigoId: '',
-  empenhoStatusId: '',
-  empenhoSituacao: '',
-  estabelecimentoId: '',
-  ufsFaturamento: '',
-  ordemCompraNumero: '',
+  empenhoStatusId: null,
+  empenhoSituacao: null,
+  estabelecimentoId: null,
+  ufsFaturamento: null,
+  empenhoOCNumero: '',
   clienteIdsERP: '',
   clienteRazaoSocial: '',
   clienteCNPJ: '',
-  fabricanteId: {
-    fabricanteId: '',
-    fabricanteNome: '',
-  },
-  itemId: '',
-  representanteId: {
-    representanteId: '',
-    representanteNome: '',
-  },
-  modalidadeId: '',
+  fabricanteId: null,
+  itemId: null,
+  representanteId: null,
+  modalidadeId: null,
   usuarioId: '',
 };
 
-const emptyFilters: EmpenhoFilterForm = {
+const emptyFilters: Partial<EmpenhoFilterForm> = {
   ...defaultFilters,
   dataInicio: '',
   dataFim: '',
@@ -105,7 +100,7 @@ export function EmpenhoDeLicitacaoList() {
     defaultValues: defaultFilters,
   });
 
-  const [filters, setFilters] = useState<EmpenhoFilterForm>(defaultFilters);
+  const [filters, setFilters] = useState<Partial<EmpenhoFilterForm>>(defaultFilters);
 
   const filialRef = useRef<AsyncAutocompleteRef>(null);
   const modalidadeRef = useRef<AsyncAutocompleteRef>(null);
@@ -124,17 +119,6 @@ export function EmpenhoDeLicitacaoList() {
       ),
   });
 
-  const { data: modalidades } = useQuery({
-    queryKey: ['modalidades'],
-    queryFn: () =>
-      ModalidadesService.list().then((response) =>
-        response.data.map((item) => ({
-          label: item.modalidadeLicitacaoDescricao,
-          value: String(item.modalidadeLicitacaoId),
-        }))
-      ),
-  });
-
   const { data: filiais } = useQuery<SelectOptionType[]>({
     queryKey: ['filiais'],
     queryFn: () =>
@@ -143,7 +127,7 @@ export function EmpenhoDeLicitacaoList() {
           const id = String(item.estabelecimentoId).padStart(2, '0');
           return {
             label: `${id} - ${item.estabelecimentoRazaoSocial}`,
-            value: `${item.estabelecimentoId}-${item.estabelecimentoRazaoSocial}`,
+            value: item.estabelecimentoId,
           };
         })
       ),
@@ -152,6 +136,16 @@ export function EmpenhoDeLicitacaoList() {
   function fetchRepresentantes(query: string, page: number) {
     return RepresentanteService.list({
       nome: query,
+      pageNumber: page,
+      pageSize: 50,
+    }).then((response: any) => {
+      return response.data ?? [];
+    });
+  }
+
+  function fetchModalidades(query: string, page: number) {
+    return ModalidadesService.list({
+      modalidadeLicitacaoDescricao: query,
       pageNumber: page,
       pageSize: 50,
     }).then((response: any) => {
@@ -184,11 +178,21 @@ export function EmpenhoDeLicitacaoList() {
     handleGetData(1);
   }, [filters]);
 
+  function removeCnpjMask(cnpj: string): string {
+    return cnpj.replace(/\D/g, '');
+  }
+
   async function handleGetData(page: number) {
     setLoadingData(true);
 
     try {
-      const response = await EmpenhosService.list(filters);
+      filters.clienteCNPJ = removeCnpjMask(filters.clienteCNPJ);
+      const response = await EmpenhosService.list(
+        EmpenhoTypesUtils.toApiFilter(filters, {
+          pageNumber: page,
+          pageSize,
+        })
+      );
 
       const { data: rows, hasNextPage } = response;
 
@@ -218,7 +222,8 @@ export function EmpenhoDeLicitacaoList() {
       setCount(newCount);
       setLoadingData(false);
     } catch (e) {
-      console.log('erro handleGetData', e);
+      setData([]);
+      setLoadingData(false);
     }
   }
 
@@ -229,7 +234,7 @@ export function EmpenhoDeLicitacaoList() {
   function getTableColumns() {
     const columns: AgColDef<EmpenhoApiList, any>[] = [
       {
-        field: 'contratoLicitacaoFormatado',
+        field: 'contratoLicitacaoId',
         headerName: 'Contrato/Licitação',
         minWidth: 200,
       },
@@ -290,7 +295,7 @@ export function EmpenhoDeLicitacaoList() {
         headerName: 'OC',
         cellRenderer: ({ data: row, node: { rowIndex } }): React.JSX.Element | null => {
           if (
-            permissions.visualizar
+            permissions.editar
           ) {
             return (
               <Stack
@@ -314,7 +319,7 @@ export function EmpenhoDeLicitacaoList() {
         headerName: '',
         cellRenderer: ({ data: row }): React.JSX.Element | null => {
           if (
-            permissions.visualizar
+            permissions.editar
           ) {
             return (
               <Stack
@@ -485,7 +490,7 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label='Status do empenho'
             name='empenhoStatusId'
@@ -499,7 +504,7 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label='Status financeiro'
             name='empenhoSituacao'
@@ -529,7 +534,7 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <SelectControl
+          <AutocompleteControl
             control={control}
             label='UF Faturamento'
             name='ufsFaturamento'
@@ -543,7 +548,7 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <InputControl control={control} label='OC' name='ordemCompraNumero' />
+          <InputControl control={control} label='OC' name='empenhoOCNumero' />
         </Grid>
         <Grid
           size={{
@@ -614,7 +619,7 @@ export function EmpenhoDeLicitacaoList() {
             label='Produto'
             name='itemId'
             fetchOptions={fetchProdutos}
-            getOptionLabel={(opt: ProdutosApiList) => opt?.itemDescricao ?? ''}
+            getOptionLabel={(opt: ProdutosApiList) => `${opt.itemId} - ${opt.itemDescricao}`}
             getOptionKey={(opt: ProdutosApiList) => opt?.itemId ?? ''}
             ref={produtoRef}
             paginated
@@ -647,12 +652,15 @@ export function EmpenhoDeLicitacaoList() {
             xs: 12,
           }}
         >
-          <AutocompleteControl
+          <AsyncAutocompleteControl
             control={control}
             label='Modalidade'
             name='modalidadeId'
-            options={modalidades ?? []}
+            fetchOptions={fetchModalidades}
+            getOptionLabel={(opt: ModalidadesApiList) => opt.modalidadeLicitacaoDescricao}
+            getOptionKey={(opt: ModalidadesApiList) => opt.modalidadeLicitacaoId}
             ref={modalidadeRef}
+            paginated
           />
         </Grid>
       </Grid>
@@ -712,6 +720,7 @@ export function EmpenhoDeLicitacaoList() {
               height={height}
               width={width}
               minHeight={height}
+              overlayNoRowsTemplate='Nenhum arquivo encontrado'
             />
           )}
         </AutoSizer>

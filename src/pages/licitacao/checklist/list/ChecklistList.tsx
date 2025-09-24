@@ -151,7 +151,8 @@ export function ChecklistList() {
       setCount(newCount);
       setLoadingChecklist(false);
     } catch (e) {
-      console.log("erro handleGetData", e);
+      setDataChecklist([]);
+      setLoadingChecklist(false);
     }
   }
 

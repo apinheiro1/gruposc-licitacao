@@ -6,6 +6,7 @@ import {
   AutocompleteControl,
   AgColDef,
   AgTable,
+  InputDateControl,
   formatCurrency,
 } from 'gruposc-ui';
 import AutoSizer from 'react-virtualized-auto-sizer';
@@ -19,6 +20,7 @@ import {
   PropostaNovoApiList,
   ChecklistFilterForm,
   PropostaTypesUtils,
+  PropostaNovoFilterForm,
 } from '../types/PropostaTypes';
 
 import useDispatchRouteChangeEvent from '@/hooks/useDispatchRouteChangeEvent';
@@ -35,14 +37,14 @@ const STATUS_CHECKLIST_STATUS = Object.values(ChecklistStatus).reduce((acc, item
   return acc;
 }, {});
 
-
-const defaultFilters: Partial<ChecklistFilterForm> = {
-  checkListId: '',
+const defaultFilters: Partial<PropostaNovoFilterForm> = {
   dataCriacaoDe: dayjs().subtract(3, 'month').format('YYYY-MM-DD'),
   dataCriacaoAte: dayjs().format('YYYY-MM-DD'),
+  checkListId: '',
   clienteNome: '',
-  status: '',
   clienteCnpj: '',
+  status: null,
+  exportarComo: ''
 };
 
 const componentRoles = {
@@ -69,12 +71,12 @@ export function PropostaNovoList() {
 
   const { permissions } = useRolePermissions(componentRoles);
 
-  const { control, handleSubmit, reset } = useForm<ChecklistFilterForm>({
+  const { control, handleSubmit, reset } = useForm<PropostaNovoFilterForm>({
     defaultValues: defaultFilters,
   });
 
   const [filters, setFilters] =
-    useState<Partial<ChecklistFilterForm>>(defaultFilters);
+    useState<Partial<PropostaNovoFilterForm>>(defaultFilters);
 
   const [currentPage, setCurrentPage] = useState(1);
   const [dataChecklist, setDataChecklist] = useState([]);
@@ -92,18 +94,10 @@ export function PropostaNovoList() {
 
   async function handleGetData(page: number) {
     setLoadingChecklist(true);
-    const newObject = {
-      dataCriacaoDe: filters.dataCriacaoDe,
-      dataCriacaoAte: filters.dataCriacaoAte,
-      checkListOrigem: filters.checkListOrigem,
-      clienteCnpj: filters.clienteCnpj,
-      clienteNome: filters.clienteNome,
-      status: filters.status || "",
-    };
-
+    
     try {
       const response = await PropostaService.listNovo(
-        PropostaTypesUtils.toApiFilter(newObject, {
+        PropostaTypesUtils.toPropostaNovoApiFilter(filters, {
           pageNumber: page,
           pageSize,
         })
@@ -228,7 +222,7 @@ export function PropostaNovoList() {
     setFilters(defaultFilters);
   }
 
-  function handleSearch(data: ChecklistFilterForm) {
+  function handleSearch(data: PropostaNovoFilterForm) {
     setFilters(data);
   }
 
@@ -268,11 +262,10 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Data Criação de'
             name='dataCriacaoDe'
-            type='date'
           />
         </Grid>
         <Grid
@@ -282,11 +275,10 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Até'
             name='dataCriacaoAte'
-            type='date'
           />
         </Grid>
         <Grid
@@ -356,11 +348,10 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='Data Criação de'
             name='dataCriacaoDe'
-            type='date'
           />
         </Grid>
         <Grid
@@ -370,11 +361,10 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-          <InputControl
+          <InputDateControl
             control={control}
             label='até'
             name='dataCriacaoAte'
-            type='date'
           />
         </Grid>
 
@@ -396,7 +386,7 @@ export function PropostaNovoList() {
   }
 
   async function handleExportarRelatorio() {
-    const filtros = PropostaTypesUtils.toApiFilter(filters);
+    const filtros = PropostaTypesUtils.toPropostaNovoApiFilter(filters);
     try {
       let response;
 
