@@ -91,7 +91,6 @@ export function NovoEmpenhoDeLicitacao() {
   const [itemCnpjCliente, setItemCnpjCliente] = useState<any>(null);
   const [shouldFetchCnpjFaturamento, setShouldFetchCnpjFaturamento] = useState(false);
   const [itensEmpenhoAprovar, setItensEmpenhoAprovar]  = useState([]);
-  const [loadingOC, setLoadingOC] = useState(false);
 
   const { control, handleSubmit, reset, setValue, getValues } = useForm<any>({
     defaultValues: defaultFilters,
@@ -106,6 +105,9 @@ export function NovoEmpenhoDeLicitacao() {
   const [warnedNoCnpj, setWarnedNoCnpj] = useState(false);
   const [clienteIdFaturamento, setClienteIdFaturamento] = useState<any>({});
   const [selectedCnpjFaturamento, setSelectedCnpjFaturamento] = useState<any | null>(null);
+  const [cnpjFaturamento, setCnpjFaturamento] = useState<string | null>(null);
+  const [clienteIdERP, setClienteIdERP] = useState('');
+  const [clienteRazaoSocial, setClienteRazaoSocial] = useState('');
 
   const totals = useMemo(() => {
     const totalQtde = (data ?? []).reduce((acc, r) => acc + Number(r?.empenhoItemQtd ?? 0), 0);
@@ -457,29 +459,31 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
             xs: 12,
           }}
         >
-          <Stack direction='column' spacing={1}>
+          <Stack direction='row' spacing={1} alignItems='center'>
             <Typography variant='body2' fontWeight='bold'>
               CNPJ:
             </Typography>
+              {cnpjFaturamento ?? ''}
           </Stack>
         </Grid>
         <Grid
           size={{
-            lg: 6,
-            md: 6,
+            lg: 7,
+            md: 7,
             xs: 12,
           }}
         >
-          <Stack direction='column' spacing={1}>
+          <Stack direction='row' spacing={1}>
             <IconButton onClick={() => setShowModalCNPJ(true)}>
               <HiOutlineMagnifyingGlass />
             </IconButton>
+            <Typography>{clienteIdERP + ' - ' + clienteRazaoSocial}</Typography>
           </Stack>
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 3,
+            md: 3,
             xs: 12,
           }}
         >
@@ -859,6 +863,11 @@ function handleAddEmpenhoItems(itemsFromModal: any[]) {
   }
 
   function populateForm(item) {
+
+    setCnpjFaturamento(item.clienteCNPJ || null);
+    setClienteIdERP(item.clienteIdERP || '');
+    setClienteRazaoSocial(item.clienteRazaoSocial || '');
+
     if (!item) return;
 
     setItemCnpjCliente({ ...item });
