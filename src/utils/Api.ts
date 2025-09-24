@@ -102,7 +102,7 @@ const ordemCompraApi = axios.create({
 
 ordemCompraApi.interceptors.request.use(authRequestInterceptor);
 
-export const logEmpenhoApi = axios.create({
+const logEmpenhoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-empenho/api/v1`,
   headers: {
     "Content-Type": "application/json",
@@ -131,7 +131,7 @@ const importacaoConcorrentesApi = axios.create({
 
 importacaoConcorrentesApi.interceptors.request.use(authRequestInterceptor);
 
-export const relatorioLicitacaoApi = axios.create({
+const relatorioLicitacaoApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-relatorio-contrato/api/v1`,
   headers: {
     "Content-Type": "application/json",
@@ -330,12 +330,16 @@ export const apiBaseimportacaoProdutosConcorrentesMutation = async <
 };
 
 /** importacao dados adicionais itens apis */
-export const importacaoDadosAdicionaisItensApi = axios.create({
+const importacaoDadosAdicionaisItensApi = axios.create({
   baseURL: `${appConfig.gatewayUrl}/licitacao-importacao-info-item/api/v1`,
   headers: {
     "Content-Type": "application/json",
   },
 });
+
+importacaoDadosAdicionaisItensApi.interceptors.request.use(
+  authRequestInterceptor
+);
 
 /**
  * Generic API base function for useQuery in TanStack

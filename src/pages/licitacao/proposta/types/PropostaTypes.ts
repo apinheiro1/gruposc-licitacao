@@ -248,6 +248,48 @@ export interface ChecklistFilterForm
   analistasResponsaveis: Option[];
 }
 
+export interface PropostaNovoGetParams {
+  dataCriacaoDe?: string;
+  dataCriacaoAte?: string;
+  checkListId?: string;
+  clienteNome?: string;
+  clienteCnpj?: string;
+  status?: string;
+  pageNumber?: number;
+  pageSize?: number;
+  exportarComo?: string;
+  aplicarPaginacao?: boolean;
+}
+
+export interface PropostaNovoFilterForm
+  extends Omit<
+    PropostaNovoGetParams,
+    | "status"
+    | "aplicarPaginacao"
+    | "pageSize"
+    | "pageNumber"
+  > {
+    status: Option | null;
+}
+
+function toPropostaNovoApiFilter(
+  filter: Partial<PropostaNovoFilterForm>,
+  pagination?: { pageNumber: number; pageSize: number }
+) : PropostaNovoGetParams {
+  const cleaned = cleanFilter(filter);
+  let pagntion = {};
+
+  if (pagination != null) {
+    pagntion = { ...pagination, applyPagination: true };
+  }
+
+  return {
+    ...cleaned,
+    status: filter.status != null ? filter.status.value : null,
+    ...pagntion,
+  };
+}
+
 function cleanFilter<T extends object>(obj: T): Partial<T> {
   return Object.entries(obj).reduce((acc, [key, value]) => {
     const isEmptyArray = Array.isArray(value) && value.length === 0;
@@ -440,6 +482,14 @@ function loadDataForm(
 
 export const PropostaTypesUtils = {
   toApiFilter,
+  toPropostaNovoApiFilter,
   toSaveApi,
   loadDataForm,
 };
+
+export interface PropostaHistoricoApiList {
+  dataHora: string;
+  usuario: string;
+  statusProcesso: string;
+  registros: string;
+}

@@ -9,6 +9,8 @@ import {
   AgTable,
   ICellRendererParams,
   AsyncAutocompleteControl,
+  InputDate,
+  InputDateControl,
 } from "gruposc-ui";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { useForm } from "react-hook-form";
@@ -43,6 +45,7 @@ import FilialService from "../services/FilialService";
 import { PiPencilSimple } from "react-icons/pi";
 import { toast } from "react-toastify";
 import { roleConstants, useRolePermissions } from "@gruposc/auth";
+import { FabricanteApiList } from "../types/FabricanteTypes";
 
 const STATUS_LAB = Object.values(StatusLab);
 
@@ -64,7 +67,7 @@ const defaultFilters: Partial<ContratoFilterForm> = {
   clienteRazaoSocial: "",
   propostaIdOrigem: "",
   checklistOrigem: "",
-  licitLab: [],
+  licitLab: "",
   exportarComo: "",
 };
 
@@ -112,16 +115,15 @@ export function ContratoList() {
       ),
   });
 
-  const { data: fabricantes } = useQuery<SelectOptionType[]>({
-    queryKey: ["fabricantes"],
-    queryFn: () =>
-      FabricanteService.list().then((data) =>
-        data.map((item) => ({
-          label: item.fabricanteNome,
-          value: item.fabricanteId,
-        }))
-      ),
-  });
+  function fetchLaboratorios(query: string, page: number) {
+    return FabricanteService.list({
+      fabricanteNome: query,
+      pageNumber: page,
+      pageSize: 50,
+    }).then((response: any) => {
+      return response.data ?? [];
+    });
+  }
 
   const { produtos } = useProdutosLogic();
 
@@ -221,7 +223,8 @@ export function ContratoList() {
       setCount(newCount);
       setLoadingContratos(false);
     } catch (e) {
-      console.log("erro handleGetData", e);
+      setDataContratos([]);
+      setLoadingContratos(false);
     }
   }
 
@@ -368,21 +371,19 @@ export function ContratoList() {
             <Grid
               size={{ lg: 6, md: 6, xs: 6, }}
             >
-              <InputControl
+              <InputDateControl
                 control={control}
                 label="Data de lancamento de"
                 name="dataEmissaoInicio"
-                type="date"
               />
             </Grid>
             <Grid
               size={{ lg: 6, md: 6, xs: 6, }}
             >
-              <InputControl
+              <InputDateControl
                 control={control}
                 label="até"
                 name="dataEmissaoFim"
-                type="date"
               />
             </Grid>
           </Grid>
@@ -390,21 +391,19 @@ export function ContratoList() {
             <Grid
               size={{ lg: 6, md: 6, xs: 6, }}
             >
-              <InputControl
+              <InputDateControl
                 control={control}
                 label="Data de Vigência de"
                 name="dataVigenciaIni"
-                type="date"
               />
             </Grid>
             <Grid
               size={{ lg: 6, md: 6, xs: 6, }}
             >
-              <InputControl
+              <InputDateControl
                 control={control}
                 label="até"
                 name="dataVigenciaFim"
-                type="date"
               />
             </Grid>
           </Grid>
@@ -477,17 +476,15 @@ export function ContratoList() {
           <Grid
             size={{ lg: 12, md: 12, xs: 12, }}
           >
-            <AutocompleteControl
+            <AsyncAutocompleteControl
               control={control}
-              label="Laboratório"
-              name="fabricanteId"
-              options={fabricantes}
-              alwaysSelectedAtTheTop
-              getOptionLabel={(op) => (op?.label != null ? String(op.label) : "")}
-              renderOption={(props, option) =>
-                renderGenericOption(props, option, fabricantesSelecionados)
-              }
+              label='Laboratório'
+              name='fabricantes'
+              fetchOptions={fetchLaboratorios}
+              getOptionLabel={(opt: FabricanteApiList) => opt.fabricanteNome}
+              getOptionKey={(opt: FabricanteApiList) => opt.fabricanteId}
               multiple
+              paginated
             />
           </Grid>
           <Grid
