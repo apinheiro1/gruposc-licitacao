@@ -6,7 +6,6 @@ import {
   AutocompleteControl,
   AgColDef,
   AgTable,
-  InputDateControl,
   formatCurrency,
 } from 'gruposc-ui';
 import AutoSizer from 'react-virtualized-auto-sizer';
@@ -269,10 +268,11 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-          <InputDateControl
+          <InputControl
             control={control}
             label='Data Criação de'
             name='dataCriacaoDe'
+            type='date'
           />
         </Grid>
         <Grid
@@ -282,10 +282,11 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-          <InputDateControl
+          <InputControl
             control={control}
             label='Até'
             name='dataCriacaoAte'
+            type='date'
           />
         </Grid>
         <Grid
@@ -355,10 +356,11 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-          <InputDateControl
+          <InputControl
             control={control}
             label='Data Criação de'
             name='dataCriacaoDe'
+            type='date'
           />
         </Grid>
         <Grid
@@ -368,10 +370,11 @@ export function PropostaNovoList() {
             xs: 12,
           }}
         >
-          <InputDateControl
+          <InputControl
             control={control}
             label='até'
             name='dataCriacaoAte'
+            type='date'
           />
         </Grid>
 

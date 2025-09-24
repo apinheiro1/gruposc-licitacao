@@ -7,7 +7,7 @@ import {
   Modal,
   Input,
   Select,
-  InputNumber,
+  InputMoney,
   useDialogConfirm,
   DialogConfirm,
   SelectOptionType,
@@ -59,7 +59,8 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
         .filter(c => c.sequencEdital === item.sequencia.toString())
         .map((c, index) => ({
           ...c,
-          posicao: index + 1
+          posicao: index + 1,
+          colocacao: index + 1,
         }));
 
       setconcorrente(concorrentesFiltrados);
@@ -186,6 +187,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
     {
       field: "posicao",
       headerName: "Ordem",
+      editable: true,
       rowDrag: true,
       minWidth: 70,
       maxWidth: 90,
@@ -217,6 +219,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
     {
       field: "colocacao",
       headerName: "Colocação",
+      editable: true,
       cellRenderer: (params) => {
         const inputProps = useCellInputWithDebounce<ConcorrenteApiList>(
           "string",
@@ -249,7 +252,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
             alignItems="center"
             width="100%"
           >
-            <Select options={fabricantes} {...inputProps} fullWidth tabIndex={1} autoFocus />
+            <Select options={fabricantes} {...inputProps} fullWidth />
           </Box>
         );
       },
@@ -263,20 +266,14 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
           colDef: { field },
           data
         } = params;
-        const { value, ...inputProps } = useCellInputWithDebounce<ConcorrenteApiList>(
-          "number",
+        const inputProps = useCellInputWithDebounce<ConcorrenteApiList>(
+          "string",
           params,
           setconcorrente
         );
         return (
           <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-            <InputNumber
-              min={0}
-              maxLength={18}
-              decimalScale={2}
-              value={value as number}
-              {...inputProps}
-            />
+            <InputMoney {...inputProps} value={data.valorInicial ?? 0} />
           </Box>
         );
       },
@@ -290,20 +287,14 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
           colDef: { field },
           data
         } = params;
-        const { value, ...inputProps } = useCellInputWithDebounce<ConcorrenteApiList>(
-          "number",
+        const inputProps = useCellInputWithDebounce<ConcorrenteApiList>(
+          "string",
           params,
           setconcorrente
         );
         return (
           <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-            <InputNumber
-              min={0}
-              maxLength={18}
-              decimalScale={2}
-              value={value as number}
-              {...inputProps}
-            />
+            <InputMoney {...inputProps} value={data.valorFinal ?? 0} />
           </Box>
         );
       },
@@ -326,7 +317,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
             alignItems="center"
             width="100%"
           >
-            <Select options={produtos} {...inputProps} fullWidth tabIndex={4} />
+            <Select options={produtos} {...inputProps} fullWidth />
           </Box>
         );
       },
@@ -343,7 +334,7 @@ export function PropostaNewItemFormConcorrente({ open, onClose, item }: Proposta
         );
         return (
           <Box height="100%" display="flex" justifyContent="center" alignItems="center">
-            <Input {...inputProps} tabIndex={5} />
+            <Input {...inputProps} />
           </Box>
         );
       },

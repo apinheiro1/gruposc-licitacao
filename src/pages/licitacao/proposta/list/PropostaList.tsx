@@ -7,7 +7,6 @@ import {
   SelectOptionType,
   AgColDef,
   AgTable,
-  InputDateControl
 } from 'gruposc-ui';
 import AutoSizer from 'react-virtualized-auto-sizer';
 import { useForm } from 'react-hook-form';
@@ -300,34 +299,68 @@ export function PropostaList() {
 
   function renderAllFilters() {
     return (
-      <Grid container columnSpacing={1} flexGrow={1} wrap="wrap">
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
-          <Grid height="74px" container columnSpacing={1} size={{ lg: 12, md: 12, xs: 12 }}>
-            <Grid size={{ lg: 6, md: 6, xs: 6 }}>
-              <InputDateControl
-                control={control}
-                label="Data da Sessão"
-                name="dataSessaoInicio"
-              />
-            </Grid>
-            <Grid size={{ lg: 6, md: 6, xs: 6 }}>
-              <InputDateControl
-                control={control}
-                label="até"
-                name="dataSessaoFim"
-              />
-            </Grid>
-          </Grid>
+      <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <InputControl
             control={control}
-            label="Código Proposta"
-            name="propostaId"
+            label='Data da Sessão'
+            name='dataSessaoInicio'
+            type='date'
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Até'
+            name='dataSessaoFim'
+            type='date'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
+          <InputControl
+            control={control}
+            label='Código Proposta:'
+            name='propostaId'
+          />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <InputControl
             control={control}
             label='Código CheckList Origem'
             name='checkListOrigem'
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <AutocompleteControl
             control={control}
             label='Status Processo'
@@ -342,13 +375,35 @@ export function PropostaList() {
             multiple
           />
         </Grid>
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <InputControl
             control={control}
             label='Cliente/Razão Social'
             name='orgaoRazaoSocial'
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <InputControl control={control} label='Cliente/CNPJ' name='orgaoCnpj' />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <AutocompleteControl
             control={control}
             label='UF Cliente'
@@ -357,17 +412,39 @@ export function PropostaList() {
             options={Object.values(EstadosBrasil)}
           />
         </Grid>
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <InputControl
             control={control}
             label='Edital'
             name='edital'
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <InputControl
             control={control}
             label='Processo'
             name='processo'
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <AutocompleteControl
             control={control}
             label='Modalidade'
@@ -375,6 +452,14 @@ export function PropostaList() {
             multiple
             options={modalidades}
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <AutocompleteControl
             control={control}
             label='Analista Responsável'
@@ -383,7 +468,13 @@ export function PropostaList() {
             options={analistas}
           />
         </Grid>
-        <Grid size={{ lg: 3, md: 3, xs: 12 }}>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <AutocompleteControl
             control={control}
             label='Produto'
@@ -391,13 +482,29 @@ export function PropostaList() {
             multiple
             options={produtos}
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <AutocompleteControl
             control={control}
-            label='Fabricante'
+            label='Fabricantes'
             name='fabricantes'
             multiple
             options={fabricantes}
           />
+        </Grid>
+        <Grid
+          size={{
+            lg: 4,
+            md: 4,
+            xs: 12,
+          }}
+        >
           <AutocompleteControl
             control={control}
             label='Status do Item'
@@ -410,10 +517,6 @@ export function PropostaList() {
     );
   }
 
-
-
-
-
   function renderSingleFilter() {
     return (
       <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
@@ -424,11 +527,11 @@ export function PropostaList() {
             xs: 12,
           }}
         >
-          <InputDateControl
+          <InputControl
             control={control}
             label='Data da Sessão'
             name='dataSessaoInicio'
-
+            type='date'
           />
         </Grid>
         <Grid
@@ -438,10 +541,11 @@ export function PropostaList() {
             xs: 12,
           }}
         >
-          <InputDateControl
+          <InputControl
             control={control}
             label='até'
             name='dataSessaoFim'
+            type='date'
           />
         </Grid>
         <Grid
