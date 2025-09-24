@@ -393,7 +393,7 @@ export function PropostaList() {
           />
           <AutocompleteControl
             control={control}
-            label='Fabricantes'
+            label='Fabricante'
             name='fabricantes'
             multiple
             options={fabricantes}
