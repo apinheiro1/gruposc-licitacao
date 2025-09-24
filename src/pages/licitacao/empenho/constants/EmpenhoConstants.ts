@@ -14,4 +14,5 @@ export const FinanceiroStatus = {
   },
   APROVADO: { label: "Aprovado", value: "APROVADO" },
   REPROVADO: { label: "Reprovado", value: "REPROVADO" },
+  PENDENTE: { label: "Pendente", value: "PENDENTE" },
 } as const;

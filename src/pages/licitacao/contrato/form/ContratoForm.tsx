@@ -150,11 +150,11 @@ export default function ContratoForm() {
 
   const { qtdTotal, valorTotal } = useMemo(() => {
     const totalQuantidade = listaGridItens.reduce((acc, item) => {
-      return acc + (item.quantidade ?? 0);
+      return acc + (item.itemQuantidade ?? 0);
     }, 0);
 
     const totalValor = listaGridItens.reduce((acc, item) => {
-      return acc + (item.quantidade ?? 0) * (item.valorNegociado ?? 0);
+      return acc + (item.itemQuantidade ?? 0) * (item.itemValorNegociado ?? 0);
     }, 0);
 
     return { qtdTotal: totalQuantidade, valorTotal: totalValor };
@@ -233,7 +233,9 @@ export default function ContratoForm() {
       ),
   });
 
-  const { data: modalidades } = useQuery<SelectOptionTypeData[]>({
+  const { data: modalidades, isLoading: isLoadingModalidades } = useQuery<
+    SelectOptionTypeData[]
+  >({
     queryKey: ["modalidades"],
     queryFn: () =>
       ModalidadeService.list().then((data) =>
@@ -295,10 +297,10 @@ export default function ContratoForm() {
   });
 
   useEffect(() => {
-    if (isEdit && !isLoadingCds) {
+    if (isEdit && !isLoadingCds && !isLoadingModalidades) {
       loadContratoData();
     }
-  }, [contratoData, isEdit, isLoadingCds]);
+  }, [contratoData, isEdit, isLoadingCds, isLoadingModalidades]);
 
   useEffect(() => {
     if (clienteIdHeader != null) {
@@ -316,16 +318,34 @@ export default function ContratoForm() {
     if (contratoData != null) {
       const data = await ContratoTypesUtils.loadDataForm(contratoData);
 
-      const { formData, cnpjFaturamento, enderecoFaturamento, itens } = data;
+      const {
+        formData,
+        cnpjFaturamento,
+        enderecoFaturamento,
+        itens,
+        documentos,
+      } = data;
 
       const cd = cdLista.find(
         (item) =>
           String(item.value) === String(formData.estabelecimentoId.value)
       );
+
+      const modalidade = modalidades.find(
+        (item) =>
+          String(item.value) === String(formData.modalidadeLicitacaoId.value)
+      );
+
       formData.estabelecimentoId = {
         ...formData.estabelecimentoId,
         data: cd.data,
         label: cd.label,
+      };
+
+      formData.modalidadeLicitacaoId = {
+        ...formData.modalidadeLicitacaoId,
+        data: modalidade.data,
+        label: modalidade.label,
       };
 
       if (formData != null) {
@@ -343,8 +363,13 @@ export default function ContratoForm() {
       if (Array.isArray(enderecoFaturamento)) {
         setEnderecoFaturamentoList(enderecoFaturamento);
       }
+
       if (Array.isArray(itens)) {
         setListaGridItens(itens);
+      }
+
+      if (Array.isArray(documentos)) {
+        setDocumentosList(documentos);
       }
     }
   }
@@ -355,14 +380,7 @@ export default function ContratoForm() {
 
   const handleAddDocumento = useCallback(
     (doc: ContratoLicitacaoDocumentoFormApi) => {
-      setDocumentosList((prev) => [
-        ...prev,
-        {
-          ...doc,
-          clienteDocumentoObrigatorio: true,
-          usuarioCadastrador: USUARIO_AUTHENTICADO,
-        },
-      ]);
+      setDocumentosList((prev) => [...prev, doc]);
     },
     []
   );
@@ -641,7 +659,7 @@ export default function ContratoForm() {
     },
     { field: "fabricanteNome", headerName: "Fabricante", minWidth: 200 },
     {
-      field: "quantidade",
+      field: "itemQuantidade",
       headerName: "Qtd",
       cellRenderer: (params: ICellRendererParams) => {
         const {
@@ -677,7 +695,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "valorNegociado",
+      field: "itemValorNegociado",
       headerName: "Valor Negociado",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -714,7 +732,7 @@ export default function ContratoForm() {
       },
     },
     {
-      field: "precoFabrica",
+      field: "itemPrecoFabrica",
       headerName: "Preço Fábrica",
       wrapHeaderText: true,
       cellRenderer: (params: ICellRendererParams) => {
@@ -863,8 +881,8 @@ export default function ContratoForm() {
         );
       },
     },
-    { field: "faturados", headerName: "Faturados" },
-    { field: "saldo", headerName: "Saldo" }, // fazer o clique que abre a modal
+    { field: "itemQuantidadeFaturada", headerName: "Faturados" },
+    { field: "itemSaldoContrato", headerName: "Saldo" }, // fazer o clique que abre a modal
     {
       field: "tipoProdutoId",
       headerName: "Tipo Produto",
@@ -1081,7 +1099,17 @@ export default function ContratoForm() {
       cnpjFaturamento
     );
 
-    ContratoService.create(payload);
+    ContratoService.create(payload)
+      .then((response) => {
+        toast.success("Salvo com sucesso!");
+
+        navigate("/contrato");
+        return response;
+      })
+      .catch((response) => {
+        toast.error("Erro inesperado ao salvar o registro.");
+        console.error("Erro ao salvar contrato", response);
+      });
   }
 
   function fetchClientes(

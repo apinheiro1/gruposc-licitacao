@@ -72,11 +72,11 @@ export function ContratoDocumentoUpload({
         const base64 = result.split(",")[1];
 
         onAddDocumento({
-          file: file,
-          clienteDocumentoArquivo: base64,
-          clienteDocumentoArquivoExtensao: `.${nameSplited.at(-1)}`,
-          clienteDocumentoNomeArquivo: nome,
-          clienteDocumentoObservacoes: obs ?? "",
+          contratoDoctoArquivo: base64,
+          contratoDoctoExtensao: `.${nameSplited.at(-1)}`,
+          contratoDoctoNomeArquivo: nome,
+          contratoDoctoObservacoes: obs ?? "",
+          contratoDoctoDataEmissao: dayjs().format('YYYY-MM-DD')
         });
 
         handleClear();
@@ -109,7 +109,7 @@ export function ContratoDocumentoUpload({
 
   function handleDownload(doc: ContratoLicitacaoDocumentoFormApi) {
     try {
-      const base64 = doc.clienteDocumentoArquivo;
+      const base64 = doc.contratoDoctoArquivo;
       const byteCharacters = atob(base64);
       const byteNumbers = new Array(byteCharacters.length);
 
@@ -127,7 +127,7 @@ export function ContratoDocumentoUpload({
 
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${doc.clienteDocumentoNomeArquivo}${doc.clienteDocumentoArquivoExtensao}`;
+      link.download = `${doc.contratoDoctoNomeArquivo}${doc.contratoDoctoExtensao}`;
       link.click();
 
       URL.revokeObjectURL(url);
@@ -163,21 +163,21 @@ export function ContratoDocumentoUpload({
 
   const columns: AgColDef<ContratoLicitacaoDocumentoFormApi>[] = [
     {
-      field: "clienteDocumentoDataCadastro",
+      field: "contratoDoctoDataEmissao",
       headerName: "Data",
       flex: 0,
       width: 120,
       cellRenderer: ({ data }) => {
-        const date = data?.clienteDocumentoDataCadastro
-          ? dayjs(data.clienteDocumentoDataCadastro)
-          : dayjs(); // pega a data de hoje
+        const date = data?.contratoDoctoDataEmissao
+          ? dayjs(data.contratoDoctoDataEmissao)
+          : dayjs();
         return date.format("DD/MM/YYYY");
       },
     },
-    { field: "clienteDocumentoNomeArquivo", headerName: "Nome" },
-    { field: "clienteDocumentoObservacoes", headerName: "Observações" },
+    { field: "contratoDoctoNomeArquivo", headerName: "Nome" },
+    { field: "contratoDoctoObservacoes", headerName: "Observações" },
     {
-      field: "contratoLicitacaoId",
+      field: "contratoDoctoSeq",
       headerName: "Ações",
       flex: 0,
       width: 120,
