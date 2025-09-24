@@ -49,13 +49,14 @@ import { PropostaNewItemForm } from './PropostaNewItemForm';
 import { ContratoGeradorForm } from './ContratoGeradorForm';
 import { PropostaNewItemFormConcorrente } from './PropostaNewItemFormConcorrente';
 import { toast } from 'react-toastify';
-import { PropostaTypesUtils, PropostaApiList } from '../types/PropostaTypes';
+import { PropostaTypesUtils, PropostaApiList, PropostaHistoricoApiList } from '../types/PropostaTypes';
 import PropostaService from '../services/PropostaService';
 import { useCellSelectOnChange } from './useCellSelectOnChange';
 import EstabelecimentosService from '../services/EstabelecimentosService';
 import AnalistaService from '../services/AnalistaService';
 import SignatarioService from '../services/SignatarioService';
 import DadosBancarioService from '../services/DadosBancarioService';
+import { PropostaHistorico } from './PropostaHistorico';
 
 const OPTIONS_STATUS = Object.values(PropostaStatus);
 const OPTIONS_PROPOSTA_ITEM = Object.values(PropostaStatusItem);
@@ -75,6 +76,8 @@ export default function PropostaForm() {
   const [openFormItemContrato, setOpenFormItemContrato] = useState(false);
   const [selectedItemIdContrato, setSelectedItemContrato] = useState<string>(null);
   const [selectedSequencialEdital, setSelectedSequencialEdital] = useState<any>(null);
+  const [openPropostaHistorico, setOpenPropostaHistorico] = useState(false);
+  const [historico, setHistorico] = useState<string>("");
   const [total, setTotal] = useState<number>(0);
   const [errosNaGrid, setErrosNaGrid] = useState<
     {
@@ -256,6 +259,8 @@ export default function PropostaForm() {
     }
   }, [estabelecimentoId, setValue]);
 
+
+
   const { data: dadosbancarios = [], isLoading: loadingdadosbancarios } = useQuery<SelectOptionType[]>({
     queryKey: ['dadosbancarios'],
     queryFn: () =>
@@ -302,6 +307,17 @@ export default function PropostaForm() {
     const idx = propostaData.findIndex((p) => String(p.propostaId) === id);
     return idx >= 0 ? idx : 0;
   }, [id, propostaData]);
+
+  const renderedModalPropostaHistorico = useMemo(() => {
+    return (
+      <PropostaHistorico
+        open={openPropostaHistorico}
+        onClose={() => setOpenPropostaHistorico(false)}
+        idProposta={propostaId}
+      />
+    );
+  }, [openPropostaHistorico, propostaId]);
+
 
   useEffect(() => {
     if (!id || !Array.isArray(propostaData)) return;
@@ -356,6 +372,11 @@ export default function PropostaForm() {
     const html = await response.toString();
     return html;
   };
+
+  function handleShowHistorico() {
+    setOpenPropostaHistorico(true);
+    setHistorico(propostaId.toString());
+  }
 
   const handleVisualizar = async (propostaId: number) => {
     try {
@@ -1256,7 +1277,7 @@ export default function PropostaForm() {
                                   )}
 
                                   {id && (
-                                    <Button variant='contained' color='primary'>
+                                    <Button variant='contained' color='primary' onClick={() => handleShowHistorico()}>
                                       Histórico
                                     </Button>
                                   )}
@@ -1506,6 +1527,7 @@ export default function PropostaForm() {
           )))
         }
       </Stack >
+      {renderedModalPropostaHistorico}
       <PropostaNewItemForm
         open={openFormItem}
         item={selectedItemId}
