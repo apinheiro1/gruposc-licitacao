@@ -137,8 +137,6 @@ export function EditarEmpenhoDeLicitacao() {
   useEffect(() => {
     if (!dataEmpenhoList) return;
 
-    console.log('dataEmpenhoList:', dataEmpenhoList)
-
     setStatusSupervisor(dataEmpenhoList.statusEmpenho === 'SUPERVISOR');
     setCanDelete(dataEmpenhoList.statusFinanceiro === 'ENCERRADO' ? false : true);
 
@@ -596,8 +594,8 @@ export function EditarEmpenhoDeLicitacao() {
       <Grid container columnSpacing={1} flexGrow={1} wrap='wrap'>
         <Grid
           size={{
-            lg: 3,
-            md: 3,
+            lg: 2,
+            md: 2,
             xs: 12,
           }}
         >
@@ -608,21 +606,22 @@ export function EditarEmpenhoDeLicitacao() {
         </Grid>
         <Grid
           size={{
-            lg: 5,
-            md: 5,
+            lg: 7,
+            md: 7,
             xs: 12,
           }}
         >
-          <Stack direction='column' spacing={1}>
+          <Stack direction='row' spacing={1} alignItems='center'>
             <IconButton disabled>
               <HiOutlineMagnifyingGlass />
             </IconButton>
+            {dataEmpenhoList.clienteIdERP + ' - ' + dataEmpenhoList.clienteRazaoSocialFaturamento}
           </Stack>
         </Grid>
         <Grid
           size={{
-            lg: 4,
-            md: 4,
+            lg: 3,
+            md: 3,
             xs: 12,
           }}
         >
